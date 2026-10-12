@@ -21,7 +21,7 @@
 			>
 				<uni-icons
 					:type="item.font_class"
-					:icon-class="activeIndex == index ? 'icon-glyph icon-glyph-active' : 'icon-glyph'"
+					:class="activeIndex == index ? 'icon-glyph icon-glyph-active' : 'icon-glyph'"
 				/>
 				<text
 					class="icon-label"
