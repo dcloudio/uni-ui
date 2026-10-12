@@ -187,6 +187,12 @@
 					"style": {
 						"navigationBarTitleText": "Icons 图标"
 					}
+				},
+				{
+					"path": "easyinput/easyinput",
+					"style": {
+						"navigationBarTitleText": "Easyinput 增强输入框"
+					}
 				}
 			]
 		}
