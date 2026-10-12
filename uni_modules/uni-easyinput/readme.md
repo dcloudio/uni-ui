@@ -123,6 +123,8 @@ VDOM 模式需要在 `manifest.json` 中启用样式隔离策略 2.0。定义在
 | iconClick | `prefix` / `suffix` | 点击前置或后置图标时触发 |
 | keyboardheightchange | 原生键盘高度事件 | 键盘高度变化时触发 |
 
+同时传入 `modelValue` 和 `value` 时，以 `modelValue` 为准，包括 `modelValue` 为 `null` 的情况。禁用状态下不会触发清空、密码显隐或前后图标操作。密码内容清空、组件禁用、切换为非密码类型或关闭 `passwordIcon` 时，会恢复隐藏状态；如果此前为显示状态，同时触发 `eyes(false)`。
+
 ## Slots
 
 | 名称 | 说明 |
@@ -134,5 +136,5 @@ VDOM 模式需要在 `manifest.json` 中启用样式隔离策略 2.0。定义在
 
 | 方法名 | 说明 |
 | --- | --- |
-| focus() | 使内部输入框聚焦 |
-| blur() | 使内部输入框失焦 |
+| focusInput() / onFocus() | 使内部输入框聚焦 |
+| blurInput() / onBlur() | 使内部输入框失焦 |

@@ -62,7 +62,7 @@
 		/>
 
 		<uni-icons
-			v-if="type == 'password' && passwordIcon && currentValue != ''"
+			v-if="type == 'password' && passwordIcon && currentValue != '' && !disabled"
 			class="uni-easyinput__icon uni-easyinput__action-icon"
 			:class="[
 				hasError() ? 'uni-easyinput__action-icon--error' : '',
@@ -173,6 +173,7 @@ type Props = {
 
 const props = withDefaults(defineProps<Props>(), {
 	name: '',
+	modelValue: '__UNI_EASYINPUT_MODEL_VALUE_UNSET_5F673A12__',
 	type: 'text',
 	clearable: true,
 	autoHeight: false,
@@ -219,7 +220,7 @@ function normalizeValue(value : string | number | null | undefined) : string {
 }
 
 function getPropValue() : string | number | null {
-	if (props.modelValue != null) {
+	if (props.modelValue != '__UNI_EASYINPUT_MODEL_VALUE_UNSET_5F673A12__') {
 		return props.modelValue
 	}
 	return props.value ?? null
@@ -249,8 +250,8 @@ const currentValue = ref<string>(normalizeValue(getPropValue()))
 const inputFocus = ref<boolean>(props.focus)
 const isFocused = ref<boolean>(false)
 const passwordVisible = ref<boolean>(false)
-let skipBlurChange = false
-let confirmedValue = ''
+let confirmedValue : string | null = null
+let blurredChangeValue : string | null = null
 
 function hasError() : boolean {
 	if (typeof props.errorMessage == 'boolean') {
@@ -270,71 +271,109 @@ function getPlaceholderClass() : string.ClassString {
 	} else if (hasError()) {
 		className += ' uni-easyinput__placeholder--error'
 	}
-	return appendExternalClass(className, props.placeholderClass)
+	return appendExternalClass(className, props.placeholderClass as string.ClassString)
 }
 
 function emitInputValue(value : string) {
 	currentValue.value = value
-	if (skipBlurChange && value != confirmedValue) {
-		skipBlurChange = false
+	if (confirmedValue != null && value != confirmedValue) {
+		confirmedValue = null
 	}
+	blurredChangeValue = null
 	emit('update:modelValue', value)
 	emit('input', value)
 }
 
 function onInput(event : UniInputEvent) : string {
+	if (props.disabled) {
+		return currentValue.value
+	}
 	const value = trimValue(event.detail.value)
 	emitInputValue(value)
 	return value
 }
 
-function onInputFocus(event : UniInputFocusEvent) {
+function syncEventValue(value : string) : string {
+	const normalizedValue = trimValue(value)
+	if (normalizedValue != currentValue.value) {
+		emitInputValue(normalizedValue)
+	}
+	return normalizedValue
+}
+
+function startFocus() {
 	isFocused.value = true
+	confirmedValue = null
+	blurredChangeValue = null
+}
+
+function onInputFocus(event : UniInputFocusEvent) {
+	startFocus()
 	emit('focus', event)
 }
 
 function onTextareaFocus(event : UniTextareaFocusEvent) {
-	isFocused.value = true
+	startFocus()
 	emit('focus', event)
 }
 
-function finishBlur() {
+function finishBlur(value : string) {
 	isFocused.value = false
 	inputFocus.value = false
-	if (!skipBlurChange || confirmedValue != currentValue.value) {
-		emit('change', currentValue.value)
+	if (confirmedValue == null || confirmedValue != value) {
+		emit('change', value)
+		blurredChangeValue = value
+	} else {
+		blurredChangeValue = null
 	}
-	skipBlurChange = false
+	confirmedValue = null
 }
 
 function onInputBlur(event : UniInputBlurEvent) {
+	const value = syncEventValue(event.detail.value)
 	emit('blur', event)
-	finishBlur()
+	finishBlur(value)
 }
 
 function onTextareaBlur(event : UniTextareaBlurEvent) {
+	const value = syncEventValue(event.detail.value)
 	emit('blur', event)
-	finishBlur()
+	finishBlur(value)
 }
 
-function onConfirm(_event : UniInputConfirmEvent) {
-	emit('confirm', currentValue.value)
-	emit('change', currentValue.value)
-	confirmedValue = currentValue.value
-	skipBlurChange = true
+function onConfirm(event : UniInputConfirmEvent) {
+	if (props.disabled) {
+		return
+	}
+	const value = syncEventValue(event.detail.value)
+	emit('confirm', value)
+	if (isFocused.value || blurredChangeValue == null || blurredChangeValue != value) {
+		emit('change', value)
+	}
+	confirmedValue = value
+	blurredChangeValue = null
 }
 
 function onClear() {
+	if (props.disabled) {
+		return
+	}
 	emitInputValue('')
 	emit('clear')
 }
 
 function onEyes() {
+	if (props.disabled) {
+		return
+	}
 	passwordVisible.value = !passwordVisible.value
 	emit('eyes', passwordVisible.value)
 }
 
 function onIconClick(position : string) {
+	if (props.disabled) {
+		return
+	}
 	emit('iconClick', position)
 }
 
@@ -343,6 +382,9 @@ function onKeyboardHeightChange(event : UniInputKeyboardHeightChangeEvent) {
 }
 
 function focusInput() {
+	if (props.disabled) {
+		return
+	}
 	inputFocus.value = false
 	nextTick(() => {
 		inputFocus.value = true
@@ -361,9 +403,16 @@ watch(() : boolean => props.focus, (focus : boolean) => {
 	inputFocus.value = focus
 })
 
+watch(() : boolean => props.type == 'password' && props.passwordIcon && !props.disabled && currentValue.value != '', (canShowPassword : boolean) => {
+	if (!canShowPassword && passwordVisible.value) {
+		passwordVisible.value = false
+		emit('eyes', false)
+	}
+})
+
 defineExpose({
-	focus: focusInput,
-	blur: blurInput,
+	focusInput,
+	blurInput,
 	onFocus: focusInput,
 	onBlur: blurInput
 })
@@ -372,6 +421,7 @@ defineExpose({
 <style>
 .uni-easyinput {
 	width: 100%;
+	min-width: 0;
 	min-height: 36px;
 	flex: 1;
 	flex-direction: row;
@@ -409,6 +459,7 @@ defineExpose({
 .uni-easyinput__field {
 	position: relative;
 	flex: 1;
+	min-width: 0;
 	width: auto;
 	color: #333333;
 	font-size: 14px;

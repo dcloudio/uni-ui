@@ -13,8 +13,16 @@
 				input-class="test-basic-input"
 				action-icon-class="test-clear-icon"
 				@clear="onClear"
+				@change="onChange"
+				@confirm="onConfirm"
+				@blur="handleBlur"
 			/>
-			<text class="result-text">当前值：{{ data.basicValue }}</text>
+			<text
+				class="result-text test-basic-result"
+				:data-change-count="data.changeCount"
+				:data-confirm-count="data.confirmCount"
+				:data-blur-count="data.blurCount"
+			>当前值：{{ data.basicValue }}</text>
 		</view>
 
 		<view class="section">
@@ -26,6 +34,7 @@
 			</view>
 			<uni-easyinput
 				v-model="data.externalValue"
+				value="后备值"
 				placeholder="观察外部值同步"
 				input-class="test-external-input"
 			/>
@@ -87,9 +96,16 @@
 			<text class="section-title">状态</text>
 			<uni-easyinput
 				class="state-input"
-				value="已禁用"
+				value="disabled-secret"
+				type="password"
 				disabled
 				input-class="test-disabled-input"
+				prefix-icon="search"
+				suffix-icon="compose"
+				prefix-icon-class="test-disabled-prefix"
+				suffix-icon-class="test-disabled-suffix"
+				action-icon-class="test-disabled-action-icon"
+				@iconClick="onIconClick"
 			/>
 			<uni-easyinput
 				class="state-input"
@@ -149,7 +165,12 @@ type Data = {
 	customValue : string,
 	clearCount : number,
 	eyesCount : number,
-	iconClickCount : number
+	iconClickCount : number,
+	changeCount : number,
+	confirmCount : number,
+	blurCount : number,
+	lastChangeValue : string,
+	lastConfirmValue : string
 }
 
 const data = reactive<Data>({
@@ -167,7 +188,12 @@ const data = reactive<Data>({
 	customValue: '窄布局内容',
 	clearCount: 0,
 	eyesCount: 0,
-	iconClickCount: 0
+	iconClickCount: 0,
+	changeCount: 0,
+	confirmCount: 0,
+	blurCount: 0,
+	lastChangeValue: '',
+	lastConfirmValue: ''
 })
 
 function setExternalValue(value : string | number | null) {
@@ -186,6 +212,20 @@ function onEyes(visible : boolean) {
 function onIconClick(position : string) {
 	data.lastIcon = position
 	data.iconClickCount += 1
+}
+
+function onChange(value : string) {
+	data.lastChangeValue = value
+	data.changeCount += 1
+}
+
+function onConfirm(value : string) {
+	data.lastConfirmValue = value
+	data.confirmCount += 1
+}
+
+function handleBlur(_event : UniInputBlurEvent) {
+	data.blurCount += 1
 }
 
 defineExpose({

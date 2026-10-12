@@ -53,6 +53,13 @@ describe('easyinput', () => {
     expect(await page.data('data.passwordVisible')).toBe(true)
     expect(await page.data('data.eyesCount')).toBe(1)
 
+    const visiblePasswordIcons = await page.$$('.test-password-icon')
+    await visiblePasswordIcons[1].tap()
+    await page.waitFor(50)
+    expect(await page.data('data.passwordValue')).toBe('')
+    expect(await page.data('data.passwordVisible')).toBe(false)
+    expect(await page.data('data.eyesCount')).toBe(2)
+
     const prefixIcon = await page.$('.test-prefix-icon')
     await prefixIcon.tap()
     expect(await page.data('data.lastIcon')).toBe('prefix')
@@ -63,6 +70,32 @@ describe('easyinput', () => {
     expect(await page.data('data.iconClickCount')).toBe(2)
 
     expect(await page.$('.test-textarea-prefix')).not.toBeNull()
+  })
+
+  it('blocks built-in actions while disabled', async () => {
+    expect(await page.$('.test-disabled-action-icon')).toBeNull()
+
+    const prefixIcon = await page.$('.test-disabled-prefix')
+    const suffixIcon = await page.$('.test-disabled-suffix')
+    expect(prefixIcon).not.toBeNull()
+    expect(suffixIcon).not.toBeNull()
+
+    await prefixIcon.tap()
+    await suffixIcon.tap()
+    expect(await page.data('data.iconClickCount')).toBe(0)
+    expect(await page.data('data.lastIcon')).toBe('未点击')
+  })
+
+  it('emits the latest value once when input loses focus', async () => {
+    const basicInput = await page.$('.test-basic-input')
+    await basicInput.trigger('focus', { value: '初始内容' })
+    await basicInput.input('失焦内容')
+    await basicInput.trigger('blur', { value: '失焦内容' })
+
+    expect(await page.data('data.basicValue')).toBe('失焦内容')
+    expect(await page.data('data.lastChangeValue')).toBe('失焦内容')
+    expect(await page.data('data.changeCount')).toBe(1)
+    expect(await page.data('data.blurCount')).toBe(1)
   })
 
   it('easyinput snapshot', async () => {
