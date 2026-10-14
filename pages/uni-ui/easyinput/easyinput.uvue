@@ -2,16 +2,17 @@
 	<scroll-view class="page">
 		<view class="intro">
 			<text class="page-title">Easyinput 增强输入框</text>
-			<text class="page-desc">支持单行、多行、密码、清空、图标、空白裁剪和自定义内部样式。</text>
+			<text class="page-desc">支持单行、多行、密码、清空、错误态、空白裁剪和自定义内部样式。</text>
 		</view>
 
 		<view class="section">
 			<text class="section-title">基础输入</text>
 			<uni-easyinput
 				v-model="data.basicValue"
+				clearable
 				placeholder="请输入内容"
 				input-class="test-basic-input"
-				action-icon-class="test-clear-icon"
+				icon-class="test-clear-icon"
 				@clear="onClear"
 				@change="onChange"
 				@confirm="onConfirm"
@@ -53,27 +54,15 @@
 		</view>
 
 		<view class="section">
-			<text class="section-title">前后图标</text>
-			<uni-easyinput
-				v-model="data.iconValue"
-				prefix-icon="search"
-				suffix-icon="compose"
-				placeholder="点击左右图标"
-				prefix-icon-class="demo-prefix-icon test-prefix-icon"
-				suffix-icon-class="demo-suffix-icon test-suffix-icon"
-				@iconClick="onIconClick"
-			/>
-			<text class="result-text">最后点击：{{ data.lastIcon }}</text>
-		</view>
-
-		<view class="section">
 			<text class="section-title">密码和清空</text>
 			<uni-easyinput
 				v-model="data.passwordValue"
-				type="password"
+				password
+				password-icon
+				clearable
 				placeholder="请输入密码"
 				input-class="test-password-input"
-				action-icon-class="demo-action-icon test-password-icon"
+				icon-class="test-password-icon"
 				@eyes="onEyes"
 			/>
 			<text class="result-text">密码显隐：{{ data.passwordVisible ? '显示' : '隐藏' }}</text>
@@ -83,13 +72,12 @@
 			<text class="section-title">多行输入</text>
 			<uni-easyinput
 				v-model="data.textareaValue"
-				type="textarea"
+				multiline
 				auto-height
-				prefix-icon="compose"
 				placeholder="请输入多行内容"
 				input-class="demo-textarea test-textarea"
-				prefix-icon-class="test-textarea-prefix"
 			/>
+			<text class="result-text">当前值：{{ data.textareaValue }}</text>
 		</view>
 
 		<view class="section">
@@ -97,26 +85,23 @@
 			<uni-easyinput
 				class="state-input"
 				value="disabled-secret"
-				type="password"
+				password
+				password-icon
+				clearable
 				disabled
 				input-class="test-disabled-input"
-				prefix-icon="search"
-				suffix-icon="compose"
-				prefix-icon-class="test-disabled-prefix"
-				suffix-icon-class="test-disabled-suffix"
-				action-icon-class="test-disabled-action-icon"
-				@iconClick="onIconClick"
+				icon-class="test-disabled-icon"
 			/>
 			<uni-easyinput
-				class="state-input"
+				class="state-input state-borderless"
 				v-model="data.borderlessValue"
-				:input-border="false"
-				placeholder="无边框"
+				placeholder="无边框（class 覆盖）"
 			/>
 			<uni-easyinput
 				class="state-input"
 				v-model="data.errorValue"
 				error-message="输入内容有误"
+				error-class="test-error"
 				placeholder="错误状态"
 			/>
 		</view>
@@ -138,12 +123,19 @@
 			<uni-easyinput
 				class="custom-root"
 				v-model="data.customValue"
-				prefix-icon="email"
+				clearable
 				placeholder="宽度受限时保持输入区域可用"
 				input-class="custom-field"
 				placeholder-class="custom-placeholder"
-				prefix-icon-class="custom-prefix-icon"
-				action-icon-class="custom-action-icon"
+				icon-class="custom-icon"
+			/>
+
+			<text class="section-title custom-title-gap">自定义图标颜色（自定义样式）</text>
+			<uni-easyinput
+				v-model="data.iconColorValue"
+				clearable
+				placeholder="示例：紫色清空图标"
+				icon-class="custom-icon-purple"
 			/>
 		</view>
 	</scroll-view>
@@ -154,8 +146,6 @@ type Data = {
 	basicValue : string,
 	externalValue : string | number | null,
 	trimValue : string,
-	iconValue : string,
-	lastIcon : string,
 	passwordValue : string,
 	passwordVisible : boolean,
 	textareaValue : string,
@@ -163,9 +153,9 @@ type Data = {
 	errorValue : string,
 	slotValue : string,
 	customValue : string,
+	iconColorValue : string,
 	clearCount : number,
 	eyesCount : number,
-	iconClickCount : number,
 	changeCount : number,
 	confirmCount : number,
 	blurCount : number,
@@ -177,8 +167,6 @@ const data = reactive<Data>({
 	basicValue: '初始内容',
 	externalValue: '初始值',
 	trimValue: '',
-	iconValue: '',
-	lastIcon: '未点击',
 	passwordValue: '123456',
 	passwordVisible: false,
 	textareaValue: '',
@@ -186,9 +174,9 @@ const data = reactive<Data>({
 	errorValue: '',
 	slotValue: '',
 	customValue: '窄布局内容',
+	iconColorValue: '',
 	clearCount: 0,
 	eyesCount: 0,
-	iconClickCount: 0,
 	changeCount: 0,
 	confirmCount: 0,
 	blurCount: 0,
@@ -207,11 +195,6 @@ function onClear() {
 function onEyes(visible : boolean) {
 	data.passwordVisible = visible
 	data.eyesCount += 1
-}
-
-function onIconClick(position : string) {
-	data.lastIcon = position
-	data.iconClickCount += 1
 }
 
 function onChange(value : string) {
@@ -295,6 +278,10 @@ defineExpose({
 	margin-bottom: 10px;
 }
 
+.state-borderless {
+	border-width: 0;
+}
+
 .slot-prefix,
 .slot-suffix {
 	padding: 0 8px;
@@ -314,20 +301,12 @@ defineExpose({
 	border-left-color: #dcdfe6;
 }
 
-.demo-prefix-icon {
-	color: #0f766e;
-}
-
-.demo-suffix-icon {
-	color: #b45309;
-}
-
-.demo-action-icon {
-	color: #7c3aed;
-}
-
 .demo-textarea {
 	min-height: 96px;
+}
+
+.test-error {
+	border-color: #f56c6c;
 }
 
 .custom-root {
@@ -346,8 +325,16 @@ defineExpose({
 	color: #5f8f89;
 }
 
-.custom-prefix-icon,
-.custom-action-icon {
+.custom-icon {
 	color: #0f766e;
+}
+
+/* 自定义图标颜色示例：通过 icon-class 覆盖默认灰色图标 */
+.custom-title-gap {
+	margin-top: 16px;
+}
+
+.custom-icon-purple {
+	color: #7c3aed;
 }
 </style>

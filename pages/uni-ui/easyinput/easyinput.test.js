@@ -41,7 +41,7 @@ describe('easyinput', () => {
     expect(await page.data('data.trimValue')).toBe('abc')
   })
 
-  it('handles clear, password and custom icon actions', async () => {
+  it('handles clear and password actions', async () => {
     const clearIcon = await page.$('.test-clear-icon')
     await clearIcon.tap()
     expect(await page.data('data.basicValue')).toBe('')
@@ -59,31 +59,11 @@ describe('easyinput', () => {
     expect(await page.data('data.passwordValue')).toBe('')
     expect(await page.data('data.passwordVisible')).toBe(false)
     expect(await page.data('data.eyesCount')).toBe(2)
-
-    const prefixIcon = await page.$('.test-prefix-icon')
-    await prefixIcon.tap()
-    expect(await page.data('data.lastIcon')).toBe('prefix')
-
-    const suffixIcon = await page.$('.test-suffix-icon')
-    await suffixIcon.tap()
-    expect(await page.data('data.lastIcon')).toBe('suffix')
-    expect(await page.data('data.iconClickCount')).toBe(2)
-
-    expect(await page.$('.test-textarea-prefix')).not.toBeNull()
   })
 
-  it('blocks built-in actions while disabled', async () => {
-    expect(await page.$('.test-disabled-action-icon')).toBeNull()
-
-    const prefixIcon = await page.$('.test-disabled-prefix')
-    const suffixIcon = await page.$('.test-disabled-suffix')
-    expect(prefixIcon).not.toBeNull()
-    expect(suffixIcon).not.toBeNull()
-
-    await prefixIcon.tap()
-    await suffixIcon.tap()
-    expect(await page.data('data.iconClickCount')).toBe(0)
-    expect(await page.data('data.lastIcon')).toBe('未点击')
+  it('renders textarea and blocks actions while disabled', async () => {
+    expect(await page.$('.test-textarea')).not.toBeNull()
+    expect(await page.$('.test-disabled-icon')).toBeNull()
   })
 
   it('emits the latest value once when input loses focus', async () => {
