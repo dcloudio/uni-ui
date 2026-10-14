@@ -193,6 +193,30 @@
 					"style": {
 						"navigationBarTitleText": "Easyinput 增强输入框"
 					}
+				},
+				{
+					"path": "forms/forms",
+					"style": {
+						"navigationBarTitleText": "uni-forms 表单"
+					}
+				},
+				{
+					"path": "forms/validation",
+					"style": {
+						"navigationBarTitleText": "uni-forms 校验"
+					}
+				},
+				{
+					"path": "forms/controls",
+					"style": {
+						"navigationBarTitleText": "uni-forms 控件接入"
+					}
+				},
+				{
+					"path": "forms/styles",
+					"style": {
+						"navigationBarTitleText": "uni-forms 样式与属性"
+					}
 				}
 			]
 		}

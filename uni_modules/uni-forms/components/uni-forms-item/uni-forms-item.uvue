@@ -1,0 +1,344 @@
+<template>
+	<view
+		class="uni-forms-item"
+		:class="[positionClass, borderClass, message != '' ? 'uni-forms-item--error' : '']"
+	>
+		<view
+			class="uni-forms-item__label-wrap"
+			:class="labelWrapClass"
+			:style="labelStyle"
+		>
+			<slot name="label">
+				<text v-if="required" class="uni-forms-item__required" :class="requiredClass">*</text>
+				<text class="uni-forms-item__label" :class="labelClass">{{ label }}</text>
+			</slot>
+		</view>
+		<view class="uni-forms-item__content" :class="contentClass">
+			<slot></slot>
+			<view v-if="message != ''" class="uni-forms-item__error-wrap" :class="errorWrapClass">
+				<text class="uni-forms-item__error-message" :class="errorMessageClass">{{ message }}</text>
+			</view>
+		</view>
+	</view>
+</template>
+
+<script setup lang="ts">
+	import { UNI_FORM_CONTEXT, UNI_FORM_ITEM_CONTEXT, pathKey } from '../common'
+	import type {
+		UniFormContext,
+		UniFormFieldContext,
+		UniFormIssue,
+		UniFormPath,
+		UniFormRule,
+		UniFormTrigger
+	} from '../common'
+	import { hasLegacyRulesForTrigger } from '../validation'
+
+	defineOptions({
+		name: 'UniFormsItem',
+		externalClasses: [
+			'label-wrap-class',
+			'label-class',
+			'required-class',
+			'content-class',
+			'error-wrap-class',
+			'error-message-class'
+		]
+	})
+
+	type Props = {
+		name?: UniFormPath,
+		rules?: UniFormRule[] | null,
+		required?: boolean,
+		label?: string,
+		labelWidth?: string | number,
+		labelAlign?: string,
+		labelPosition?: string,
+		validateTrigger?: UniFormTrigger,
+		errorMessage?: string | boolean,
+		leftIcon?: string,
+		iconColor?: string,
+		labelWrapClass?: string.ClassString,
+		labelClass?: string.ClassString,
+		requiredClass?: string.ClassString,
+		contentClass?: string.ClassString,
+		errorWrapClass?: string.ClassString,
+		errorMessageClass?: string.ClassString
+	}
+
+	const props = withDefaults(defineProps<Props>(), {
+		name: '',
+		rules: null,
+		required: false,
+		label: '',
+		labelWidth: '',
+		labelAlign: '',
+		labelPosition: '',
+		errorMessage: '',
+		leftIcon: '',
+		iconColor: '#606266',
+		labelWrapClass: '',
+		labelClass: '',
+		requiredClass: '',
+		contentClass: '',
+		errorWrapClass: '',
+		errorMessageClass: ''
+	})
+
+	const form = inject<UniFormContext | null>(UNI_FORM_CONTEXT, null)
+	const localRules = ref<UniFormRule[] | null>(null)
+	const localErrorMessage = ref<string>('')
+	const validateState = ref<string>('untouched')
+	const pending = ref<boolean>(false)
+	let validationSequence = 0
+	let activeValidationTrigger : UniFormTrigger | null = null
+
+	const fieldName = computed<UniFormPath>(() : UniFormPath => props.name ?? '')
+	const fieldKey = computed<string>(() : string => pathKey(fieldName.value))
+	const fieldValue = computed<any>(() : any => form == null ? undefined : form.getFieldValue(fieldName.value))
+	const effectiveRules = computed<UniFormRule[] | null>(() : UniFormRule[] | null => localRules.value ?? props.rules)
+
+	const message = computed<string>(() : string => {
+		if (typeof props.errorMessage == 'string' && props.errorMessage != '') {
+			return props.errorMessage
+		}
+		return localErrorMessage.value
+	})
+
+	const positionValue = computed<string>(() : string => {
+		if (props.labelPosition != '') {
+			return props.labelPosition
+		}
+		return form == null ? 'left' : form.getLabelPosition()
+	})
+	const positionClass = computed<string>(() : string => {
+		return 'uni-forms-item--' + positionValue.value
+	})
+	const borderClass = computed<string>(() : string => {
+		return form != null && form.getBorder() ? 'uni-forms-item--border' : ''
+	})
+
+	function toWidth(value: string | number): string {
+		if (value == null || value == '') {
+			return 'auto'
+		}
+		return typeof value == 'number' ? value.toString() + 'px' : value
+	}
+
+	const labelWidthValue = computed<string>(() : string => {
+		if (props.labelWidth != '') {
+			return toWidth(props.labelWidth)
+		}
+		if (form != null) {
+			const inheritedWidth = form.getLabelWidth()
+			if (inheritedWidth != '') {
+				return toWidth(inheritedWidth)
+			}
+		}
+		return props.label == '' ? 'auto' : '70px'
+	})
+	const labelAlignValue = computed<string>(() : string => {
+		const value = props.labelAlign != '' ? props.labelAlign : (form == null ? 'left' : form.getLabelAlign())
+		if (value == 'center') {
+			return 'center'
+		}
+		if (value == 'right') {
+			return 'flex-end'
+		}
+		return 'flex-start'
+	})
+	const labelStyle = computed(() => {
+		return {
+			width: labelWidthValue.value,
+			justifyContent: labelAlignValue.value
+		}
+	})
+
+	async function validate(trigger: UniFormTrigger = 'submit', force: boolean = false): Promise<UniFormIssue | null> {
+		if (form == null || fieldKey.value == '') {
+			return null
+		}
+		// A blur caused by pressing the submit button must not cancel the
+		// submit validation that is already running for this field.
+		if (trigger != 'submit' && activeValidationTrigger == 'submit') {
+			return null
+		}
+		if (!force && !form.shouldValidateField(trigger, fieldName.value, props.validateTrigger, effectiveRules.value)) {
+			// A submit error must survive the blur caused by clicking the submit button.
+			// Only clear an error when this trigger is actually responsible for validation.
+			if ((trigger == 'bind' || trigger == 'blur') && validateState.value != 'error') {
+				clearValidate()
+			}
+			return null
+		}
+		const fieldRules = form.getFieldRules(fieldName.value, effectiveRules.value)
+		const hasApplicableLegacyRules = hasLegacyRulesForTrigger(fieldRules, trigger)
+		const previousValidateState = validateState.value
+		pending.value = true
+		validateState.value = 'validating'
+		const currentSequence = ++validationSequence
+		activeValidationTrigger = trigger
+		const issue = await form.validateFieldValue(fieldName.value, fieldValue.value, effectiveRules.value, props.validateTrigger, trigger)
+		if (currentSequence != validationSequence) {
+			return null
+		}
+		activeValidationTrigger = null
+		pending.value = false
+		// A field may be registered for the form-level trigger while all of its
+		// individual rules belong to another trigger. In that case a null result
+		// must not erase an existing error from submit or blur validation.
+		if (issue == null && trigger != 'submit' && !hasApplicableLegacyRules) {
+			validateState.value = previousValidateState
+			return null
+		}
+		setError(issue)
+		form.notifyValidation(issue)
+		return issue
+	}
+
+	function setError(issue: UniFormIssue | null): void {
+		localErrorMessage.value = issue == null ? '' : issue.errorMessage
+		validateState.value = issue == null ? 'success' : 'error'
+	}
+
+	function setValue(value: any): void {
+		if (form != null) {
+			form.setFieldValue(fieldName.value, value)
+		}
+	}
+
+	async function onFieldChange(value?: any): Promise<UniFormIssue | null> {
+		if (value !== undefined) {
+			setValue(value)
+		}
+		return validate('bind')
+	}
+
+	async function onFieldBlur(value?: any): Promise<UniFormIssue | null> {
+		if (value !== undefined) {
+			setValue(value)
+		}
+		return validate('blur')
+	}
+
+	function clearValidate(): void {
+		validationSequence += 1
+		activeValidationTrigger = null
+		localErrorMessage.value = ''
+		validateState.value = 'untouched'
+		pending.value = false
+	}
+
+	const fieldContext: UniFormFieldContext = {
+		name: fieldName.value,
+		key: fieldKey.value,
+		errorMessage: localErrorMessage,
+		validateState,
+		pending,
+		getValue: () : any => fieldValue.value,
+		setValue,
+		onFieldChange,
+		onFieldBlur,
+		validate,
+		clearValidate,
+		setError
+	}
+
+	provide(UNI_FORM_ITEM_CONTEXT, fieldContext)
+
+	watch(() : any => fieldValue.value, (value: any, oldValue: any) => {
+		if (value != oldValue) {
+			onFieldChange()
+		}
+	})
+
+	onMounted(() => {
+		if (form != null) {
+			form.registerField(fieldContext)
+		}
+	})
+
+	onUnmounted(() => {
+		validationSequence += 1
+		if (form != null) {
+			form.unregisterField(fieldContext)
+		}
+	})
+
+	function setRules(rules: UniFormRule[] | null): void {
+		localRules.value = rules
+	}
+
+	defineExpose({
+		setRules,
+		setValue,
+		onFieldChange,
+		onFieldBlur,
+		validate,
+		clearValidate
+	})
+</script>
+
+<style>
+	.uni-forms-item {
+		width: 100%;
+		flex-direction: row;
+		align-items: flex-start;
+		box-sizing: border-box;
+	}
+
+	.uni-forms-item--top {
+		flex-direction: column;
+	}
+
+	.uni-forms-item__label-wrap {
+		min-height: 36px;
+		flex-direction: row;
+		align-items: center;
+		box-sizing: border-box;
+		flex-shrink: 0;
+	}
+
+	.uni-forms-item--top .uni-forms-item__label-wrap {
+		width: 100%;
+		min-height: 28px;
+	}
+
+	.uni-forms-item__required {
+		margin-right: 4px;
+		color: #dd524d;
+	}
+
+	.uni-forms-item__label {
+		font-size: 14px;
+		line-height: 20px;
+		color: #333333;
+	}
+
+	.uni-forms-item__content {
+		min-width: 0;
+		flex: 1;
+		box-sizing: border-box;
+	}
+
+	.uni-forms-item__error-wrap {
+		width: 100%;
+		min-height: 18px;
+		padding-top: 4px;
+		box-sizing: border-box;
+	}
+
+	.uni-forms-item__error-message {
+		font-size: 12px;
+		line-height: 18px;
+		color: #dd524d;
+	}
+
+	.uni-forms-item--border {
+		border-bottom-width: 0.5px;
+		border-bottom-style: solid;
+		border-bottom-color: #e5e5e5;
+		padding-top: 10px;
+		padding-bottom: 10px;
+	}
+</style>

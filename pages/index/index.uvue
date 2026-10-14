@@ -3,6 +3,10 @@
 	<navigator class="nav-item" url="/pages/uni-ui/badge-view/badge-view"><text class="nav-text">badge-view</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/icons/icons"><text class="nav-text">icons</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/easyinput/easyinput"><text class="nav-text">easyinput</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/forms/forms"><text class="nav-text">forms</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/forms/validation"><text class="nav-text">forms-validation</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/forms/controls"><text class="nav-text">forms-controls</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/forms/styles"><text class="nav-text">forms-styles</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/rate/rate"><text class="nav-text">rate</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/tab-bar/tab-bar"><text class="nav-text">tab-bar</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/tab-bar/tab-bar-dark"><text class="nav-text">tab-bar-dark</text></navigator>

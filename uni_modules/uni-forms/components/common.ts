@@ -1,0 +1,193 @@
+export type UniFormPathToken = string | number
+export type UniFormPath = string | UniFormPathToken[]
+export type UniFormTrigger = 'bind' | 'blur' | 'submit'
+export type UniFormModel = Record<string, any>
+
+export type UniFormRule = {
+	required?: boolean,
+	range?: any[],
+	format?: string,
+	arrayType?: string,
+	pattern?: string | RegExp,
+	minimum?: number,
+	maximum?: number,
+	exclusiveMinimum?: boolean,
+	exclusiveMaximum?: boolean,
+	minLength?: number,
+	maxLength?: number,
+	errorMessage?: string,
+	message?: string,
+	trigger?: UniFormTrigger,
+	validateTrigger?: UniFormTrigger,
+	validateExpr?: any,
+	validateFunction?: any
+}
+
+export type UniFormRuleGroup = {
+	rules?: UniFormRule[],
+	label?: string,
+	trigger?: UniFormTrigger,
+	validateTrigger?: UniFormTrigger
+}
+
+export type UniFormIssue = {
+	key: string,
+	path: UniFormPathToken[],
+	errorMessage: string,
+	source?: 'legacy' | 'standard'
+}
+
+export type UniFormFieldContext = {
+	name: UniFormPath,
+	key: string,
+	errorMessage: any,
+	validateState: any,
+	pending: any,
+	getValue: () => any,
+	setValue: (value: any) => void,
+	onFieldChange: (value?: any) => Promise<UniFormIssue | null>,
+	onFieldBlur: (value?: any) => Promise<UniFormIssue | null>,
+	validate: (trigger?: UniFormTrigger, force?: boolean) => Promise<UniFormIssue | null>,
+	clearValidate: () => void,
+	setError: (issue: UniFormIssue | null) => void
+}
+
+export type UniFormContext = {
+	registerField: (field: UniFormFieldContext) => void,
+	unregisterField: (field: UniFormFieldContext) => void,
+	getFieldValue: (name: UniFormPath) => any,
+	setFieldValue: (name: UniFormPath, value: any) => void,
+	getFieldRules: (name: UniFormPath, itemRules?: UniFormRule[] | null) => UniFormRuleGroup,
+	shouldValidate: (trigger: UniFormTrigger, itemTrigger?: UniFormTrigger) => boolean,
+	shouldValidateField: (trigger: UniFormTrigger, name: UniFormPath, itemTrigger?: UniFormTrigger, itemRules?: UniFormRule[] | null) => boolean,
+	validateFieldValue: (name: UniFormPath, value: any, itemRules?: UniFormRule[] | null, itemTrigger?: UniFormTrigger, trigger?: UniFormTrigger) => Promise<UniFormIssue | null>,
+	validateSchema: (name?: UniFormPath) => Promise<UniFormIssue[]>,
+	notifyValidation: (issue: UniFormIssue | null) => void,
+	getBorder: () => boolean,
+	getLabelWidth: () => string | number,
+	getLabelPosition: () => string,
+	getLabelAlign: () => string,
+	getModel: () => UniFormModel
+}
+
+export const UNI_FORM_CONTEXT = 'uniForm'
+export const UNI_FORM_ITEM_CONTEXT = 'uniFormItem'
+
+export function normalizePath(path: UniFormPath): UniFormPathToken[] {
+	if (Array.isArray(path)) {
+		return path.map((item: UniFormPathToken): UniFormPathToken => {
+			if (typeof item == 'string' && /^\d+$/.test(item)) {
+				return Number(item)
+			}
+			return item
+		})
+	}
+	if (path == null || path == '') {
+		return []
+	}
+	return path
+		.replace(/\[(\d+)\]/g, '.$1')
+		.split('.')
+		.filter((item: string): boolean => item != '')
+		.map((item: string): UniFormPathToken => /^\d+$/.test(item) ? Number(item) : item)
+}
+
+export function pathKey(path: UniFormPath): string {
+	return normalizePath(path).map((item: UniFormPathToken): string => item.toString()).join('.')
+}
+
+export function samePath(first: UniFormPath, second: UniFormPath): boolean {
+	const firstPath = normalizePath(first)
+	const secondPath = normalizePath(second)
+	if (firstPath.length != secondPath.length) {
+		return false
+	}
+	for (let index = 0; index < firstPath.length; index++) {
+		if (firstPath[index].toString() != secondPath[index].toString()) {
+			return false
+		}
+	}
+	return true
+}
+
+export function getPath(source: any, path: UniFormPath): any {
+	let current = source
+	const tokens = normalizePath(path)
+	for (const token of tokens) {
+		if (current == null) {
+			return undefined
+		}
+		current = current[token]
+	}
+	return current
+}
+
+export function setPath(source: any, path: UniFormPath, value: any): void {
+	const tokens = normalizePath(path)
+	if (tokens.length == 0 || source == null) {
+		return
+	}
+	let current = source
+	for (let index = 0; index < tokens.length; index++) {
+		const token = tokens[index]
+		if (index == tokens.length - 1) {
+			current[token] = value
+			return
+		}
+		const nextToken = tokens[index + 1]
+		if (current[token] == null || typeof current[token] != 'object') {
+			current[token] = typeof nextToken == 'number' ? [] : {}
+		}
+		current = current[token]
+	}
+}
+
+export function deletePath(source: any, path: UniFormPath): void {
+	const tokens = normalizePath(path)
+	if (tokens.length == 0 || source == null) {
+		return
+	}
+	let current = source
+	for (let index = 0; index < tokens.length - 1; index++) {
+		if (current == null) {
+			return
+		}
+		current = current[tokens[index]]
+	}
+	if (current != null) {
+		delete current[tokens[tokens.length - 1]]
+	}
+}
+
+export function cloneModel(value: any): any {
+	if (value == null || typeof value != 'object') {
+		return value
+	}
+	if (value instanceof Date) {
+		return new Date(value.getTime())
+	}
+	if (Array.isArray(value)) {
+		return value.map((item: any): any => cloneModel(item))
+	}
+	const result: UniFormModel = {}
+	for (const key in value) {
+		result[key] = cloneModel(value[key])
+	}
+	return result
+}
+
+export function isEmptyValue(value: any, format?: string): boolean {
+	if (value == null) {
+		return true
+	}
+	if (typeof value == 'string' && value.length == 0) {
+		return true
+	}
+	if (Array.isArray(value) && value.length == 0) {
+		return true
+	}
+	if (format == 'object' && typeof value == 'object' && Object.keys(value).length == 0) {
+		return true
+	}
+	return false
+}

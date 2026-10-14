@@ -1,0 +1,458 @@
+<template>
+	<view class="uni-forms">
+		<slot></slot>
+	</view>
+</template>
+
+<script setup lang="ts">
+	import {
+		UNI_FORM_CONTEXT,
+		cloneModel,
+		deletePath,
+		getPath,
+		normalizePath,
+		pathKey,
+		setPath
+	} from '../common'
+	import type {
+		UniFormContext,
+		UniFormFieldContext,
+		UniFormIssue,
+		UniFormModel,
+		UniFormPath,
+		UniFormRule,
+		UniFormRuleGroup,
+		UniFormTrigger
+	} from '../common'
+	import { validateLegacyRules, validateStandardSchema } from '../validation'
+
+	defineOptions({
+		name: 'UniForms'
+	})
+
+	type Props = {
+		value?: UniFormModel | null,
+		modelValue?: UniFormModel | null,
+		model?: UniFormModel | null,
+		rules?: Record<string, UniFormRuleGroup | UniFormRule[]>,
+		schema?: any,
+		errShowType?: string,
+		validateTrigger?: UniFormTrigger,
+		labelPosition?: string,
+		labelWidth?: string | number,
+		labelAlign?: string,
+		border?: boolean
+	}
+
+	const props = withDefaults(defineProps<Props>(), {
+		value: null,
+		modelValue: null,
+		model: null,
+		rules: () : Record<string, UniFormRuleGroup | UniFormRule[]> => ({}),
+		schema: null,
+		errShowType: 'undertext',
+		validateTrigger: 'submit' as UniFormTrigger,
+		labelPosition: 'left',
+		labelWidth: '',
+		labelAlign: 'left',
+		border: false
+	})
+
+	const emit = defineEmits<{
+		'update:modelValue': [value: UniFormModel],
+		validate: [result: UniFormIssue | UniFormIssue[] | null],
+		submit: [event: any]
+	}>()
+
+	const fallbackModel = ref<UniFormModel>({})
+	const fields = ref<UniFormFieldContext[]>([])
+	const initialModel = ref<UniFormModel>({})
+	const localRules = ref<Record<string, UniFormRuleGroup | UniFormRule[]> | null>(null)
+	const lastPopupMessage = ref<string>('')
+
+	const currentModel = computed<UniFormModel>(() : UniFormModel => {
+		if (props.model != null) {
+			return props.model
+		}
+		if (props.modelValue != null) {
+			return props.modelValue
+		}
+		if (props.value != null) {
+			return props.value
+		}
+		return fallbackModel.value
+	})
+
+	function groupRules(group: UniFormRuleGroup | UniFormRule[] | null | undefined): UniFormRule[] {
+		if (Array.isArray(group)) {
+			return group
+		}
+		return group?.rules ?? []
+	}
+
+	function getFieldRules(name: UniFormPath, itemRules?: UniFormRule[] | null): UniFormRuleGroup {
+		if (itemRules != null) {
+			return { rules: itemRules }
+		}
+		const key = pathKey(name)
+		const rules = localRules.value ?? props.rules
+		let source = rules[key] ?? rules[normalizePath(name).join('.')] ?? null
+		if (source == null) {
+			const matchingKey = Object.keys(rules).find((ruleKey: string): boolean => pathKey(ruleKey) == key)
+			if (matchingKey != null) {
+				source = rules[matchingKey]
+			}
+		}
+		if (Array.isArray(source)) {
+			return { rules: source }
+		}
+		return source ?? { rules: [] }
+	}
+
+	function getFieldValue(name: UniFormPath): any {
+		return getPath(currentModel.value, name)
+	}
+
+	function setFieldValue(name: UniFormPath, value: any): void {
+		const source = currentModel.value
+		const next = cloneModel(source ?? {}) as UniFormModel
+		setPath(next, name, value)
+		// Keep legacy :modelValue/:model usage working while emitting the v-model update.
+		if (source != null) {
+			setPath(source, name, value)
+		}
+		if (props.model == null && props.modelValue == null && props.value == null) {
+			fallbackModel.value = next
+		}
+		emit('update:modelValue', next)
+	}
+
+	function getFieldTrigger(name: UniFormPath, itemTrigger?: UniFormTrigger, itemRules?: UniFormRule[] | null): UniFormTrigger {
+		if (itemTrigger != null) {
+			return itemTrigger
+		}
+		const group = getFieldRules(name, itemRules)
+		return group.validateTrigger || group.trigger || props.validateTrigger
+	}
+
+	function shouldValidate(trigger: UniFormTrigger, itemTrigger?: UniFormTrigger): boolean {
+		return trigger == 'submit' || (itemTrigger || props.validateTrigger) == trigger
+	}
+
+	function shouldValidateField(trigger: UniFormTrigger, name: UniFormPath, itemTrigger?: UniFormTrigger, itemRules?: UniFormRule[] | null): boolean {
+		if (trigger == 'submit') {
+			return true
+		}
+		if (getFieldTrigger(name, itemTrigger, itemRules) == trigger) {
+			return true
+		}
+		const rules = groupRules(getFieldRules(name, itemRules))
+		return rules.some((rule: UniFormRule): boolean => (rule.validateTrigger || rule.trigger) == trigger)
+	}
+
+	async function validateFieldValue(
+		name: UniFormPath,
+		value: any,
+		itemRules?: UniFormRule[] | null,
+		itemTrigger?: UniFormTrigger,
+		trigger: UniFormTrigger = 'submit'
+	): Promise<UniFormIssue | null> {
+		const group = getFieldRules(name, itemRules)
+		const legacyIssue = await validateLegacyRules(value, group, trigger, currentModel.value, pathKey(name), name)
+		if (legacyIssue != null) {
+			return legacyIssue
+		}
+		const standardIssues = await validateStandardSchema(props.schema, currentModel.value)
+		const key = pathKey(name)
+		return standardIssues.find((issue: UniFormIssue): boolean => issue.key == key || issue.key == '') ?? null
+	}
+
+	async function validateSchema(name?: UniFormPath): Promise<UniFormIssue[]> {
+		const issues = await validateStandardSchema(props.schema, currentModel.value)
+		if (name == null) {
+			return issues
+		}
+		const key = pathKey(name)
+		return issues.filter((issue: UniFormIssue): boolean => issue.key == key || issue.key == '')
+	}
+
+	function notifyValidation(issue: UniFormIssue | null): void {
+		emit('validate', issue)
+		if (issue == null) {
+			lastPopupMessage.value = ''
+			return
+		}
+		if (lastPopupMessage.value != '' || props.errShowType == 'undertext') {
+			return
+		}
+		lastPopupMessage.value = issue.errorMessage
+		if (props.errShowType == 'toast') {
+			uni.showToast({
+				title: issue.errorMessage,
+				icon: 'none'
+			})
+		} else if (props.errShowType == 'modal') {
+			uni.showModal({
+				title: '提示',
+				content: issue.errorMessage
+			})
+		}
+	}
+
+	function registerField(field: UniFormFieldContext): void {
+		const existingIndex = fields.value.findIndex((item: UniFormFieldContext): boolean => item.key == field.key)
+		if (existingIndex == -1) {
+			fields.value.push(field)
+		} else {
+			fields.value[existingIndex] = field
+		}
+		if (getPath(initialModel.value, field.name) === undefined) {
+			const value = getFieldValue(field.name)
+			if (value !== undefined) {
+				setPath(initialModel.value, field.name, cloneModel(value))
+			}
+		}
+	}
+
+	function unregisterField(field: UniFormFieldContext): void {
+		fields.value = fields.value.filter((item: UniFormFieldContext): boolean => item != field)
+		deletePath(initialModel.value, field.name)
+	}
+
+	function getModel(): UniFormModel {
+		return currentModel.value
+	}
+
+	const formContext: UniFormContext = {
+		registerField,
+		unregisterField,
+		getFieldValue,
+		setFieldValue,
+		getFieldRules,
+		shouldValidate,
+		shouldValidateField,
+		validateFieldValue,
+		validateSchema,
+		notifyValidation,
+		getBorder: () : boolean => props.border,
+		getLabelWidth: () : string | number => props.labelWidth,
+		getLabelPosition: () : string => props.labelPosition,
+		getLabelAlign: () : string => props.labelAlign,
+		getModel
+	}
+
+	provide(UNI_FORM_CONTEXT, formContext)
+
+	function copyToSource(next: UniFormModel): void {
+		const source = currentModel.value
+		if (source != null) {
+			for (const key in source) {
+				delete source[key]
+			}
+			for (const key in next) {
+				source[key] = next[key]
+			}
+		}
+		if (props.model == null && props.modelValue == null && props.value == null) {
+			fallbackModel.value = next
+		}
+		emit('update:modelValue', next)
+	}
+
+	function resolveNameList(value: any): UniFormPath[] {
+		if (value == null || value == '') {
+			return []
+		}
+		if (typeof value == 'string') {
+			return [value]
+		}
+		if (Array.isArray(value)) {
+			return value.map((item: any): UniFormPath => item)
+		}
+		return []
+	}
+
+	function buildResult(selectedFields: UniFormFieldContext[], keepItem: any): UniFormModel {
+		const result: UniFormModel = {}
+		selectedFields.forEach((field: UniFormFieldContext) => {
+			setPath(result, field.name, getFieldValue(field.name))
+		})
+		resolveNameList(keepItem).forEach((name: UniFormPath) => {
+			const value = getFieldValue(name)
+			if (value !== undefined) {
+				setPath(result, name, value)
+			}
+		})
+		return result
+	}
+
+	function mergeIssue(list: UniFormIssue[], issue: UniFormIssue): void {
+		const exists = list.some((item: UniFormIssue): boolean => item.key == issue.key && item.errorMessage == issue.errorMessage)
+		if (!exists) {
+			list.push(issue)
+		}
+	}
+
+	async function runValidation(keepItem: any, onlyNames: any): Promise<{ issues: UniFormIssue[], data: UniFormModel }> {
+		const names = resolveNameList(onlyNames)
+		const selectedFields = fields.value.filter((field: UniFormFieldContext): boolean => {
+			return names.length == 0 || names.some((name: UniFormPath): boolean => pathKey(name) == field.key)
+		})
+		const issues: UniFormIssue[] = []
+		for (const field of selectedFields) {
+			const issue = await field.validate('submit', true)
+			if (issue != null) {
+				mergeIssue(issues, issue)
+			}
+		}
+		const schemaIssues = await validateSchema()
+		schemaIssues.forEach((issue: UniFormIssue) => {
+			if (names.length == 0 || issue.key == '' || names.some((name: UniFormPath): boolean => pathKey(name) == issue.key)) {
+				mergeIssue(issues, issue)
+			}
+		})
+		return {
+			issues,
+			data: names.length == 0 ? (cloneModel(currentModel.value) as UniFormModel) : buildResult(selectedFields, keepItem)
+		}
+	}
+
+	function finishValidation(result: { issues: UniFormIssue[], data: UniFormModel }, callback: any, submitEvent: boolean): void {
+		const errors = result.issues.length == 0 ? null : result.issues
+		emit('validate', errors)
+		if (submitEvent) {
+			emit('submit', {
+				detail: {
+					value: result.data,
+					errors
+				}
+			})
+		}
+		if (typeof callback == 'function') {
+			callback(errors, result.data)
+		}
+	}
+
+	function validate(keepItem?: any, callback?: any): any {
+		if (typeof keepItem == 'function') {
+			callback = keepItem
+			keepItem = []
+		}
+		const task = runValidation(keepItem, [])
+		if (typeof callback == 'function') {
+			task.then((result: { issues: UniFormIssue[], data: UniFormModel }) => finishValidation(result, callback, false))
+			return null
+		}
+		return task.then((result: { issues: UniFormIssue[], data: UniFormModel }) => {
+			finishValidation(result, null, false)
+			if (result.issues.length > 0) {
+				return Promise.reject(result.issues)
+			}
+			return result.data
+		})
+	}
+
+	function validateField(names?: any, callback?: any): any {
+		if (typeof names == 'function') {
+			callback = names
+			names = []
+		}
+		const task = runValidation([], names)
+		if (typeof callback == 'function') {
+			task.then((result: { issues: UniFormIssue[], data: UniFormModel }) => finishValidation(result, callback, false))
+			return null
+		}
+		return task.then((result: { issues: UniFormIssue[], data: UniFormModel }) => {
+			finishValidation(result, null, false)
+			if (result.issues.length > 0) {
+				return Promise.reject(result.issues)
+			}
+			return result.data
+		})
+	}
+
+	function clearValidate(names?: any): void {
+		const requested = resolveNameList(names)
+		fields.value.forEach((field: UniFormFieldContext) => {
+			if (requested.length == 0 || requested.some((name: UniFormPath): boolean => pathKey(name) == field.key)) {
+				field.clearValidate()
+			}
+		})
+	}
+
+	function resetFields(names?: any): void {
+		const requested = resolveNameList(names)
+		const selected = fields.value.filter((field: UniFormFieldContext): boolean => {
+			return requested.length == 0 || requested.some((name: UniFormPath): boolean => pathKey(name) == field.key)
+		})
+		const next = cloneModel(currentModel.value ?? {}) as UniFormModel
+		selected.forEach((field: UniFormFieldContext) => {
+			const initialValue = getPath(initialModel.value, field.name)
+			if (initialValue === undefined) {
+				deletePath(next, field.name)
+			} else {
+				setPath(next, field.name, cloneModel(initialValue))
+			}
+			field.clearValidate()
+		})
+		copyToSource(next)
+	}
+
+	function setRules(rules: Record<string, UniFormRuleGroup | UniFormRule[]> | null): void {
+		if (rules == null) {
+			localRules.value = null
+			return
+		}
+		const baseRules = localRules.value ?? props.rules
+		localRules.value = Object.assign({}, baseRules, rules)
+	}
+
+	function setValue(name: UniFormPath, value: any): any {
+		const field = fields.value.find((item: UniFormFieldContext): boolean => item.key == pathKey(name))
+		if (field != null) {
+			return field.onFieldChange(value)
+		}
+		setFieldValue(name, value)
+		return null
+	}
+
+	function submit(keepItem?: any, callback?: any): any {
+		if (typeof keepItem == 'function') {
+			callback = keepItem
+			keepItem = []
+		}
+		const task = runValidation(keepItem, [])
+		if (typeof callback == 'function') {
+			task.then((result: { issues: UniFormIssue[], data: UniFormModel }) => finishValidation(result, callback, true))
+			return null
+		}
+		return task.then((result: { issues: UniFormIssue[], data: UniFormModel }) => {
+			finishValidation(result, null, true)
+			if (result.issues.length > 0) {
+				return Promise.reject(result.issues)
+			}
+			return result.data
+		})
+	}
+
+	onMounted(() => {
+		initialModel.value = cloneModel(currentModel.value ?? {}) as UniFormModel
+	})
+
+	defineExpose({
+		setRules,
+		setValue,
+		validate,
+		validateField,
+		clearValidate,
+		resetFields,
+		submit
+	})
+</script>
+
+<style>
+	.uni-forms {
+		width: 100%;
+		flex-direction: column;
+	}
+</style>

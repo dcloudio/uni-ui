@@ -61,8 +61,11 @@ uni-ui x 没有写死的颜色和文字:
 | uni-collapse | [折叠面板](https://ext.dcloud.net.cn/plugin?name=uni-collapse-x) |
 | uni-combox | [组合框](https://ext.dcloud.net.cn/plugin?name=uni-combox-x) |
 | uni-drag-cell | [可拖拽排序组件](https://ext.dcloud.net.cn/plugin?name=uni-drag-cell) |
+| uni-easyinput | [增强输入框](https://ext.dcloud.net.cn/plugin?name=uni-easyinput) |
 | uni-fab-button | [uni-fab-button](https://ext.dcloud.net.cn/plugin?name=uni-fab-button) |
 | uni-index-bar | [uni-index-bar](https://ext.dcloud.net.cn/plugin?name=uni-index-bar) |
+| uni-forms | [表单](https://ext.dcloud.net.cn/plugin?name=uni-forms) |
+| uni-icons | [图标](https://ext.dcloud.net.cn/plugin?name=uni-icons) |
 | uni-link | [链接](https://ext.dcloud.net.cn/plugin?name=uni-link-x) |
 | uni-nav-bar | [uni-nav-bar](https://ext.dcloud.net.cn/plugin?name=uni-nav-bar-x) |
 | uni-number-box | [数字输入框](https://ext.dcloud.net.cn/plugin?name=uni-number-box-x) |
@@ -84,22 +87,22 @@ uni-ui x 没有写死的颜色和文字:
 |uni-calendar					|日历										|见hello uni-app x里的模板中的日历页面								|
 |uni-card							|卡片										|无																									|
 |uni-collapse					|折叠面板								|改用uni-collapse																		|
-|uni-combox						|组合框									|无																									|
+|uni-combox						|组合框									|改用uni-combox														|
 |uni-countdown				|倒计时									|无																									|
 |uni-data-checkbox		|数据选择器							|无																									|
 |uni-data-picker			|数据驱动的picker选择器	|组件本身支持uni-app x																|
 |uni-dateformat				|日期格式化							|改用uni-time-format																	|
 |uni-datetime-picker	|日期选择器							|内置组件picker支持mode=date													|
 |uni-drawer						|抽屉										|改用内置组件page-container													|
-|uni-easyinput				|增强输入框							|无																									|
+|uni-easyinput				|增强输入框							|改用uni-easyinput													|
 |uni-fab							|悬浮按钮								|改用uni-fab-button																	|
 |uni-fav							|收藏按钮								|无																									|
 |uni-file-picker			|文件选择上传						|无																									|
-|uni-forms						|表单										|改用内置组件form																		|
+|uni-forms						|表单										|改用uni-forms																				|
 |uni-goods-nav				|商品导航								|无																									|
 |uni-grid							|宫格										|无																									|
 |uni-group						|分组										|无																									|
-|uni-icons						|图标										|无																									|
+|uni-icons						|图标										|改用uni-icons																		|
 |uni-indexed-list			|索引列表								|改用uni-index-bar																		|
 |uni-link							|超链接									|改用uni-link																				|
 |uni-list							|列表										|使用内置组件list																		|

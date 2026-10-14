@@ -77,6 +77,13 @@
 <script setup lang="ts">
 	import { UniEasyinputProps } from './types.uts'
 
+	type UniFormItemContext = {
+		errorMessage: any,
+		onFieldBlur: (value?: any) => Promise<any>
+	}
+
+	const formItem = inject<UniFormItemContext | null>('uniFormItem', null)
+
 	defineOptions({
 		externalClasses: [
 			'input-class',
@@ -213,9 +220,9 @@
 	const hasError = computed((): boolean => {
 		const errorMessage = props.errorMessage
 		if (typeof errorMessage == 'boolean') {
-			return errorMessage
+			return errorMessage || (formItem != null && formItem.errorMessage.value != '')
 		}
-		return errorMessage != null && errorMessage != ''
+		return (errorMessage != null && errorMessage != '') || (formItem != null && formItem.errorMessage.value != '')
 	})
 
 	const showClearIcon = computed((): boolean => {
@@ -294,6 +301,9 @@
 		const value = syncValue(event.detail.value)
 		emit('blur', event)
 		emitChange(value)
+		if (formItem != null) {
+			formItem.onFieldBlur(value)
+		}
 	}
 
 	function onConfirm(event : UniInputConfirmEvent) {
