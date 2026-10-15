@@ -22,6 +22,36 @@ function groupRules(group: UniFormRuleGroup | UniFormRule[] | null | undefined):
 	return group?.rules ?? []
 }
 
+function cloneLegacyRule(rule: UniFormRule): UniFormRule {
+	const result: any = {}
+	if (rule == null || typeof rule != 'object') {
+		return result as UniFormRule
+	}
+	Object.keys(rule).forEach((key: string) => {
+		if (!isUnsafeRuleKey(key)) {
+			result[key] = (rule as any)[key]
+		}
+	})
+	return result as UniFormRule
+}
+
+function cloneLegacyGroup(group: UniFormRuleGroup | UniFormRule[] | null | undefined): UniFormRuleGroup | UniFormRule[] {
+	if (Array.isArray(group)) {
+		return group.map((rule: UniFormRule): UniFormRule => cloneLegacyRule(rule))
+	}
+	const result: any = {}
+	if (group != null && typeof group == 'object') {
+		Object.keys(group).forEach((key: string) => {
+			if (isUnsafeRuleKey(key) || key == 'rules') {
+				return
+			}
+			result[key] = (group as any)[key]
+		})
+	}
+	result.rules = groupRules(group).map((rule: UniFormRule): UniFormRule => cloneLegacyRule(rule))
+	return result as UniFormRuleGroup
+}
+
 export function normalizeLegacyValue(value: any, group: UniFormRuleGroup | UniFormRule[] | null | undefined): any {
 	const rules = groupRules(group)
 	const numericRule = rules.find((rule: UniFormRule): boolean =>
@@ -86,7 +116,13 @@ export function createLegacyValidator(
 	rules: Record<string, UniFormRuleGroup | UniFormRule[]>
 ): any {
 	const Constructor: any = LegacyValidator as any
-	return new Constructor(rules)
+	const safeRules: Record<string, UniFormRuleGroup | UniFormRule[]> = Object.create(null) as Record<string, UniFormRuleGroup | UniFormRule[]>
+	Object.keys(rules ?? {}).forEach((key: string) => {
+		if (!isUnsafeRuleKey(key)) {
+			safeRules[key] = cloneLegacyGroup(rules[key])
+		}
+	})
+	return new Constructor(safeRules)
 }
 
 function issueFromLegacyResult(result: any, name: UniFormPath): UniFormIssue | null {
@@ -112,21 +148,19 @@ export async function validateLegacyRules(
 ): Promise<UniFormIssue | null> {
 	const activeGroup = groupForTrigger(group, trigger)
 	const rules = groupRules(activeGroup)
-	if (rules.length == 0) {
+	const key = pathKey(name)
+	if (rules.length == 0 || key == '') {
 		return null
 	}
-	const key = pathKey(name)
-	const schema: Record<string, UniFormRuleGroup | UniFormRule[]> = {}
-	if (Array.isArray(activeGroup)) {
-		schema[key] = { label: defaultLabel, rules: activeGroup }
+	const schema: Record<string, UniFormRuleGroup | UniFormRule[]> = Object.create(null) as Record<string, UniFormRuleGroup | UniFormRule[]>
+	const safeGroup = cloneLegacyGroup(activeGroup)
+	if (Array.isArray(safeGroup)) {
+		schema[key] = { label: defaultLabel, rules: safeGroup }
 	} else {
-		const fieldGroup: any = { label: defaultLabel }
-		Object.keys(activeGroup).forEach((property: string) => {
-			if (!isUnsafeRuleKey(property)) {
-				fieldGroup[property] = activeGroup[property]
-			}
-		})
-		schema[key] = fieldGroup
+		if (safeGroup.label == null) {
+			safeGroup.label = defaultLabel
+		}
+		schema[key] = safeGroup
 	}
 	const fieldValidator = validator != null && trigger == 'submit'
 		? validator

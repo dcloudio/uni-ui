@@ -284,6 +284,9 @@
 				onFieldChange()
 				return
 			}
+			if (form != null) {
+				form.notifyModelChange()
+			}
 			onFieldChange()
 		}
 	})

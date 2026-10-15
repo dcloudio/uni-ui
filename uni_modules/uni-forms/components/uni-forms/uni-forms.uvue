@@ -118,6 +118,8 @@
 	let legacyValidatorRules: Record<string, UniFormRule[]> = Object.create(null) as Record<string, UniFormRule[]>
 	let legacyValidatorLabels: Record<string, string | undefined> = Object.create(null) as Record<string, string | undefined>
 	let validationSequence = 0
+	let modelRevision = 0
+	let standardSchemaCache: { schema: any, revision: number, task: Promise<UniFormIssue[]> } | null = null
 
 	function clearLegacyValidatorCache(): void {
 		legacyRulesSource = null
@@ -200,7 +202,14 @@
 		return legacyValidators[key]
 	}
 
+	function notifyModelChange(): void {
+		validationSequence += 1
+		modelRevision += 1
+		standardSchemaCache = null
+	}
+
 	function setFieldValue(name: UniFormPath, value: any): void {
+		notifyModelChange()
 		const source = currentModel.value
 		const normalizedValue = normalizeLegacyValue(value, getFieldRules(name))
 		const next = updatePath(source ?? {}, name, normalizedValue) as UniFormModel
@@ -263,13 +272,27 @@
 		if (!includeSchema) {
 			return null
 		}
-		const standardIssues = await validateStandardSchema(props.schema, cloneModel(currentModel.value))
+		const standardIssues = await validateSchema()
 		const key = pathKey(name)
 		return standardIssues.find((issue: UniFormIssue): boolean => issue.key == key) ?? null
 	}
 
 	async function validateSchema(name?: UniFormPath): Promise<UniFormIssue[]> {
-		const issues = await validateStandardSchema(props.schema, cloneModel(currentModel.value))
+		if (props.schema == null) {
+			return []
+		}
+		let task: Promise<UniFormIssue[]>
+		if (standardSchemaCache != null && standardSchemaCache.schema === props.schema && standardSchemaCache.revision == modelRevision) {
+			task = standardSchemaCache.task
+		} else {
+			task = validateStandardSchema(props.schema, cloneModel(currentModel.value))
+			standardSchemaCache = {
+				schema: props.schema,
+				revision: modelRevision,
+				task
+			}
+		}
+		const issues = cloneIssues(await task)
 		if (name == null) {
 			return issues
 		}
@@ -298,6 +321,17 @@
 				content: issue.errorMessage
 			})
 		}
+	}
+
+	function cloneIssues(issues: UniFormIssue[]): UniFormIssue[] {
+		return issues.map((issue: UniFormIssue): UniFormIssue => {
+			return {
+				key: issue.key,
+				path: issue.path.slice(),
+				errorMessage: issue.errorMessage,
+				source: issue.source
+			}
+		})
 	}
 
 	function registerField(field: UniFormFieldContext): void {
@@ -343,6 +377,7 @@
 		shouldValidateField,
 		validateFieldValue,
 		validateSchema,
+		notifyModelChange,
 		notifyValidation,
 		getBorder: () : boolean => props.border,
 		getLabelWidth: () : string | number => props.labelWidth,
@@ -355,6 +390,7 @@
 	provide(UNI_FORM_CONTEXT, formContext)
 
 	function applyModelUpdate(next: UniFormModel, changedNames: UniFormPath[]): void {
+		notifyModelChange()
 		const source = currentModel.value
 		if (source != null) {
 			changedNames.forEach((name: UniFormPath) => {
@@ -440,7 +476,7 @@
 		}
 		const schemaIssues = stoppedOnLegacyIssue
 			? []
-			: (validateAllWhenEmpty || names.length > 0 ? await validateSchema() : [])
+			: (validateAllWhenEmpty ? await validateSchema() : [])
 		if (runId != validationSequence) {
 			return { issues: [], data: cloneModel(currentModel.value) as UniFormModel, stale: true }
 		}
@@ -454,9 +490,13 @@
 			const hasLegacyIssue = legacyIssues.some((issue: UniFormIssue): boolean => issue.key == field.key)
 			if (!hasLegacyIssue) {
 				const schemaIssue = visibleSchemaIssues.find((issue: UniFormIssue): boolean => issue.key == field.key) ?? null
-				field.setError(schemaIssue)
 				if (schemaIssue != null) {
+					field.setError(schemaIssue)
 					notifyValidation(schemaIssue)
+				} else if (validateAllWhenEmpty && field.validateState != null && field.validateState.value == 'error') {
+					// Clear a previous schema error without marking fields that have
+					// no applicable rules as successfully validated.
+					field.setError(null)
 				}
 			}
 		})
@@ -615,6 +655,16 @@
 			return result.data
 		})
 	}
+
+	watch(() => currentModel.value, () => {
+		// Replacing the external model must cancel validators that captured an older value.
+		notifyModelChange()
+	})
+
+	watch(() => props.schema, () => {
+		validationSequence += 1
+		standardSchemaCache = null
+	})
 
 	watch(() => props.rules, () => {
 		validationSequence += 1

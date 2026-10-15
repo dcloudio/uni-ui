@@ -62,6 +62,7 @@ export type UniFormContext = {
 	shouldValidateField: (trigger: UniFormTrigger, name: UniFormPath, itemTrigger?: UniFormTrigger, itemRules?: UniFormRule[] | null) => boolean,
 	validateFieldValue: (name: UniFormPath, value: any, itemRules?: UniFormRule[] | null, itemTrigger?: UniFormTrigger, trigger?: UniFormTrigger, includeSchema?: boolean, validator?: any) => Promise<UniFormIssue | null>,
 	validateSchema: (name?: UniFormPath) => Promise<UniFormIssue[]>,
+	notifyModelChange: () => void,
 	notifyValidation: (issue: UniFormIssue | null) => void,
 	getBorder: () => boolean,
 	getLabelWidth: () => string | number,

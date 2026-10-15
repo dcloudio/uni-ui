@@ -62,6 +62,12 @@ form.value.reset()
 
 `resetFields`/`reset` 会恢复表单模型快照并清除字段错误；只通过 `v-model` 以外方式维护内部状态的第三方控件，还需要在控件自身响应模型变化后同步内部显示状态。`errShowType` 使用 `toast` 或 `modal` 时保持旧版只提示首个错误的行为，`undertext` 才显示字段下方错误文本。
 
+`validateField` 保持旧版的目标字段规则校验范围，不会为了校验一个字段重复执行整张 Standard Schema；表单级 `schema` 会在整表 `validate`/`submit` 时统一执行，字段的 bind/blur 校验仍会按当前模型读取 schema 结果。
+
+Standard Schema 结果按 schema 对象和模型版本缓存；替换 schema 或通过表单/字段更新模型会自动失效缓存。不要在同一个 schema 对象内部就地改写规则后继续复用它。
+
+为避免原型污染，`__proto__`、`prototype`、`constructor` 不能作为表单路径或规则键使用；这些保留键会被安全忽略，普通业务字段请使用其他名称。
+
 ## 校验器和 Valibot
 
 DB Schema 风格规则由包内的原版 `validate.js` 执行，不能用另一套规则实现替换。原校验器一个规则对象只选择一种内置规则类型；需要同时设置 `required`、`format`、`minimum` 等条件时，请拆分为多个规则对象。`validateExpr` 只有返回 `false` 才会失败，错误文本使用 `errorMessage`。`uni-forms` 不直接依赖 Valibot，也不调用 Valibot 私有 API；`schema` 属性只接受 Standard Schema 兼容对象。应用可以自行引入 Valibot，并把暴露 `~standard.validate` 的 schema 传给 `uni-forms`。Valibot 的 transform 结果不会自动写回表单模型，服务端仍需独立校验。

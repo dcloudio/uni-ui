@@ -4,7 +4,7 @@
 >
 > 本文档不等同于最终 API 文档。组件 API、平台支持范围和校验实现稳定后，应将结论同步到正式文档，再删除本文档。
 
-当前实现已经建立 `uni-forms`、`uni-forms-item`、原版 DB Schema `validate.js` 兼容层和 Standard Schema 接口；`uni-easyinput` 已接入字段上下文，`uni-combox` 可通过 `v-model` 参与字段收集和 submit 校验。平台构建和运行时验收仍待在 uni-app x 工具链中完成。
+当前实现已经建立 `uni-forms`、`uni-forms-item`、原版 DB Schema `validate.js` 兼容层和 Standard Schema 接口；`uni-easyinput` 已接入字段上下文，`uni-combox` 可通过 `v-model` 参与字段收集和 submit 校验。本轮已在 HBuilderX 完成 Web 编译/交互回归，并完成 iOS 模拟器基座的编译启动；Android 基座可识别并重新运行，Harmony、微信和支付宝仍需在对应工具链中单独验收。
 
 ## 0. 本轮方案冻结
 
@@ -14,6 +14,7 @@
 4. 全表校验一次只执行一次 Standard Schema；字段校验只执行目标字段的 legacy 规则。过期的整表异步校验结果不得触发事件或覆盖 UI。
 5. 旧 Props、旧事件、旧方法和旧规则名称不删除。新能力通过新增属性或方法提供，废弃项只在文档中逐步迁移。
 6. Valibot 不是 `uni-forms` 的直接依赖。只通过 Standard Schema 接入，应用自行管理 Valibot 版本和打包；没有传入 `schema` 时，组件不加载任何 Valibot 代码。
+7. 为避免原型污染，`__proto__`、`prototype`、`constructor` 不作为表单路径或规则键；实现会安全忽略这些保留键，业务字段应避开这些名称。
 
 ## 1. 迁移目标
 
@@ -260,9 +261,11 @@ _formdata_#user#address#0#name（旧版内部真实名）
 - 错误按字段路径和消息去重。
 - bind/blur 只更新当前字段相关错误。
 - submit/validate 校验整张表。
+- `validateField` 只执行目标字段的 legacy 规则，不会为一个字段重复运行整张 Standard Schema；字段的 bind/blur 校验仍可按需读取表单级 schema。
 - 异步校验使用执行序号，过期结果不得覆盖新输入结果。
 - 高频 `v-model` 写入只复制路径上的对象/数组容器；校验返回和 reset 快照仍使用隔离副本。
-- 原版校验器按字段和规则源缓存，规则未变化时不重复创建实例。
+- 原版校验器按字段和规则源缓存，规则未变化时不重复创建实例；Standard Schema 按模型版本缓存，避免同一模型的字段 blur 重复执行。
+- Standard Schema 应通过替换对象更新，不要对同一对象内部规则就地改写后继续复用。
 - Valibot transform 的输出第一版不要自动写回表单模型，避免改变旧版 `validate()` 语义。
 - Standard Schema 的错误路径映射到对应的 `uni-forms-item name`。
 
@@ -409,9 +412,11 @@ X 版样式原则：组件根节点直接接受调用处的 `class/style`，内�
 - [x] 第三方控件只使用 `v-model`。
 - [x] 第三方控件注入字段上下文。
 - [x] externalClasses 覆盖颜色、字号、字重、间距和背景的代码路径。
-- [ ] Web、Android、iOS、Harmony、微信、支付宝构建和运行。
+- [x] Web 编译、forms-validation 错误展示和年龄输入焦点回归。
+- [x] iOS 模拟器基座编译启动，项目入口可见。
+- [ ] Android、Harmony、微信、支付宝的完整构建和交互回归。
 
-上述已勾选项表示代码路径已实现并完成静态检查；原版规则和 schema2code 规则已做 Node 级样例验证，路径更新和所有 forms 脚本已做转译检查。动态字段、焦点交互和样式仍需要在目标平台实际点击和输入回归后，才能成为发布验收结论。
+上述已勾选项表示代码路径已实现并完成静态检查，或已经在对应平台完成本轮实测；原版规则和 schema2code 规则已做 Node 级样例验证，路径更新和所有 forms 脚本已做转译检查。Android 当前只确认基座可识别并重新运行，未把它等同于完整交互验收；Harmony、微信和支付宝仍需要目标工具链的真实回归后，才能成为发布验收结论。
 
 ## 13. 待最终确认的问题
 
