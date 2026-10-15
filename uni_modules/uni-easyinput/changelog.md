@@ -1,6 +1,4 @@
 ## 1.1.0（2026-10-13）
-- 调整 单行/多行改用布尔属性 `multiline`，不再使用 `type="textarea"`
-- 调整 密码改用布尔属性 `password`，不再使用 `type="password"`；`type` 仅透传给原生单行输入
 - 调整 布尔属性默认值统一为 `false`（`clearable`、`passwordIcon` 由 `true` 改为 `false`）
 - 调整 移除 `inputBorder` 属性，默认始终显示边框，使用组件 `class` 覆盖
 - 调整 移除 `prefixIcon`、`suffixIcon` 及其样式类与 `iconClick` 事件

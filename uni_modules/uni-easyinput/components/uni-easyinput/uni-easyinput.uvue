@@ -5,14 +5,14 @@
 			isFocused ? 'uni-easyinput--focused' : '',
 			hasError ? 'uni-easyinput--error' : '',
 			disabled ? 'uni-easyinput--disabled' : '',
-			multiline ? 'uni-easyinput--multiline' : '',
+			type == 'textarea' ? 'uni-easyinput--textarea' : '',
 			hasError ? (errorClass ?? '') : ''
 		]"
 	>
 		<slot name="left"></slot>
 
 		<textarea
-			v-if="multiline"
+			v-if="type == 'textarea'"
 			class="uni-easyinput__field uni-easyinput__textarea"
 			:class="[inputClass ?? '', disabled ? 'uni-easyinput__field--disabled' : '']"
 			:name="nameValue"
@@ -39,7 +39,7 @@
 			:name="nameValue"
 			:value="currentValue"
 			:type="inputType"
-			:password="password == true && !passwordVisible"
+			:password="type == 'password' && !passwordVisible"
 			:placeholder="placeholderValue"
 			:placeholder-class="placeholderClassText"
 			:disabled="disabled == true"
@@ -77,13 +77,6 @@
 <script setup lang="ts">
 	import { UniEasyinputProps } from './types.uts'
 
-	type UniFormItemContext = {
-		errorMessage: any,
-		onFieldBlur: (value?: any) => Promise<any>
-	}
-
-	const formItem = inject<UniFormItemContext | null>('uniFormItem', null)
-
 	defineOptions({
 		externalClasses: [
 			'input-class',
@@ -98,39 +91,6 @@
 	const emit = defineEmits<{
 		/**
 		 * @description 输入值更新时触发，用于 v-model
-		 * @uniPlatform {
-		 *   "app": {
-		 *     "android": {
-		 *       "uniVer": "x",
-		 *       "unixVer": "5.07",
-		 *       "unixVaporVer": "5.21"
-		 *     },
-		 *     "ios": {
-		 *       "uniVer": "x",
-		 *       "unixVer": "5.07",
-		 *       "unixVaporVer": "5.11"
-		 *     },
-		 *     "harmony": {
-		 *       "uniVer": "x",
-		 *       "unixVer": "5.07",
-		 *       "unixVaporVer": "5.07"
-		 *     }
-		 *   },
-		 *   "mp": {
-		 *     "weixin": {
-		 *       "uniVer": "x",
-		 *       "unixVer": "5.07"
-		 *     },
-		 *     "alipay": {
-		 *       "uniVer": "x",
-		 *       "unixVer": "5.31"
-		 *     }
-		 *   },
-		 *   "web": {
-		 *     "uniVer": "x",
-		 *     "unixVer": "5.07"
-		 *   }
-		 * }
 		 */
 		'update:modelValue': [value : string],
 		/**
@@ -210,7 +170,7 @@
 	const placeholderValue = computed((): string => props.placeholder ?? '')
 	const maxlengthValue = computed((): number => props.maxlength ?? -1)
 	const cursorSpacingValue = computed((): number => props.cursorSpacing ?? 0)
-	const inputType = computed((): string => props.type ?? 'text')
+	const inputType = computed((): string => props.type == 'password' ? 'text' : (props.type ?? 'text'))
 	const inputConfirmType = computed((): string => props.confirmType ?? 'done')
 	const textareaConfirmType = computed((): string => {
 		const confirmType = props.confirmType
@@ -220,17 +180,17 @@
 	const hasError = computed((): boolean => {
 		const errorMessage = props.errorMessage
 		if (typeof errorMessage == 'boolean') {
-			return errorMessage || (formItem != null && formItem.errorMessage.value != '')
+			return errorMessage
 		}
-		return (errorMessage != null && errorMessage != '') || (formItem != null && formItem.errorMessage.value != '')
+		return errorMessage != null && errorMessage != ''
 	})
 
 	const showClearIcon = computed((): boolean => {
-		return props.clearable == true && props.multiline != true && props.disabled != true && currentValue.value != ''
+		return props.clearable == true && props.type != 'textarea' && props.disabled != true && currentValue.value != ''
 	})
 
 	const showEyeIcon = computed((): boolean => {
-		return props.password == true && props.passwordIcon == true && props.multiline != true && props.disabled != true && currentValue.value != ''
+		return props.type == 'password' && props.passwordIcon == true && props.disabled != true && currentValue.value != ''
 	})
 
 	const iconActionClass = computed((): string.ClassString => {
@@ -301,9 +261,6 @@
 		const value = syncValue(event.detail.value)
 		emit('blur', event)
 		emitChange(value)
-		if (formItem != null) {
-			formItem.onFieldBlur(value)
-		}
 	}
 
 	function onConfirm(event : UniInputConfirmEvent) {
@@ -401,7 +358,7 @@
 		background-color: #f7f6f6;
 	}
 
-	.uni-easyinput--multiline {
+	.uni-easyinput--textarea {
 		align-items: flex-start;
 	}
 

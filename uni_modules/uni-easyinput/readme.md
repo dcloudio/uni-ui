@@ -2,8 +2,7 @@
 
 适用于 uni-app x 的增强输入框。在原生 `input` 和 `textarea` 基础上提供清空、密码显隐、错误态、空白裁剪和左右插槽。
 
-- 单行 / 多行通过布尔属性 `multiline` 切换，`type` 只用于原生单行输入类型。
-- 密码使用布尔属性 `password`，密码显隐通过 `password-icon` 控制。
+- 通过 `type` 指定输入类型，`textarea` 渲染多行输入框、`password` 渲染密码输入框，其余透传给原生单行输入。
 - 所有布尔属性默认值均为 `false`。
 
 ## 基本用法
@@ -16,17 +15,17 @@
 
 ```html
 <!-- 单行密码 -->
-<uni-easyinput v-model="password" password password-icon placeholder="请输入密码" />
+<uni-easyinput v-model="password" type="password" password-icon placeholder="请输入密码" />
 
 <!-- 多行文本，自动增高 -->
-<uni-easyinput v-model="description" multiline auto-height placeholder="请输入介绍" />
+<uni-easyinput v-model="description" type="textarea" auto-height placeholder="请输入介绍" />
 ```
 
-`multiline` 为 `true` 时渲染 `textarea`，此时忽略 `type` 和 `password`。
+`type="textarea"` 时渲染 `textarea`，并使用 `auto-height` 控制自动增高。
 
 ## 图标和插槽
 
-清空图标由 `clearable` 控制，密码显隐图标由 `password` + `password-icon` 控制，两者可同时显示。图标样式通过 `icon-class` 设置：
+清空图标由 `clearable` 控制，密码显隐图标由 `type="password"` + `password-icon` 控制，两者可同时显示。图标样式通过 `icon-class` 设置：
 
 ```html
 <uni-easyinput
@@ -109,8 +108,7 @@ VDOM 模式需要在 `manifest.json` 中启用样式隔离策略 2.0。定义在
 | modelValue | String / Number | - | 输入内容，支持 `v-model` |
 | value | String / Number | - | 不使用 `v-model` 时传入的内容 |
 | name | String | `''` | 原生表单控件名称 |
-| type | String | `text` | 原生单行输入类型，仅 `multiline=false` 时生效 |
-| multiline | Boolean | `false` | 是否多行输入，`true` 时渲染 `textarea` |
+| type | String | `text` | 输入类型；`textarea`、`password` 为组件扩展类型 |
 | placeholder | String | `''` | 占位文字 |
 | disabled | Boolean | `false` | 是否禁用 |
 | maxlength | Number | `-1` | 最大输入长度，`-1` 表示不限制 |
@@ -118,10 +116,9 @@ VDOM 模式需要在 `manifest.json` 中启用样式隔离策略 2.0。定义在
 | confirmType | String | `''` | 键盘右下角按钮类型 |
 | cursorSpacing | Number | `0` | 光标与键盘的距离 |
 | adjustPosition | Boolean | `false` | 键盘弹起时是否自动上推页面 |
-| autoHeight | Boolean | `false` | 多行是否自动增高 |
+| autoHeight | Boolean | `false` | `type="textarea"` 时是否自动增高 |
 | clearable | Boolean | `false` | 是否显示清空图标 |
-| password | Boolean | `false` | 是否为密码类型 |
-| passwordIcon | Boolean | `false` | 密码类型下是否显示显隐图标 |
+| passwordIcon | Boolean | `false` | `type="password"` 时是否显示显隐图标 |
 | trim | Boolean / String | `false` | `both`、`left`、`right`、`all`；`true` 等价于 `both` |
 | errorMessage | String / Boolean | `false` | 是否进入错误态，不渲染错误信息节点 |
 | inputClass | String | `''` | input / textarea 的样式类 |
@@ -152,7 +149,7 @@ VDOM 模式需要在 `manifest.json` 中启用样式隔离策略 2.0。定义在
 | eyes | `visible: boolean` | 切换密码显隐时触发 |
 | keyboardheightchange | 原生键盘高度事件 | 键盘高度变化时触发 |
 
-同时传入 `modelValue` 和 `value` 时，以 `modelValue` 为准（包括 `modelValue` 为 `null`）。禁用状态下不会触发清空、密码显隐操作。密码内容清空、组件禁用、切换为多行或关闭 `password-icon` 时，会恢复隐藏状态；如果此前为显示状态，同时触发 `eyes(false)`。
+同时传入 `modelValue` 和 `value` 时，以 `modelValue` 为准（包括 `modelValue` 为 `null`）。禁用状态下不会触发清空、密码显隐操作。密码内容清空、组件禁用、切换到非密码类型或关闭 `password-icon` 时，会恢复隐藏状态；如果此前为显示状态，同时触发 `eyes(false)`。
 
 ## Slots
 
@@ -186,6 +183,3 @@ export type MyInputProps = UniEasyinputProps & {
 - 移除 `input-border` 属性，默认始终显示边框，使用组件 `class` 覆盖即可。
 - 移除 `prefix-icon`、`suffix-icon`、`prefix-icon-class`、`suffix-icon-class` 及 `iconClick` 事件；清空和密码显隐图标统一用 `icon-class` 设置样式。
 - `action-icon-class` 重命名为 `icon-class`。
-- 密码由 `type="password"` 调整为布尔属性 `password`。
-- 多行由 `type="textarea"` 调整为布尔属性 `multiline`。
-- `type` 仅用于原生单行输入类型。

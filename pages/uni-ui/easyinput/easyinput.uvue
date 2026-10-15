@@ -57,7 +57,7 @@
 			<text class="section-title">密码和清空</text>
 			<uni-easyinput
 				v-model="data.passwordValue"
-				password
+				type="password"
 				password-icon
 				clearable
 				placeholder="请输入密码"
@@ -72,7 +72,7 @@
 			<text class="section-title">多行输入</text>
 			<uni-easyinput
 				v-model="data.textareaValue"
-				multiline
+				type="textarea"
 				auto-height
 				placeholder="请输入多行内容"
 				input-class="demo-textarea test-textarea"
@@ -85,7 +85,7 @@
 			<uni-easyinput
 				class="state-input"
 				value="disabled-secret"
-				password
+				type="password"
 				password-icon
 				clearable
 				disabled
