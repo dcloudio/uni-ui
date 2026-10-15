@@ -4,7 +4,16 @@
 >
 > 本文档不等同于最终 API 文档。组件 API、平台支持范围和校验实现稳定后，应将结论同步到正式文档，再删除本文档。
 
-当前第一轮实现已落地：`uni-forms`、`uni-forms-item`、DB Schema 风格规则适配器和 Standard Schema 接口已建立；`uni-easyinput` 已接入字段上下文，`uni-combox` 可通过 `v-model` 参与字段收集和 submit 校验。平台构建和运行时验收仍待在 uni-app x 工具链中完成。
+当前实现已经建立 `uni-forms`、`uni-forms-item`、原版 DB Schema `validate.js` 兼容层和 Standard Schema 接口；`uni-easyinput` 已接入字段上下文，`uni-combox` 可通过 `v-model` 参与字段收集和 submit 校验。平台构建和运行时验收仍待在 uni-app x 工具链中完成。
+
+## 0. 本轮方案冻结
+
+1. 原版 `validate.js` 是 DB Schema、datacom 和 schema2code 的兼容基线，文件保留在 `components/uni-forms/validate.js`，规则执行语义不重写。原校验器每个规则对象只选择一种内置规则类型（优先级为 `required`、`format`、`arrayType`、`range`、数值范围、长度、`pattern`、自定义函数）；需要同时表达必填、格式和范围时，必须拆成多个规则对象。`validateExpr` 按旧实现仅以返回 `false` 判定失败，错误文案由 `errorMessage` 提供；返回字符串不会自动成为错误信息。
+2. `validation.ts` 只负责把原版结果转换为 X 版 `{ key, path, errorMessage, source }`，并负责触发器过滤和 Standard Schema 适配。
+3. `resetFields` 基于表单挂载时的本地初始快照生成新模型；只定向更新已注册字段，不清空或重建调用方整个 model。新增 `reset` 作为更短的别名，旧方法继续保留。
+4. 全表校验一次只执行一次 Standard Schema；字段校验只执行目标字段的 legacy 规则。过期的整表异步校验结果不得触发事件或覆盖 UI。
+5. 旧 Props、旧事件、旧方法和旧规则名称不删除。新能力通过新增属性或方法提供，废弃项只在文档中逐步迁移。
+6. Valibot 不是 `uni-forms` 的直接依赖。只通过 Standard Schema 接入，应用自行管理 Valibot 版本和打包；没有传入 `schema` 时，组件不加载任何 Valibot 代码。
 
 ## 1. 迁移目标
 
@@ -113,7 +122,7 @@ fieldContext.validateState
 | `model` | 旧版兼容入口 |
 | `value` | 旧版兼容入口，保留并标记废弃 |
 | `rules` | DB Schema 风格规则 |
-| `schema` | 建议新增，接收 Standard Schema；最终命名待确认 |
+| `schema` | 已实现，接收表单级 Standard Schema；Valibot 由应用侧自行引入 |
 | `errShowType` | 保留 `undertext`、`toast`、`modal` |
 | `validateTrigger` | 支持 `bind`、`blur`、`submit` |
 | `labelPosition` | 支持 `left`、`top` |
@@ -128,20 +137,24 @@ fieldContext.validateState
 | 方法 | 处理方式 |
 | --- | --- |
 | `setRules(rules)` | 保留，支持动态更新规则 |
-| `setValue(name, value)` | 保留，兼容原生和第三方控件 |
+| `setValue(name, value)` | 保留，兼容原生和第三方控件；沿用旧版立即校验该字段的行为 |
 | `validate(keepItem?, callback?)` | 保留 Promise 和 callback 两种调用方式 |
 | `validateField(names?, callback?)` | 保留，支持字符串、数组和嵌套路径 |
 | `clearValidate(names?)` | 保留，不传参数时清除全部错误 |
 | `resetFields(names?)` | 实现并补齐旧文档承诺的能力 |
-| `submit(keepItem?, callback?)` | 保留但标记废弃，内部转发到 `validate` |
+| `reset(names?)` | 新增的短别名，行为与 `resetFields` 相同 |
+| `submit(keepItem?, callback?, type?)` | 保留但标记废弃，使用与 `validate` 相同的校验调度并继续触发 `submit` 事件；第三参数保留旧版静默警告行为 |
 
 兼容行为：
 
 - Promise 调用时，校验成功返回表单数据，失败返回错误数组。
+- 并发校验中，较早且已被新一轮校验取消的 Promise 会以 `{ stale: true, cancelled: true }` 拒绝，不会伪装成校验成功；callback 调用则忽略过期结果。
+- 全表 `validate`/`submit` 的返回数据只包含已注册 `uni-forms-item` 字段；`keepItem` 字段按当前模型补回，保持旧版提交数据范围。
 - callback 调用时，第一个参数为错误结果，第二个参数为表单数据。
 - 使用 callback 时，`validate` 返回值保持旧版行为，不再额外返回 Promise。
 - 错误对象至少兼容旧版的 `key`、`errorMessage` 字段。
 - `submit` 继续触发旧的 `submit` 事件。
+- `errShowType` 为 `toast` 或 `modal` 时沿用旧版的首个错误提示行为；`undertext` 才在表单项下方显示错误文本。
 
 ### 5.3 `uni-forms-item` Props
 
@@ -175,6 +188,7 @@ user.name
 user.address[0].name
 user.address.0.name
 ['user', 'address', 0, 'name']
+_formdata_#user#address#0#name（旧版内部真实名）
 ```
 
 内部可以使用规范化路径作为 key，但对外错误信息和返回数据不能暴露内部编码名称。
@@ -247,6 +261,8 @@ user.address.0.name
 - bind/blur 只更新当前字段相关错误。
 - submit/validate 校验整张表。
 - 异步校验使用执行序号，过期结果不得覆盖新输入结果。
+- 高频 `v-model` 写入只复制路径上的对象/数组容器；校验返回和 reset 快照仍使用隔离副本。
+- 原版校验器按字段和规则源缓存，规则未变化时不重复创建实例。
 - Valibot transform 的输出第一版不要自动写回表单模型，避免改变旧版 `validate()` 语义。
 - Standard Schema 的错误路径映射到对应的 `uni-forms-item name`。
 
@@ -278,13 +294,14 @@ user.address.0.name
 
 `resetFields` 在旧文档中存在，但当前旧源码并未完整实现，新版本应补齐。
 
-建议规则：
+当前实现规则：
 
-- 首次模型和字段稳定后建立初始值快照。
+- 表单挂载时复制当前模型建立初始值快照；挂载后动态注册的字段记录注册时的当前值。
 - 动态注册字段时，记录该字段当前值作为初始值。
 - 动态注销字段时，同时移除其校验状态和内部记录。
 - `resetFields(names?)` 只重置已注册字段。
 - 重置后清除对应校验错误。
+- 重置产生的模型变更不会立即重新触发 `bind` 校验。
 - 没有使用 `v-model` 的外部控件，不能保证控件内部状态自动重置，需在文档中明确。
 - 不使用简单 JSON 深拷贝作为唯一快照方案，避免丢失特殊类型。
 
@@ -359,7 +376,7 @@ X 版样式原则：组件根节点直接接受调用处的 `class/style`，内�
 
 ### 阶段五：Standard Schema
 
-- 实现 `StandardSchemaAdapter`。
+- 保持 `StandardSchemaAdapter` 为可选适配层，不引入 Valibot 运行时依赖。
 - 验证 Valibot 在各目标平台的运行时兼容性。
 - 支持表单级 schema。
 - 再评估字段级 schema 和异步业务校验 API。
@@ -374,37 +391,36 @@ X 版样式原则：组件根节点直接接受调用处的 `class/style`，内�
 
 ## 12. 验收清单
 
-- [ ] 普通字符串字段。
-- [ ] 数字 `0`。
-- [ ] 布尔值 `false`。
-- [ ] `null`、空字符串和空数组。
-- [ ] `user.address[0].name` 等嵌套路径。
-- [ ] 动态增加和删除 `uni-forms-item`。
-- [ ] 字段规则覆盖表单规则。
-- [ ] `bind`、`blur`、`submit` 三种触发方式。
-- [ ] 规则、item、form 的触发优先级。
-- [ ] 同步和异步校验。
-- [ ] 异步旧结果不能覆盖新输入结果。
-- [ ] `validate` Promise 和 callback 调用。
-- [ ] `validateField`、`clearValidate`、`resetFields`。
-- [ ] `setValue` 兼容调用。
-- [ ] `uni-combox` 只使用 `v-model`。
-- [ ] 第三方控件只使用 `v-model`。
-- [ ] 第三方控件注入字段上下文。
-- [ ] externalClasses 覆盖颜色、字号、字重、间距和背景。
+- [x] 普通字符串字段。
+- [x] 数字 `0`。
+- [x] 布尔值 `false`。
+- [x] `null`、空字符串和空数组。
+- [x] `user.address[0].name` 等嵌套路径。
+- [x] 动态增加和删除 `uni-forms-item`。
+- [x] 字段规则覆盖表单规则。
+- [x] `bind`、`blur`、`submit` 三种触发方式。
+- [x] 规则、item、form 的触发优先级。
+- [x] 同步和异步校验。
+- [x] 异步旧结果不能覆盖新输入结果。
+- [x] `validate` Promise 和 callback 调用。
+- [x] `validateField`、`clearValidate`、`resetFields`。
+- [x] `setValue` 兼容调用。
+- [x] `uni-combox` 只使用 `v-model`。
+- [x] 第三方控件只使用 `v-model`。
+- [x] 第三方控件注入字段上下文。
+- [x] externalClasses 覆盖颜色、字号、字重、间距和背景的代码路径。
 - [ ] Web、Android、iOS、Harmony、微信、支付宝构建和运行。
+
+上述已勾选项表示代码路径已实现并完成静态检查；原版规则和 schema2code 规则已做 Node 级样例验证，路径更新和所有 forms 脚本已做转译检查。动态字段、焦点交互和样式仍需要在目标平台实际点击和输入回归后，才能成为发布验收结论。
 
 ## 13. 待最终确认的问题
 
-以下内容在实现前需要冻结：
+当前仍需后续确认：
 
-1. X 版组件目录和 package id 使用 `uni-forms` 还是 `uni-forms-x`。
-2. Standard Schema 属性最终命名使用 `schema`、`validator` 还是其他名称。
-3. 是否第一版就支持字段级 Standard Schema。
-4. 初始值快照建立时机以及动态字段的 reset 语义。
-5. 支付宝小程序是否纳入第一版正式支持矩阵。
-6. `errShowType=toast/modal` 是否继续作为核心能力，还是仅作为兼容层保留。
-7. 字段上下文使用字符串注入、Symbol 注入，还是同时提供公共 composable。
+1. 是否在 `schema` 之外新增字段级 Standard Schema 属性。
+2. 支付宝小程序是否纳入第一版正式支持矩阵。
+3. `errShowType=toast/modal` 是否继续作为核心能力，还是仅作为兼容层保留。
+4. 是否同时提供字段上下文的公共 composable；当前继续兼容字符串注入 `uniFormItem`。
 
 ## 14. 实现原则
 

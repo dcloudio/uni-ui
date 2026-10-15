@@ -132,12 +132,10 @@ const rules : Record<string, FormRule> = {
 	},
 	email: {
 		label: '邮箱',
-		rules: [{
-			required: true,
-			format: 'email',
-			errorMessage: '请输入正确的邮箱地址',
-			trigger: 'blur'
-		}]
+		rules: [
+			{ required: true, errorMessage: '请输入邮箱地址', trigger: 'blur' },
+			{ format: 'email', errorMessage: '请输入正确的邮箱地址', trigger: 'blur' }
+		]
 	},
 	'profile.nickname': {
 		label: '嵌套字段',

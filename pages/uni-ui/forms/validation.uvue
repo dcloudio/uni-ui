@@ -47,10 +47,7 @@
 							v-model="ageInput"
 							placeholder="18-120"
 							:adjust-position="false"
-							:focus="ageFocus"
 							@input="onAgeInput"
-							@focus="onAgeFocus"
-							@blur="onAgeBlur"
 						/>
 					</view>
 				</uni-forms-item>
@@ -103,7 +100,7 @@ type FormData = {
 	email : string,
 	password : string,
 	confirmPassword : string,
-	age : number,
+	age : number | null,
 	role : string,
 	tags : string[],
 	inviteCode : string
@@ -115,7 +112,7 @@ const formData = ref<FormData>({
 	email: '',
 	password: '',
 	confirmPassword: '',
-	age: 0,
+	age: null,
 	role: '',
 	tags: [],
 	inviteCode: ''
@@ -126,7 +123,6 @@ const tagOptions : string[] = ['uni-app', '表单', '跨端']
 const statusText = ref<string>('等待校验')
 const dataText = computed<string>(() : string => JSON.stringify(formData.value))
 const ageInput = ref<string>('')
-const ageFocus = ref<boolean>(false)
 
 const rules : Record<string, any> = {
 	username: {
@@ -139,12 +135,16 @@ const rules : Record<string, any> = {
 	},
 	email: {
 		label: '邮箱',
-		rules: [{ required: true, format: 'email', errorMessage: '请输入正确的邮箱地址', trigger: 'blur' }]
+		rules: [
+			{ required: true, errorMessage: '请输入邮箱地址', trigger: 'blur' },
+			{ format: 'email', errorMessage: '请输入正确的邮箱地址', trigger: 'blur' }
+		]
 	},
 	password: {
 		label: '密码',
 		rules: [
-			{ required: true, minLength: 8, errorMessage: '密码至少 8 位', trigger: 'blur' },
+			{ required: true, errorMessage: '请输入密码', trigger: 'blur' },
+			{ minLength: 8, errorMessage: '密码至少 8 位', trigger: 'blur' },
 			{ pattern: '^(?=.*[A-Za-z])(?=.*[0-9]).+$', errorMessage: '密码必须同时包含字母和数字', trigger: 'submit' }
 		]
 	},
@@ -152,22 +152,34 @@ const rules : Record<string, any> = {
 		label: '确认密码',
 		rules: [{
 			required: true,
-			validateExpr: (value : any, allData : any) : string | boolean => value == allData.password ? true : '两次输入的密码不一致',
+			validateExpr: (value : any, allData : any) : boolean => value == allData.password,
 			errorMessage: '两次输入的密码不一致',
 			trigger: 'blur'
 		}]
 	},
 	age: {
 		label: '年龄',
-		rules: [{ required: true, format: 'int', minimum: 18, maximum: 120, errorMessage: '年龄必须是 18-120 的整数', trigger: 'submit' }]
+		rules: [
+			{ required: true, errorMessage: '请输入年龄', trigger: 'submit' },
+			{ format: 'int', errorMessage: '年龄必须是整数', trigger: 'submit' },
+			{ minimum: 18, maximum: 120, errorMessage: '年龄必须是 18-120 的整数', trigger: 'submit' }
+		]
 	},
 	role: {
 		label: '角色',
-		rules: [{ required: true, range: roleOptions, errorMessage: '请选择有效角色', trigger: 'submit' }]
+		rules: [
+			{ required: true, errorMessage: '请选择角色', trigger: 'submit' },
+			{ range: roleOptions, errorMessage: '请选择有效角色', trigger: 'submit' }
+		]
 	},
 	tags: {
 		label: '标签',
-		rules: [{ required: true, format: 'array', arrayType: 'string', minLength: 1, errorMessage: '至少选择一个标签', trigger: 'submit' }]
+		rules: [
+			{ required: true, errorMessage: '请选择标签', trigger: 'submit' },
+			{ format: 'array', errorMessage: '标签值必须是数组', trigger: 'submit' },
+			{ arrayType: 'string', errorMessage: '标签值必须是字符串数组', trigger: 'submit' },
+			{ minLength: 1, errorMessage: '至少选择一个标签', trigger: 'submit' }
+		]
 	},
 	inviteCode: {
 		label: '邀请码',
@@ -187,15 +199,7 @@ const rules : Record<string, any> = {
 function onAgeInput(event : any) {
 	const value = event?.detail?.value ?? ''
 	ageInput.value = value.toString()
-	formData.value.age = value == '' ? 0 : Number(value)
-}
-
-function onAgeFocus() {
-	ageFocus.value = true
-}
-
-function onAgeBlur() {
-	ageFocus.value = false
+	formData.value.age = value == '' ? null : Number(value)
 }
 
 function toggleTag(tag : string) {
@@ -249,14 +253,11 @@ function clearValidate() {
 }
 
 function prepareValidation() {
-	// Prevent a focused native input from moving the scroll-view while
-	// callback validation inserts error messages above it.
-	ageFocus.value = false
 	uni.hideKeyboard()
 }
 
-watch(() : number => formData.value.age, (value : number) => {
-	const nextValue = value == 0 ? '' : value.toString()
+watch(() : number | null => formData.value.age, (value : number | null) => {
+	const nextValue = value == null ? '' : value.toString()
 	if (ageInput.value != nextValue) {
 		ageInput.value = nextValue
 	}

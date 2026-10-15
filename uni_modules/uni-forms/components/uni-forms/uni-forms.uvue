@@ -5,6 +5,24 @@
 </template>
 
 <script setup lang="ts">
+	/**
+	 * uni-forms 表单
+	 * @description 通过 v-model 收集字段值，提供字段注册、DB Schema 兼容校验、Standard Schema 可选校验和重置能力。
+	 * @property {Object} value 旧版表单数据属性，保留用于向下兼容
+	 * @property {Object} modelValue 表单数据，支持 v-model
+	 * @property {Object} model 旧版表单数据属性，优先级高于 modelValue
+	 * @property {Object} rules DB Schema 风格校验规则
+	 * @property {Object} schema 可选的 Standard Schema 兼容对象，例如由 Valibot 应用侧传入
+	 * @property {String} errShowType 错误提示方式，可选 undertext、toast、modal
+	 * @property {String} validateTrigger 默认校验触发时机，可选 bind、blur、submit
+	 * @property {String} labelPosition 标签位置，可选 left、top
+	 * @property {String|Number} labelWidth 标签宽度
+	 * @property {String} labelAlign 标签对齐方式，可选 left、center、right
+	 * @property {Boolean} border 是否显示字段分隔线
+	 * @event {Function} update:modelValue 表单数据更新时触发
+	 * @event {Function} validate 校验结果发生变化时触发
+	 * @event {Function} submit 调用废弃兼容方法 submit 时触发
+	 */
 	import {
 		UNI_FORM_CONTEXT,
 		cloneModel,
@@ -12,7 +30,8 @@
 		getPath,
 		normalizePath,
 		pathKey,
-		setPath
+		setPath,
+		updatePath
 	} from '../common'
 	import type {
 		UniFormContext,
@@ -24,7 +43,7 @@
 		UniFormRuleGroup,
 		UniFormTrigger
 	} from '../common'
-	import { validateLegacyRules, validateStandardSchema } from '../validation'
+	import { createLegacyValidator, normalizeLegacyValue, validateLegacyRules, validateStandardSchema } from '../validation'
 
 	defineOptions({
 		name: 'UniForms'
@@ -68,7 +87,44 @@
 	const fields = ref<UniFormFieldContext[]>([])
 	const initialModel = ref<UniFormModel>({})
 	const localRules = ref<Record<string, UniFormRuleGroup | UniFormRule[]> | null>(null)
+	function mergeRuleMaps(
+		base: Record<string, UniFormRuleGroup | UniFormRule[]> | null | undefined,
+		overrides: Record<string, UniFormRuleGroup | UniFormRule[]> | null | undefined
+	): Record<string, UniFormRuleGroup | UniFormRule[]> {
+		const result: Record<string, UniFormRuleGroup | UniFormRule[]> = {}
+		const sources: (Record<string, UniFormRuleGroup | UniFormRule[]> | null | undefined)[] = [base, overrides]
+		sources.forEach((source: Record<string, UniFormRuleGroup | UniFormRule[]> | null | undefined) => {
+			if (source == null) {
+				return
+			}
+			Object.keys(source).forEach((key: string) => {
+				if (key == '__proto__' || key == 'prototype' || key == 'constructor') {
+					return
+				}
+				result[key] = source[key]
+			})
+		})
+		return result
+	}
+	const effectiveRules = computed<Record<string, UniFormRuleGroup | UniFormRule[]>>(() : Record<string, UniFormRuleGroup | UniFormRule[]> => {
+		if (localRules.value == null) {
+			return props.rules ?? {}
+		}
+		return mergeRuleMaps(props.rules, localRules.value)
+	})
 	const lastPopupMessage = ref<string>('')
+	let legacyRulesSource: Record<string, UniFormRuleGroup | UniFormRule[]> | null = null
+	let legacyValidators: Record<string, any> = Object.create(null) as Record<string, any>
+	let legacyValidatorRules: Record<string, UniFormRule[]> = Object.create(null) as Record<string, UniFormRule[]>
+	let legacyValidatorLabels: Record<string, string | undefined> = Object.create(null) as Record<string, string | undefined>
+	let validationSequence = 0
+
+	function clearLegacyValidatorCache(): void {
+		legacyRulesSource = null
+		legacyValidators = Object.create(null) as Record<string, any>
+		legacyValidatorRules = Object.create(null) as Record<string, UniFormRule[]>
+		legacyValidatorLabels = Object.create(null) as Record<string, string | undefined>
+	}
 
 	const currentModel = computed<UniFormModel>(() : UniFormModel => {
 		if (props.model != null) {
@@ -90,13 +146,24 @@
 		return group?.rules ?? []
 	}
 
+	function hasOwnRule(object: Record<string, any>, property: string): boolean {
+		return Object.prototype.hasOwnProperty.call(object, property)
+	}
+
+	function hasCustomValidation(group: UniFormRuleGroup | UniFormRule[] | null | undefined): boolean {
+		return groupRules(group).some((rule: UniFormRule): boolean => {
+			return typeof rule.validateExpr == 'function' || typeof rule.validateFunction == 'function'
+		})
+	}
+
 	function getFieldRules(name: UniFormPath, itemRules?: UniFormRule[] | null): UniFormRuleGroup {
 		if (itemRules != null) {
 			return { rules: itemRules }
 		}
 		const key = pathKey(name)
-		const rules = localRules.value ?? props.rules
-		let source = rules[key] ?? rules[normalizePath(name).join('.')] ?? null
+		const rules = effectiveRules.value
+		const normalizedName = normalizePath(name).join('.')
+		let source = (hasOwnRule(rules, key) ? rules[key] : null) ?? (hasOwnRule(rules, normalizedName) ? rules[normalizedName] : null)
 		if (source == null) {
 			const matchingKey = Object.keys(rules).find((ruleKey: string): boolean => pathKey(ruleKey) == key)
 			if (matchingKey != null) {
@@ -113,13 +180,33 @@
 		return getPath(currentModel.value, name)
 	}
 
+	function getLegacyValidator(name: UniFormPath): any {
+		const rules = effectiveRules.value
+		if (legacyRulesSource !== rules) {
+			clearLegacyValidatorCache()
+			legacyRulesSource = rules
+		}
+		const key = pathKey(name)
+		const fieldGroup = getFieldRules(name)
+		const fieldRules = fieldGroup.rules ?? []
+		const fieldLabel = fieldGroup.label
+		if (legacyValidators[key] == null || legacyValidatorRules[key] !== fieldRules || legacyValidatorLabels[key] !== fieldLabel) {
+			const normalizedRules: Record<string, UniFormRuleGroup | UniFormRule[]> = Object.create(null) as Record<string, UniFormRuleGroup | UniFormRule[]>
+			normalizedRules[key] = { label: fieldLabel, rules: fieldRules }
+			legacyValidators[key] = createLegacyValidator(normalizedRules)
+			legacyValidatorRules[key] = fieldRules
+			legacyValidatorLabels[key] = fieldLabel
+		}
+		return legacyValidators[key]
+	}
+
 	function setFieldValue(name: UniFormPath, value: any): void {
 		const source = currentModel.value
-		const next = cloneModel(source ?? {}) as UniFormModel
-		setPath(next, name, value)
+		const normalizedValue = normalizeLegacyValue(value, getFieldRules(name))
+		const next = updatePath(source ?? {}, name, normalizedValue) as UniFormModel
 		// Keep legacy :modelValue/:model usage working while emitting the v-model update.
 		if (source != null) {
-			setPath(source, name, value)
+			setPath(source, name, normalizedValue)
 		}
 		if (props.model == null && props.modelValue == null && props.value == null) {
 			fallbackModel.value = next
@@ -155,25 +242,39 @@
 		value: any,
 		itemRules?: UniFormRule[] | null,
 		itemTrigger?: UniFormTrigger,
-		trigger: UniFormTrigger = 'submit'
+		trigger: UniFormTrigger = 'submit',
+		includeSchema: boolean = true,
+		validator?: any
 	): Promise<UniFormIssue | null> {
 		const group = getFieldRules(name, itemRules)
-		const legacyIssue = await validateLegacyRules(value, group, trigger, currentModel.value, pathKey(name), name)
+		const validationData = hasCustomValidation(group) ? cloneModel(currentModel.value) : currentModel.value
+		const legacyIssue = await validateLegacyRules(
+			value,
+			group,
+			trigger,
+			validationData,
+			pathKey(name),
+			name,
+			itemRules == null ? (validator ?? getLegacyValidator(name)) : validator
+		)
 		if (legacyIssue != null) {
 			return legacyIssue
 		}
-		const standardIssues = await validateStandardSchema(props.schema, currentModel.value)
+		if (!includeSchema) {
+			return null
+		}
+		const standardIssues = await validateStandardSchema(props.schema, cloneModel(currentModel.value))
 		const key = pathKey(name)
-		return standardIssues.find((issue: UniFormIssue): boolean => issue.key == key || issue.key == '') ?? null
+		return standardIssues.find((issue: UniFormIssue): boolean => issue.key == key) ?? null
 	}
 
 	async function validateSchema(name?: UniFormPath): Promise<UniFormIssue[]> {
-		const issues = await validateStandardSchema(props.schema, currentModel.value)
+		const issues = await validateStandardSchema(props.schema, cloneModel(currentModel.value))
 		if (name == null) {
 			return issues
 		}
 		const key = pathKey(name)
-		return issues.filter((issue: UniFormIssue): boolean => issue.key == key || issue.key == '')
+		return issues.filter((issue: UniFormIssue): boolean => issue.key == key)
 	}
 
 	function notifyValidation(issue: UniFormIssue | null): void {
@@ -200,6 +301,7 @@
 	}
 
 	function registerField(field: UniFormFieldContext): void {
+		validationSequence += 1
 		const existingIndex = fields.value.findIndex((item: UniFormFieldContext): boolean => item.key == field.key)
 		if (existingIndex == -1) {
 			fields.value.push(field)
@@ -215,12 +317,20 @@
 	}
 
 	function unregisterField(field: UniFormFieldContext): void {
+		validationSequence += 1
 		fields.value = fields.value.filter((item: UniFormFieldContext): boolean => item != field)
 		deletePath(initialModel.value, field.name)
 	}
 
 	function getModel(): UniFormModel {
 		return currentModel.value
+	}
+
+	function warnMultipleModelProps(): void {
+		const count = [props.model, props.modelValue, props.value].filter((item: UniFormModel | null | undefined): boolean => item != null).length
+		if (count > 1) {
+			console.warn('uni-forms 同时传入了 model、modelValue 和 value，将按 model > modelValue > value 使用')
+		}
 	}
 
 	const formContext: UniFormContext = {
@@ -238,20 +348,23 @@
 		getLabelWidth: () : string | number => props.labelWidth,
 		getLabelPosition: () : string => props.labelPosition,
 		getLabelAlign: () : string => props.labelAlign,
+		getErrShowType: () : string => props.errShowType,
 		getModel
 	}
 
 	provide(UNI_FORM_CONTEXT, formContext)
 
-	function copyToSource(next: UniFormModel): void {
+	function applyModelUpdate(next: UniFormModel, changedNames: UniFormPath[]): void {
 		const source = currentModel.value
 		if (source != null) {
-			for (const key in source) {
-				delete source[key]
-			}
-			for (const key in next) {
-				source[key] = next[key]
-			}
+			changedNames.forEach((name: UniFormPath) => {
+				const value = getPath(next, name)
+				if (value === undefined) {
+					deletePath(source, name)
+				} else {
+					setPath(source, name, cloneModel(value))
+				}
+			})
 		}
 		if (props.model == null && props.modelValue == null && props.value == null) {
 			fallbackModel.value = next
@@ -275,12 +388,12 @@
 	function buildResult(selectedFields: UniFormFieldContext[], keepItem: any): UniFormModel {
 		const result: UniFormModel = {}
 		selectedFields.forEach((field: UniFormFieldContext) => {
-			setPath(result, field.name, getFieldValue(field.name))
+			setPath(result, field.name, cloneModel(getFieldValue(field.name)))
 		})
 		resolveNameList(keepItem).forEach((name: UniFormPath) => {
 			const value = getFieldValue(name)
 			if (value !== undefined) {
-				setPath(result, name, value)
+				setPath(result, name, cloneModel(value))
 			}
 		})
 		return result
@@ -293,33 +406,77 @@
 		}
 	}
 
-	async function runValidation(keepItem: any, onlyNames: any): Promise<{ issues: UniFormIssue[], data: UniFormModel }> {
+	type ValidationResult = { issues: UniFormIssue[], data: UniFormModel, stale?: boolean }
+
+	async function runValidation(keepItem: any, onlyNames: any, validateAllWhenEmpty: boolean): Promise<ValidationResult> {
+		const runId = ++validationSequence
+		lastPopupMessage.value = ''
 		const names = resolveNameList(onlyNames)
 		const selectedFields = fields.value.filter((field: UniFormFieldContext): boolean => {
-			return names.length == 0 || names.some((name: UniFormPath): boolean => pathKey(name) == field.key)
+			return names.length == 0 ? validateAllWhenEmpty : names.some((name: UniFormPath): boolean => pathKey(name) == field.key)
 		})
 		const issues: UniFormIssue[] = []
+		const legacyIssues: UniFormIssue[] = []
+		const validatedFields: UniFormFieldContext[] = []
+		const firstErrorOnly = props.errShowType == 'toast' || props.errShowType == 'modal'
+		let stoppedOnLegacyIssue = false
 		for (const field of selectedFields) {
-			const issue = await field.validate('submit', true)
+			if (runId != validationSequence) {
+				return { issues: [], data: cloneModel(currentModel.value) as UniFormModel, stale: true }
+			}
+			validatedFields.push(field)
+			const issue = await field.validate('submit', true, false)
 			if (issue != null) {
+				legacyIssues.push(issue)
 				mergeIssue(issues, issue)
+				if (firstErrorOnly) {
+					stoppedOnLegacyIssue = true
+					break
+				}
 			}
 		}
-		const schemaIssues = await validateSchema()
-		schemaIssues.forEach((issue: UniFormIssue) => {
-			if (names.length == 0 || issue.key == '' || names.some((name: UniFormPath): boolean => pathKey(name) == issue.key)) {
+		if (runId != validationSequence) {
+			return { issues: [], data: cloneModel(currentModel.value) as UniFormModel, stale: true }
+		}
+		const schemaIssues = stoppedOnLegacyIssue
+			? []
+			: (validateAllWhenEmpty || names.length > 0 ? await validateSchema() : [])
+		if (runId != validationSequence) {
+			return { issues: [], data: cloneModel(currentModel.value) as UniFormModel, stale: true }
+		}
+		const visibleSchemaIssues = firstErrorOnly ? schemaIssues.slice(0, 1) : schemaIssues
+		visibleSchemaIssues.forEach((issue: UniFormIssue) => {
+			if ((validateAllWhenEmpty && names.length == 0) || names.some((name: UniFormPath): boolean => pathKey(name) == issue.key) || issue.key == '') {
 				mergeIssue(issues, issue)
 			}
 		})
+		validatedFields.forEach((field: UniFormFieldContext) => {
+			const hasLegacyIssue = legacyIssues.some((issue: UniFormIssue): boolean => issue.key == field.key)
+			if (!hasLegacyIssue) {
+				const schemaIssue = visibleSchemaIssues.find((issue: UniFormIssue): boolean => issue.key == field.key) ?? null
+				field.setError(schemaIssue)
+				if (schemaIssue != null) {
+					notifyValidation(schemaIssue)
+				}
+			}
+		})
+		if (runId != validationSequence) {
+			return { issues: [], data: cloneModel(currentModel.value) as UniFormModel, stale: true }
+		}
 		return {
 			issues,
-			data: names.length == 0 ? (cloneModel(currentModel.value) as UniFormModel) : buildResult(selectedFields, keepItem)
+			data: buildResult(selectedFields, keepItem)
 		}
 	}
 
-	function finishValidation(result: { issues: UniFormIssue[], data: UniFormModel }, callback: any, submitEvent: boolean): void {
+	function finishValidation(result: ValidationResult, callback: any, submitEvent: boolean): void {
+		if (result.stale == true) {
+			return
+		}
 		const errors = result.issues.length == 0 ? null : result.issues
-		emit('validate', errors)
+		if (!submitEvent) {
+			emit('validate', errors)
+		}
 		if (submitEvent) {
 			emit('submit', {
 				detail: {
@@ -338,13 +495,16 @@
 			callback = keepItem
 			keepItem = []
 		}
-		const task = runValidation(keepItem, [])
+		const task = runValidation(keepItem, [], true)
 		if (typeof callback == 'function') {
-			task.then((result: { issues: UniFormIssue[], data: UniFormModel }) => finishValidation(result, callback, false))
+			task.then((result: ValidationResult) => finishValidation(result, callback, false))
 			return null
 		}
-		return task.then((result: { issues: UniFormIssue[], data: UniFormModel }) => {
+		return task.then((result: ValidationResult) => {
 			finishValidation(result, null, false)
+			if (result.stale == true) {
+				return Promise.reject({ stale: true, cancelled: true })
+			}
 			if (result.issues.length > 0) {
 				return Promise.reject(result.issues)
 			}
@@ -357,13 +517,16 @@
 			callback = names
 			names = []
 		}
-		const task = runValidation([], names)
+		const task = runValidation([], names, false)
 		if (typeof callback == 'function') {
-			task.then((result: { issues: UniFormIssue[], data: UniFormModel }) => finishValidation(result, callback, false))
+			task.then((result: ValidationResult) => finishValidation(result, callback, false))
 			return null
 		}
-		return task.then((result: { issues: UniFormIssue[], data: UniFormModel }) => {
+		return task.then((result: ValidationResult) => {
 			finishValidation(result, null, false)
+			if (result.stale == true) {
+				return Promise.reject({ stale: true, cancelled: true })
+			}
 			if (result.issues.length > 0) {
 				return Promise.reject(result.issues)
 			}
@@ -372,6 +535,7 @@
 	}
 
 	function clearValidate(names?: any): void {
+		validationSequence += 1
 		const requested = resolveNameList(names)
 		fields.value.forEach((field: UniFormFieldContext) => {
 			if (requested.length == 0 || requested.some((name: UniFormPath): boolean => pathKey(name) == field.key)) {
@@ -395,39 +559,56 @@
 			}
 			field.clearValidate()
 		})
-		copyToSource(next)
+		validationSequence += 1
+		applyModelUpdate(next, selected.map((field: UniFormFieldContext): UniFormPath => field.name))
+		// Model watchers run after this method. Clear any bind-triggered validation
+		// caused by the reset write so reset never immediately shows old errors.
+		nextTick(() => selected.forEach((field: UniFormFieldContext) => field.clearValidate()))
+	}
+
+	function reset(names?: any): void {
+		resetFields(names)
 	}
 
 	function setRules(rules: Record<string, UniFormRuleGroup | UniFormRule[]> | null): void {
+		validationSequence += 1
 		if (rules == null) {
 			localRules.value = null
+			clearLegacyValidatorCache()
+			fields.value.forEach((field: UniFormFieldContext) => field.clearValidate())
 			return
 		}
-		const baseRules = localRules.value ?? props.rules
-		localRules.value = Object.assign({}, baseRules, rules)
+		localRules.value = mergeRuleMaps(localRules.value, rules)
+		clearLegacyValidatorCache()
+		fields.value.forEach((field: UniFormFieldContext) => field.clearValidate())
 	}
 
 	function setValue(name: UniFormPath, value: any): any {
 		const field = fields.value.find((item: UniFormFieldContext): boolean => item.key == pathKey(name))
 		if (field != null) {
-			return field.onFieldChange(value)
+			return field.onFieldChange(value, true)
 		}
-		setFieldValue(name, value)
 		return null
 	}
 
-	function submit(keepItem?: any, callback?: any): any {
+	function submit(keepItem?: any, callback?: any, type?: any): any {
+		if (!type) {
+			console.warn('submit 方法即将废弃，请使用 validate 方法代替！')
+		}
 		if (typeof keepItem == 'function') {
 			callback = keepItem
 			keepItem = []
 		}
-		const task = runValidation(keepItem, [])
+		const task = runValidation(keepItem, [], true)
 		if (typeof callback == 'function') {
-			task.then((result: { issues: UniFormIssue[], data: UniFormModel }) => finishValidation(result, callback, true))
+			task.then((result: ValidationResult) => finishValidation(result, callback, true))
 			return null
 		}
-		return task.then((result: { issues: UniFormIssue[], data: UniFormModel }) => {
+		return task.then((result: ValidationResult) => {
 			finishValidation(result, null, true)
+			if (result.stale == true) {
+				return Promise.reject({ stale: true, cancelled: true })
+			}
 			if (result.issues.length > 0) {
 				return Promise.reject(result.issues)
 			}
@@ -435,7 +616,14 @@
 		})
 	}
 
+	watch(() => props.rules, () => {
+		validationSequence += 1
+		clearLegacyValidatorCache()
+		fields.value.forEach((field: UniFormFieldContext) => field.clearValidate())
+	}, { deep: true })
+
 	onMounted(() => {
+		warnMultipleModelProps()
 		initialModel.value = cloneModel(currentModel.value ?? {}) as UniFormModel
 	})
 
@@ -446,6 +634,7 @@
 		validateField,
 		clearValidate,
 		resetFields,
+		reset,
 		submit
 	})
 </script>

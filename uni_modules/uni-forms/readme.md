@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-当前为迁移中的首个实现，优先覆盖旧版 `uni-forms` 的常用 API 和 DB Schema 风格规则。完整兼容性矩阵、Standard Schema/Valibot 接入和更多表单控件仍在完善。
+当前版本以旧版 `validate.js` 为 DB Schema 兼容基线，保留旧版规则语义和公开属性；字段注册、异步调度、快照 reset 和 Standard Schema 适配属于 X 版外层能力。完整平台兼容性矩阵仍在完善。
 
 迁移期间的设计基线见 [uni-forms-migration.md](./uni-forms-migration.md)，该文件在正式文档完善后删除。
 
@@ -50,9 +50,21 @@ form.value.validate().then((data) => {
 
 form.value.clearValidate()
 form.value.resetFields()
+// 新代码也可以使用 reset，resetFields 保留用于向下兼容
+form.value.reset()
 ```
 
-`validate`、`validateField`、`setValue`、`setRules`、`clearValidate`、`resetFields` 和废弃兼容方法 `submit` 均在迁移实现中保留。
+`validate`、`validateField`、`setValue`、`setRules`、`clearValidate`、`resetFields`、`reset` 和废弃兼容方法 `submit` 均在迁移实现中保留。
+
+当同一表单的异步校验被新一轮校验取消时，Promise 会以 `{ stale: true, cancelled: true }` 拒绝；callback 不会收到过期结果。
+
+全表 `validate`/`submit` 的返回数据包含已注册 `uni-forms-item` 字段；需要把未注册字段带回提交结果时，使用旧版兼容参数 `keepItem`。
+
+`resetFields`/`reset` 会恢复表单模型快照并清除字段错误；只通过 `v-model` 以外方式维护内部状态的第三方控件，还需要在控件自身响应模型变化后同步内部显示状态。`errShowType` 使用 `toast` 或 `modal` 时保持旧版只提示首个错误的行为，`undertext` 才显示字段下方错误文本。
+
+## 校验器和 Valibot
+
+DB Schema 风格规则由包内的原版 `validate.js` 执行，不能用另一套规则实现替换。原校验器一个规则对象只选择一种内置规则类型；需要同时设置 `required`、`format`、`minimum` 等条件时，请拆分为多个规则对象。`validateExpr` 只有返回 `false` 才会失败，错误文本使用 `errorMessage`。`uni-forms` 不直接依赖 Valibot，也不调用 Valibot 私有 API；`schema` 属性只接受 Standard Schema 兼容对象。应用可以自行引入 Valibot，并把暴露 `~standard.validate` 的 schema 传给 `uni-forms`。Valibot 的 transform 结果不会自动写回表单模型，服务端仍需独立校验。
 
 ## 扩展控件接入
 

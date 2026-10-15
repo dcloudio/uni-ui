@@ -45,9 +45,9 @@ export type UniFormFieldContext = {
 	pending: any,
 	getValue: () => any,
 	setValue: (value: any) => void,
-	onFieldChange: (value?: any) => Promise<UniFormIssue | null>,
+	onFieldChange: (value?: any, force?: boolean) => Promise<UniFormIssue | null>,
 	onFieldBlur: (value?: any) => Promise<UniFormIssue | null>,
-	validate: (trigger?: UniFormTrigger, force?: boolean) => Promise<UniFormIssue | null>,
+	validate: (trigger?: UniFormTrigger, force?: boolean, includeSchema?: boolean) => Promise<UniFormIssue | null>,
 	clearValidate: () => void,
 	setError: (issue: UniFormIssue | null) => void
 }
@@ -60,13 +60,14 @@ export type UniFormContext = {
 	getFieldRules: (name: UniFormPath, itemRules?: UniFormRule[] | null) => UniFormRuleGroup,
 	shouldValidate: (trigger: UniFormTrigger, itemTrigger?: UniFormTrigger) => boolean,
 	shouldValidateField: (trigger: UniFormTrigger, name: UniFormPath, itemTrigger?: UniFormTrigger, itemRules?: UniFormRule[] | null) => boolean,
-	validateFieldValue: (name: UniFormPath, value: any, itemRules?: UniFormRule[] | null, itemTrigger?: UniFormTrigger, trigger?: UniFormTrigger) => Promise<UniFormIssue | null>,
+	validateFieldValue: (name: UniFormPath, value: any, itemRules?: UniFormRule[] | null, itemTrigger?: UniFormTrigger, trigger?: UniFormTrigger, includeSchema?: boolean, validator?: any) => Promise<UniFormIssue | null>,
 	validateSchema: (name?: UniFormPath) => Promise<UniFormIssue[]>,
 	notifyValidation: (issue: UniFormIssue | null) => void,
 	getBorder: () => boolean,
 	getLabelWidth: () => string | number,
 	getLabelPosition: () => string,
 	getLabelAlign: () => string,
+	getErrShowType: () => string,
 	getModel: () => UniFormModel
 }
 
@@ -76,6 +77,9 @@ export const UNI_FORM_ITEM_CONTEXT = 'uniFormItem'
 export function normalizePath(path: UniFormPath): UniFormPathToken[] {
 	if (Array.isArray(path)) {
 		return path.map((item: UniFormPathToken): UniFormPathToken => {
+			if (item == null || (typeof item != 'string' && typeof item != 'number')) {
+				return ''
+			}
 			if (typeof item == 'string' && /^\d+$/.test(item)) {
 				return Number(item)
 			}
@@ -85,6 +89,14 @@ export function normalizePath(path: UniFormPath): UniFormPathToken[] {
 	if (path == null || path == '') {
 		return []
 	}
+	const legacyPrefix = '_formdata_#'
+	if (path.indexOf(legacyPrefix) == 0) {
+		return path
+			.slice(legacyPrefix.length)
+			.split('#')
+			.filter((item: string): boolean => item != '')
+			.map((item: string): UniFormPathToken => /^\d+$/.test(item) ? Number(item) : item)
+	}
 	return path
 		.replace(/\[(\d+)\]/g, '.$1')
 		.split('.')
@@ -93,7 +105,15 @@ export function normalizePath(path: UniFormPath): UniFormPathToken[] {
 }
 
 export function pathKey(path: UniFormPath): string {
-	return normalizePath(path).map((item: UniFormPathToken): string => item.toString()).join('.')
+	const tokens = normalizePath(path)
+	if (tokens.some(isUnsafeToken)) {
+		return ''
+	}
+	return tokens.map((item: UniFormPathToken): string => item.toString()).join('.')
+}
+
+function isUnsafeToken(token: UniFormPathToken): boolean {
+	return token == '__proto__' || token == 'prototype' || token == 'constructor'
 }
 
 export function samePath(first: UniFormPath, second: UniFormPath): boolean {
@@ -113,6 +133,9 @@ export function samePath(first: UniFormPath, second: UniFormPath): boolean {
 export function getPath(source: any, path: UniFormPath): any {
 	let current = source
 	const tokens = normalizePath(path)
+	if (tokens.some(isUnsafeToken)) {
+		return undefined
+	}
 	for (const token of tokens) {
 		if (current == null) {
 			return undefined
@@ -124,7 +147,7 @@ export function getPath(source: any, path: UniFormPath): any {
 
 export function setPath(source: any, path: UniFormPath, value: any): void {
 	const tokens = normalizePath(path)
-	if (tokens.length == 0 || source == null) {
+	if (tokens.length == 0 || source == null || tokens.some(isUnsafeToken)) {
 		return
 	}
 	let current = source
@@ -142,9 +165,49 @@ export function setPath(source: any, path: UniFormPath, value: any): void {
 	}
 }
 
+function copyContainer(value: any, array: boolean): any {
+	if (array) {
+		return Array.isArray(value) ? value.slice() : []
+	}
+	const result: UniFormModel = {}
+	if (value == null || typeof value != 'object' || value instanceof Date) {
+		return result
+	}
+	Object.keys(value).forEach((key: string) => {
+		if (key != '__proto__' && key != 'prototype' && key != 'constructor') {
+			result[key] = value[key]
+		}
+	})
+	return result
+}
+
+export function updatePath(source: any, path: UniFormPath, value: any): any {
+	const tokens = normalizePath(path)
+	if (tokens.length == 0 || source == null || tokens.some(isUnsafeToken)) {
+		return source
+	}
+	const result = copyContainer(source, Array.isArray(source))
+	let currentResult = result
+	let currentSource = source
+	for (let index = 0; index < tokens.length; index++) {
+		const token = tokens[index]
+		if (index == tokens.length - 1) {
+			currentResult[token] = value
+			break
+		}
+		const nextToken = tokens[index + 1]
+		const sourceChild = currentSource != null && typeof currentSource == 'object' ? currentSource[token] : null
+		const child = copyContainer(sourceChild, typeof nextToken == 'number')
+		currentResult[token] = child
+		currentResult = child
+		currentSource = sourceChild
+	}
+	return result
+}
+
 export function deletePath(source: any, path: UniFormPath): void {
 	const tokens = normalizePath(path)
-	if (tokens.length == 0 || source == null) {
+	if (tokens.length == 0 || source == null || tokens.some(isUnsafeToken)) {
 		return
 	}
 	let current = source
@@ -170,7 +233,10 @@ export function cloneModel(value: any): any {
 		return value.map((item: any): any => cloneModel(item))
 	}
 	const result: UniFormModel = {}
-	for (const key in value) {
+	for (const key of Object.keys(value)) {
+		if (key == '__proto__' || key == 'prototype' || key == 'constructor') {
+			continue
+		}
 		result[key] = cloneModel(value[key])
 	}
 	return result

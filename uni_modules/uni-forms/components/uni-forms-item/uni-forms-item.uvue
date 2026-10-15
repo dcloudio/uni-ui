@@ -23,6 +23,25 @@
 </template>
 
 <script setup lang="ts">
+	/**
+	 * uni-forms-item 表单项
+	 * @description 提供字段路径、标签布局、错误展示和字段上下文，必须放在 uni-forms 内使用才能参与表单管理。
+	 * @property {String|Array} name 表单字段路径，支持嵌套路径和数组路径
+	 * @property {Array} rules 当前字段的 DB Schema 风格校验规则
+	 * @property {Boolean} required 是否显示必填标记
+	 * @property {String} label 标签文本
+	 * @property {String|Number} labelWidth 标签宽度
+	 * @property {String} labelAlign 标签对齐方式
+	 * @property {String} labelPosition 标签位置
+	 * @property {String} validateTrigger 当前字段校验触发时机
+	 * @property {String|Boolean} errorMessage 覆盖组件内部错误信息
+	 * @property {String} labelWrapClass 标签容器自定义样式类
+	 * @property {String} labelClass 标签文本自定义样式类
+	 * @property {String} requiredClass 必填标记自定义样式类
+	 * @property {String} contentClass 右侧内容容器自定义样式类
+	 * @property {String} errorWrapClass 错误容器自定义样式类
+	 * @property {String} errorMessageClass 错误文本自定义样式类
+	 */
 	import { UNI_FORM_CONTEXT, UNI_FORM_ITEM_CONTEXT, pathKey } from '../common'
 	import type {
 		UniFormContext,
@@ -32,7 +51,7 @@
 		UniFormRule,
 		UniFormTrigger
 	} from '../common'
-	import { hasLegacyRulesForTrigger } from '../validation'
+	import { hasLegacyRulesForTrigger, normalizeLegacyValue } from '../validation'
 
 	defineOptions({
 		name: 'UniFormsItem',
@@ -92,6 +111,7 @@
 	const pending = ref<boolean>(false)
 	let validationSequence = 0
 	let activeValidationTrigger : UniFormTrigger | null = null
+	let skipNextModelChange = false
 
 	const fieldName = computed<UniFormPath>(() : UniFormPath => props.name ?? '')
 	const fieldKey = computed<string>(() : string => pathKey(fieldName.value))
@@ -154,7 +174,7 @@
 		}
 	})
 
-	async function validate(trigger: UniFormTrigger = 'submit', force: boolean = false): Promise<UniFormIssue | null> {
+	async function validate(trigger: UniFormTrigger = 'submit', force: boolean = false, includeSchema: boolean = true): Promise<UniFormIssue | null> {
 		if (form == null || fieldKey.value == '') {
 			return null
 		}
@@ -173,12 +193,15 @@
 		}
 		const fieldRules = form.getFieldRules(fieldName.value, effectiveRules.value)
 		const hasApplicableLegacyRules = hasLegacyRulesForTrigger(fieldRules, trigger)
+		if (!hasApplicableLegacyRules && !includeSchema) {
+			return null
+		}
 		const previousValidateState = validateState.value
 		pending.value = true
 		validateState.value = 'validating'
 		const currentSequence = ++validationSequence
 		activeValidationTrigger = trigger
-		const issue = await form.validateFieldValue(fieldName.value, fieldValue.value, effectiveRules.value, props.validateTrigger, trigger)
+		const issue = await form.validateFieldValue(fieldName.value, fieldValue.value, effectiveRules.value, props.validateTrigger, trigger, includeSchema)
 		if (currentSequence != validationSequence) {
 			return null
 		}
@@ -197,21 +220,24 @@
 	}
 
 	function setError(issue: UniFormIssue | null): void {
-		localErrorMessage.value = issue == null ? '' : issue.errorMessage
+		const showUndertext = form == null || form.getErrShowType() == 'undertext'
+		localErrorMessage.value = issue == null || showUndertext ? (issue == null ? '' : issue.errorMessage) : ''
 		validateState.value = issue == null ? 'success' : 'error'
 	}
 
 	function setValue(value: any): void {
 		if (form != null) {
-			form.setFieldValue(fieldName.value, value)
+			skipNextModelChange = true
+			form.setFieldValue(fieldName.value, normalizeLegacyValue(value, effectiveRules.value))
+			nextTick(() => skipNextModelChange = false)
 		}
 	}
 
-	async function onFieldChange(value?: any): Promise<UniFormIssue | null> {
+	async function onFieldChange(value?: any, force: boolean = false): Promise<UniFormIssue | null> {
 		if (value !== undefined) {
 			setValue(value)
 		}
-		return validate('bind')
+		return validate(force ? 'submit' : 'bind', force, force)
 	}
 
 	async function onFieldBlur(value?: any): Promise<UniFormIssue | null> {
@@ -248,6 +274,16 @@
 
 	watch(() : any => fieldValue.value, (value: any, oldValue: any) => {
 		if (value != oldValue) {
+			if (skipNextModelChange) {
+				skipNextModelChange = false
+				return
+			}
+			const normalizedValue = normalizeLegacyValue(value, effectiveRules.value)
+			if (normalizedValue !== value) {
+				setValue(normalizedValue)
+				onFieldChange()
+				return
+			}
 			onFieldChange()
 		}
 	})
@@ -267,6 +303,7 @@
 
 	function setRules(rules: UniFormRule[] | null): void {
 		localRules.value = rules
+		clearValidate()
 	}
 
 	defineExpose({
