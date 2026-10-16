@@ -91,3 +91,5 @@ const formItem = inject<UniFormItemContext | null>('uniFormItem', null)
 控件应在值变化时调用 `onFieldChange(value)`，失焦时调用 `onFieldBlur(value)`，并使用 `errorMessage.value` 联动自身错误态。没有表单上下文时，这些调用必须安全地跳过。
 
 `uni-forms-item` 提供 `label-wrap-class`、`label-class`、`required-class`、`content-class`、`error-wrap-class` 和 `error-message-class`，用于覆盖内部布局样式；表单和表单项根节点直接使用调用处的 `class/style`。
+
+标签文本会在标签容器的可用宽度内自动换行，必填标记不会挤压或覆盖标签文字。水平布局继续保留默认 `70px` 标签列；标签较长时可通过 `label-width` 或 `uni-forms-item` 的 `labelWidth` 设置更宽的标签列，顶部布局会自动使用整行宽度。

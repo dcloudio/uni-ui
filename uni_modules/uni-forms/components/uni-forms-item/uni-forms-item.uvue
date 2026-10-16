@@ -10,7 +10,9 @@
 		>
 			<slot name="label">
 				<text v-if="required" class="uni-forms-item__required" :class="requiredClass">*</text>
-				<text class="uni-forms-item__label" :class="labelClass">{{ label }}</text>
+				<view class="uni-forms-item__label-content">
+					<text class="uni-forms-item__label" :class="labelClass">{{ label }}</text>
+				</view>
 			</slot>
 		</view>
 		<view class="uni-forms-item__content" :class="contentClass">
@@ -355,8 +357,14 @@
 		color: #dd524d;
 	}
 
-	.uni-forms-item__label {
+	.uni-forms-item__label-content {
 		min-width: 0;
+		flex: 1;
+		box-sizing: border-box;
+	}
+
+	.uni-forms-item__label {
+		width: 100%;
 		font-size: 14px;
 		line-height: 20px;
 		color: #333333;
