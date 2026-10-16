@@ -13,7 +13,7 @@
 3. `resetFields` 基于表单挂载时的本地初始快照生成新模型；只定向更新已注册字段，不清空或重建调用方整个 model。新增 `reset` 作为更短的别名，旧方法继续保留。
 4. 全表校验一次只执行一次 Standard Schema；字段校验只执行目标字段的 legacy 规则。过期的整表异步校验结果不得触发事件或覆盖 UI。
 5. 旧 Props、旧事件、旧方法和旧规则名称不删除。新能力通过新增属性或方法提供，废弃项只在文档中逐步迁移。
-6. Valibot 不是 `uni-forms` 的直接依赖。只通过 Standard Schema 接入，应用自行管理 Valibot 版本和打包；没有传入 `schema` 时，组件不加载任何 Valibot 代码。
+6. Valibot 不是 `uni-forms` 的直接依赖。只通过 Standard Schema 接入，应用自行管理 Valibot 版本和打包；没有传入 `schema` 时，组件不加载任何 Valibot 代码。项目示例页为了脱离 `package.json` 安装条件，随页面保留了 Valibot 1.5.0 的本地 ESM 副本；业务项目仍推荐通过 `npm install valibot` 管理版本，并从 `valibot` 导入。
 7. 为避免原型污染，`__proto__`、`prototype`、`constructor` 不作为表单路径或规则键；实现会安全忽略这些保留键，业务字段应避开这些名称。
 
 ## 1. 迁移目标

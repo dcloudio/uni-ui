@@ -186,9 +186,10 @@
 			return null
 		}
 		if (!force && !form.shouldValidateField(trigger, fieldName.value, props.validateTrigger, effectiveRules.value)) {
-			// A submit error must survive the blur caused by clicking the submit button.
-			// Only clear an error when this trigger is actually responsible for validation.
-			if ((trigger == 'bind' || trigger == 'blur') && validateState.value != 'error') {
+			// Input changes invalidate the previous result even when validation is
+			// configured for submit. A blur caused by pressing submit must not clear
+			// an error while that submit validation is still running (guarded above).
+			if (trigger == 'bind' || (trigger == 'blur' && validateState.value != 'error')) {
 				clearValidate()
 			}
 			return null

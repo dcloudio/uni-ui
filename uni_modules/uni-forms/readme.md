@@ -68,7 +68,7 @@ Standard Schema 结果按 schema 对象和模型版本缓存；替换 schema 或
 
 为避免原型污染，`__proto__`、`prototype`、`constructor` 不能作为表单路径或规则键使用；这些保留键会被安全忽略，普通业务字段请使用其他名称。
 
-完整的 Valibot 引入、嵌套对象、数组、联合类型、跨字段校验、异步 `checkAsync`、`safeParse`、`parse`、`safeParseAsync` 和 transform 示例见项目页 `pages/uni-ui/forms/valibot.uvue`。示例工程使用 `npm install valibot`，Valibot 不作为 `uni-forms` 插件的强制依赖。
+完整的 Valibot 引入、嵌套对象、数组、联合类型、跨字段校验、异步 `checkAsync`、`safeParse`、`parse`、`safeParseAsync` 和 transform 示例见项目页 `pages/uni-ui/forms/valibot.uvue`。示例页默认引用同目录的 `valibot-local.mjs`，不要求示例工程先通过 `package.json` 安装依赖；业务项目推荐执行 `npm install valibot`，再把导入路径改为 `valibot`。Valibot 不作为 `uni-forms` 插件的强制依赖。
 
 ## 校验器和 Valibot
 

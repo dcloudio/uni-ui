@@ -177,8 +177,10 @@ function resetForm() {
 .native-textarea,
 .picker-control {
 	flex: 1;
+	width: 100%;
 	font-size: 14px;
 	color: #333333;
+	box-sizing: border-box;
 }
 
 .native-input {

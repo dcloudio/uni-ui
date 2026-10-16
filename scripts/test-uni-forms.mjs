@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { runInNewContext } from 'node:vm'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
-import * as v from 'valibot'
+import * as v from '../pages/uni-ui/forms/valibot-local.mjs'
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url))
 const repositoryDirectory = resolve(scriptDirectory, '..')
