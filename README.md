@@ -68,7 +68,7 @@ uni-ui x 没有写死的颜色和文字:
 | uni-fab-button | [uni-fab-button](https://ext.dcloud.net.cn/plugin?name=uni-fab-button) |
 | uni-index-bar | [uni-index-bar](https://ext.dcloud.net.cn/plugin?name=uni-index-bar) |
 | uni-forms | [表单](https://ext.dcloud.net.cn/plugin?name=uni-forms) |
-| uni-icons | [图标](https://ext.dcloud.net.cn/plugin?name=uni-icons) |
+| uni-icons | [图标](https://ext.dcloud.net.cn/plugin?name=uni-icons-x) |
 | uni-link | [链接](https://ext.dcloud.net.cn/plugin?name=uni-link-x) |
 | uni-nav-bar | [uni-nav-bar](https://ext.dcloud.net.cn/plugin?name=uni-nav-bar-x) |
 | uni-number-box | [数字输入框](https://ext.dcloud.net.cn/plugin?name=uni-number-box-x) |
@@ -111,7 +111,7 @@ uni-ui 无法直接升级 uni-ui x，组件名称、用法都有变化。
 |uni-goods-nav				|商品导航								|无																									|
 |uni-grid							|宫格										|无																									|
 |uni-group						|分组										|无																									|
-|uni-icons						|图标										|改用uni-icons																		|
+|uni-icons						|图标										|改用[uni-icons](https://ext.dcloud.net.cn/plugin?name=uni-icons-x)										|
 |uni-indexed-list			|索引列表								|改用[uni-index-bar](https://ext.dcloud.net.cn/plugin?name=uni-index-bar)																	|
 |uni-link							|超链接									|改用[uni-link](https://ext.dcloud.net.cn/plugin?name=uni-link-x)																		|
 |uni-list							|列表										|使用内置组件list																		|
