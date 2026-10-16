@@ -207,6 +207,12 @@
 					}
 				},
 				{
+					"path": "forms/valibot",
+					"style": {
+						"navigationBarTitleText": "uni-forms Valibot"
+					}
+				},
+				{
 					"path": "forms/controls",
 					"style": {
 						"navigationBarTitleText": "uni-forms 控件接入"

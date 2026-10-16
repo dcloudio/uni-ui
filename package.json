@@ -8,5 +8,8 @@
 		"build:changelog": "node scripts/collect-changelog.js",
 		"update:version": "node scripts/update-sync-version.js",
 		"test:uni-forms": "node scripts/test-uni-forms.mjs"
+	},
+	"devDependencies": {
+		"valibot": "^1.5.0"
 	}
 }

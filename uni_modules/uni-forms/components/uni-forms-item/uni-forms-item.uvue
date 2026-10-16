@@ -333,6 +333,7 @@
 
 	.uni-forms-item__label-wrap {
 		min-height: 36px;
+		min-width: 0;
 		flex-direction: row;
 		align-items: center;
 		box-sizing: border-box;
@@ -344,12 +345,18 @@
 		min-height: 28px;
 	}
 
+	.uni-forms-item--top .uni-forms-item__content {
+		width: 100%;
+	}
+
 	.uni-forms-item__required {
 		margin-right: 4px;
+		flex-shrink: 0;
 		color: #dd524d;
 	}
 
 	.uni-forms-item__label {
+		min-width: 0;
 		font-size: 14px;
 		line-height: 20px;
 		color: #333333;

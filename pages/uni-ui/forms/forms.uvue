@@ -6,12 +6,16 @@
 		</view>
 
 		<view class="section demo-index">
-			<text class="section-title">示例导航</text>
-			<text class="section-desc">当前页面演示最小接入方式，更多校验、控件和样式用法见以下页面。</text>
+			<text class="section-title">多功能演示</text>
+			<text class="section-desc">uni-forms 的所有表单用法从这里进入，按场景查看基础接入、校验方案、控件接入和样式配置。</text>
 			<view class="demo-links">
 				<navigator class="demo-link" url="/pages/uni-ui/forms/validation">
 					<text class="demo-link-title">完整校验</text>
 					<text class="demo-link-desc">DB Schema 规则、异步校验和字段方法</text>
+				</navigator>
+				<navigator class="demo-link" url="/pages/uni-ui/forms/valibot">
+					<text class="demo-link-title">Valibot schema</text>
+					<text class="demo-link-desc">Standard Schema、异步、嵌套和原生 API</text>
 				</navigator>
 				<navigator class="demo-link" url="/pages/uni-ui/forms/controls">
 					<text class="demo-link-title">控件接入</text>

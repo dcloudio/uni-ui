@@ -68,6 +68,8 @@ Standard Schema 结果按 schema 对象和模型版本缓存；替换 schema 或
 
 为避免原型污染，`__proto__`、`prototype`、`constructor` 不能作为表单路径或规则键使用；这些保留键会被安全忽略，普通业务字段请使用其他名称。
 
+完整的 Valibot 引入、嵌套对象、数组、联合类型、跨字段校验、异步 `checkAsync`、`safeParse`、`parse`、`safeParseAsync` 和 transform 示例见项目页 `pages/uni-ui/forms/valibot.uvue`。示例工程使用 `npm install valibot`，Valibot 不作为 `uni-forms` 插件的强制依赖。
+
 ## 校验器和 Valibot
 
 DB Schema 风格规则由包内的原版 `validate.js` 执行，不能用另一套规则实现替换。原校验器一个规则对象只选择一种内置规则类型；需要同时设置 `required`、`format`、`minimum` 等条件时，请拆分为多个规则对象。`validateExpr` 只有返回 `false` 才会失败，错误文本使用 `errorMessage`。`uni-forms` 不直接依赖 Valibot，也不调用 Valibot 私有 API；`schema` 属性只接受 Standard Schema 兼容对象。应用可以自行引入 Valibot，并把暴露 `~standard.validate` 的 schema 传给 `uni-forms`。Valibot 的 transform 结果不会自动写回表单模型，服务端仍需独立校验。

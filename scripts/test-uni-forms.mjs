@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { runInNewContext } from 'node:vm'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
+import * as v from 'valibot'
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url))
 const repositoryDirectory = resolve(scriptDirectory, '..')
@@ -58,4 +59,25 @@ assert.equal(await validate({
 }, 'ok', { field: 'ok', other: 1 }), null)
 assert.deepEqual(receivedData, { field: 'ok', other: 1 })
 
-console.log('uni-forms legacy validation regression checks passed')
+const profileSchema = v.object({
+	name: v.pipe(v.string(), v.minLength(2)),
+	age: v.pipe(v.number(), v.integer(), v.minValue(18)),
+	termsAccepted: v.literal(true)
+})
+const standardPass = await profileSchema['~standard'].validate({ name: 'Li', age: 20, termsAccepted: true })
+assert.equal(standardPass.issues, undefined)
+assert.equal(standardPass.value.name, 'Li')
+
+const standardFail = await profileSchema['~standard'].validate({ name: 'L', age: 17, termsAccepted: false })
+assert.ok(Array.isArray(standardFail.issues))
+assert.ok(standardFail.issues.length >= 3)
+
+const asyncSchema = v.pipeAsync(
+	v.object({ username: v.string() }),
+	v.checkAsync(async ({ username }) => username != 'taken', 'username is already used')
+)
+const asyncFail = await asyncSchema['~standard'].validate({ username: 'taken' })
+assert.ok(Array.isArray(asyncFail.issues))
+assert.equal(asyncFail.issues[0].message, 'username is already used')
+
+console.log('uni-forms legacy and Valibot Standard Schema regression checks passed')
