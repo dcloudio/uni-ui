@@ -5,7 +5,7 @@
 	>
 		<view
 			class="uni-forms-item__label-wrap"
-			:class="labelWrapClass"
+			:class="[labelWrapClass, positionValue == 'top' ? 'uni-forms-item__label-wrap--top' : '']"
 			:style="labelStyle"
 		>
 			<slot name="label">
@@ -15,7 +15,10 @@
 				</view>
 			</slot>
 		</view>
-		<view class="uni-forms-item__content" :class="contentClass">
+		<view
+			class="uni-forms-item__content"
+			:class="[contentClass, positionValue == 'top' ? 'uni-forms-item__content--top' : '']"
+		>
 			<slot></slot>
 			<view v-if="message != ''" class="uni-forms-item__error-wrap" :class="errorWrapClass">
 				<text class="uni-forms-item__error-message" :class="errorMessageClass">{{ message }}</text>
@@ -343,12 +346,12 @@
 		flex-shrink: 0;
 	}
 
-	.uni-forms-item--top .uni-forms-item__label-wrap {
+	.uni-forms-item__label-wrap--top {
 		width: 100%;
 		min-height: 28px;
 	}
 
-	.uni-forms-item--top .uni-forms-item__content {
+	.uni-forms-item__content--top {
 		width: 100%;
 	}
 

@@ -29,6 +29,7 @@
 		deletePath,
 		getPath,
 		normalizePath,
+		objectKeys,
 		pathKey,
 		setPath,
 		updatePath
@@ -53,7 +54,7 @@
 		value?: UniFormModel | null,
 		modelValue?: UniFormModel | null,
 		model?: UniFormModel | null,
-		rules?: Record<string, UniFormRuleGroup | UniFormRule[]>,
+		rules?: UTSJSONObject,
 		schema?: any,
 		errShowType?: string,
 		validateTrigger?: UniFormTrigger,
@@ -67,7 +68,7 @@
 		value: null,
 		modelValue: null,
 		model: null,
-		rules: () : Record<string, UniFormRuleGroup | UniFormRule[]> => ({}),
+		rules: () : UTSJSONObject => ({}),
 		schema: null,
 		errShowType: 'undertext',
 		validateTrigger: 'submit' as UniFormTrigger,
@@ -86,18 +87,18 @@
 	const fallbackModel = ref<UniFormModel>({})
 	const fields = ref<UniFormFieldContext[]>([])
 	const initialModel = ref<UniFormModel>({})
-	const localRules = ref<Record<string, UniFormRuleGroup | UniFormRule[]> | null>(null)
+	const localRules = ref<UTSJSONObject | null>(null)
 	function mergeRuleMaps(
-		base: Record<string, UniFormRuleGroup | UniFormRule[]> | null | undefined,
-		overrides: Record<string, UniFormRuleGroup | UniFormRule[]> | null | undefined
-	): Record<string, UniFormRuleGroup | UniFormRule[]> {
-		const result: Record<string, UniFormRuleGroup | UniFormRule[]> = {}
-		const sources: (Record<string, UniFormRuleGroup | UniFormRule[]> | null | undefined)[] = [base, overrides]
-		sources.forEach((source: Record<string, UniFormRuleGroup | UniFormRule[]> | null | undefined) => {
+		base: UTSJSONObject | null | undefined,
+		overrides: UTSJSONObject | null | undefined
+	): UTSJSONObject {
+		const result: UTSJSONObject = {}
+		const sources: (UTSJSONObject | null | undefined)[] = [base, overrides]
+		sources.forEach((source: UTSJSONObject | null | undefined) => {
 			if (source == null) {
 				return
 			}
-			Object.keys(source).forEach((key: string) => {
+			objectKeys(source).forEach((key: string) => {
 				if (key == '__proto__' || key == 'prototype' || key == 'constructor') {
 					return
 				}
@@ -106,26 +107,26 @@
 		})
 		return result
 	}
-	const effectiveRules = computed<Record<string, UniFormRuleGroup | UniFormRule[]>>(() : Record<string, UniFormRuleGroup | UniFormRule[]> => {
+	const effectiveRules = computed<UTSJSONObject>(() : UTSJSONObject => {
 		if (localRules.value == null) {
 			return props.rules ?? {}
 		}
 		return mergeRuleMaps(props.rules, localRules.value)
 	})
 	const lastPopupMessage = ref<string>('')
-	let legacyRulesSource: Record<string, UniFormRuleGroup | UniFormRule[]> | null = null
-	let legacyValidators: Record<string, any> = Object.create(null) as Record<string, any>
-	let legacyValidatorRules: Record<string, UniFormRule[]> = Object.create(null) as Record<string, UniFormRule[]>
-	let legacyValidatorLabels: Record<string, string | undefined> = Object.create(null) as Record<string, string | undefined>
+	let legacyRulesSource: UTSJSONObject | null = null
+	let legacyValidators: UTSJSONObject = {}
+	let legacyValidatorRules: UTSJSONObject = {}
+	let legacyValidatorLabels: UTSJSONObject = {}
 	let validationSequence = 0
 	let modelRevision = 0
 	let standardSchemaCache: { schema: any, revision: number, task: Promise<UniFormIssue[]> } | null = null
 
 	function clearLegacyValidatorCache(): void {
 		legacyRulesSource = null
-		legacyValidators = Object.create(null) as Record<string, any>
-		legacyValidatorRules = Object.create(null) as Record<string, UniFormRule[]>
-		legacyValidatorLabels = Object.create(null) as Record<string, string | undefined>
+		legacyValidators = {}
+		legacyValidatorRules = {}
+		legacyValidatorLabels = {}
 	}
 
 	const currentModel = computed<UniFormModel>(() : UniFormModel => {
@@ -148,8 +149,8 @@
 		return group?.rules ?? []
 	}
 
-	function hasOwnRule(object: Record<string, any>, property: string): boolean {
-		return Object.prototype.hasOwnProperty.call(object, property)
+	function hasOwnRule(object: UTSJSONObject, property: string): boolean {
+		return object[property] !== undefined
 	}
 
 	function hasCustomValidation(group: UniFormRuleGroup | UniFormRule[] | null | undefined): boolean {
@@ -167,7 +168,7 @@
 		const normalizedName = normalizePath(name).join('.')
 		let source = (hasOwnRule(rules, key) ? rules[key] : null) ?? (hasOwnRule(rules, normalizedName) ? rules[normalizedName] : null)
 		if (source == null) {
-			const matchingKey = Object.keys(rules).find((ruleKey: string): boolean => pathKey(ruleKey) == key)
+			const matchingKey = objectKeys(rules).find((ruleKey: string): boolean => pathKey(ruleKey) == key)
 			if (matchingKey != null) {
 				source = rules[matchingKey]
 			}
@@ -193,7 +194,7 @@
 		const fieldRules = fieldGroup.rules ?? []
 		const fieldLabel = fieldGroup.label
 		if (legacyValidators[key] == null || legacyValidatorRules[key] !== fieldRules || legacyValidatorLabels[key] !== fieldLabel) {
-			const normalizedRules: Record<string, UniFormRuleGroup | UniFormRule[]> = Object.create(null) as Record<string, UniFormRuleGroup | UniFormRule[]>
+			const normalizedRules: UTSJSONObject = {}
 			normalizedRules[key] = { label: fieldLabel, rules: fieldRules }
 			legacyValidators[key] = createLegacyValidator(normalizedRules)
 			legacyValidatorRules[key] = fieldRules
@@ -610,7 +611,7 @@
 		resetFields(names)
 	}
 
-	function setRules(rules: Record<string, UniFormRuleGroup | UniFormRule[]> | null): void {
+	function setRules(rules: UTSJSONObject | null): void {
 		validationSequence += 1
 		if (rules == null) {
 			localRules.value = null

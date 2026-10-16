@@ -124,7 +124,7 @@ const statusText = ref<string>('等待校验')
 const dataText = computed<string>(() : string => JSON.stringify(formData.value))
 const ageInput = ref<string>('')
 
-const rules : Record<string, any> = {
+const rules : UTSJSONObject = {
 	username: {
 		label: '用户名',
 		rules: [

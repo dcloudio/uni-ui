@@ -1,5 +1,5 @@
 import LegacyValidator from './uni-forms/validate.js'
-import { normalizePath, pathKey } from './common'
+import { normalizePath, objectKeys, pathKey } from './common'
 import type {
 	UniFormIssue,
 	UniFormPath,
@@ -27,7 +27,7 @@ function cloneLegacyRule(rule: UniFormRule): UniFormRule {
 	if (rule == null || typeof rule != 'object') {
 		return result as UniFormRule
 	}
-	Object.keys(rule).forEach((key: string) => {
+	objectKeys(rule).forEach((key: string) => {
 		if (!isUnsafeRuleKey(key)) {
 			result[key] = (rule as any)[key]
 		}
@@ -41,7 +41,7 @@ function cloneLegacyGroup(group: UniFormRuleGroup | UniFormRule[] | null | undef
 	}
 	const result: any = {}
 	if (group != null && typeof group == 'object') {
-		Object.keys(group).forEach((key: string) => {
+		objectKeys(group).forEach((key: string) => {
 			if (isUnsafeRuleKey(key) || key == 'rules') {
 				return
 			}
@@ -95,7 +95,7 @@ function groupForTrigger(
 	}
 	const result: any = {}
 	if (group != null && !Array.isArray(group)) {
-		Object.keys(group).forEach((key: string) => {
+		objectKeys(group).forEach((key: string) => {
 			if (!isUnsafeRuleKey(key)) {
 				result[key] = group[key]
 			}
@@ -113,11 +113,11 @@ export function hasLegacyRulesForTrigger(
 }
 
 export function createLegacyValidator(
-	rules: Record<string, UniFormRuleGroup | UniFormRule[]>
+	rules: UTSJSONObject
 ): any {
 	const Constructor: any = LegacyValidator as any
-	const safeRules: Record<string, UniFormRuleGroup | UniFormRule[]> = Object.create(null) as Record<string, UniFormRuleGroup | UniFormRule[]>
-	Object.keys(rules ?? {}).forEach((key: string) => {
+	const safeRules: UTSJSONObject = {}
+	objectKeys(rules).forEach((key: string) => {
 		if (!isUnsafeRuleKey(key)) {
 			safeRules[key] = cloneLegacyGroup(rules[key])
 		}
@@ -152,7 +152,7 @@ export async function validateLegacyRules(
 	if (rules.length == 0 || key == '') {
 		return null
 	}
-	const schema: Record<string, UniFormRuleGroup | UniFormRule[]> = Object.create(null) as Record<string, UniFormRuleGroup | UniFormRule[]>
+	const schema: UTSJSONObject = {}
 	const safeGroup = cloneLegacyGroup(activeGroup)
 	if (Array.isArray(safeGroup)) {
 		schema[key] = { label: defaultLabel, rules: safeGroup }

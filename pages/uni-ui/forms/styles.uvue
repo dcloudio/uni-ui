@@ -95,7 +95,7 @@ const topForm = ref({
 
 const topFormRef = ref<any>(null)
 
-const topRules : Record<string, any> = {
+const topRules : UTSJSONObject = {
 	account: { label: '账号', rules: [{ required: true, errorMessage: '请输入账号' }] },
 	phone: { label: '手机号', rules: [{ pattern: '^1[3-9]\\d{9}$', errorMessage: '手机号格式不正确' }] }
 }

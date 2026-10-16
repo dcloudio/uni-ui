@@ -1,7 +1,15 @@
 export type UniFormPathToken = string | number
 export type UniFormPath = string | UniFormPathToken[]
 export type UniFormTrigger = 'bind' | 'blur' | 'submit'
-export type UniFormModel = Record<string, any>
+export type UniFormModel = UTSJSONObject
+
+/** Enumerate dynamic object fields through the uni-app x supported API. */
+export function objectKeys(value: any): string[] {
+	if (value == null || typeof value != 'object') {
+		return []
+	}
+	return UTSJSONObject.keys(value as UTSJSONObject)
+}
 
 export type UniFormRule = {
 	required?: boolean,
@@ -174,7 +182,7 @@ function copyContainer(value: any, array: boolean): any {
 	if (value == null || typeof value != 'object' || value instanceof Date) {
 		return result
 	}
-	Object.keys(value).forEach((key: string) => {
+	objectKeys(value).forEach((key: string) => {
 		if (key != '__proto__' && key != 'prototype' && key != 'constructor') {
 			result[key] = value[key]
 		}
@@ -234,7 +242,7 @@ export function cloneModel(value: any): any {
 		return value.map((item: any): any => cloneModel(item))
 	}
 	const result: UniFormModel = {}
-	for (const key of Object.keys(value)) {
+	for (const key of objectKeys(value)) {
 		if (key == '__proto__' || key == 'prototype' || key == 'constructor') {
 			continue
 		}
@@ -253,7 +261,7 @@ export function isEmptyValue(value: any, format?: string): boolean {
 	if (Array.isArray(value) && value.length == 0) {
 		return true
 	}
-	if (format == 'object' && typeof value == 'object' && Object.keys(value).length == 0) {
+	if (format == 'object' && typeof value == 'object' && objectKeys(value).length == 0) {
 		return true
 	}
 	return false

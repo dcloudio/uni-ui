@@ -125,7 +125,7 @@ const formData = ref<FormData>({
 
 const cityOptions : string[] = ['北京', '上海', '广州', '深圳', '杭州', '成都']
 
-const rules : Record<string, FormRule> = {
+const rules : UTSJSONObject = {
 	name: {
 		label: '姓名',
 		rules: [{ required: true, errorMessage: '请输入姓名', trigger: 'blur' }]
