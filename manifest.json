@@ -22,7 +22,8 @@
 		"usingComponents": true
 	},
 	"mp-alipay": {
-		"usingComponents": true
+		"usingComponents": true,
+		"darkmode": true
 	},
 	"mp-baidu": {
 		"usingComponents": true
