@@ -1,5 +1,5 @@
 <template>
-	<view style="flex-direction: column;">
+	<view>
 		<slot></slot>
 	</view>
 </template>
