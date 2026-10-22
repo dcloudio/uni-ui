@@ -70,7 +70,8 @@ export type UniFormFieldContext = {
 	onFieldBlur: (value?: any) => Promise<UniFormIssue | null>,
 	validate: (trigger?: UniFormTrigger, force?: boolean, includeSchema?: boolean) => Promise<UniFormIssue | null>,
 	clearValidate: () => void,
-	setError: (issue: UniFormIssue | null) => void
+	setError: (issue: UniFormIssue | null) => void,
+	getRules: () => UniFormRule[] | null
 }
 
 export type UniFormContext = {

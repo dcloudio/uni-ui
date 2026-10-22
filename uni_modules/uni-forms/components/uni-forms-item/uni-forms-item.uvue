@@ -336,10 +336,28 @@
 		onFieldBlur,
 		validate,
 		clearValidate,
-		setError
+		setError,
+		getRules: () : UniFormRule[] | null => effectiveRules.value
 	}
 
 	provide(UNI_FORM_ITEM_CONTEXT, fieldContext)
+
+	/**
+	 * 字段路径变化后重新注册。沿用同一个字段对象，校验和重置仍走原来的方法。
+	 * 用字段对象上保存的旧键比较，不依赖 watch 是否传入旧值。
+	 * @param key 当前字段键
+	 */
+	function syncFieldIdentity(key : string): void {
+		if (form == null || key == fieldContext.key) {
+			return
+		}
+		form.unregisterField(fieldContext)
+		fieldContext.name = fieldName.value
+		fieldContext.key = key
+		form.registerField(fieldContext)
+	}
+
+	watch(fieldKey, syncFieldIdentity)
 
 	watch(() : any => fieldValue.value, (value: any, oldValue: any) => {
 		if (value != oldValue) {
