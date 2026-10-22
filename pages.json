@@ -224,12 +224,14 @@
 						"navigationBarTitleText": "uni-forms 样式与属性"
 					}
 				},
+				// #ifndef WEB
 				{
 					"path": "expandable-text/expandable-text",
 					"style": {
 						"navigationBarTitleText": "可折叠文本"
 					}
 				}
+				// #endif
 			]
 		}
 	],
