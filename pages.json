@@ -193,8 +193,9 @@
 					"style": {
 						"navigationBarTitleText": "Easyinput 增强输入框"
 					}
-				},
-				{
+				}
+				// #ifndef MP
+				,{
 					"path": "forms/forms",
 					"style": {
 						"navigationBarTitleText": "uni-forms 表单"
@@ -223,9 +224,10 @@
 					"style": {
 						"navigationBarTitleText": "uni-forms 样式与属性"
 					}
-				},
-				// #ifndef WEB
-				{
+				}
+				// #endif
+				// #ifdef VUE3-VAPOR || MP
+				,{
 					"path": "expandable-text/expandable-text",
 					"style": {
 						"navigationBarTitleText": "可折叠文本"
