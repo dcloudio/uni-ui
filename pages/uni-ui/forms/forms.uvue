@@ -184,6 +184,16 @@ function resetForm() {
 	statusText.value = '已重置为初始值'
 }
 
+/**
+ * 填入一组可以通过当前示例规则的值，供 HBuilderX 自动化测试调用。
+ */
+function setDemoValues(): void {
+	formData.value.name = '张三'
+	formData.value.city = '北京'
+	formData.value.email = 'name@example.com'
+	formData.value.profile.nickname = '小张'
+}
+
 function onValidate(result : any) {
 	if (result == null) {
 		return
@@ -196,8 +206,10 @@ function onValidate(result : any) {
 
 defineExpose({
 	formData,
+	statusText,
 	validateForm,
-	resetForm
+	resetForm,
+	setDemoValues
 })
 </script>
 

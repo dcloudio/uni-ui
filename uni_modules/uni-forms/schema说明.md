@@ -43,7 +43,7 @@ const canUseDirectly = schema != null && typeof schema['~standard']?.validate ==
 
 同一个库，版本不够时对象上没有这个方法，就不能直接传。
 
-可以同时写 `rules` 和 `schema`。整表 `validate()` 先跑每个字段的 `rules`，没有被错误提示方式打断时，再跑一次 `schema`。同一个字段、同一句错误只保留一条。某个字段的 `rules` 已经失败时，schema 对这个字段的结果不再覆盖它。
+可以同时写 `rules` 和 `schema`。整表 `validate()` 先跑每个字段的 `rules`，没有被错误提示方式打断时，再跑一次 `schema`。`validateField` 也是先跑指定字段的 `rules`，再从这一次 schema 结果里取出这些字段的错误。同一个字段、同一句错误只保留一条。某个字段的 `rules` 已经失败时，schema 对这个字段的结果不再覆盖它。
 
 错误路径和表单项这样对应：
 
@@ -55,7 +55,7 @@ const canUseDirectly = schema != null && typeof schema['~standard']?.validate ==
 
 `err-show-type="undertext"` 时，对得上的错误显示在控件下面。`toast` 和 `modal` 只提示第一条。没有对应表单项、或 `path` 为空的错误，仍出现在 `validate()` 的失败数组里，只是输入框下面没有位置显示。
 
-失焦并且该字段会校验时，可以读到 schema 里属于这一字段的错误。
+失焦并且该字段会校验时，会跑一次 schema。当前字段显示自己的 schema 错误；同一次结果里其它字段的 schema 错误也会写到对应项上。当前字段没有 schema 错误时，不会清掉其它字段已经显示的规则错误。值变化触发的 `bind` 不跑 schema。同一份模型和同一个 schema 会复用这一次结果，不会为每个字段再执行一遍。
 
 业务项目自己安装校验库。组件包里不带这些库。示例页用 Valibot，只是因为它自带该接口。
 
@@ -117,9 +117,9 @@ const schema = z.object({
 
 不能指望组件读取校验库自己的 `parse`、`safeParse`、`validate`、`errors`。对象上没有 `~standard.validate` 时，这次 `schema` 等于没有规则，不会报「库不支持」。
 
-不能把校验成功后的转换结果写回表单。字符串 trim、数字字符串变成数字，都留在校验库内部。页面上和 `validate()` 成功时拿到的，仍是用户当前输入。
+不能在失败时把转换结果写回表单。只有整表 `validate()` 成功，并且 schema 返回了 `value`，输入框和成功结果才会改成这份值。失焦和 `validateField` 不写回。
 
-`validateField('name')` 只跑这个字段的 `rules`，不会为了一个字段把整份 schema 再执行一遍。值变化触发的 `bind` 校验也不跑 schema。
+`validateField('name')` 会跑这个字段的 `rules`，再带上 schema 里属于这个字段的错误。Standard Schema 不能只校验一个字段，所以会执行整份 schema，但只把对得上的错误算进这次结果。值变化触发的 `bind` 校验不跑 schema。
 
 不要在原来的 schema 对象上改内部规则后继续用它。表单数据如果还是旧的，组件会沿用上一次结果。改规则时换成新对象：
 
@@ -143,7 +143,7 @@ schema.value = v.object({
 
 `rules` 服务的是旧版 uni-forms 和 uniCloud DB Schema，一条规则只表达一种条件，例如 `required`、`minLength`、`format`。它和 Standard Schema 不是同一套字段，混传无法自动翻译。
 
-转换结果不写回，是为了让表单里保存的一直是用户输入的值。若把校验库的输出写回去，输入框内容和 `validate()` 的返回值会在提交时被改掉。需要转换后的数据时，由业务在提交前自己调用该库的 `parse` 或 `safeParse`。
+转换值只在整表 `validate()` 成功时写回。失败时输入框仍是用户刚填的内容，避免把没通过的结果写进去。失焦和 `validateField` 也不写回，避免用户还在修改时输入框被换成转换后的值。
 
 服务端不能只信任这次页面校验。客户端 schema 可以被绕过，提交后服务端仍要再校验一次。
 
@@ -220,13 +220,6 @@ AJV 同理：用它的 `validate` 得到布尔值，再把 `errors` 里的 `inst
 
 ### 需要校验库转换后的值
 
-提交前用该库自己的解析方法处理一次，不要等 `uni-forms` 把结果写回 `v-model`。
-
-```base
-const parsed = v.safeParse(schema, formData.value)
-if (parsed.success) {
-	console.log(parsed.output)
-}
-```
+整表 `validate()` 成功后，返回值和 `v-model` 已经是 schema 的 `value`。不需要再调用一次 `parse`。失败、失焦和 `validateField` 不会改输入。
 
 服务端使用同一份规则再校验一次。

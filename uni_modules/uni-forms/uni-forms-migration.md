@@ -148,7 +148,7 @@ fieldContext.validateState
 兼容行为：
 
 - Promise 调用时，校验成功返回表单数据，失败返回错误数组。
-- 并发校验中，较早且已被新一轮校验取消的 Promise 会以 `{ stale: true, cancelled: true }` 拒绝，不会伪装成校验成功；callback 调用则忽略过期结果。
+- 并发校验中，较早且已被新一轮校验取消的 Promise 会以 `{ stale: true, cancelled: true }` 拒绝，callback 也会收到这个对象。它不是 `null`，不能当成校验成功。
 - 全表 `validate`/`submit` 的返回数据只包含已注册 `uni-forms-item` 字段；`keepItem` 字段按当前模型补回，保持旧版提交数据范围。
 - callback 调用时，第一个参数为错误结果，第二个参数为表单数据。
 - 使用 callback 时，`validate` 返回值保持旧版行为，不再额外返回 Promise。
@@ -260,12 +260,12 @@ _formdata_#user#address#0#name（旧版内部真实名）
 - 错误按字段路径和消息去重。
 - bind/blur 只更新当前字段相关错误。
 - submit/validate 校验整张表。
-- `validateField` 只执行目标字段的 legacy 规则，不会为一个字段重复运行整张 Standard Schema；字段的 bind/blur 校验仍可按需读取表单级 schema。
+- `validateField` 先执行目标字段的 legacy 规则，再读取整份 schema 里属于这些字段的错误。`bind` 不跑 schema。失焦会跑 schema，并把同一次结果里其它字段的 schema 错误写到对应项上，且不清除那些字段已有的规则错误。
 - 异步校验使用执行序号，过期结果不得覆盖新输入结果。
 - 高频 `v-model` 写入只复制路径上的对象/数组容器；校验返回和 reset 快照仍使用隔离副本。
 - 原版校验器按字段和规则源缓存，规则未变化时不重复创建实例；Standard Schema 按模型版本缓存，避免同一模型的字段 blur 重复执行。
 - Standard Schema 应通过替换对象更新，不要对同一对象内部规则就地改写后继续复用。
-- Valibot transform 的输出第一版不要自动写回表单模型，避免改变旧版 `validate()` 语义。
+- 整表 `validate()` 成功且 schema 返回 `value` 时，转换结果写回已注册字段。失焦和 `validateField` 不写回。
 - Standard Schema 的错误路径映射到对应的 `uni-forms-item name`。
 
 ### 7.3 DB Schema 与 Valibot 的边界

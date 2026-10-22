@@ -92,7 +92,7 @@ function submit() {
 
 `label-align` 控制文字在标签宽度里靠左、居中或靠右，不改变标签列的宽度。
 
-`label-position="top"` 把标签放到输入框上面，标签占满整行，不再使用 `label-width`。适合标签很长、需要单独占一行的字段。可以写在整个表单上，也可以只写在某一个 `uni-forms-item` 上。
+`label-position="top"` 把标签放到输入框上面，标签占满整行，不再使用 `label-width`。适合标签很长、需要单独占一行的字段。可以写在整个表单上，也可以只写在某一个 `uni-forms-item` 上。这种布局下，写在 `uni-forms-item` 上的 `class`、`style` 会落到标签、星号、错误文字和分隔线上，不会包住输入框。输入框的样式写在控件自己身上。
 
 `border` 为 true 时，字段下方显示分隔线。
 
@@ -116,7 +116,7 @@ function submit() {
 
 | 事件 | 说明 |
 | --- | --- |
-| @validate | 校验结果变化时触发。通过时参数是 `null`，未通过时是错误对象或错误数组 |
+| @validate | 校验结果变化时触发。通过时参数是 `null`，未通过时是错误对象或错误数组。整表 `validate`、`validateField` 和 `submit` 各触发一次汇总结果。值变化和失焦仍按字段触发 |
 
 ```base
 <uni-forms v-model="formData" :rules="rules" @validate="onValidate">
@@ -140,7 +140,7 @@ function onValidate(result : any) {
 | 方法 | 说明 |
 | --- | --- |
 | validate(keepItem?, callback?) | 校验整张表 |
-| validateField(names?, callback?) | 只校验指定字段。`names` 可以是字符串或数组 |
+| validateField(names?, callback?) | 校验指定字段的 `rules`，并带上 schema 里属于这些字段的错误。`names` 可以是字符串或数组。不把 schema 的转换值写回 |
 | clearValidate(names?) | 清掉错误提示。不传参数则清掉全部 |
 | resetFields(names?) | 把字段恢复成页面打开时的值，并清掉错误 |
 | reset(names?) | 和 `resetFields` 相同 |
@@ -151,6 +151,8 @@ function onValidate(result : any) {
 ### validate
 
 不传回调时返回 Promise。通过时得到当前已注册字段组成的对象，未通过时得到错误数组。错误里看 `key` 和 `errorMessage`。
+
+有 `schema` 且整表校验通过时，如果 schema 返回了转换后的 `value`，输入框和这次返回的数据都会改成这份值。例如去掉首尾空格、把数字字符串变成数字。没有 `schema`，或 schema 没有给出新值时，返回的仍是当前输入。失败时不改输入。失焦和 `validateField` 不写回转换值。
 
 ```base
 formRef.value.validate().then((data : object) => {
@@ -213,14 +215,14 @@ formRef.value.setRules({
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | name | String / Array | - | 字段路径。要参与校验和提交结果时必填 |
-| rules | Array | - | 这一项自己的规则数组。写了之后，不再使用表单 `rules` 里的同名字段 |
+| rules | Array | - | 这一项自己的规则数组。写了之后，规则列表用这一项的，不再使用表单 `rules` 里的同名规则。表单规则组上的 `label` 仍然保留 |
 | required | Boolean | false | 是否显示红色星号。不影响校验 |
 | label | String | - | 标签文字 |
 | label-width | String / Number | 跟随表单 | 这一项的标签宽度 |
 | label-align | String | 跟随表单 | `left`、`center`、`right` |
 | label-position | String | 跟随表单 | `left` 或 `top` |
 | validate-trigger | String | 跟随表单 | `bind`、`blur`、`submit` |
-| error-message | String | - | 非空时，用这段文字代替校验错误 |
+| error-message | String / Boolean | - | 非空字符串时，用这段文字代替校验错误。传 `false` 时不显示错误文字 |
 | label-class | String | - | 标签文字的样式类 |
 | required-class | String | - | 星号的样式类 |
 | content-class | String | - | 左侧布局里，输入区域那一列的样式类。标签在上时没有这一列 |
@@ -288,7 +290,7 @@ const rules = {
 | 属性 | 类型 | 说明 |
 | --- | --- | --- |
 | rules | Array | 这一字段的规则列表 |
-| label | String | 字段中文名。错误文案里的 `{label}` 会换成它。不写时用字段路径 |
+| label | String | 字段中文名。错误文案里的 `{label}` 会换成它。不写时先用表单项的 `label`，再没有才用字段路径 |
 | validateTrigger | String | 这一组规则的校验时机：`bind`、`blur`、`submit` |
 | trigger | String | 和 `validateTrigger` 相同，写一个即可 |
 
@@ -324,7 +326,7 @@ const rules = {
 | string | 字符串 |
 | number | 数字。`double`、`long` 也按数字检查 |
 | int | 整数。也可以写 `integer` |
-| boolean | 布尔值。也可以写 `bool` |
+| boolean | 布尔值。也可以写 `bool`。`'true'`、`1`、`'1'` 写成 `true`；`'false'`、`0`、`'0'`、空字符串和 `null` 写成 `false`。其它字符串保留原样 |
 | array | 数组 |
 | object | 对象 |
 | email | 邮箱 |
@@ -488,9 +490,11 @@ const schema = v.object({
 </template>
 ```
 
-`rules` 和 `schema` 可以同时使用。整表 `validate` 会先跑 `rules`，再跑 `schema`。`validateField` 只跑指定字段的 `rules`。
+`rules` 和 `schema` 可以同时使用。整表 `validate` 会先跑 `rules`，再跑 `schema`。`validateField` 同样先跑指定字段的 `rules`；这些字段的规则通过后，带上 schema 里属于它们的错误。值变化触发的 `bind` 不跑 schema。
 
-schema 里的 transform 不会写回表单数据。提交到服务端后，服务端仍要自己校验。
+整表 `validate` 成功时，schema 返回的转换值会写回已注册字段，并作为本次的成功数据。失焦和 `validateField` 不写回。提交到服务端后，服务端仍要自己校验。
+
+同一个 `name` 不要注册两项。整表校验只保留后注册的那一项。
 
 更换 schema 时换成一个新对象。不要改原来那个对象里的规则再继续用。
 

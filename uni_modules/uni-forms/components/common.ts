@@ -68,10 +68,12 @@ export type UniFormFieldContext = {
 	setValue: (value: any) => void,
 	onFieldChange: (value?: any, force?: boolean) => Promise<UniFormIssue | null>,
 	onFieldBlur: (value?: any) => Promise<UniFormIssue | null>,
-	validate: (trigger?: UniFormTrigger, force?: boolean, includeSchema?: boolean) => Promise<UniFormIssue | null>,
+	validate: (trigger?: UniFormTrigger, force?: boolean, includeSchema?: boolean, notify?: boolean) => Promise<UniFormIssue | null>,
 	clearValidate: () => void,
 	setError: (issue: UniFormIssue | null) => void,
-	getRules: () => UniFormRule[] | null
+	getRules: () => UniFormRule[] | null,
+	getLabel: () => string,
+	skipNextChange: () => void
 }
 
 export type UniFormContext = {
@@ -85,7 +87,7 @@ export type UniFormContext = {
 	validateFieldValue: (name: UniFormPath, value: any, itemRules?: UniFormRule[] | null, itemTrigger?: UniFormTrigger, trigger?: UniFormTrigger, includeSchema?: boolean, validator?: any) => Promise<UniFormIssue | null>,
 	validateSchema: (name?: UniFormPath) => Promise<UniFormIssue[]>,
 	notifyModelChange: () => void,
-	notifyValidation: (issue: UniFormIssue | null) => void,
+	notifyValidation: (issue: UniFormIssue | null, emitEvent?: boolean) => void,
 	getBorder: () => boolean,
 	getLabelWidth: () => string | number,
 	getLabelPosition: () => string,

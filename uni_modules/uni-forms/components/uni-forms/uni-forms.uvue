@@ -45,7 +45,21 @@
 		UniFormRules,
 		UniFormTrigger
 	} from '../common'
-	import { createLegacyValidator, normalizeLegacyValue, validateLegacyRules, validateStandardSchema } from '../validation'
+	import {
+		cancelledValidationResult,
+		createLegacyValidator,
+		duplicateFieldMessage,
+		formValuesDiffer,
+		isSchemaCacheHit,
+		normalizeLegacyValue,
+		resolveFieldRuleGroup,
+		schemaIssuesForOtherFields,
+		schemaIssuesForRequest,
+		shouldApplySchemaValue,
+		validateLegacyRules,
+		validateStandardSchema
+	} from '../validation'
+	import type { StandardSchemaRun } from '../validation'
 
 	defineOptions({
 		name: 'UniForms'
@@ -127,7 +141,8 @@
 	let legacyValidatorLabels: any = {}
 	let validationSequence = 0
 	let modelRevision = 0
-	let standardSchemaCache: { schema: any, revision: number, task: Promise<UniFormIssue[]> } | null = null
+	let suppressModelNotify = false
+	let standardSchemaCache: { schema: any, revision: number, task: Promise<StandardSchemaRun> } | null = null
 
 	function clearLegacyValidatorCache(): void {
 		legacyRulesSource = null
@@ -171,10 +186,20 @@
 		})
 	}
 
+	/**
+	 * 取字段规则。表单项规则会替换表单上的规则列表，但表单规则组里的 label 仍然保留。
+	 * @param name 字段路径
+	 * @param itemRules 表单项自己的规则，没有时用表单规则
+	 */
 	function getFieldRules(name: UniFormPath, itemRules?: UniFormRule[] | null): UniFormRuleGroup {
-		if (itemRules != null) {
-			return { rules: itemRules }
-		}
+		return resolveFieldRuleGroup(lookupFormRuleGroup(name), itemRules)
+	}
+
+	/**
+	 * 从表单规则表里找出这个字段的规则组。
+	 * @param name 字段路径
+	 */
+	function lookupFormRuleGroup(name: UniFormPath): UniFormRuleGroup {
 		const key = pathKey(name)
 		const rules = effectiveRules.value as any
 		const normalizedName = normalizePath(name).join('.')
@@ -281,6 +306,21 @@
 		return rules.some((rule: UniFormRule): boolean => (rule.validateTrigger || rule.trigger) == trigger)
 	}
 
+	/**
+	 * 错误文案里的标签。规则组自己写了 label 时仍用规则组的。
+	 * 没有时用表单项上的标签，两边都没有才退回字段路径。
+	 * @param name 字段路径
+	 * @returns 传给旧校验器的默认标签
+	 */
+	function labelForField(name: UniFormPath): string {
+		const field = fields.value.find((item: UniFormFieldContext): boolean => item.key == pathKey(name))
+		const visibleLabel = field == null ? '' : field.getLabel()
+		if (visibleLabel != '') {
+			return visibleLabel
+		}
+		return pathKey(name)
+	}
+
 	async function validateFieldValue(
 		name: UniFormPath,
 		value: any,
@@ -297,34 +337,52 @@
 			group,
 			trigger,
 			validationData,
-			pathKey(name),
+			labelForField(name),
 			name,
 			itemRules == null ? (validator ?? getLegacyValidator(name)) : validator
 		)
+		if (!includeSchema) {
+			return legacyIssue
+		}
+		const schemaRun = await readSchemaRun(true)
+		const key = pathKey(name)
+		publishOtherSchemaIssues(schemaRun.issues, key)
 		if (legacyIssue != null) {
 			return legacyIssue
 		}
-		if (!includeSchema) {
-			return null
-		}
-		const standardIssues = await validateSchema()
-		const key = pathKey(name)
-		return standardIssues.find((issue: UniFormIssue): boolean => issue.key == key) ?? null
+		return schemaRun.issues.find((issue: UniFormIssue): boolean => issue.key == key) ?? null
+	}
+
+	/**
+	 * 把同一次 schema 结果里其它字段的错误写到对应表单项。
+	 * 只覆盖有 schema 错误的项，不清掉它们已经显示的规则错误。
+	 * @param issues schema 的全部错误
+	 * @param currentKey 当前正在校验的字段，由调用方自己 setError
+	 */
+	function publishOtherSchemaIssues(issues: UniFormIssue[], currentKey: string): void {
+		schemaIssuesForOtherFields(issues, currentKey).forEach((issue: UniFormIssue) => {
+			const field = fields.value.find((item: UniFormFieldContext): boolean => item.key == issue.key)
+			if (field != null) {
+				field.setError(issue)
+			}
+		})
 	}
 
 	/**
 	 * 跑 Standard Schema。模型在等待期间变了就丢弃这次结果，再跑一遍。
-	 * @param name 只保留这个字段的错误；不传则返回全部
+	 * 同一 schema、同一模型版本复用上一次的 Promise，失焦不会把整份 schema 再跑一遍。
 	 * @param allowRetry 为 false 时不再重试，避免模型连续变化时递归
+	 * @returns 错误列表，以及成功时可以写回的转换值
 	 */
-	async function readSchemaIssues(name: UniFormPath | null, allowRetry: boolean): Promise<UniFormIssue[]> {
+	async function readSchemaRun(allowRetry: boolean): Promise<StandardSchemaRun> {
 		if (props.schema == null) {
-			return []
+			return { issues: [], value: undefined }
 		}
-		let task: Promise<UniFormIssue[]>
+		let task: Promise<StandardSchemaRun>
 		const revision = modelRevision
-		if (standardSchemaCache != null && standardSchemaCache.schema === props.schema && standardSchemaCache.revision == revision) {
-			task = standardSchemaCache.task
+		const cached = standardSchemaCache
+		if (cached != null && isSchemaCacheHit(cached, props.schema, revision)) {
+			task = cached.task
 		} else {
 			task = validateStandardSchema(props.schema, cloneModel(currentModel.value))
 			standardSchemaCache = {
@@ -333,15 +391,14 @@
 				task
 			}
 		}
-		const issues = cloneIssues(await task)
+		const result = await task
 		if (allowRetry && revision != modelRevision) {
-			return readSchemaIssues(name, false)
+			return readSchemaRun(false)
 		}
-		if (name == null) {
-			return issues
+		return {
+			issues: cloneIssues(result.issues),
+			value: result.value
 		}
-		const key = pathKey(name)
-		return issues.filter((issue: UniFormIssue): boolean => issue.key == key)
 	}
 
 	/**
@@ -349,7 +406,13 @@
 	 * @param name 只保留这个字段的错误；不传则返回全部
 	 */
 	function validateSchema(name?: UniFormPath): Promise<UniFormIssue[]> {
-		return readSchemaIssues(name ?? null, true)
+		return readSchemaRun(true).then((result: StandardSchemaRun): UniFormIssue[] => {
+			if (name == null) {
+				return result.issues
+			}
+			const key = pathKey(name)
+			return result.issues.filter((issue: UniFormIssue): boolean => issue.key == key)
+		})
 	}
 
 	/**
@@ -375,10 +438,19 @@
 		}
 	}
 
-	function notifyValidation(issue: UniFormIssue | null): void {
-		emit('validate', issue)
+	/**
+	 * 把校验结果告诉外部。整表校验时 emitEvent 传 false，只保留弹窗，最后由 finishValidation 发一次整组结果。
+	 * @param issue 当前错误，通过时为 null
+	 * @param emitEvent 是否发出 validate 事件
+	 */
+	function notifyValidation(issue: UniFormIssue | null, emitEvent: boolean = true): void {
+		if (emitEvent) {
+			emit('validate', issue)
+		}
 		if (issue == null) {
-			lastPopupMessage.value = ''
+			if (emitEvent) {
+				lastPopupMessage.value = ''
+			}
 			return
 		}
 		showValidationPopup(issue.errorMessage)
@@ -419,6 +491,9 @@
 		if (existingIndex == -1) {
 			fields.value.push(field)
 		} else {
+			if (fields.value[existingIndex] != field && field.key != '') {
+				console.warn(duplicateFieldMessage(field.key))
+			}
 			fields.value[existingIndex] = field
 		}
 		if (getPath(initialModel.value, field.name) === undefined) {
@@ -544,7 +619,7 @@
 				return { issues: [], data: cloneModel(currentModel.value) as UniFormModel, stale: true }
 			}
 			validatedFields.push(field)
-			const issue = await field.validate('submit', true, false)
+			const issue = await field.validate('submit', true, false, false)
 			if (issue != null) {
 				legacyIssues.push(issue)
 				mergeIssue(issues, issue)
@@ -557,17 +632,20 @@
 		if (runId != validationSequence) {
 			return { issues: [], data: cloneModel(currentModel.value) as UniFormModel, stale: true }
 		}
-		const schemaIssues = stoppedOnLegacyIssue
-			? []
-			: (validateAllWhenEmpty ? await validateSchema() : [])
+		const shouldReadSchema = !stoppedOnLegacyIssue && (validateAllWhenEmpty || names.length > 0)
+		const emptySchemaRun: StandardSchemaRun = { issues: [], value: undefined }
+		const schemaRun = shouldReadSchema ? await readSchemaRun(true) : emptySchemaRun
 		if (runId != validationSequence) {
 			return { issues: [], data: cloneModel(currentModel.value) as UniFormModel, stale: true }
 		}
+		const schemaIssues = schemaIssuesForRequest(
+			schemaRun.issues,
+			names.map((name: UniFormPath): string => pathKey(name)),
+			validateAllWhenEmpty
+		)
 		const visibleSchemaIssues = firstErrorOnly ? schemaIssues.slice(0, 1) : schemaIssues
 		visibleSchemaIssues.forEach((issue: UniFormIssue) => {
-			if ((validateAllWhenEmpty && names.length == 0) || names.some((name: UniFormPath): boolean => pathKey(name) == issue.key) || issue.key == '') {
-				mergeIssue(issues, issue)
-			}
+			mergeIssue(issues, issue)
 		})
 		validatedFields.forEach((field: UniFormFieldContext) => {
 			const hasLegacyIssue = legacyIssues.some((issue: UniFormIssue): boolean => issue.key == field.key)
@@ -575,15 +653,19 @@
 				const schemaIssue = visibleSchemaIssues.find((issue: UniFormIssue): boolean => issue.key == field.key) ?? null
 				if (schemaIssue != null) {
 					field.setError(schemaIssue)
-					notifyValidation(schemaIssue)
-				} else if (validateAllWhenEmpty && field.validateState != null && field.validateState.value == 'error') {
-					// Clear a previous schema error without marking fields that have
-					// no applicable rules as successfully validated.
+					notifyValidation(schemaIssue, false)
+				} else if (shouldReadSchema && field.validateState != null && field.validateState.value == 'error') {
 					field.setError(null)
 				}
 			}
 		})
 		revealUnmatchedPopup(issues, validatedFields)
+		if (runId != validationSequence) {
+			return { issues: [], data: cloneModel(currentModel.value) as UniFormModel, stale: true }
+		}
+		if (shouldApplySchemaValue(validateAllWhenEmpty, issues.length, schemaRun.value)) {
+			applySchemaOutput(schemaRun.value, selectedFields, keepItem)
+		}
 		if (runId != validationSequence) {
 			return { issues: [], data: cloneModel(currentModel.value) as UniFormModel, stale: true }
 		}
@@ -593,19 +675,69 @@
 		}
 	}
 
+	/**
+	 * 整表校验成功后，把 schema 转换值写进已注册字段和 keepItem 指定的字段。
+	 * 写入时跳过字段监听，并忽略紧接着的模型替换，避免这次写回取消刚刚通过的校验。
+	 * @param output schema 成功时返回的模型
+	 * @param selectedFields 本次校验的字段
+	 * @param keepItem 需要一并提交、但没有表单项的字段
+	 */
+	function applySchemaOutput(output: any, selectedFields: UniFormFieldContext[], keepItem: any): void {
+		const targets: { name: UniFormPath, field: UniFormFieldContext | null }[] = []
+		selectedFields.forEach((field: UniFormFieldContext) => {
+			targets.push({ name: field.name, field })
+		})
+		resolveNameList(keepItem).forEach((name: UniFormPath) => {
+			const listed = targets.some((item: { name: UniFormPath, field: UniFormFieldContext | null }): boolean => pathKey(item.name) == pathKey(name))
+			if (!listed) {
+				targets.push({ name, field: null })
+			}
+		})
+		const pending: { name: UniFormPath, field: UniFormFieldContext | null, value: any }[] = []
+		targets.forEach((item: { name: UniFormPath, field: UniFormFieldContext | null }) => {
+			const nextValue = getPath(output, item.name)
+			if (nextValue === undefined) {
+				return
+			}
+			if (!formValuesDiffer(getFieldValue(item.name), nextValue)) {
+				return
+			}
+			pending.push({ name: item.name, field: item.field, value: nextValue })
+		})
+		if (pending.length == 0) {
+			return
+		}
+		suppressModelNotify = true
+		pending.forEach((item: { name: UniFormPath, field: UniFormFieldContext | null, value: any }) => {
+			if (item.field != null) {
+				item.field.skipNextChange()
+			}
+			const source = currentModel.value
+			if (source != null) {
+				setPath(source, item.name, cloneModel(item.value))
+			}
+		})
+		const snapshot = cloneModel(currentModel.value ?? {}) as UniFormModel
+		if (props.model == null && props.modelValue == null && props.value == null) {
+			fallbackModel.value = snapshot
+		}
+		emit('update:modelValue', snapshot)
+		nextTick(() => {
+			suppressModelNotify = false
+		})
+	}
+
 	function finishValidation(result: ValidationResult, callback: any, submitEvent: boolean): void {
 		if (result.stale == true) {
 			// 被新一次校验取消时，回调也要结束。errors 不是 null，调用方不会把它当成通过。
 			// 不发 validate / submit，避免取消被看成一次新的校验结果。
 			if (typeof callback == 'function') {
-				callback({ stale: true, cancelled: true }, result.data)
+				callback(cancelledValidationResult(), result.data)
 			}
 			return
 		}
 		const errors = result.issues.length == 0 ? null : result.issues
-		if (!submitEvent) {
-			emit('validate', errors)
-		}
+		emit('validate', errors)
 		if (submitEvent) {
 			emit('submit', {
 				detail: {
@@ -632,7 +764,7 @@
 		return task.then((result: ValidationResult) => {
 			finishValidation(result, null, false)
 			if (result.stale == true) {
-				return Promise.reject({ stale: true, cancelled: true })
+				return Promise.reject(cancelledValidationResult())
 			}
 			if (result.issues.length > 0) {
 				return Promise.reject(result.issues)
@@ -654,7 +786,7 @@
 		return task.then((result: ValidationResult) => {
 			finishValidation(result, null, false)
 			if (result.stale == true) {
-				return Promise.reject({ stale: true, cancelled: true })
+				return Promise.reject(cancelledValidationResult())
 			}
 			if (result.issues.length > 0) {
 				return Promise.reject(result.issues)
@@ -742,7 +874,7 @@
 		return task.then((result: ValidationResult) => {
 			finishValidation(result, null, true)
 			if (result.stale == true) {
-				return Promise.reject({ stale: true, cancelled: true })
+				return Promise.reject(cancelledValidationResult())
 			}
 			if (result.issues.length > 0) {
 				return Promise.reject(result.issues)
@@ -752,6 +884,10 @@
 	}
 
 	watch(() => currentModel.value, () => {
+		// 整表校验成功后写回转换值时，这次模型替换不能把刚刚通过的校验取消掉。
+		if (suppressModelNotify) {
+			return
+		}
 		// Replacing the external model must cancel validators that captured an older value.
 		notifyModelChange()
 	})

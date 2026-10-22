@@ -70,7 +70,23 @@ export function normalizeLegacyValue(value: any, group: UniFormRuleGroup | UniFo
 	}
 	const booleanRule = rules.find((rule: UniFormRule): boolean => rule.format == 'boolean' || rule.format == 'bool')
 	if (booleanRule != null && typeof value != 'boolean') {
-		value = false
+		value = normalizeBooleanValue(value)
+	}
+	return value
+}
+
+/**
+ * 识别常见的布尔写法。空值仍写成 false，和原来的 DB Schema 写入约定一致。
+ * 无法识别的字符串保留原值，交给校验器报类型错误，不再静默变成 false。
+ * @param value 待转换的值
+ * @returns 布尔值，或无法识别时的原值
+ */
+function normalizeBooleanValue(value: any): any {
+	if (value === 'true' || value === 1 || value === '1') {
+		return true
+	}
+	if (value === 'false' || value === 0 || value === '0' || value == null || value === '') {
+		return false
 	}
 	return value
 }
@@ -132,6 +148,139 @@ export function createLegacyValidator(
 	return new Constructor(safeRules)
 }
 
+/**
+ * 表单项规则替换表单上的规则列表时，仍保留表单规则组里的 label。
+ * @param formGroup 表单 rules 里该字段的规则组
+ * @param itemRules 表单项自己的规则；没有时沿用表单规则
+ * @returns 这一字段实际使用的规则组
+ */
+export function resolveFieldRuleGroup(
+	formGroup: UniFormRuleGroup | UniFormRule[] | null | undefined,
+	itemRules: UniFormRule[] | null | undefined
+): UniFormRuleGroup {
+	const normalized: UniFormRuleGroup = Array.isArray(formGroup)
+		? { rules: formGroup }
+		: (formGroup ?? { rules: [] })
+	if (itemRules == null) {
+		return normalized
+	}
+	if (normalized.label != null && normalized.label != '') {
+		return {
+			rules: itemRules,
+			label: normalized.label
+		}
+	}
+	return { rules: itemRules }
+}
+
+/**
+ * 整表校验保留全部 schema 错误。只校验指定字段时，只保留这些字段的错误。
+ * 没有字段路径的错误只出现在整表结果里。
+ * @param issues schema 返回的全部错误
+ * @param names 要保留的字段键
+ * @param allFields 为 true 时不做过滤
+ * @returns 本次要合并进结果的错误
+ */
+export function schemaIssuesForRequest(
+	issues: UniFormIssue[],
+	names: string[],
+	allFields: boolean
+): UniFormIssue[] {
+	if (allFields) {
+		return issues
+	}
+	return issues.filter((issue: UniFormIssue): boolean => {
+		return names.some((name: string): boolean => name == issue.key)
+	})
+}
+
+/**
+ * 从一次 schema 结果里挑出其它字段的错误，供失焦时写到对应项上。
+ * 当前字段由它自己的校验结果负责，没有路径的错误不在这里分配。
+ * @param issues schema 返回的全部错误
+ * @param currentKey 当前字段键
+ * @returns 其它字段的错误
+ */
+export function schemaIssuesForOtherFields(issues: UniFormIssue[], currentKey: string): UniFormIssue[] {
+	return issues.filter((issue: UniFormIssue): boolean => issue.key != '' && issue.key != currentKey)
+}
+
+/**
+ * schema 原样返回传入对象时，视为没有转换值。
+ * @param input 传给 schema 的模型
+ * @param output schema 成功结果里的 value
+ * @returns 需要写回的值；没有转换时为 undefined
+ */
+export function schemaWritebackValue(input: any, output: any): any {
+	if (output === undefined || output === input) {
+		return undefined
+	}
+	return output
+}
+
+/**
+ * 只有整表校验通过，并且 schema 给出了对象形式的转换值，才写回模型。
+ * @param fullValidate 是否为整表 validate
+ * @param issueCount 本次错误数量
+ * @param value schema 的成功值
+ * @returns 是否写回
+ */
+export function shouldApplySchemaValue(fullValidate: boolean, issueCount: number, value: any): boolean {
+	return fullValidate && issueCount == 0 && value != null && typeof value == 'object' && !Array.isArray(value)
+}
+
+/**
+ * 判断转换值和当前值是否不同。对象内容相同则不再写回，避免输入框被同一份数据刷一遍。
+ * @param current 模型里的当前值
+ * @param next schema 给出的值
+ * @returns 两者是否需要写回
+ */
+export function formValuesDiffer(current: any, next: any): boolean {
+	if (current === next) {
+		return false
+	}
+	if (current == null || next == null || typeof current != 'object' || typeof next != 'object') {
+		return true
+	}
+	try {
+		return JSON.stringify(current) != JSON.stringify(next)
+	} catch (error) {
+		return true
+	}
+}
+
+/**
+ * 同一 schema、同一模型版本才复用上次结果。版本变化后必须重跑。
+ * @param cache 当前缓存
+ * @param schema 本次 schema
+ * @param revision 本次模型版本
+ * @returns 是否可以复用
+ */
+export function isSchemaCacheHit(
+	cache: { schema: any, revision: number } | null,
+	schema: any,
+	revision: number
+): boolean {
+	return cache != null && cache.schema === schema && cache.revision == revision
+}
+
+/**
+ * 同名字段被后注册的一项替换时使用的开发提示。
+ * @param key 重复的字段键
+ * @returns 控制台文案
+ */
+export function duplicateFieldMessage(key: string): string {
+	return `[uni-forms] 字段「${key}」重复注册，整表校验只保留后注册的一项`
+}
+
+/**
+ * 被新一次校验取消时的结果。errors 不是 null，不能当成通过。
+ * @returns 带取消标记的结果
+ */
+export function cancelledValidationResult(): { stale: true, cancelled: true } {
+	return { stale: true, cancelled: true }
+}
+
 function issueFromLegacyResult(result: any, name: UniFormPath): UniFormIssue | null {
 	if (result == null || result.errorMessage == null) {
 		return null
@@ -164,7 +313,7 @@ export async function validateLegacyRules(
 	if (Array.isArray(safeGroup)) {
 		schema[key] = { label: defaultLabel, rules: safeGroup }
 	} else {
-		if (safeGroup.label == null) {
+		if (safeGroup.label == null || safeGroup.label == '') {
 			safeGroup.label = defaultLabel
 		}
 		schema[key] = safeGroup
@@ -203,34 +352,58 @@ function standardIssuePath(issue: any): UniFormPathToken[] {
 	})
 }
 
-export async function validateStandardSchema(schema: any, value: any): Promise<UniFormIssue[]> {
+export type StandardSchemaRun = {
+	issues: UniFormIssue[],
+	value: any
+}
+
+/**
+ * 调用 Standard Schema。成功时带上转换后的 value；失败、抛错或没有转换值时 value 为 undefined。
+ * @param schema 带 ~standard.validate 的对象
+ * @param value 传给 schema 的模型副本
+ * @returns 错误列表和可写回的成功值
+ */
+export async function validateStandardSchema(schema: any, value: any): Promise<StandardSchemaRun> {
+	const empty: StandardSchemaRun = { issues: [], value: undefined }
 	if (schema == null || schema['~standard'] == null || typeof schema['~standard'].validate != 'function') {
-		return []
+		return empty
 	}
 	let result: any
 	try {
 		result = await schema['~standard'].validate(value)
 	} catch (error) {
 		const errorValue = error as any
-		return [{
-			key: '',
-			path: [],
-			errorMessage: errorValue != null && errorValue.message != null
-				? errorValue.message.toString()
-				: defaultMessage,
-			source: 'standard'
-		}]
-	}
-	if (result == null || !Array.isArray(result.issues)) {
-		return []
-	}
-	return result.issues.map((issue: any): UniFormIssue => {
-		const path = standardIssuePath(issue)
 		return {
-			key: pathKey(path),
-			path,
-			errorMessage: issue.message == null ? defaultMessage : issue.message.toString(),
-			source: 'standard'
+			issues: [{
+				key: '',
+				path: [],
+				errorMessage: errorValue != null && errorValue.message != null
+					? errorValue.message.toString()
+					: defaultMessage,
+				source: 'standard'
+			}],
+			value: undefined
 		}
-	})
+	}
+	if (result != null && Array.isArray(result.issues) && result.issues.length > 0) {
+		return {
+			issues: result.issues.map((issue: any): UniFormIssue => {
+				const path = standardIssuePath(issue)
+				return {
+					key: pathKey(path),
+					path,
+					errorMessage: issue.message == null ? defaultMessage : issue.message.toString(),
+					source: 'standard'
+				}
+			}),
+			value: undefined
+		}
+	}
+	if (result == null) {
+		return empty
+	}
+	return {
+		issues: [],
+		value: schemaWritebackValue(value, result.value)
+	}
 }

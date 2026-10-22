@@ -5,27 +5,29 @@
 		v-else-if="isTop && required && label == ''"
 		flatten
 		class="uni-forms-item__required uni-forms-item__label-text--top"
-		:class="requiredClass"
+		:class="[requiredClass, fallthroughClass]"
+		:style="fallthroughStyle"
 	>*</text>
-	<view v-else-if="isTop && required" class="uni-forms-item__label uni-forms-item__label--top" :style="topLabelStyle">
+	<view v-else-if="isTop && required" class="uni-forms-item__label uni-forms-item__label--top" :class="fallthroughClass" :style="[topLabelStyle, fallthroughStyle]">
 		<text flatten class="uni-forms-item__required" :class="requiredClass">*</text>
-		<text flatten class="uni-forms-item__label-text uni-forms-item__label-text--flex" :class="labelClass" :style="labelTextAlignStyle">{{ label }}</text>
+		<text flatten class="uni-forms-item__label-text uni-forms-item__label-text--flex" :class="[labelClass, fallthroughClass]" :style="labelTextAlignStyle">{{ label }}</text>
 	</view>
 	<text
 		v-else-if="isTop && label != ''"
 		flatten
 		class="uni-forms-item__label-text uni-forms-item__label-text--top"
-		:class="labelClass"
-		:style="topLabelTextStyle"
+		:class="[labelClass, fallthroughClass]"
+		:style="[topLabelTextStyle, fallthroughStyle]"
 	>{{ label }}</text>
 	<slot v-if="isTop"></slot>
 	<text
 		v-if="isTop && message != ''"
 		flatten
 		class="uni-forms-item__error-message"
-		:class="errorMessageClass"
+		:class="[errorMessageClass, fallthroughClass]"
+		:style="fallthroughStyle"
 	>{{ message }}</text>
-	<view v-if="isTop && showBorder" flatten class="uni-forms-item__line"></view>
+	<view v-if="isTop && showBorder" flatten class="uni-forms-item__line" :class="fallthroughClass" :style="fallthroughStyle"></view>
 
 	<!-- 左侧布局：标签在左，控件和错误在右。星号和文字都是不可点击的叶子，加 flatten。 -->
 	<view v-if="!isTop" class="uni-forms-item" :class="borderClass" v-bind="attrs">
@@ -143,6 +145,9 @@
 	const effectiveRules = computed<UniFormRule[] | null>(() : UniFormRule[] | null => localRules.value ?? props.rules)
 
 	const message = computed<string>(() : string => {
+		if (props.errorMessage === false) {
+			return ''
+		}
 		if (typeof props.errorMessage == 'string' && props.errorMessage != '') {
 			return props.errorMessage
 		}
@@ -159,6 +164,14 @@
 	const showBorder = computed<boolean>(() : boolean => form != null && form.getBorder())
 	const borderClass = computed<string>(() : string => showBorder.value ? 'uni-forms-item--border' : '')
 	const hasLabelSlot = computed<boolean>(() : boolean => slots['label'] != null)
+	const fallthroughClass = computed<string.ClassString>(() : string.ClassString => {
+		const value = (attrs as any).class
+		return value == null ? '' : value
+	})
+	const fallthroughStyle = computed<any>(() : any => {
+		const value = (attrs as any).style
+		return value == null ? '' : value
+	})
 
 	/**
 	 * 把标签宽度转成样式里能用的宽度字符串。
@@ -242,7 +255,7 @@
 		}
 	})
 
-	async function validate(trigger: UniFormTrigger = 'submit', force: boolean = false, includeSchema: boolean = true): Promise<UniFormIssue | null> {
+	async function validate(trigger: UniFormTrigger = 'submit', force: boolean = false, includeSchema: boolean = true, notify: boolean = true): Promise<UniFormIssue | null> {
 		if (form == null || fieldKey.value == '') {
 			return null
 		}
@@ -284,7 +297,11 @@
 			return null
 		}
 		setError(issue)
-		form.notifyValidation(issue)
+		if (notify) {
+			form.notifyValidation(issue)
+		} else if (issue != null) {
+			form.notifyValidation(issue, false)
+		}
 		return issue
 	}
 
@@ -294,11 +311,19 @@
 		validateState.value = issue == null ? 'success' : 'error'
 	}
 
+	/**
+	 * 忽略这一轮模型写回触发的字段监听，到下一个时间片再恢复。
+	 * 避免整表校验成功后的转换值再触发一轮校验。
+	 */
+	function skipNextChange(): void {
+		skipNextModelChange = true
+		nextTick(() => skipNextModelChange = false)
+	}
+
 	function setValue(value: any): void {
 		if (form != null) {
-			skipNextModelChange = true
+			skipNextChange()
 			form.setFieldValue(fieldName.value, normalizeLegacyValue(value, effectiveRules.value))
-			nextTick(() => skipNextModelChange = false)
 		}
 	}
 
@@ -337,7 +362,9 @@
 		validate,
 		clearValidate,
 		setError,
-		getRules: () : UniFormRule[] | null => effectiveRules.value
+		getRules: () : UniFormRule[] | null => effectiveRules.value,
+		getLabel: () : string => props.label,
+		skipNextChange
 	}
 
 	provide(UNI_FORM_ITEM_CONTEXT, fieldContext)
@@ -362,7 +389,6 @@
 	watch(() : any => fieldValue.value, (value: any, oldValue: any) => {
 		if (value != oldValue) {
 			if (skipNextModelChange) {
-				skipNextModelChange = false
 				return
 			}
 			const normalizedValue = normalizeLegacyValue(value, effectiveRules.value)
