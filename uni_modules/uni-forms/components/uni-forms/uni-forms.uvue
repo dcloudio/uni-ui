@@ -1,5 +1,5 @@
 <template>
-	<view class="uni-forms">
+	<view style="flex-direction: column;">
 		<slot></slot>
 	</view>
 </template>
@@ -42,6 +42,7 @@
 		UniFormPath,
 		UniFormRule,
 		UniFormRuleGroup,
+		UniFormRules,
 		UniFormTrigger
 	} from '../common'
 	import { createLegacyValidator, normalizeLegacyValue, validateLegacyRules, validateStandardSchema } from '../validation'
@@ -54,7 +55,7 @@
 		value?: UniFormModel | null,
 		modelValue?: UniFormModel | null,
 		model?: UniFormModel | null,
-		rules?: UTSJSONObject,
+		rules?: UniFormRules,
 		schema?: any,
 		errShowType?: string,
 		validateTrigger?: UniFormTrigger,
@@ -68,7 +69,7 @@
 		value: null,
 		modelValue: null,
 		model: null,
-		rules: () : UTSJSONObject => ({}),
+		rules: () : UniFormRules => ({}),
 		schema: null,
 		errShowType: 'undertext',
 		validateTrigger: 'submit' as UniFormTrigger,
@@ -87,14 +88,20 @@
 	const fallbackModel = ref<UniFormModel>({})
 	const fields = ref<UniFormFieldContext[]>([])
 	const initialModel = ref<UniFormModel>({})
-	const localRules = ref<UTSJSONObject | null>(null)
+	const localRules = ref<UniFormRules | null>(null)
+	/**
+	 * 合并两份规则表。后者的同名字段覆盖前者。
+	 * @param base 原规则表
+	 * @param overrides 要覆盖进去的规则表
+	 * @returns 合并后的新对象，不修改入参
+	 */
 	function mergeRuleMaps(
-		base: UTSJSONObject | null | undefined,
-		overrides: UTSJSONObject | null | undefined
-	): UTSJSONObject {
-		const result: UTSJSONObject = {}
-		const sources: (UTSJSONObject | null | undefined)[] = [base, overrides]
-		sources.forEach((source: UTSJSONObject | null | undefined) => {
+		base: UniFormRules | null | undefined,
+		overrides: UniFormRules | null | undefined
+	): UniFormRules {
+		const result: any = {}
+		const sources: any[] = [base, overrides]
+		sources.forEach((source: any) => {
 			if (source == null) {
 				return
 			}
@@ -107,17 +114,17 @@
 		})
 		return result
 	}
-	const effectiveRules = computed<UTSJSONObject>(() : UTSJSONObject => {
+	const effectiveRules = computed<UniFormRules>(() : UniFormRules => {
 		if (localRules.value == null) {
 			return props.rules ?? {}
 		}
 		return mergeRuleMaps(props.rules, localRules.value)
 	})
 	const lastPopupMessage = ref<string>('')
-	let legacyRulesSource: UTSJSONObject | null = null
-	let legacyValidators: UTSJSONObject = {}
-	let legacyValidatorRules: UTSJSONObject = {}
-	let legacyValidatorLabels: UTSJSONObject = {}
+	let legacyRulesSource: UniFormRules | null = null
+	let legacyValidators: any = {}
+	let legacyValidatorRules: any = {}
+	let legacyValidatorLabels: any = {}
 	let validationSequence = 0
 	let modelRevision = 0
 	let standardSchemaCache: { schema: any, revision: number, task: Promise<UniFormIssue[]> } | null = null
@@ -149,8 +156,13 @@
 		return group?.rules ?? []
 	}
 
-	function hasOwnRule(object: UTSJSONObject, property: string): boolean {
-		return object[property] !== undefined
+	/**
+	 * 判断普通对象上是否写了这个字段。
+	 * @param target 规则表或其他普通对象
+	 * @param property 字段名
+	 */
+	function hasOwnRule(target: object, property: string): boolean {
+		return (target as any)[property] !== undefined
 	}
 
 	function hasCustomValidation(group: UniFormRuleGroup | UniFormRule[] | null | undefined): boolean {
@@ -164,7 +176,7 @@
 			return { rules: itemRules }
 		}
 		const key = pathKey(name)
-		const rules = effectiveRules.value
+		const rules = effectiveRules.value as any
 		const normalizedName = normalizePath(name).join('.')
 		let source = (hasOwnRule(rules, key) ? rules[key] : null) ?? (hasOwnRule(rules, normalizedName) ? rules[normalizedName] : null)
 		if (source == null) {
@@ -194,7 +206,7 @@
 		const fieldRules = fieldGroup.rules ?? []
 		const fieldLabel = fieldGroup.label
 		if (legacyValidators[key] == null || legacyValidatorRules[key] !== fieldRules || legacyValidatorLabels[key] !== fieldLabel) {
-			const normalizedRules: UTSJSONObject = {}
+			const normalizedRules: any = {}
 			normalizedRules[key] = { label: fieldLabel, rules: fieldRules }
 			legacyValidators[key] = createLegacyValidator(normalizedRules)
 			legacyValidatorRules[key] = fieldRules
@@ -611,7 +623,11 @@
 		resetFields(names)
 	}
 
-	function setRules(rules: UTSJSONObject | null): void {
+	/**
+	 * 动态覆盖表单规则。传入 null 时清掉 setRules 写入的规则，恢复为 props.rules。
+	 * @param rules 要合并进去的规则表；null 表示清空本地覆盖
+	 */
+	function setRules(rules: UniFormRules | null): void {
 		validationSequence += 1
 		if (rules == null) {
 			localRules.value = null
@@ -690,9 +706,3 @@
 	})
 </script>
 
-<style>
-	.uni-forms {
-		width: 100%;
-		flex-direction: column;
-	}
-</style>

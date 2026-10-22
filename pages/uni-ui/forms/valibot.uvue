@@ -20,7 +20,8 @@
 				v-model="formData"
 				:schema="profileSchema"
 				validate-trigger="submit"
-				label-position="top"
+				label-position="left"
+				label-width="112"
 				border
 				@validate="onValidate"
 			>
@@ -98,7 +99,7 @@
 		<view class="section">
 			<text class="section-title">4. 异步 schema 与唯一性校验</text>
 			<text class="body-text">asyncSchema 使用 checkAsync 模拟服务端唯一性查询。输入 taken 会失败，输入其它非空用户名会通过。</text>
-			<uni-forms ref="asyncFormRef" v-model="asyncData" :schema="asyncSchema" label-position="top" border>
+			<uni-forms ref="asyncFormRef" v-model="asyncData" :schema="asyncSchema" label-position="left" label-width="112" border>
 				<uni-forms-item name="username" label="异步用户名" required label-class="demo-label" error-message-class="demo-error">
 					<uni-easyinput v-model="asyncData.username" placeholder="taken 表示已被占用" />
 				</uni-forms-item>

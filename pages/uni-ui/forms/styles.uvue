@@ -2,12 +2,12 @@
 	<scroll-view class="page">
 		<view class="intro">
 			<text class="page-title">样式与属性示例</text>
-			<text class="page-desc">布局由 label-position、label-width、label-align 和 border 控制；内部颜色、字号、字重和间距通过 uni-forms-item 的 externalClasses 覆盖。</text>
+			<text class="page-desc">示例按移动端排列：标签在左，输入在右。label-width、label-align 和 border 调整这一行；标签、星号、错误文字用样式类覆盖。</text>
 		</view>
 
 		<view class="section property-section">
 			<text class="section-title">属性对照</text>
-			<view class="property-row"><text class="property-name">label-position</text><text class="property-value">left / top</text></view>
+			<view class="property-row"><text class="property-name">label-position</text><text class="property-value">left，移动端默认</text></view>
 			<view class="property-row"><text class="property-name">label-width</text><text class="property-value">数字或 CSS 宽度</text></view>
 			<view class="property-row"><text class="property-name">label-align</text><text class="property-value">left / center / right</text></view>
 			<view class="property-row"><text class="property-name">border</text><text class="property-value">控制字段分隔线</text></view>
@@ -15,7 +15,7 @@
 		</view>
 
 		<view class="section">
-			<text class="section-title">左侧标签布局</text>
+			<text class="section-title">左侧标签</text>
 			<uni-forms
 				class="left-form-surface"
 				style="border-radius: 8px;"
@@ -35,14 +35,15 @@
 		</view>
 
 		<view class="section section-last">
-			<text class="section-title">顶部标签 + externalClasses</text>
+			<text class="section-title">左侧标签样式</text>
 			<uni-forms
 				ref="topFormRef"
 				class="theme-form-surface"
 				style="padding: 12px; border-radius: 8px;"
 				v-model="topForm"
 				:rules="topRules"
-				label-position="top"
+				label-position="left"
+				label-width="80"
 				label-align="left"
 				err-show-type="undertext"
 			>
@@ -50,11 +51,8 @@
 					name="account"
 					label="账号"
 					required
-					label-wrap-class="theme-label-wrap"
 					label-class="theme-label"
 					required-class="theme-required"
-					content-class="theme-content"
-					error-wrap-class="theme-error-wrap"
 					error-message-class="theme-error"
 				>
 					<uni-easyinput v-model="topForm.account" placeholder="观察标签、必填星号和错误文字颜色" />
@@ -62,10 +60,7 @@
 				<uni-forms-item
 					name="phone"
 					label="手机号"
-					label-wrap-class="theme-label-wrap"
 					label-class="theme-label"
-					content-class="theme-content"
-					error-wrap-class="theme-error-wrap"
 					error-message-class="theme-error"
 				>
 					<uni-easyinput v-model="topForm.phone" placeholder="错误样式由 externalClasses 控制" />
@@ -77,7 +72,7 @@
 				<button class="action-button secondary-button" size="mini" @click="clearTopForm">清除错误</button>
 			</view>
 			<text class="status-text">{{ statusText }}</text>
-			<text class="class-list">本例使用：label-wrap-class、label-class、required-class、content-class、error-wrap-class、error-message-class。</text>
+			<text class="class-list">本例使用 label-class、required-class、error-message-class。上一例另外使用 content-class。</text>
 		</view>
 	</scroll-view>
 </template>
@@ -95,7 +90,7 @@ const topForm = ref({
 
 const topFormRef = ref<any>(null)
 
-const topRules : UTSJSONObject = {
+const topRules = {
 	account: { label: '账号', rules: [{ required: true, errorMessage: '请输入账号' }] },
 	phone: { label: '手机号', rules: [{ pattern: '^1[3-9]\\d{9}$', errorMessage: '手机号格式不正确' }] }
 }
@@ -200,10 +195,6 @@ function clearTopForm() {
 	background-color: #fffaf2;
 }
 
-.theme-label-wrap {
-	margin-bottom: 5px;
-}
-
 .theme-label {
 	font-size: 15px;
 	font-weight: bold;
@@ -213,14 +204,6 @@ function clearTopForm() {
 .theme-required {
 	font-size: 16px;
 	color: #e56b6f;
-}
-
-.theme-content {
-	padding-bottom: 4px;
-}
-
-.theme-error-wrap {
-	padding-top: 5px;
 }
 
 .theme-error {

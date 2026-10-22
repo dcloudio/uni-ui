@@ -1,28 +1,56 @@
 <template>
-	<view
-		class="uni-forms-item"
-		:class="[positionClass, borderClass, message != '' ? 'uni-forms-item--error' : '']"
-	>
-		<view
-			class="uni-forms-item__label-wrap"
-			:class="[labelWrapClass, positionValue == 'top' ? 'uni-forms-item__label-wrap--top' : '']"
-			:style="labelStyle"
-		>
-			<slot name="label">
-				<text v-if="required" class="uni-forms-item__required" :class="requiredClass">*</text>
-				<view class="uni-forms-item__label-content">
-					<text class="uni-forms-item__label" :class="labelClass">{{ label }}</text>
-				</view>
-			</slot>
+	<!-- 顶部布局是多根节点：标签、控件、错误文本直接往下排，不再套一层父 view。 -->
+	<slot v-if="isTop && hasLabelSlot" name="label"></slot>
+	<text
+		v-else-if="isTop && required && label == ''"
+		flatten
+		class="uni-forms-item__required uni-forms-item__label-text--top"
+		:class="requiredClass"
+	>*</text>
+	<view v-else-if="isTop && required" class="uni-forms-item__label uni-forms-item__label--top" :style="topLabelStyle">
+		<text flatten class="uni-forms-item__required" :class="requiredClass">*</text>
+		<text flatten class="uni-forms-item__label-text uni-forms-item__label-text--flex" :class="labelClass" :style="labelTextAlignStyle">{{ label }}</text>
+	</view>
+	<text
+		v-else-if="isTop && label != ''"
+		flatten
+		class="uni-forms-item__label-text uni-forms-item__label-text--top"
+		:class="labelClass"
+		:style="topLabelTextStyle"
+	>{{ label }}</text>
+	<slot v-if="isTop"></slot>
+	<text
+		v-if="isTop && message != ''"
+		flatten
+		class="uni-forms-item__error-message"
+		:class="errorMessageClass"
+	>{{ message }}</text>
+	<view v-if="isTop && showBorder" flatten class="uni-forms-item__line"></view>
+
+	<!-- 左侧布局：标签在左，控件和错误在右。星号和文字都是不可点击的叶子，加 flatten。 -->
+	<view v-if="!isTop" class="uni-forms-item" :class="borderClass" v-bind="attrs">
+		<slot v-if="hasLabelSlot" name="label"></slot>
+		<text
+			v-else-if="required && label == ''"
+			flatten
+			class="uni-forms-item__required uni-forms-item__label-text--left"
+			:class="requiredClass"
+			:style="labelTextStyle"
+		>*</text>
+		<view v-else-if="required" class="uni-forms-item__label uni-forms-item__label--left" :style="labelRowStyle">
+			<text flatten class="uni-forms-item__required" :class="requiredClass">*</text>
+			<text flatten class="uni-forms-item__label-text uni-forms-item__label-text--flex" :class="labelClass" :style="labelTextAlignStyle">{{ label }}</text>
 		</view>
-		<view
-			class="uni-forms-item__content"
-			:class="[contentClass, positionValue == 'top' ? 'uni-forms-item__content--top' : '']"
-		>
+		<text
+			v-else-if="label != ''"
+			flatten
+			class="uni-forms-item__label-text uni-forms-item__label-text--left"
+			:class="labelClass"
+			:style="labelTextStyle"
+		>{{ label }}</text>
+		<view class="uni-forms-item__body" :class="contentClass">
 			<slot></slot>
-			<view v-if="message != ''" class="uni-forms-item__error-wrap" :class="errorWrapClass">
-				<text class="uni-forms-item__error-message" :class="errorMessageClass">{{ message }}</text>
-			</view>
+			<text v-if="message != ''" flatten class="uni-forms-item__error-message" :class="errorMessageClass">{{ message }}</text>
 		</view>
 	</view>
 </template>
@@ -40,11 +68,9 @@
 	 * @property {String} labelPosition 标签位置
 	 * @property {String} validateTrigger 当前字段校验触发时机
 	 * @property {String|Boolean} errorMessage 覆盖组件内部错误信息
-	 * @property {String} labelWrapClass 标签容器自定义样式类
 	 * @property {String} labelClass 标签文本自定义样式类
 	 * @property {String} requiredClass 必填标记自定义样式类
-	 * @property {String} contentClass 右侧内容容器自定义样式类
-	 * @property {String} errorWrapClass 错误容器自定义样式类
+	 * @property {String} contentClass 左侧布局中，控件所在列的自定义样式类。顶部布局没有这一层
 	 * @property {String} errorMessageClass 错误文本自定义样式类
 	 */
 	import { UNI_FORM_CONTEXT, UNI_FORM_ITEM_CONTEXT, pathKey } from '../common'
@@ -60,12 +86,11 @@
 
 	defineOptions({
 		name: 'UniFormsItem',
+		inheritAttrs: false,
 		externalClasses: [
-			'label-wrap-class',
 			'label-class',
 			'required-class',
 			'content-class',
-			'error-wrap-class',
 			'error-message-class'
 		]
 	})
@@ -80,13 +105,9 @@
 		labelPosition?: string,
 		validateTrigger?: UniFormTrigger,
 		errorMessage?: string | boolean,
-		leftIcon?: string,
-		iconColor?: string,
-		labelWrapClass?: string.ClassString,
 		labelClass?: string.ClassString,
 		requiredClass?: string.ClassString,
 		contentClass?: string.ClassString,
-		errorWrapClass?: string.ClassString,
 		errorMessageClass?: string.ClassString
 	}
 
@@ -99,17 +120,15 @@
 		labelAlign: '',
 		labelPosition: '',
 		errorMessage: '',
-		leftIcon: '',
-		iconColor: '#606266',
-		labelWrapClass: '',
 		labelClass: '',
 		requiredClass: '',
 		contentClass: '',
-		errorWrapClass: '',
 		errorMessageClass: ''
 	})
 
 	const form = inject<UniFormContext | null>(UNI_FORM_CONTEXT, null)
+	const slots = useSlots()
+	const attrs = useAttrs()
 	const localRules = ref<UniFormRule[] | null>(null)
 	const localErrorMessage = ref<string>('')
 	const validateState = ref<string>('untouched')
@@ -136,18 +155,29 @@
 		}
 		return form == null ? 'left' : form.getLabelPosition()
 	})
-	const positionClass = computed<string>(() : string => {
-		return 'uni-forms-item--' + positionValue.value
-	})
-	const borderClass = computed<string>(() : string => {
-		return form != null && form.getBorder() ? 'uni-forms-item--border' : ''
-	})
+	const isTop = computed<boolean>(() : boolean => positionValue.value == 'top')
+	const showBorder = computed<boolean>(() : boolean => form != null && form.getBorder())
+	const borderClass = computed<string>(() : string => showBorder.value ? 'uni-forms-item--border' : '')
+	const hasLabelSlot = computed<boolean>(() : boolean => slots['label'] != null)
 
+	/**
+	 * 把标签宽度转成样式里能用的宽度字符串。
+	 * 模板里的 label-width="80" 传到脚本后是字符串，纯数字要补 px，否则网页会丢掉这条宽度。
+	 * @param value 数字或宽度字符串
+	 * @returns 带单位的 CSS 宽度
+	 */
 	function toWidth(value: string | number): string {
 		if (value == null || value == '') {
 			return 'auto'
 		}
-		return typeof value == 'number' ? value.toString() + 'px' : value
+		const text = value.toString().trim()
+		if (text == '' || text == 'auto') {
+			return 'auto'
+		}
+		if (/^-?\d+(\.\d+)?$/.test(text)) {
+			return text + 'px'
+		}
+		return text
 	}
 
 	const labelWidthValue = computed<string>(() : string => {
@@ -162,20 +192,53 @@
 		}
 		return props.label == '' ? 'auto' : '70px'
 	})
-	const labelAlignValue = computed<string>(() : string => {
+	/**
+	 * 标签文字的水平对齐，取值 left、center、right。
+	 */
+	const horizontalAlign = computed<string>(() : string => {
 		const value = props.labelAlign != '' ? props.labelAlign : (form == null ? 'left' : form.getLabelAlign())
-		if (value == 'center') {
+		if (value == 'center' || value == 'right') {
+			return value
+		}
+		return 'left'
+	})
+	/**
+	 * 星号和标签并排时，容器的主轴对齐。
+	 */
+	const flexJustify = computed<string>(() : string => {
+		if (horizontalAlign.value == 'center') {
 			return 'center'
 		}
-		if (value == 'right') {
+		if (horizontalAlign.value == 'right') {
 			return 'flex-end'
 		}
 		return 'flex-start'
 	})
-	const labelStyle = computed(() => {
+	const labelTextAlignStyle = computed(() => {
+		return {
+			textAlign: horizontalAlign.value
+		}
+	})
+	const topLabelStyle = computed(() => {
+		return {
+			justifyContent: flexJustify.value
+		}
+	})
+	const topLabelTextStyle = computed(() => {
+		return {
+			textAlign: horizontalAlign.value
+		}
+	})
+	const labelRowStyle = computed(() => {
 		return {
 			width: labelWidthValue.value,
-			justifyContent: labelAlignValue.value
+			justifyContent: flexJustify.value
+		}
+	})
+	const labelTextStyle = computed(() => {
+		return {
+			width: labelWidthValue.value,
+			textAlign: horizontalAlign.value
 		}
 	})
 
@@ -331,66 +394,79 @@
 		flex-direction: row;
 		align-items: flex-start;
 		box-sizing: border-box;
+		padding-bottom: 8px;
 	}
 
-	.uni-forms-item--top {
-		flex-direction: column;
-	}
-
-	.uni-forms-item__label-wrap {
-		min-height: 36px;
-		min-width: 0;
+	.uni-forms-item__label {
 		flex-direction: row;
-		align-items: center;
+		align-items: flex-start;
 		box-sizing: border-box;
+	}
+
+	.uni-forms-item__label--top {
+		width: 100%;
+		margin-top: 8px;
+		margin-bottom: 6px;
+	}
+
+	.uni-forms-item__label--left {
 		flex-shrink: 0;
-	}
-
-	.uni-forms-item__label-wrap--top {
-		width: 100%;
-		min-height: 28px;
-	}
-
-	.uni-forms-item__content--top {
-		width: 100%;
+		min-height: 36px;
+		padding-top: 8px;
 	}
 
 	.uni-forms-item__required {
 		margin-right: 4px;
 		flex-shrink: 0;
+		font-size: 14px;
+		line-height: 20px;
 		color: #dd524d;
 	}
 
-	.uni-forms-item__label-content {
-		min-width: 0;
-		flex: 1;
-		box-sizing: border-box;
-	}
-
-	.uni-forms-item__label {
-		width: 100%;
+	.uni-forms-item__label-text {
 		font-size: 14px;
 		line-height: 20px;
 		color: #333333;
 	}
 
-	.uni-forms-item__content {
-		min-width: 0;
+	.uni-forms-item__label-text--flex {
 		flex: 1;
-		box-sizing: border-box;
+		min-width: 0;
 	}
 
-	.uni-forms-item__error-wrap {
+	.uni-forms-item__label-text--top {
 		width: 100%;
-		min-height: 18px;
-		padding-top: 4px;
+		margin-top: 8px;
+		margin-bottom: 6px;
+	}
+
+	.uni-forms-item__label-text--left {
+		flex-shrink: 0;
+		min-height: 36px;
+		padding-top: 8px;
+	}
+
+	.uni-forms-item__body {
+		min-width: 0;
+		flex: 1;
+		margin-left: 8px;
+		flex-direction: column;
 		box-sizing: border-box;
 	}
 
 	.uni-forms-item__error-message {
+		width: 100%;
+		margin-top: 4px;
 		font-size: 12px;
 		line-height: 18px;
 		color: #dd524d;
+	}
+
+	.uni-forms-item__line {
+		width: 100%;
+		height: 0.5px;
+		margin-top: 10px;
+		background-color: #e5e5e5;
 	}
 
 	.uni-forms-item--border {

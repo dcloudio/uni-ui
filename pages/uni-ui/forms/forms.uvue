@@ -34,7 +34,8 @@
 				v-model="formData"
 				:rules="rules"
 				validate-trigger="blur"
-				label-position="top"
+				label-position="left"
+				label-width="80"
 				@validate="onValidate"
 			>
 				<uni-forms-item name="name" label="姓名" required label-class="demo-label" error-message-class="demo-error">
@@ -85,7 +86,7 @@
 				<text class="property-title">本页使用的关键属性</text>
 				<text class="property-text">v-model：formData</text>
 				<text class="property-text">validate-trigger：blur</text>
-				<text class="property-text">label-position：top</text>
+				<text class="property-text">label-position：left</text>
 				<text class="property-text">label-class / error-message-class：自定义字段样式</text>
 			</view>
 		</view>
@@ -125,7 +126,7 @@ const formData = ref<FormData>({
 
 const cityOptions : string[] = ['北京', '上海', '广州', '深圳', '杭州', '成都']
 
-const rules : UTSJSONObject = {
+const rules = {
 	name: {
 		label: '姓名',
 		rules: [{ required: true, errorMessage: '请输入姓名', trigger: 'blur' }]

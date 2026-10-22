@@ -6,6 +6,7 @@ import type {
 	UniFormPathToken,
 	UniFormRule,
 	UniFormRuleGroup,
+	UniFormRules,
 	UniFormTrigger
 } from './common'
 
@@ -112,14 +113,20 @@ export function hasLegacyRulesForTrigger(
 	return groupRules(groupForTrigger(group, trigger)).length > 0
 }
 
+/**
+ * 用一份普通 object 规则表创建旧版校验器。
+ * @param rules 字段路径到规则组的映射
+ * @returns 旧版 SchemaValidator 实例
+ */
 export function createLegacyValidator(
-	rules: UTSJSONObject
+	rules: UniFormRules
 ): any {
 	const Constructor: any = LegacyValidator as any
-	const safeRules: UTSJSONObject = {}
-	objectKeys(rules).forEach((key: string) => {
+	const source = rules as any
+	const safeRules: any = {}
+	objectKeys(source).forEach((key: string) => {
 		if (!isUnsafeRuleKey(key)) {
-			safeRules[key] = cloneLegacyGroup(rules[key])
+			safeRules[key] = cloneLegacyGroup(source[key])
 		}
 	})
 	return new Constructor(safeRules)
@@ -152,7 +159,7 @@ export async function validateLegacyRules(
 	if (rules.length == 0 || key == '') {
 		return null
 	}
-	const schema: UTSJSONObject = {}
+	const schema: any = {}
 	const safeGroup = cloneLegacyGroup(activeGroup)
 	if (Array.isArray(safeGroup)) {
 		schema[key] = { label: defaultLabel, rules: safeGroup }

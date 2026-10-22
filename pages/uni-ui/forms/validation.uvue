@@ -19,7 +19,8 @@
 				v-model="formData"
 				:rules="rules"
 				validate-trigger="blur"
-				label-position="top"
+				label-position="left"
+				label-width="100"
 				border
 				@validate="onValidate"
 			>
@@ -124,7 +125,7 @@ const statusText = ref<string>('等待校验')
 const dataText = computed<string>(() : string => JSON.stringify(formData.value))
 const ageInput = ref<string>('')
 
-const rules : UTSJSONObject = {
+const rules = {
 	username: {
 		label: '用户名',
 		rules: [

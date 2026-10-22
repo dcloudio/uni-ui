@@ -11,7 +11,7 @@
 				v-model="formData"
 				:rules="rules"
 				label-position="left"
-				label-width="92"
+				label-width="120"
 				border
 			>
 				<uni-forms-item name="nativeInput" label="原生 input" required label-class="demo-label" error-message-class="demo-error">
@@ -95,7 +95,7 @@ const cityIndex = ref<number>(0)
 const statusText = ref<string>('等待校验')
 const dataText = computed<string>(() : string => JSON.stringify(formData.value))
 
-const rules : UTSJSONObject = {
+const rules = {
 	nativeInput: { label: '原生 input', rules: [{ required: true, errorMessage: '请输入原生 input 内容' }] },
 	agree: {
 		label: '原生 switch',

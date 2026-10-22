@@ -1,8 +1,6 @@
 # uni-forms X 版迁移设计基线
 
-> 状态：临时设计文档，仅用于 `uni-forms` 迁移期间的开发参考。
->
-> 本文档不等同于最终 API 文档。组件 API、平台支持范围和校验实现稳定后，应将结论同步到正式文档，再删除本文档。
+> 状态：迁移备忘。正式说明已写到 [表单使用说明](../../docs/表单使用说明.md) 和 [表单设计说明](../../docs/表单设计说明.md)。下文里的 DOM、externalClasses 描述若与这两份文档不一致，以这两份为准。
 
 当前实现已经建立 `uni-forms`、`uni-forms-item`、原版 DB Schema `validate.js` 兼容层和 Standard Schema 接口；`uni-easyinput` 已接入字段上下文，`uni-combox` 可通过 `v-model` 参与字段收集和 submit 校验。本轮已在 HBuilderX 完成 Web 编译/交互回归，并完成 iOS 模拟器基座的编译启动；Android 基座可识别并重新运行，Harmony、微信和支付宝仍需在对应工具链中单独验收。
 
@@ -88,7 +86,7 @@ X 版现状：
 - 字段值读取和写入。
 - 表单级规则与字段级规则合并。
 - label 布局。
-- 长 label 在标签容器内自动换行；水平布局默认仍为 `70px`，需要更宽时使用 `labelWidth`。
+- 长 label 在标签宽度内自动换行；左侧布局默认仍为 `70px`，需要更宽时使用 `labelWidth`。顶部布局是多根节点，标签占满整行。
 - 错误信息展示。
 - 当前字段的校验状态。
 - 字段注册和注销。
@@ -172,12 +170,12 @@ fieldContext.validateState
 - `label` 插槽
 - 默认插槽
 
-以下旧属性可以保留解析能力，但不再作为新设计重点：
+以下旧属性不再渲染对应节点：
 
 - `leftIcon`
 - `iconColor`
-- `validateTrigger`
-- `labelPosition`
+
+`validateTrigger` 和 `labelPosition` 继续生效。
 
 字段级 `rules` 覆盖表单级相同字段规则。
 
@@ -324,16 +322,16 @@ X 版样式原则：组件根节点直接接受调用处的 `class/style`，内�
 
 ### 10.2 `uni-forms-item`
 
-建议 externalClasses：
+当前 externalClasses：
 
 | 部位 | externalClass |
 | --- | --- |
-| label 容器 | `label-wrap-class` |
 | label 文本 | `label-class` |
 | 必填标记 | `required-class` |
-| 右侧内容容器 | `content-class` |
-| 错误布局容器 | `error-wrap-class` |
+| 左侧布局的控件列 | `content-class`。顶部布局没有这层节点 |
 | 错误文本 | `error-message-class` |
+
+`label-wrap-class` 和 `error-wrap-class` 已去掉。对应节点被合并后，没有单独的容器可以挂这两个类。
 
 以下内容继续使用属性或内部状态控制，不通过 externalClasses 暴露：
 
