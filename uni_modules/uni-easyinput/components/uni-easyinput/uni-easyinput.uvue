@@ -337,10 +337,10 @@
 		flex-direction: row;
 		align-items: center;
 		box-sizing: border-box;
-		background-color: #ffffff;
+		background-color: var(--list-background-color, #ffffff);
 		border-width: 1px;
 		border-style: solid;
-		border-color: #dcdfe6;
+		border-color: var(--input-border-color, #dcdfe6);
 		border-radius: 4px;
 		transition-property: border-color;
 		transition-duration: 0.2s;
@@ -355,7 +355,7 @@
 	}
 
 	.uni-easyinput--disabled {
-		background-color: #f7f6f6;
+		background-color: var(--active-background-color, #f7f6f6);
 	}
 
 	.uni-easyinput--textarea {
@@ -367,13 +367,13 @@
 		flex: 1;
 		min-width: 0;
 		width: auto;
-		color: #333333;
+		color: var(--text-color, #333333);
 		font-size: 14px;
 		box-sizing: border-box;
 	}
 
 	.uni-easyinput__field--disabled {
-		color: #d5d5d5;
+		color: var(--active-color, #d5d5d5);
 	}
 
 	.uni-easyinput__input {
@@ -390,12 +390,12 @@
 	}
 
 	.uni-easyinput__placeholder {
-		color: #999999;
+		color: var(--active-color, #999999);
 		font-size: 12px;
 	}
 
 	.uni-easyinput__placeholder--disabled {
-		color: #d5d5d5;
+		color: var(--active-color, #d5d5d5);
 	}
 
 	.uni-easyinput__placeholder--error {
@@ -404,7 +404,7 @@
 
 	.uni-easyinput__icon {
 		padding: 6px 5px;
-		color: #c0c4cc;
+		color: var(--arrow-color, #c0c4cc);
 		font-size: 22px;
 	}
 

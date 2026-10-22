@@ -1,5 +1,5 @@
 <template>
-	<scroll-view class="page">
+	<scroll-view class="page" :class="{ 'page-dark': isDarkMode }">
 		<view class="intro">
 			<text class="page-title">完整校验示例</text>
 			<text class="page-desc">覆盖常用 DB Schema 规则、字段级方法、异步校验和回调式 API。提交时会校验整张表，失焦时只校验配置了 blur 的字段。</text>
@@ -96,6 +96,24 @@
 </template>
 
 <script setup lang="ts">
+import { state } from '@/store/index.ts'
+
+const isDarkMode = computed((): boolean => state.isDarkMode)
+
+/** 暗黑模式下同步导航栏颜色，与图标示例页保持一致 */
+function syncNavigationBar(): void {
+	// #ifdef APP
+	const dark = isDarkMode.value
+	uni.setNavigationBarColor({
+		frontColor: dark ? '#ffffff' : '#000000',
+		backgroundColor: dark ? '#1a1a1a' : '#efeff4'
+	})
+	// #endif
+}
+
+watch(isDarkMode, syncNavigationBar, { immediate: true })
+onShow(syncNavigationBar)
+
 type FormData = {
 	username : string,
 	email : string,
@@ -327,10 +345,10 @@ function onValidate(result : any) {
 	align-items: center;
 	border-width: 1px;
 	border-style: solid;
-	border-color: #d8dfe8;
+	border-color: var(--input-border-color, #d8dfe8);
 	border-radius: 4px;
 	box-sizing: border-box;
-	background-color: #ffffff;
+	background-color: var(--list-background-color, #ffffff);
 }
 
 .native-input {
@@ -341,6 +359,7 @@ function onValidate(result : any) {
 	padding: 0 10px;
 	font-size: 14px;
 	line-height: 34px;
+	color: var(--text-color, #333333);
 	box-sizing: border-box;
 }
 
@@ -353,16 +372,16 @@ function onValidate(result : any) {
 	padding: 6px 12px;
 	margin: 0 8px 8px 0;
 	border-radius: 14px;
-	background-color: #eef2f7;
+	background-color: var(--active-background-color, #eef2f7);
 }
 
 .tag-item-active {
-	background-color: #d9edff;
+	background-color: var(--tips-background-color, #d9edff);
 }
 
 .tag-text {
 	font-size: 13px;
-	color: #4d5b6a;
+	color: var(--text-color, #4d5b6a);
 }
 
 .button-grid {
@@ -379,8 +398,8 @@ function onValidate(result : any) {
 }
 
 .secondary-button {
-	color: #333333;
-	background-color: #e9eef5;
+	color: var(--text-color, #333333);
+	background-color: var(--active-background-color, #e9eef5);
 }
 
 .status-text {

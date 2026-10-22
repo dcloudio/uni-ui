@@ -1,5 +1,5 @@
 <template>
-	<scroll-view class="page">
+	<scroll-view class="page" :class="{ 'page-dark': isDarkMode }">
 		<view class="intro">
 			<text class="page-title">uni-forms 表单</text>
 			<text class="page-desc">通过 v-model 统一收集字段值，并支持字段校验、错误展示和表单重置。</text>
@@ -94,6 +94,24 @@
 </template>
 
 <script setup lang="ts">
+import { state } from '@/store/index.ts'
+
+const isDarkMode = computed((): boolean => state.isDarkMode)
+
+/** 暗黑模式下同步导航栏颜色，与图标示例页保持一致 */
+function syncNavigationBar(): void {
+	// #ifdef APP
+	const dark = isDarkMode.value
+	uni.setNavigationBarColor({
+		frontColor: dark ? '#ffffff' : '#000000',
+		backgroundColor: dark ? '#1a1a1a' : '#efeff4'
+	})
+	// #endif
+}
+
+watch(isDarkMode, syncNavigationBar, { immediate: true })
+onShow(syncNavigationBar)
+
 type FormData = {
 	name : string,
 	city : string,
@@ -234,7 +252,7 @@ defineExpose({
 	padding: 12px;
 	margin: 0 2% 10px 0;
 	border-radius: 6px;
-	background-color: #f3f7fc;
+	background-color: var(--active-background-color, #f3f7fc);
 }
 
 .demo-link-title {
@@ -247,7 +265,7 @@ defineExpose({
 	margin-top: 5px;
 	font-size: 12px;
 	line-height: 18px;
-	color: #657180;
+	color: var(--secondary-text-color, #657180);
 }
 
 .section-last {
@@ -273,8 +291,8 @@ defineExpose({
 }
 
 .secondary-button {
-	color: #333333;
-	background-color: #e9eef5;
+	color: var(--text-color, #333333);
+	background-color: var(--active-background-color, #e9eef5);
 }
 
 .status-text {
@@ -292,7 +310,7 @@ defineExpose({
 .property-list {
 	padding-top: 16px;
 	margin-top: 16px;
-	border-top: 1px solid #e5e5e5;
+	border-top: 1px solid var(--divider-color, #e5e5e5);
 }
 
 .property-title {

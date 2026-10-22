@@ -1,5 +1,5 @@
 <template>
-	<scroll-view class="page">
+	<scroll-view class="page" :class="{ 'page-dark': isDarkMode }">
 		<view class="intro">
 			<text class="page-title">控件接入示例</text>
 			<text class="page-desc">uni-forms 不要求控件继承特定基类。只要控件通过 v-model 更新表单对象，就能参与提交校验；需要失焦即时校验时，再按需接入表单项上下文。</text>
@@ -65,7 +65,25 @@
 </template>
 
 <script setup lang="ts">
+import { state } from '@/store/index.ts'
 import thirdPartyControl from './third-party-control.uvue'
+
+const isDarkMode = computed((): boolean => state.isDarkMode)
+
+/** 暗黑模式下同步导航栏颜色，与图标示例页保持一致 */
+function syncNavigationBar(): void {
+	// #ifdef APP
+	const dark = isDarkMode.value
+	uni.setNavigationBarColor({
+		frontColor: dark ? '#ffffff' : '#000000',
+		backgroundColor: dark ? '#1a1a1a' : '#efeff4'
+	})
+	// #endif
+}
+
+watch(isDarkMode, syncNavigationBar, { immediate: true })
+onShow(syncNavigationBar)
+
 
 type FormData = {
 	nativeInput : string,
@@ -179,7 +197,7 @@ function resetForm() {
 	flex: 1;
 	width: 100%;
 	font-size: 14px;
-	color: #333333;
+	color: var(--text-color, #333333);
 	box-sizing: border-box;
 }
 
@@ -188,7 +206,7 @@ function resetForm() {
 	padding: 0 10px;
 	border-width: 1px;
 	border-style: solid;
-	border-color: #d8dfe8;
+	border-color: var(--input-border-color, #d8dfe8);
 	border-radius: 4px;
 }
 
@@ -197,7 +215,7 @@ function resetForm() {
 	padding: 8px 10px;
 	border-width: 1px;
 	border-style: solid;
-	border-color: #d8dfe8;
+	border-color: var(--input-border-color, #d8dfe8);
 	border-radius: 4px;
 }
 
@@ -206,7 +224,7 @@ function resetForm() {
 	padding: 0 10px;
 	border-width: 1px;
 	border-style: solid;
-	border-color: #d8dfe8;
+	border-color: var(--input-border-color, #d8dfe8);
 	border-radius: 4px;
 	justify-content: center;
 }
@@ -223,8 +241,8 @@ function resetForm() {
 }
 
 .secondary-button {
-	color: #333333;
-	background-color: #e9eef5;
+	color: var(--text-color, #333333);
+	background-color: var(--active-background-color, #e9eef5);
 }
 
 .status-text {

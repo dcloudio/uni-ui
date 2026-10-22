@@ -40,17 +40,17 @@ function selectNext() {
 	padding: 0 12px;
 	border-width: 1px;
 	border-style: solid;
-	border-color: #d8dfe8;
+	border-color: var(--input-border-color, #d8dfe8);
 	border-radius: 4px;
 	flex-direction: row;
 	align-items: center;
 	justify-content: space-between;
-	background-color: #ffffff;
+	background-color: var(--list-background-color, #ffffff);
 }
 
 .third-party-label {
 	font-size: 14px;
-	color: #333333;
+	color: var(--text-color, #333333);
 }
 
 .third-party-arrow {
