@@ -42,7 +42,7 @@
 
 ## 自定义字体
 
-组件内部通过 `@font-face` 引入 `uniicons.ttf`，如需替换为自定义字体，可自行覆盖根节点的 `font-family`：
+组件内部通过 `@font-face` 引入字体：Web 平台使用 `uniicons.woff2`，其他平台使用 `uniicons.ttf`。如需替换为自定义字体，可自行覆盖根节点的 `font-family`：
 
 ```html
 <template>

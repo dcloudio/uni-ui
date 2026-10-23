@@ -61,6 +61,11 @@
 <style>
 	@font-face {
 		font-family: UniIconsFontFamily;
+		/* #ifdef WEB */
+		src: url('./uniicons.woff2') format('woff2');
+		/* #endif */
+		/* #ifndef WEB */
 		src: url('./uniicons.ttf');
+		/* #endif */
 	}
 </style>
