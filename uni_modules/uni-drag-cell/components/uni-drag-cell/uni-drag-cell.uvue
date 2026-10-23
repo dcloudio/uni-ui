@@ -1,6 +1,6 @@
 <template>
 	<view class="drag-cell-host">
-	<view class="drag-cell" :class="containerClass" :style="containerStyle">
+	<view class="drag-cell" :style="containerStyle">
 		<view
 			v-for="(item, index) in innerList"
 			:key="itemIds.length > index ? itemIds[index] : index"
@@ -410,7 +410,6 @@
 	const gridColumnCenters = ref<number[]>([])
 	const gridRowCenters = ref<number[]>([])
 	const previewItemIds = ref<number[]>([])
-	const settling = ref(false)
 	const dragging = ref(false)
 	// TODO XXXIndex存的太多了，后续优化
 	const activeIndex = ref(-1)
@@ -426,7 +425,7 @@
 	const activeViewTop = ref(0)
 	const dragCoordOffsetX = ref(0)
 	const dragCoordOffsetY = ref(0)
-	const nextItemId = ref(0)
+	let nextItemId = 0
 	let longPressTimer = 0
 	const longPressDuration = 350
 	const pressCancelDistance = 10
@@ -450,10 +449,6 @@
 			return 0
 		}
 		return Math.floor(currentColumn)
-	})
-
-	const containerClass = computed(() : string => {
-		return columnCount.value > 0 ? 'drag-cell-grid' : 'drag-cell-row'
 	})
 
 	const showClose = computed(() : boolean => props.showClose == true)
@@ -566,8 +561,8 @@
 	const buildIdList = (length : number) : number[] => {
 		const ids : number[] = []
 		for (let i = 0; i < length; i++) {
-			ids.push(nextItemId.value)
-			nextItemId.value = nextItemId.value + 1
+			ids.push(nextItemId)
+			nextItemId++
 		}
 		return ids
 	}
@@ -592,7 +587,6 @@
 		dragCoordOffsetY.value = 0
 		dragOffsetX.value = 0
 		dragOffsetY.value = 0
-		applyPreviewOrder(createIdentityOrder(innerList.value.length))
 	}
 
 	const getItemLayout = (index : number) : ItemLayout | null => {
@@ -703,11 +697,6 @@
 	const emitChange = () => {
 		emit('update:modelValue', innerList.value)
 		emit('change', innerList.value)
-	}
-
-	const resetItemIdsByListOrder = () => {
-		itemIds.value = createIdentityOrder(innerList.value.length)
-		applyPreviewOrder(createIdentityOrder(innerList.value.length))
 	}
 
 	watch(() : number => {
@@ -855,7 +844,6 @@
 		dragOffsetY.value = 0
 		dragCoordOffsetX.value = layouts.value[index].left - activeViewLeft.value
 		dragCoordOffsetY.value = layouts.value[index].pageTop - activeViewTop.value
-		settling.value = false
 		dragging.value = true
 		activeIndex.value = index
 		hoverIndex.value = index
@@ -949,14 +937,10 @@
 		if (showClose.value == true && overDeleteBar.value == true) {
 			const nextList = innerList.value.slice()
 			nextList.splice(currentActiveIndex, 1)
-			settling.value = true
 			resetDragState()
 			innerList.value = nextList
-			resetItemIdsByListOrder()
+			itemIds.value = itemIds.value.splice(currentActiveIndex, 1)
 			emitChange()
-			nextTick(() => {
-				settling.value = false
-			})
 			return
 		}
 		const targetIndex = hoverIndex.value
@@ -969,14 +953,11 @@
 		const movedItem = nextList.splice(currentActiveIndex, 1)[0]
 		nextList.splice(targetIndex, 0, movedItem)
 
-		settling.value = true
 		resetDragState()
 		innerList.value = nextList
-		resetItemIdsByListOrder()
+		const movedId = itemIds.value.splice(currentActiveIndex, 1)[0]
+		itemIds.value.splice(targetIndex, 0, movedId)
 		emitChange()
-		nextTick(() => {
-			settling.value = false
-		})
 	}
 
 	let currentTouchContext: TouchContext | null = null
@@ -1063,10 +1044,6 @@
 		transitionStyle = 'transition-duration: 0ms;'
 		// #endif
 
-		if (settling.value == true) {
-			transitionStyle = 'transition-duration: 0ms;'
-		}
-
 		const currentContainerLayout = containerLayout.value
 		if (dragging.value == true && index < layouts.value.length && currentContainerLayout != null) {
 			const sourceLayout = layouts.value[index]
@@ -1132,13 +1109,6 @@
 		width: 100%;
 		position: relative;
 		overflow: visible;
-	}
-
-	.drag-cell-row {
-		justify-content: flex-start;
-	}
-
-	.drag-cell-grid {
 		justify-content: flex-start;
 	}
 
