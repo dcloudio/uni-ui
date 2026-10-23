@@ -341,7 +341,7 @@
 		border-width: 1px;
 		border-style: solid;
 		border-color: var(--input-border-color, #dcdfe6);
-		border-radius: 4px;
+		border-radius: 5px;
 		transition-property: border-color;
 		transition-duration: 0.2s;
 	}
