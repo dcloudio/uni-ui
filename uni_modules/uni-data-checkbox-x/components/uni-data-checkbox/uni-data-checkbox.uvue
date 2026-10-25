@@ -295,7 +295,7 @@ defineExpose({
 .uni-data-checkbox__label--disabled { opacity: 0.4; }
 .uni-data-checkbox__control { flex-shrink: 0; }
 .uni-data-checkbox__control--hidden { display: none; }
-.uni-data-checkbox__text { margin-left: 5px; font-size: 14px; color: #666666; }
+.uni-data-checkbox__text { margin-left: 5px; font-size: 14px; }
 .uni-data-checkbox__text--tag { margin-left: 0; }
 .uni-data-checkbox__text--selected { color: #2979ff; }
 .uni-data-checkbox__text--tag-selected { color: #ffffff; }
