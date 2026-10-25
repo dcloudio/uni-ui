@@ -74,7 +74,7 @@ const props = defineProps({
 	disabled: { type: Boolean, default: false }
 })
 
-const emit = defineEmits(['input', 'update:modelValue', 'change'])
+const emit = defineEmits(['update:modelValue', 'change'])
 const dataList = ref([])
 const range = ref([])
 const isLocal = ref(true)
@@ -248,7 +248,6 @@ function change(event) {
 		const item = range.value.find(option => valueEquals(option[props.map.value], values))
 		if (item) detail = { value: item[props.map.value], data: item }
 	}
-	emit('input', detail.value)
 	emit('update:modelValue', detail.value)
 	emit('change', { detail })
 	refresh(detail.value)

@@ -1,12 +1,16 @@
 <template>
-	<text class="uni-h4">默认单选、v-model 与 change</text>
-	<uni-data-checkbox v-model="sexValue" :localdata="sex" @input="onInput" @update:modelValue="onUpdate" @change="onChange"></uni-data-checkbox>
+	<text class="uni-h4">单选、无默认值、change</text>
+	<uni-data-checkbox v-model="sexValue" :localdata="sex" @update:modelValue="onUpdate" @change="onChange"></uni-data-checkbox>
 	<text class="demo-result">当前值：{{ sexValue }}{{ latestEvent }}</text>
+
+	<text class="uni-h4">多选、默认选1、change</text>
+	<uni-data-checkbox v-model="sexMultiValue" :localdata="hobby" @update:modelValue="onMultiUpdate" @change="onMultiChange" multiple></uni-data-checkbox>
+	<text class="demo-result">当前值：{{ sexMultiValue }}{{ latestMultiEvent }}</text>
 
 	<text class="uni-h4">button 模式与禁用项</text>
 	<uni-data-checkbox v-model="buttonValue" mode="button" :localdata="buttonOptions" :disabled="false" label-class="demo-button-label" text-class="demo-button-text" label-selected-class="demo-button-selected" text-selected-class="demo-button-text-selected" checkbox-class="demo-checkbox" checkbox-selected-class="demo-checkbox-selected"></uni-data-checkbox>
 
-	<text class="uni-h4">tag 模式、多选与字段映射</text>
+	<text class="uni-h4">tag 模式、多选、min=1、max=2、字段映射</text>
 	<uni-data-checkbox v-model="tagValue" mode="tag" multiple :localdata="mappedOptions" :map="mappedFields" :min="1" :max="2" :icon="tagIcon" icon-class="demo-check-icon" label-class="demo-tag-label" text-class="demo-tag-text" label-selected-class="demo-tag-selected" text-selected-class="demo-tag-text-selected"></uni-data-checkbox>
 
 	<text class="uni-h4">list 模式</text>
@@ -34,7 +38,7 @@ const hobby = [
 const buttonOptions = [
 	{ text: '可选', value: 'normal' },
 	{ text: '默认禁用', value: 'disabled', disabled: true },
-	{ text: '另一个选项', value: 'other' }
+	{ text: '另一个', value: 'other' }
 ]
 const mappedOptions = [
 	{ name: '苹果', code: 'apple' },
@@ -47,7 +51,8 @@ const disabledOptions = [
 	{ text: '普通选项', value: 'available' }
 ]
 
-const sexValue = ref(2)
+const sexValue = ref(0)
+const sexMultiValue = ref([1])
 const buttonValue = ref('normal')
 const tagValue = ref(['apple'])
 const listValue = ref(1)
@@ -56,18 +61,23 @@ const disabledValues = ref(['fixed'])
 const tagIcon = ref('left')
 const mappedFields = { text: 'name', value: 'code' }
 const latestEvent = ref('')
+const latestMultiEvent = ref('')
 
-const onInput = (event) => {
-	latestEvent.value = ' / input:' + JSON.stringify(event)
-	console.log('onInput:', event)
-}
 const onUpdate = (event) => {
 	latestEvent.value = ' / update:modelValue:' + JSON.stringify(event)
 	console.log('onUpdate:', event)
 }
 const onChange = (event) => {
 	latestEvent.value = ' / change:' + JSON.stringify(event.detail.value)
-	console.log('change event:', event)
+	console.log('onChange:', event)
+}
+const onMultiUpdate = (event) => {
+	latestMultiEvent.value = ' / update:modelValue:' + JSON.stringify(event)
+	console.log('onMultiUpdate:', event)
+}
+const onMultiChange = (event) => {
+	latestMultiEvent.value = ' / change:' + JSON.stringify(event.detail.value)
+	console.log('onMultiChange:', event)
 }
 </script>
 
