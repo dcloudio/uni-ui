@@ -234,6 +234,24 @@
 					}
 				}
 				// #endif
+				,{
+					"path": "expandable-text/test-max-line",
+					"style": {
+						"navigationBarTitleText": ""
+					}
+				},
+				// {
+				// 	"path": "sizebar/sizebar",
+				// 	"style": {
+				// 		"navigationBarTitleText": ""
+				// 	}
+				// },
+				{
+					"path": "forms/formcard",
+					"style": {
+						"navigationBarTitleText": ""
+					}
+				}
 			]
 		}
 	],

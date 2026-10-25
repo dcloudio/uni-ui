@@ -1,5 +1,8 @@
 <template>
+	<!-- <input placeholder="123"/>
+	<input value="123"/> -->
 	<scroll-view class="page" :class="isDarkMode ? 'theme-dark' : 'theme-light'" style="flex: 1;">
+	<navigator class="nav-item" url="/pages/uni-ui/forms/formcard"><text class="nav-text">formcard</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/badge-view/badge-view"><text class="nav-text">badge-view</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/icons/icons"><text class="nav-text">icons</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/easyinput/easyinput"><text class="nav-text">easyinput</text></navigator>
