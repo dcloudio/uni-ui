@@ -1,0 +1,100 @@
+<template>
+	<text class="uni-h4">默认单选、v-model 与 change</text>
+	<uni-data-checkbox v-model="sexValue" :localdata="sex" @input="onInput" @update:modelValue="onUpdate" @change="onChange"></uni-data-checkbox>
+	<text class="demo-result">当前值：{{ sexValue }}{{ latestEvent }}</text>
+
+	<text class="uni-h4">button 模式与禁用项</text>
+	<uni-data-checkbox v-model="buttonValue" mode="button" :localdata="buttonOptions" :disabled="false" label-class="demo-button-label" text-class="demo-button-text" label-selected-class="demo-button-selected" text-selected-class="demo-button-text-selected" checkbox-class="demo-checkbox" checkbox-selected-class="demo-checkbox-selected"></uni-data-checkbox>
+
+	<text class="uni-h4">tag 模式、多选与字段映射</text>
+	<uni-data-checkbox v-model="tagValue" mode="tag" multiple :localdata="mappedOptions" :map="mappedFields" :min="1" :max="2" :icon="tagIcon" icon-class="demo-check-icon" label-class="demo-tag-label" text-class="demo-tag-text" label-selected-class="demo-tag-selected" text-selected-class="demo-tag-text-selected"></uni-data-checkbox>
+
+	<text class="uni-h4">list 模式</text>
+	<uni-data-checkbox v-model="listValue" mode="list" :localdata="hobby" style="border: 1px solid #ccc;border-radius: 8px;" label-class="demo-list-label" text-class="demo-list-text" label-selected-class="demo-list-selected" text-selected-class="demo-list-text-selected" icon-class="demo-right-icon"></uni-data-checkbox>
+
+	<text class="uni-h4">list 模式与右侧对勾</text>
+	<uni-data-checkbox v-model="listRightValue" mode="list" icon="right" :localdata="hobby" label-class="demo-list-label" text-class="demo-list-text" label-selected-class="demo-list-selected" text-selected-class="demo-list-text-selected" icon-class="demo-right-icon"></uni-data-checkbox>
+
+
+	<text class="uni-h4">多选、min/max、全局 disabled 与 emptyText</text>
+	<uni-data-checkbox v-model="disabledValues" multiple :localdata="disabledOptions" :min="1" :max="2" disabled empty-text="暂无可选数据" empty-text-class="demo-empty-text" label-class="demo-disabled-label" text-class="demo-disabled-text" checkbox-class="demo-disabled-checkbox"></uni-data-checkbox>
+</template>
+
+<script setup>
+const sex = [
+	{ text: '男', value: 1 },
+	{ text: '女', value: 2 },
+	{ text: '未知', value: 3 }
+]
+const hobby = [
+	{ text: '足球', value: 0 },
+	{ text: '篮球', value: 1 },
+	{ text: '游泳', value: 2 }
+]
+const buttonOptions = [
+	{ text: '可选', value: 'normal' },
+	{ text: '默认禁用', value: 'disabled', disabled: true },
+	{ text: '另一个选项', value: 'other' }
+]
+const mappedOptions = [
+	{ name: '苹果', code: 'apple' },
+	{ name: '香蕉', code: 'banana' },
+	{ name: '橙子', code: 'orange' }
+]
+const disabledOptions = [
+	{ text: '固定选中', value: 'fixed', selected: true },
+	{ text: '不可用', value: 'unavailable', disabled: true },
+	{ text: '普通选项', value: 'available' }
+]
+
+const sexValue = ref(2)
+const buttonValue = ref('normal')
+const tagValue = ref(['apple'])
+const listValue = ref(1)
+const listRightValue = ref(1)
+const disabledValues = ref(['fixed'])
+const tagIcon = ref('left')
+const mappedFields = { text: 'name', value: 'code' }
+const latestEvent = ref('')
+
+const onInput = (event) => {
+	latestEvent.value = ' / input:' + JSON.stringify(event)
+	console.log('onInput:', event)
+}
+const onUpdate = (event) => {
+	latestEvent.value = ' / update:modelValue:' + JSON.stringify(event)
+	console.log('onUpdate:', event)
+}
+const onChange = (event) => {
+	latestEvent.value = ' / change:' + JSON.stringify(event.detail.value)
+	console.log('change event:', event)
+}
+</script>
+
+<style>
+page {
+	padding: 10px;
+}
+
+.demo-result {
+	margin-top: 8px;
+	font-size: 12px;
+	color: #888888;
+}
+.demo-button-label { padding-top: 8px; padding-bottom: 8px; }
+.demo-button-text { color: #555555; }
+.demo-button-selected { border-color: #2979ff; }
+.demo-button-text-selected { color: #2979ff; }
+.demo-tag-label { margin-right: 6px; }
+.demo-tag-text { font-size: 13px; }
+.demo-tag-selected { border-color: #0a8f65; }
+.demo-tag-text-selected { color: #ffffff; }
+.demo-list-label { padding-left: 8px; padding-right: 8px; }
+.demo-list-text { flex: 1; }
+.demo-list-selected { background-color: #fff3ed; }
+.demo-list-text-selected { color: #e56b2f; }
+.demo-right-icon { width: 7px; height: 13px; }
+.demo-disabled-label { opacity: 0.55; }
+.demo-disabled-text { color: #888888; }
+.demo-empty-text { color: #d05a32; }
+</style>

@@ -1,0 +1,308 @@
+<template>
+	<checkbox-group v-if="multiple && isLocal" class="uni-data-checkbox__group" :class="groupClass" @change="change">
+		<label v-for="(item, index) in dataList" :key="index" class="uni-data-checkbox__label" :class="labelClasses(item, index)">
+			<checkbox class="uni-data-checkbox__control" :class="controlClasses(item)" :value="String(item[map.value])" :checked="item.selected" :disabled="disabled || item.disabled" />
+			<text class="uni-data-checkbox__text" :class="textClasses(item)">{{ item[map.text] }}</text>
+			<view v-if="icon === 'right'" class="uni-data-checkbox__icon" :class="iconClasses(item)"></view>
+		</label>
+	</checkbox-group>
+	<radio-group v-else-if="isLocal" class="uni-data-checkbox__group" :class="groupClass" @change="change">
+		<label v-for="(item, index) in dataList" :key="index" class="uni-data-checkbox__label" :class="labelClasses(item, index)">
+			<radio class="uni-data-checkbox__control" :class="controlClasses(item)" :value="String(item[map.value])" :checked="item.selected" :disabled="disabled || item.disabled" />
+			<text class="uni-data-checkbox__text" :class="textClasses(item)">{{ item[map.text] }}</text>
+			<view v-if="icon === 'right'" class="uni-data-checkbox__icon" :class="iconClasses(item)"></view>
+		</label>
+	</radio-group>
+	<view v-else class="uni-data-checkbox__loading">
+		<loading v-if="datacomLoading"></loading>
+		<text v-else-if="datacomErrorMessage" :class="emptyTextClass">{{ datacomErrorMessage }}</text>
+		<text v-else :class="emptyTextClass">{{ emptyMessage }}</text>
+	</view>
+</template>
+
+<script setup>
+/**
+ * 通过本地数据或 datacom 数据渲染单选、多选选项。
+ */
+defineOptions({
+	name: 'UniDataCheckbox',
+	externalClasses: [
+		'label-class', 'text-class', 'checkbox-class',
+		'label-selected-class', 'text-selected-class', 'checkbox-selected-class',
+		'icon-class', 'empty-text-class'
+	]
+})
+
+const props = defineProps({
+	// datacom 属性：使用组合式写法自行声明，兼容 VDOM 与蒸汽(vapor)模式
+	localdata: { type: Array, default: () => [] },
+	options: { type: [Object, Array], default: () => ({}) },
+	collection: { type: String, default: '' },
+	action: { type: String, default: '' },
+	field: { type: String, default: '' },
+	orderby: { type: String, default: '' },
+	where: { type: [String, Object], default: '' },
+	pageData: { type: String, default: 'add' },
+	pageCurrent: { type: Number, default: 1 },
+	pageSize: { type: Number, default: 20 },
+	getcount: { type: [Boolean, String], default: false },
+	gettree: { type: [Boolean, String], default: false },
+	gettreepath: { type: [Boolean, String], default: false },
+	startwith: { type: String, default: '' },
+	limitlevel: { type: Number, default: 10 },
+	groupby: { type: String, default: '' },
+	groupField: { type: String, default: '' },
+	distinct: { type: [Boolean, String], default: false },
+	manual: { type: Boolean, default: false },
+	mode: { type: String, default: 'default' },
+	multiple: { type: Boolean, default: false },
+	value: { type: [Array, String, Number], default: '' },
+	modelValue: { type: [Array, String, Number], default: '' },
+	min: { type: [Number, String], default: '' },
+	max: { type: [Number, String], default: '' },
+	icon: { type: String, default: 'left' },
+	emptyText: { type: String, default: '暂无数据' },
+	map: { type: Object, default: () => ({ text: 'text', value: 'value' }) },
+	labelClass: { type: String, default: '' },
+	textClass: { type: String, default: '' },
+	checkboxClass: { type: String, default: '' },
+	labelSelectedClass: { type: String, default: '' },
+	textSelectedClass: { type: String, default: '' },
+	checkboxSelectedClass: { type: String, default: '' },
+	iconClass: { type: String, default: '' },
+	emptyTextClass: { type: String, default: '' },
+	disabled: { type: Boolean, default: false }
+})
+
+const emit = defineEmits(['input', 'update:modelValue', 'change'])
+const dataList = ref([])
+const range = ref([])
+const isLocal = ref(true)
+const emptyMessage = ref('')
+
+// datacom（组合式实现）：不依赖蒸汽模式专用的 uniCloud.useDatacom，VDOM 下同样可用
+const datacomLoading = ref(false)
+const datacomResData: any = ref([])
+const datacomErrorMessage: any = ref('')
+const datacomPage = ref({ current: props.pageCurrent, size: props.pageSize, count: 0 })
+
+function buildDatacomQuery() {
+	let db: any = uniCloud.databaseForJQL()
+	if (props.action) db = db.action(props.action)
+	db = db.collection(props.collection)
+	const where: any = props.where
+	if ((typeof where === 'string' && where.length > 0) || (where != null && typeof where === 'object' && Object.keys(where).length > 0)) {
+		db = db.where(where)
+	}
+	if (props.field) db = db.field(props.field)
+	if (props.groupby) db = db.groupBy(props.groupby)
+	if (props.groupField) db = db.groupField(props.groupField)
+	if (props.distinct === true) db = db.distinct()
+	if (props.orderby) db = db.orderBy(props.orderby)
+	const getOptions: any = { getCount: props.getcount }
+	const treeOptions: any = { limitLevel: props.limitlevel, startWith: props.startwith }
+	if (props.gettree) getOptions.getTree = treeOptions
+	if (props.gettreepath) getOptions.getTreePath = treeOptions
+	const size = datacomPage.value.size
+	const current = datacomPage.value.current
+	return db.skip(size * (current - 1)).limit(size).get(getOptions)
+}
+
+function datacomEasyGet(options: any = {}) {
+	if (datacomLoading.value) return
+	datacomLoading.value = true
+	datacomErrorMessage.value = ''
+	buildDatacomQuery().then((res: any) => {
+		datacomLoading.value = false
+		const data = res.data
+		const count = res.count
+		if (props.getcount && count != null) datacomPage.value.count = count
+		const result = options.getone === true ? (data.length > 0 ? data[0] : undefined) : data
+		datacomResData.value = result
+		if (options.success != null) options.success(result)
+	}).catch((err: any) => {
+		datacomLoading.value = false
+		datacomErrorMessage.value = err
+		if (options.fail != null) options.fail(err)
+	})
+}
+
+function datacomRefresh() {
+	datacomEasyGet()
+}
+
+function datacomReset() {
+	datacomResData.value = []
+	datacomPage.value.size = props.pageSize
+	datacomPage.value.current = 0
+	datacomPage.value.count = 0
+}
+
+const currentValue = computed(() => props.value === '' ? props.modelValue : props.value)
+const groupClass = computed(() => [props.mode === 'list' ? 'uni-data-checkbox__group--list' : ''])
+
+function cloneRange(value) {
+	return (value || []).map(item => Object.assign({}, item))
+}
+
+function selectedValues(value) {
+	if (!props.multiple) return value
+	if (Array.isArray(value) && value.length > 0) return value
+	return range.value.filter(item => item.selected).map(item => item[props.map.value])
+}
+
+function buildDataList(value) {
+	const selected = selectedValues(value)
+	const list = cloneRange(range.value).map(item => {
+		item.disabled = !!(item.disable || item.disabled)
+		item.selected = props.multiple ? Array.isArray(selected) && selected.some(val => val === item[props.map.value]) : selected === item[props.map.value]
+		return item
+	})
+	const selectedList = list.filter(item => item.selected)
+	const min = Number(props.min) || 0
+	const max = props.max === '' ? '' : Number(props.max)
+	list.forEach(item => {
+		if (props.multiple && selectedList.length <= min && item.selected) item.disabled = true
+		if (props.multiple && max !== '' && selectedList.length >= max && !item.selected) item.disabled = true
+	})
+	return list
+}
+
+function refresh(value) {
+	dataList.value = buildDataList(value)
+}
+
+function setRange(value) {
+	range.value = value || []
+	refresh(currentValue.value || '')
+	isLocal.value = true
+}
+
+watch(() => props.localdata, value => setRange(value), { deep: true, immediate: true })
+watch(() => props.value, value => refresh(value))
+watch(() => props.modelValue, value => refresh(value))
+watch(datacomResData, value => {
+	if (Array.isArray(value) && value.length > 0) {
+		emptyMessage.value = ''
+		setRange(value)
+	}
+	if (Array.isArray(value) && value.length === 0) {
+		isLocal.value = false
+		emptyMessage.value = props.emptyText
+	}
+}, { deep: true })
+
+if (props.localdata.length === 0 && props.collection) {
+	isLocal.value = false
+	datacomEasyGet()
+}
+
+function valueEquals(itemValue, value) {
+	return String(itemValue) === String(value)
+}
+
+function labelClasses(item, index) {
+	return [
+		'uni-data-checkbox__label--' + props.mode,
+		// list 列表模式下选中项不显示边框高亮
+		item.selected && props.mode !== 'list' ? 'uni-data-checkbox__label--selected' : '',
+		item.disabled || props.disabled ? 'uni-data-checkbox__label--disabled' : '',
+		// props.mode === 'list' && index > 0 ? 'uni-data-checkbox__label--border' : '',
+		props.icon === 'right' ? 'uni-data-checkbox__label--right-icon' : '',
+		props.mode === 'tag' && item.selected ? 'uni-data-checkbox__label--tag-selected' : '',
+		item.selected ? props.labelSelectedClass : props.labelClass,
+		props.labelClass
+	]
+}
+
+function textClasses(item) {
+	return [
+		'uni-data-checkbox__text--' + props.mode,
+		item.selected ? 'uni-data-checkbox__text--selected' : '',
+		item.disabled || props.disabled ? 'uni-data-checkbox__text--disabled' : '',
+		props.mode === 'tag' && item.selected ? 'uni-data-checkbox__text--tag-selected' : '',
+		item.selected ? props.textSelectedClass : props.textClass,
+		props.textClass
+	]
+}
+
+function controlClasses(item) {
+	return [item.selected ? 'uni-data-checkbox__control--selected' : '', item.disabled || props.disabled ? 'uni-data-checkbox__control--disabled' : '', item.selected ? props.checkboxSelectedClass : props.checkboxClass, props.checkboxClass, props.icon === 'right' ? 'uni-data-checkbox__control--hidden' : '']
+}
+
+function iconClasses(item) {
+	return [item.selected ? 'uni-data-checkbox__icon--selected' : '', item.disabled || props.disabled ? 'uni-data-checkbox__icon--disabled' : '', props.iconClass]
+}
+
+function change(event) {
+	const values = props.multiple ? event.detail.value : event.detail.value
+	let detail = { value: [], data: [] }
+	if (props.multiple) {
+		range.value.forEach(item => {
+			if (values.some(value => valueEquals(item[props.map.value], value))) {
+				detail.value.push(item[props.map.value])
+				detail.data.push(item)
+			}
+		})
+	} else {
+		const item = range.value.find(option => valueEquals(option[props.map.value], values))
+		if (item) detail = { value: item[props.map.value], data: item }
+	}
+	emit('input', detail.value)
+	emit('update:modelValue', detail.value)
+	emit('change', { detail })
+	refresh(detail.value)
+}
+
+defineExpose({
+	loadData: datacomEasyGet,
+	refresh: datacomRefresh,
+	clear: datacomReset
+})
+</script>
+
+<style>
+.uni-data-checkbox__group {
+	display: flex;
+	flex-direction: row;
+	flex-wrap: wrap;
+}
+.uni-data-checkbox__group--list {
+	flex-direction: column;
+}
+.uni-data-checkbox__label {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	position: relative;
+	margin-top: 5px;
+	margin-bottom: 5px;
+	margin-right: 25px;
+}
+.uni-data-checkbox__label--list {
+	width: 100%;
+	margin: 0;
+	padding-top: 10px;
+	padding-bottom: 10px;
+	border-top-width: 0;
+	border-top-style: solid;
+	border-top-color: #eeeeee;
+}
+/* .uni-data-checkbox__label--border { border-top-width: 1px; } */
+.uni-data-checkbox__label--button { padding: 5px 10px; margin-right: 10px; border-width: 1px; border-style: solid; border-color: #dcdfe6; border-radius: 3px; }
+.uni-data-checkbox__label--tag { padding: 5px 10px; margin-right: 10px; border-width: 1px; border-style: solid; border-color: #dcdfe6; border-radius: 3px; background-color: #f5f5f5; }
+.uni-data-checkbox__label--selected { border-color: #2979ff; }
+.uni-data-checkbox__label--tag-selected { background-color: #2979ff; }
+.uni-data-checkbox__label--disabled { opacity: 0.4; }
+.uni-data-checkbox__control { flex-shrink: 0; }
+.uni-data-checkbox__control--hidden { display: none; }
+.uni-data-checkbox__text { margin-left: 5px; font-size: 14px; color: #666666; }
+.uni-data-checkbox__text--tag { margin-left: 0; }
+.uni-data-checkbox__text--selected { color: #2979ff; }
+.uni-data-checkbox__text--tag-selected { color: #ffffff; }
+.uni-data-checkbox__text--disabled { color: #999999; }
+.uni-data-checkbox__icon { width: 6px; height: 12px; margin-left: auto; margin-right: 5px; border-right-width: 1px; border-right-style: solid; border-right-color: #dcdfe6; border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: #dcdfe6; transform: rotate(45deg); opacity: 0; }
+.uni-data-checkbox__icon--selected { opacity: 1; border-color: #2979ff; }
+.uni-data-checkbox__icon--disabled { opacity: 0.4; }
+.uni-data-checkbox__loading { display: flex; flex-direction: row; justify-content: center; align-items: center; height: 36px; color: #999999; }
+</style>

@@ -187,8 +187,8 @@
 					"style": {
 						"navigationBarTitleText": "Icons 图标"
 					}
-				},
-				{
+				}
+				,{
 					"path": "easyinput/easyinput",
 					"style": {
 						"navigationBarTitleText": "Easyinput 增强输入框"
@@ -250,6 +250,12 @@
 					"path": "forms/formcard",
 					"style": {
 						"navigationBarTitleText": ""
+					}
+				},
+				{
+					"path": "data-checkbox/data-checkbox",
+					"style": {
+						"navigationBarTitleText": "uni-data-checkbox"
 					}
 				}
 			]
