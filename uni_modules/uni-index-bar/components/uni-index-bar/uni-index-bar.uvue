@@ -324,11 +324,6 @@
 		// #ifdef APP
 		e.preventDefault()
 		// #endif
-		// #ifdef WEB
-		if (e.cancelable) {
-			e.preventDefault()
-		}
-		// #endif
 		const touch = e.touches[0]
 		const idx = getIndexFromY(touch.clientY)
 		const newIndex = cachedIndexList[idx]
