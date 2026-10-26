@@ -106,6 +106,16 @@
   const isOpened = ref(false)
   const pickerView = ref<ComponentPublicInstance | null>(null)
 
+  // #ifndef WEB
+  onBackPress(() => {
+    if (isOpened.value) {
+      hide()
+      return true
+    }
+    return false
+  })
+  // #endif
+
   function load() {
     if (dataPicker.isLocalData) {
       dataPicker.loadLocalData()
@@ -123,6 +133,9 @@
   }
 
   function hide() {
+    if (!isOpened.value) {
+      return
+    }
     isOpened.value = false
     emit('popupclosed')
   }
