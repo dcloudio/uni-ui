@@ -1,20 +1,3 @@
-## 1.0.7 (2026-10-26)
-- uni-combobox 支持 uni-combobox 组件
-- uni-combox 支持 disabled 属性
-- uni-combox 优化 pc 端选项高度
-- uni-combox 标记为废弃，建议迁移到 uni-combobox。
-- uni-data-checkbox 更新至 1.0.0
-- uni-data-picker 发布
-- uni-easyinput 新增 uni-app x 和蒸汽模式支持
-- uni-easyinput 使用组合式 API 重写输入、清空、密码显隐、图标和多行输入逻辑
-- uni-easyinput 使用 external classes 自定义输入框、占位文字及图标样式
-- uni-expandable-text 支持 uni-expandable-text 组件
-- uni-expandable-text 优化代码
-- uni-expandable-text 适配小程序
-- uni-icons 新增 uni-app x 和蒸汽模式支持
-- uni-icons 新增组合式 API 实现
-- uni-icons 调整 支持直接使用 `class` 或 `style` 自定义颜色、字号和字体
-- uni-index-bar 修复 Windows 浏览器会被宽滚动条遮挡
 ## 1.0.6 (2026-10-08)
 - uni-combox 修复安卓蒸汽模式会出现内容不显示的问题
 ## 1.0.5 (2026-09-09)
