@@ -224,6 +224,12 @@
 					"style": {
 						"navigationBarTitleText": "uni-forms 样式与属性"
 					}
+				},
+				{
+					"path": "forms/form-item",
+					"style": {
+						"navigationBarTitleText": "表单项布局"
+					}
 				}
 				// #endif
 				// #ifdef VUE3-VAPOR || MP
@@ -234,19 +240,13 @@
 					}
 				}
 				// #endif
-				,{
-					"path": "expandable-text/test-max-line",
-					"style": {
-						"navigationBarTitleText": ""
-					}
-				},
 				// {
 				// 	"path": "sizebar/sizebar",
 				// 	"style": {
 				// 		"navigationBarTitleText": ""
 				// 	}
 				// },
-				{
+				,{
 					"path": "forms/formcard",
 					"style": {
 						"navigationBarTitleText": ""

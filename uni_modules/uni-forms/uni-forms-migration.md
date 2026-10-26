@@ -86,7 +86,7 @@ X 版现状：
 - 字段值读取和写入。
 - 表单级规则与字段级规则合并。
 - label 布局。
-- 长 label 在标签宽度内自动换行；左侧布局默认仍为 `70px`，需要更宽时使用 `labelWidth`。顶部布局是多根节点，标签占满整行。
+- 写了 `labelWidth` 时，长 label 在这个宽度内换行。左侧布局默认不写宽度，标签按文字本身排列。顶部布局是多根节点，标签占满整行。
 - 错误信息展示。
 - 当前字段的校验状态。
 - 字段注册和注销。
@@ -327,6 +327,7 @@ X 版样式原则：组件根节点直接接受调用处的 `class/style`，内�
 | 部位 | externalClass |
 | --- | --- |
 | label 文本 | `label-class` |
+| 说明文字 | `description-class` |
 | 必填标记 | `required-class` |
 | 左侧布局的控件列 | `content-class`。顶部布局没有这层节点 |
 | 错误文本 | `error-message-class` |

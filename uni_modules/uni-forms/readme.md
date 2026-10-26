@@ -77,7 +77,7 @@ function submit() {
 
 移动端默认标签在左、输入在右。写在 `uni-forms` 上的 `label-width` 是每一行标签的统一宽度，输入框的左边缘就会对齐。某一项文字更长时，给那一项单独写 `label-width`，只覆盖这一项。
 
-宽度写数字时单位是 px，例如 `80` 或 `"80"` 都是 80px。也可以写 `"30%"` 这样的字符串。有标签文字但没写宽度时，默认 70px。70px 大约放得下两个汉字加星号，更长的标签请把宽度加大，否则文字会在标签列里换行。换行不影响右边对齐，输入框仍然从同一条竖线开始。
+宽度写数字时单位是 px，例如 `80` 或 `"80"` 都是 80px。也可以写 `"30%"` 这样的字符串。没写 `label-width` 时，标签按文字本身的宽度排列，组件不写宽度。需要每一行输入框的左边缘对齐时，在 `uni-forms` 或单独一项上写 `label-width`。写了宽度之后，超出的标签在这一列里换行，输入框仍然从同一条竖线开始。
 
 ```base
 <uni-forms v-model="formData" label-width="88" label-align="left" border>
@@ -90,7 +90,11 @@ function submit() {
 </uni-forms>
 ```
 
-`label-align` 控制文字在标签宽度里靠左、居中或靠右，不改变标签列的宽度。
+`label-align` 控制文字在标签宽度里靠左、居中或靠右，不改变标签列的宽度。没写宽度时，对齐看不出来。
+
+`show-arrow` 默认 `false`。设为 `true` 时，左侧这一行的末尾显示向右箭头。标签在上方时不显示。
+
+`description` 写在标签下面，字号 12px，颜色 `#999999`，组件不给它设宽度。标签在左时，说明和标签同一列，这一列与右侧控件垂直居中。标签在上时，说明排在标签和控件之间。`description-class` 用来改说明的颜色、字号和间距。
 
 `label-position="top"` 把标签放到输入框上面，标签占满整行，不再使用 `label-width`。适合标签很长、需要单独占一行的字段。可以写在整个表单上，也可以只写在某一个 `uni-forms-item` 上。这种布局下，写在 `uni-forms-item` 上的 `class`、`style` 会落到标签、星号、错误文字和分隔线上，不会包住输入框。输入框的样式写在控件自己身上。
 
@@ -108,7 +112,7 @@ function submit() {
 | validate-trigger | String | submit | 什么时候校验。`bind` 值变化时，`blur` 失焦时，`submit` 调用 `validate` 时 |
 | err-show-type | String | undertext | 错误怎么提示。`undertext` 显示在控件下面，`toast` 弹出第一个错误，`modal` 用弹窗显示第一个错误 |
 | label-position | String | left | `left` 标签在左，`top` 标签在上 |
-| label-width | String / Number | 70 | 左侧标签列宽度。数字单位是 px。只影响左侧布局 |
+| label-width | String / Number | - | 左侧标签列宽度。数字单位是 px。不写则按文字宽度。只影响左侧布局 |
 | label-align | String | left | 标签文字对齐：`left`、`center`、`right` |
 | border | Boolean | false | 是否显示字段分隔线 |
 
@@ -218,12 +222,15 @@ formRef.value.setRules({
 | rules | Array | - | 这一项自己的规则数组。写了之后，规则列表用这一项的，不再使用表单 `rules` 里的同名规则。表单规则组上的 `label` 仍然保留 |
 | required | Boolean | false | 是否显示红色星号。不影响校验 |
 | label | String | - | 标签文字 |
-| label-width | String / Number | 跟随表单 | 这一项的标签宽度 |
+| description | String | - | 标签下方的说明。字号更小、颜色更浅，不设宽度 |
+| show-arrow | Boolean | false | 为 true 时，左侧布局的行尾显示向右箭头 |
+| label-width | String / Number | 跟随表单 | 这一项的标签宽度。这一项和表单都没写时，不设宽度 |
 | label-align | String | 跟随表单 | `left`、`center`、`right` |
 | label-position | String | 跟随表单 | `left` 或 `top` |
 | validate-trigger | String | 跟随表单 | `bind`、`blur`、`submit` |
 | error-message | String / Boolean | - | 非空字符串时，用这段文字代替校验错误。传 `false` 时不显示错误文字 |
 | label-class | String | - | 标签文字的样式类 |
+| description-class | String | - | 说明文字的样式类 |
 | required-class | String | - | 星号的样式类 |
 | content-class | String | - | 左侧布局里，输入区域那一列的样式类。标签在上时没有这一列 |
 | error-message-class | String | - | 错误文字的样式类 |
@@ -404,13 +411,13 @@ const rules = {
 
 ## 错误显示在哪
 
-`err-show-type="undertext"` 时，错误文字出现在该字段控件下面。`toast` 和 `modal` 只提示第一个错误，字段下面不写文字。
+`err-show-type="undertext"` 时显示错误文字。左侧布局设了 `label-width` 时，错误在控件下方；没设宽度时，错误横跨整行。标签在上方时，错误在控件下方。`toast` 和 `modal` 只提示第一个错误，字段下面不写文字。
 
 某一项想临时指定文案时，给 `uni-forms-item` 写 `error-message`。
 
 ## 样式
 
-组件自带标签字号、星号颜色和错误文字颜色。卡片背景、输入框边框写在页面或控件上。
+标签在上方时字号是 14px。标签在左侧时，组件不设置字号，沿用文本默认字号，左侧的必填星号同样不写字号。说明文字是 12px，颜色 `#999999`。星号和错误文字的颜色由组件提供。卡片背景、输入框边框写在页面或控件上。
 
 ```base
 <uni-forms class="form-card" v-model="formData" label-width="80">

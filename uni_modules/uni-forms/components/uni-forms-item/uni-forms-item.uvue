@@ -1,5 +1,5 @@
 <template>
-	<!-- 顶部布局是多根节点：标签、控件、错误文本直接往下排，不再套一层父 view。 -->
+	<!-- 顶部布局是多根节点：标签、说明、控件、错误文本直接往下排，不再套一层父 view。 -->
 	<slot v-if="isTop && hasLabelSlot" name="label"></slot>
 	<text
 		v-else-if="isTop && required && label == ''"
@@ -9,8 +9,8 @@
 		:style="fallthroughStyle"
 	>*</text>
 	<view v-else-if="isTop && required" class="uni-forms-item__label uni-forms-item__label--top" :class="fallthroughClass" :style="[topLabelStyle, fallthroughStyle]">
-		<text flatten class="uni-forms-item__required" :class="requiredClass">*</text>
-		<text flatten class="uni-forms-item__label-text uni-forms-item__label-text--flex" :class="[labelClass, fallthroughClass]" :style="labelTextAlignStyle">{{ label }}</text>
+		<text flatten class="uni-forms-item__required uni-forms-item__top-font" :class="requiredClass">*</text>
+		<text flatten class="uni-forms-item__label-text uni-forms-item__label-text--flex uni-forms-item__top-font" :class="[labelClass, fallthroughClass]" :style="labelTextAlignStyle">{{ label }}</text>
 	</view>
 	<text
 		v-else-if="isTop && label != ''"
@@ -19,6 +19,13 @@
 		:class="[labelClass, fallthroughClass]"
 		:style="[topLabelTextStyle, fallthroughStyle]"
 	>{{ label }}</text>
+	<text
+		v-if="isTop && description != ''"
+		flatten
+		class="uni-forms-item__description uni-forms-item__description--top"
+		:class="[descriptionClass, fallthroughClass]"
+		:style="fallthroughStyle"
+	>{{ description }}</text>
 	<slot v-if="isTop"></slot>
 	<text
 		v-if="isTop && message != ''"
@@ -29,30 +36,48 @@
 	>{{ message }}</text>
 	<view v-if="isTop && showBorder" flatten class="uni-forms-item__line" :class="fallthroughClass" :style="fallthroughStyle"></view>
 
-	<!-- 左侧布局：标签在左，控件和错误在右。星号和文字都是不可点击的叶子，加 flatten。 -->
+	<!-- 左侧布局：标签列与控件垂直居中。说明在标签下方。错误单独一行，不参与这次居中。 -->
 	<view v-if="!isTop" class="uni-forms-item" :class="borderClass" v-bind="attrs">
-		<slot v-if="hasLabelSlot" name="label"></slot>
-		<text
-			v-else-if="required && label == ''"
-			flatten
-			class="uni-forms-item__required uni-forms-item__label-text--left"
-			:class="requiredClass"
-			:style="labelTextStyle"
-		>*</text>
-		<view v-else-if="required" class="uni-forms-item__label uni-forms-item__label--left" :style="labelRowStyle">
-			<text flatten class="uni-forms-item__required" :class="requiredClass">*</text>
-			<text flatten class="uni-forms-item__label-text uni-forms-item__label-text--flex" :class="labelClass" :style="labelTextAlignStyle">{{ label }}</text>
+		<view class="uni-forms-item__row">
+			<view v-if="hasLabelBlock" class="uni-forms-item__label-block" :style="labelBlockStyle">
+				<slot v-if="hasLabelSlot" name="label"></slot>
+				<text
+					v-else-if="required && label == ''"
+					flatten
+					class="uni-forms-item__required"
+					:class="requiredClass"
+				>*</text>
+				<view v-else-if="required" class="uni-forms-item__label" :class="labelFillClass" :style="labelInnerStyle">
+					<text flatten class="uni-forms-item__required" :class="requiredClass">*</text>
+					<text flatten class="uni-forms-item__label-text uni-forms-item__label-text--flex" :class="labelClass" :style="labelTextAlignStyle">{{ label }}</text>
+				</view>
+				<text
+					v-else-if="label != ''"
+					flatten
+					class="uni-forms-item__label-text"
+					:class="[labelClass, labelFillClass]"
+					:style="labelTextAlignStyle"
+				>{{ label }}</text>
+				<text
+					v-if="description != ''"
+					flatten
+					class="uni-forms-item__description"
+					:class="descriptionClass"
+				>{{ description }}</text>
+			</view>
+			<view class="uni-forms-item__body" :class="contentClass">
+				<slot></slot>
+			</view>
+			<view v-if="showArrow" class="uni-forms-item__arrow-wrap">
+				<view class="uni-forms-item__arrow"></view>
+			</view>
 		</view>
-		<text
-			v-else-if="label != ''"
-			flatten
-			class="uni-forms-item__label-text uni-forms-item__label-text--left"
-			:class="labelClass"
-			:style="labelTextStyle"
-		>{{ label }}</text>
-		<view class="uni-forms-item__body" :class="contentClass">
-			<slot></slot>
-			<text v-if="message != ''" flatten class="uni-forms-item__error-message" :class="errorMessageClass">{{ message }}</text>
+		<view v-if="message != ''" class="uni-forms-item__error-row">
+			<view v-if="hasLabelBlock && labelWidthValue != ''" class="uni-forms-item__label-block uni-forms-item__label-block--spacer" :style="labelBlockStyle"></view>
+			<view class="uni-forms-item__error-main" :class="leftErrorIndentClass">
+				<text flatten class="uni-forms-item__error-message uni-forms-item__error-message--left" :class="errorMessageClass">{{ message }}</text>
+			</view>
+			<view v-if="showArrow" class="uni-forms-item__arrow-wrap"></view>
 		</view>
 	</view>
 </template>
@@ -65,12 +90,15 @@
 	 * @property {Array} rules 当前字段的 DB Schema 风格校验规则
 	 * @property {Boolean} required 是否显示必填标记
 	 * @property {String} label 标签文本
-	 * @property {String|Number} labelWidth 标签宽度
+	 * @property {String} description 标签下方的说明，不设宽度
+	 * @property {Boolean} showArrow 为 true 时，左侧布局行尾显示向右箭头
+	 * @property {String|Number} labelWidth 标签宽度。不写则不设宽度
 	 * @property {String} labelAlign 标签对齐方式
 	 * @property {String} labelPosition 标签位置
 	 * @property {String} validateTrigger 当前字段校验触发时机
 	 * @property {String|Boolean} errorMessage 覆盖组件内部错误信息
 	 * @property {String} labelClass 标签文本自定义样式类
+	 * @property {String} descriptionClass 说明文字自定义样式类
 	 * @property {String} requiredClass 必填标记自定义样式类
 	 * @property {String} contentClass 左侧布局中，控件所在列的自定义样式类。顶部布局没有这一层
 	 * @property {String} errorMessageClass 错误文本自定义样式类
@@ -91,6 +119,7 @@
 		inheritAttrs: false,
 		externalClasses: [
 			'label-class',
+			'description-class',
 			'required-class',
 			'content-class',
 			'error-message-class'
@@ -102,12 +131,15 @@
 		rules?: UniFormRule[] | null,
 		required?: boolean,
 		label?: string,
+		description?: string,
+		showArrow?: boolean,
 		labelWidth?: string | number,
 		labelAlign?: string,
 		labelPosition?: string,
 		validateTrigger?: UniFormTrigger,
 		errorMessage?: string | boolean,
 		labelClass?: string.ClassString,
+		descriptionClass?: string.ClassString,
 		requiredClass?: string.ClassString,
 		contentClass?: string.ClassString,
 		errorMessageClass?: string.ClassString
@@ -118,11 +150,14 @@
 		rules: null,
 		required: false,
 		label: '',
+		description: '',
+		showArrow: false,
 		labelWidth: '',
 		labelAlign: '',
 		labelPosition: '',
 		errorMessage: '',
 		labelClass: '',
+		descriptionClass: '',
 		requiredClass: '',
 		contentClass: '',
 		errorMessageClass: ''
@@ -193,6 +228,10 @@
 		return text
 	}
 
+	/**
+	 * 左侧标签列的显式宽度。这一项和父表单都没写 label-width 时返回空字符串，样式里就不写 width。
+	 * @returns 带单位的宽度，或空字符串
+	 */
 	const labelWidthValue = computed<string>(() : string => {
 		if (props.labelWidth != '') {
 			return toWidth(props.labelWidth)
@@ -203,7 +242,47 @@
 				return toWidth(inheritedWidth)
 			}
 		}
-		return props.label == '' ? 'auto' : '70px'
+		return ''
+	})
+	/**
+	 * 左侧是否渲染标签列。没有标签、说明、必填标记和标签插槽时不占位。
+	 */
+	const hasLabelBlock = computed<boolean>(() : boolean => {
+		if (hasLabelSlot.value || props.required) {
+			return true
+		}
+		if (props.label != '') {
+			return true
+		}
+		return props.description != ''
+	})
+	/**
+	 * 标签列的宽度样式。没有显式宽度时返回空字符串。
+	 * @returns 行内样式，或空字符串
+	 */
+	const labelBlockStyle = computed<string>(() : string => {
+		if (labelWidthValue.value == '') {
+			return ''
+		}
+		return 'width:' + labelWidthValue.value
+	})
+	/**
+	 * 写了标签宽度时，让标签文字铺满这一列，label-align 才能在列内生效。
+	 * @returns 铺满宽度的类名，或空字符串
+	 */
+	const labelFillClass = computed<string>(() : string => {
+		return labelWidthValue.value == '' ? '' : 'uni-forms-item__label-fill'
+	})
+	/**
+	 * 左侧错误文字是否留出和控件列一样的左间距。
+	 * 设了标签宽度时缩进 8px，和控件对齐。没设宽度时错误横跨整行，不再缩进。
+	 * @returns 缩进类名，或空字符串
+	 */
+	const leftErrorIndentClass = computed<string>(() : string => {
+		if (!hasLabelBlock.value || labelWidthValue.value != '') {
+			return 'uni-forms-item__error-main--indent'
+		}
+		return ''
 	})
 	/**
 	 * 标签文字的水平对齐，取值 left、center、right。
@@ -242,16 +321,12 @@
 			textAlign: horizontalAlign.value
 		}
 	})
-	const labelRowStyle = computed(() => {
+	/**
+	 * 星号和标签并排时的主轴对齐。宽度写在外层标签列上，这里不再写 width。
+	 */
+	const labelInnerStyle = computed(() => {
 		return {
-			width: labelWidthValue.value,
 			justifyContent: flexJustify.value
-		}
-	})
-	const labelTextStyle = computed(() => {
-		return {
-			width: labelWidthValue.value,
-			textAlign: horizontalAlign.value
 		}
 	})
 
@@ -435,10 +510,28 @@
 <style>
 	.uni-forms-item {
 		width: 100%;
-		flex-direction: row;
-		align-items: flex-start;
+		flex-direction: column;
 		box-sizing: border-box;
+		padding-top: 8px;
 		padding-bottom: 8px;
+	}
+
+	.uni-forms-item__row {
+		width: 100%;
+		flex-direction: row;
+		align-items: center;
+	}
+
+	.uni-forms-item__label-block {
+		flex-shrink: 0;
+		flex-direction: column;
+		justify-content: center;
+		align-items: stretch;
+	}
+
+	.uni-forms-item__label-block--spacer {
+		height: 1px;
+		overflow: hidden;
 	}
 
 	.uni-forms-item__label {
@@ -453,23 +546,22 @@
 		margin-bottom: 6px;
 	}
 
-	.uni-forms-item__label--left {
-		flex-shrink: 0;
-		min-height: 36px;
-		padding-top: 8px;
+	.uni-forms-item__label-fill {
+		width: 100%;
 	}
 
 	.uni-forms-item__required {
 		margin-right: 4px;
 		flex-shrink: 0;
-		font-size: 14px;
-		line-height: 20px;
 		color: #dd524d;
 	}
 
-	.uni-forms-item__label-text {
+	.uni-forms-item__top-font {
 		font-size: 14px;
 		line-height: 20px;
+	}
+
+	.uni-forms-item__label-text {
 		color: var(--text-color, #333333);
 	}
 
@@ -482,12 +574,20 @@
 		width: 100%;
 		margin-top: 8px;
 		margin-bottom: 6px;
+		font-size: 14px;
+		line-height: 20px;
 	}
 
-	.uni-forms-item__label-text--left {
-		flex-shrink: 0;
-		min-height: 36px;
-		padding-top: 8px;
+	.uni-forms-item__description {
+		margin-top: 2px;
+		font-size: 12px;
+		line-height: 18px;
+		color: #999999;
+	}
+
+	.uni-forms-item__description--top {
+		margin-top: -2px;
+		margin-bottom: 6px;
 	}
 
 	.uni-forms-item__body {
@@ -495,7 +595,39 @@
 		flex: 1;
 		margin-left: 8px;
 		flex-direction: column;
+		justify-content: center;
 		box-sizing: border-box;
+	}
+
+	/* 外层留出旋转后的占位，避免箭头尖角画出这一行。 */
+	.uni-forms-item__arrow-wrap {
+		width: 16px;
+		height: 16px;
+		margin-left: 8px;
+		flex-shrink: 0;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+
+	/* 相邻两条边转 45 度，得到向右箭头。做法与折叠面板的箭头相同。 */
+	.uni-forms-item__arrow {
+		width: 8px;
+		height: 8px;
+		border-top-width: 1px;
+		border-top-style: solid;
+		border-top-color: #999999;
+		border-right-width: 1px;
+		border-right-style: solid;
+		border-right-color: #999999;
+		transform: rotate(45deg);
+	}
+
+	.uni-forms-item__error-row {
+		width: 100%;
+		margin-top: 4px;
+		flex-direction: row;
+		align-items: flex-start;
 	}
 
 	.uni-forms-item__error-message {
@@ -504,6 +636,19 @@
 		font-size: 12px;
 		line-height: 18px;
 		color: #dd524d;
+	}
+
+	.uni-forms-item__error-main {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.uni-forms-item__error-message--left {
+		margin-top: 0px;
+	}
+
+	.uni-forms-item__error-main--indent {
+		margin-left: 8px;
 	}
 
 	.uni-forms-item__line {

@@ -25,6 +25,10 @@
 					<text class="demo-link-title">样式与属性</text>
 					<text class="demo-link-desc">布局属性和 externalClasses 样式覆盖</text>
 				</navigator>
+				<navigator class="demo-link" url="/pages/uni-ui/forms/form-item">
+					<text class="demo-link-title">表单项布局</text>
+					<text class="demo-link-desc">左标签字号、宽度、对齐、箭头和说明</text>
+				</navigator>
 			</view>
 		</view>
 
