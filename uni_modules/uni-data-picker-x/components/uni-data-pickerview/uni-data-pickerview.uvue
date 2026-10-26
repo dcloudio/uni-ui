@@ -11,7 +11,7 @@
         </template>
       </view>
     </scroll-view>
-    <list-view class="list-view" :class="listViewClass" :scroll-y="true">
+    <list-view ref="listView" class="list-view" :class="listViewClass" :scroll-y="true">
       <list-item class="list-item" :class="listItemClass" v-for="(item, index) in dataPicker.currentDataList" :key="index"
         @click="dataPicker.onNodeClick(item)">
         <text class="item-text" :class="{'item-text-disabled': item['disable']}"
@@ -91,10 +91,13 @@
 
   const emit = defineEmits(['nodeclick', 'change', 'update:modelValue'])
 
+  const listView = ref<UniElement | null>(null)
+
   dataPicker.onFinish = () => {
     emit('change', {detail: {value: dataPicker.getChangeNodes()}})
   }
   dataPicker.emitNodeClick = (nodeData : UTSJSONObject) => {
+    listView?.value!.scrollTo(0, 0);
     emit('nodeclick', nodeData)
   }
 
