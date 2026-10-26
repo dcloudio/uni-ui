@@ -8,48 +8,48 @@
 
 ```base
 <template>
-	<uni-forms ref="formRef" v-model="formData" :rules="rules" label-width="80">
-		<uni-forms-item name="name" label="姓名" required>
-			<uni-easyinput v-model="formData.name" placeholder="请输入姓名" />
-		</uni-forms-item>
-		<uni-forms-item name="email" label="邮箱" required>
-			<uni-easyinput v-model="formData.email" placeholder="请输入邮箱" />
-		</uni-forms-item>
-		<button @click="submit">提交</button>
-	</uni-forms>
+ <uni-forms ref="formRef" v-model="formData" :rules="rules" label-width="80">
+  <uni-forms-item name="name" label="姓名" required>
+   <uni-easyinput v-model="formData.name" placeholder="请输入姓名" />
+  </uni-forms-item>
+  <uni-forms-item name="email" label="邮箱" required>
+   <uni-easyinput v-model="formData.email" placeholder="请输入邮箱" />
+  </uni-forms-item>
+  <button @click="submit">提交</button>
+ </uni-forms>
 </template>
 
 <script setup lang="ts">
 const formRef = ref<any>(null)
 
 const formData = ref({
-	name: '',
-	email: ''
+ name: '',
+ email: ''
 })
 
 const rules = {
-	name: {
-		label: '姓名',
-		rules: [
-			{ required: true, errorMessage: '请输入姓名' },
-			{ minLength: 2, maxLength: 20, errorMessage: '{label}长度为 {minLength} 到 {maxLength} 个字符' }
-		]
-	},
-	email: {
-		label: '邮箱',
-		rules: [
-			{ required: true, errorMessage: '请输入邮箱' },
-			{ format: 'email', errorMessage: '邮箱格式不正确' }
-		]
-	}
+ name: {
+  label: '姓名',
+  rules: [
+   { required: true, errorMessage: '请输入姓名' },
+   { minLength: 2, maxLength: 20, errorMessage: '{label}长度为 {minLength} 到 {maxLength} 个字符' }
+  ]
+ },
+ email: {
+  label: '邮箱',
+  rules: [
+   { required: true, errorMessage: '请输入邮箱' },
+   { format: 'email', errorMessage: '邮箱格式不正确' }
+  ]
+ }
 }
 
 function submit() {
-	formRef.value.validate().then((data : object) => {
-		console.log('通过', data)
-	}).catch((errors : any) => {
-		console.log('未通过', errors)
-	})
+ formRef.value.validate().then((data : object) => {
+  console.log('通过', data)
+ }).catch((errors : any) => {
+  console.log('未通过', errors)
+ })
 }
 </script>
 ```
@@ -81,12 +81,12 @@ function submit() {
 
 ```base
 <uni-forms v-model="formData" label-width="88" label-align="left" border>
-	<uni-forms-item name="name" label="姓名" required>
-		<uni-easyinput v-model="formData.name" placeholder="请输入姓名" />
-	</uni-forms-item>
-	<uni-forms-item name="company" label="公司名称" label-width="120">
-		<uni-easyinput v-model="formData.company" placeholder="这一项标签更宽" />
-	</uni-forms-item>
+ <uni-forms-item name="name" label="姓名" required>
+  <uni-easyinput v-model="formData.name" placeholder="请输入姓名" />
+ </uni-forms-item>
+ <uni-forms-item name="company" label="公司名称" label-width="120">
+  <uni-easyinput v-model="formData.company" placeholder="这一项标签更宽" />
+ </uni-forms-item>
 </uni-forms>
 ```
 
@@ -129,11 +129,11 @@ function submit() {
 
 ```base
 function onValidate(result : any) {
-	if (result == null) {
-		return
-	}
-	const list = Array.isArray(result) ? result : [result]
-	console.log(list[0].errorMessage)
+ if (result == null) {
+  return
+ }
+ const list = Array.isArray(result) ? result : [result]
+ console.log(list[0].errorMessage)
 }
 ```
 
@@ -160,9 +160,9 @@ function onValidate(result : any) {
 
 ```base
 formRef.value.validate().then((data : object) => {
-	console.log(data)
+ console.log(data)
 }).catch((errors : any[]) => {
-	console.log(errors[0].key, errors[0].errorMessage)
+ console.log(errors[0].key, errors[0].errorMessage)
 })
 ```
 
@@ -170,9 +170,9 @@ formRef.value.validate().then((data : object) => {
 
 ```base
 formRef.value.validate((errors : any, data : object) => {
-	if (errors == null) {
-		console.log('通过', data)
-	}
+ if (errors == null) {
+  console.log('通过', data)
+ }
 })
 ```
 
@@ -205,10 +205,10 @@ formRef.value.resetFields(['email'])
 
 ```base
 formRef.value.setRules({
-	name: {
-		label: '姓名',
-		rules: [{ required: true, errorMessage: '请输入姓名' }]
-	}
+ name: {
+  label: '姓名',
+  rules: [{ required: true, errorMessage: '请输入姓名' }]
+ }
 })
 ```
 
@@ -239,12 +239,12 @@ formRef.value.setRules({
 
 ```base
 <uni-forms-item
-	name="age"
-	label="年龄"
-	required
-	:rules="[{ required: true, errorMessage: '请输入年龄' }, { format: 'int', errorMessage: '请输入整数' }]"
+ name="age"
+ label="年龄"
+ required
+ :rules="[{ required: true, errorMessage: '请输入年龄' }, { format: 'int', errorMessage: '请输入整数' }]"
 >
-	<uni-easyinput v-model="formData.age" />
+ <uni-easyinput v-model="formData.age" />
 </uni-forms-item>
 ```
 
@@ -270,10 +270,10 @@ formRef.value.setRules({
 
 ```base
 <uni-forms-item name="name" required>
-	<template #label>
-		<text>联系人</text>
-	</template>
-	<uni-easyinput v-model="formData.name" />
+ <template #label>
+  <text>联系人</text>
+ </template>
+ <uni-easyinput v-model="formData.name" />
 </uni-forms-item>
 ```
 
@@ -283,14 +283,14 @@ formRef.value.setRules({
 
 ```base
 const rules = {
-	name: {
-		label: '姓名',
-		validateTrigger: 'blur',
-		rules: [
-			{ required: true, errorMessage: '请输入{label}' },
-			{ minLength: 2, maxLength: 20, errorMessage: '{label}长度为 {minLength} 到 {maxLength} 个字符' }
-		]
-	}
+ name: {
+  label: '姓名',
+  validateTrigger: 'blur',
+  rules: [
+   { required: true, errorMessage: '请输入{label}' },
+   { minLength: 2, maxLength: 20, errorMessage: '{label}长度为 {minLength} 到 {maxLength} 个字符' }
+  ]
+ }
 }
 ```
 
@@ -350,8 +350,8 @@ const rules = {
 
 ```base
 rules: [
-	{ format: 'int', errorMessage: '请输入整数' },
-	{ minimum: 18, maximum: 120, errorMessage: '年龄需要在 18 到 120 之间' }
+ { format: 'int', errorMessage: '请输入整数' },
+ { minimum: 18, maximum: 120, errorMessage: '年龄需要在 18 到 120 之间' }
 ]
 ```
 
@@ -376,18 +376,18 @@ rules: [
 
 ```base
 const rules = {
-	confirmPassword: {
-		label: '确认密码',
-		rules: [{
-			validateFunction: (rule : any, value : any, data : any, callback : any) => {
-				if (value != data.password) {
-					callback('两次密码不一致')
-					return false
-				}
-				return true
-			}
-		}]
-	}
+ confirmPassword: {
+  label: '确认密码',
+  rules: [{
+   validateFunction: (rule : any, value : any, data : any, callback : any) => {
+    if (value != data.password) {
+     callback('两次密码不一致')
+     return false
+    }
+    return true
+   }
+  }]
+ }
 }
 ```
 
@@ -421,34 +421,34 @@ const rules = {
 
 ```base
 <uni-forms class="form-card" v-model="formData" label-width="80">
-	<uni-forms-item
-		name="name"
-		label="姓名"
-		required
-		label-class="name-label"
-		required-class="name-required"
-		content-class="name-content"
-		error-message-class="name-error"
-	>
-		<uni-easyinput v-model="formData.name" />
-	</uni-forms-item>
+ <uni-forms-item
+  name="name"
+  label="姓名"
+  required
+  label-class="name-label"
+  required-class="name-required"
+  content-class="name-content"
+  error-message-class="name-error"
+ >
+  <uni-easyinput v-model="formData.name" />
+ </uni-forms-item>
 </uni-forms>
 ```
 
 ```base
 .form-card {
-	padding: 12px;
-	background-color: #ffffff;
+ padding: 12px;
+ background-color: #ffffff;
 }
 
 .name-label {
-	font-weight: bold;
-	color: #333333;
+ font-weight: bold;
+ color: #333333;
 }
 
 .name-error {
-	font-size: 12px;
-	color: #dd524d;
+ font-size: 12px;
+ color: #dd524d;
 }
 ```
 
@@ -464,11 +464,11 @@ const rules = {
 const formItem = inject<any>('uniFormItem', null)
 
 function onInput(value : string) {
-	formItem?.onFieldChange(value)
+ formItem?.onFieldChange(value)
 }
 
 function onBlur(value : string) {
-	formItem?.onFieldBlur(value)
+ formItem?.onFieldBlur(value)
 }
 ```
 
@@ -484,16 +484,16 @@ import * as v from 'valibot'
 
 const formData = ref({ name: '' })
 const schema = v.object({
-	name: v.pipe(v.string(), v.minLength(2, '至少两个字'))
+ name: v.pipe(v.string(), v.minLength(2, '至少两个字'))
 })
 </script>
 
 <template>
-	<uni-forms v-model="formData" :schema="schema">
-		<uni-forms-item name="name" label="姓名" required>
-			<uni-easyinput v-model="formData.name" />
-		</uni-forms-item>
-	</uni-forms>
+ <uni-forms v-model="formData" :schema="schema">
+  <uni-forms-item name="name" label="姓名" required>
+   <uni-easyinput v-model="formData.name" />
+  </uni-forms-item>
+ </uni-forms>
 </template>
 ```
 

@@ -65,32 +65,32 @@ import * as v from 'valibot'
 
 const formRef = ref<any>(null)
 const formData = ref({
-	name: '',
-	age: 0
+ name: '',
+ age: 0
 })
 const schema = v.object({
-	name: v.pipe(v.string(), v.minLength(2, '至少两个字')),
-	age: v.pipe(v.number(), v.minValue(18, '不能小于 18'))
+ name: v.pipe(v.string(), v.minLength(2, '至少两个字')),
+ age: v.pipe(v.number(), v.minValue(18, '不能小于 18'))
 })
 
 function submit() {
-	formRef.value.validate().then((data : object) => {
-		console.log(data)
-	}).catch((errors : any[]) => {
-		console.log(errors[0].errorMessage)
-	})
+ formRef.value.validate().then((data : object) => {
+  console.log(data)
+ }).catch((errors : any[]) => {
+  console.log(errors[0].errorMessage)
+ })
 }
 </script>
 
 <template>
-	<uni-forms ref="formRef" v-model="formData" :schema="schema" label-width="80">
-		<uni-forms-item name="name" label="姓名" required>
-			<uni-easyinput v-model="formData.name" />
-		</uni-forms-item>
-		<uni-forms-item name="age" label="年龄" required>
-			<uni-easyinput v-model="formData.age" />
-		</uni-forms-item>
-	</uni-forms>
+ <uni-forms ref="formRef" v-model="formData" :schema="schema" label-width="80">
+  <uni-forms-item name="name" label="姓名" required>
+   <uni-easyinput v-model="formData.name" />
+  </uni-forms-item>
+  <uni-forms-item name="age" label="年龄" required>
+   <uni-easyinput v-model="formData.age" />
+  </uni-forms-item>
+ </uni-forms>
 </template>
 ```
 
@@ -100,8 +100,8 @@ Zod 只换创建对象的写法，表单仍然是 `:schema="schema"`：
 import * as z from 'zod'
 
 const schema = z.object({
-	name: z.string().min(2, '至少两个字'),
-	age: z.number().min(18, '不能小于 18')
+ name: z.string().min(2, '至少两个字'),
+ age: z.number().min(18, '不能小于 18')
 })
 ```
 
@@ -125,7 +125,7 @@ const schema = z.object({
 
 ```base
 schema.value = v.object({
-	name: v.pipe(v.string(), v.minLength(4, '至少四个字'))
+ name: v.pipe(v.string(), v.minLength(4, '至少四个字'))
 })
 ```
 
@@ -163,20 +163,20 @@ schema.value = v.object({
 
 ```base
 const schema = {
-	'~standard': {
-		version: 1,
-		vendor: 'my-rules',
-		validate: (value : any) => {
-			const issues : any[] = []
-			if (value == null || value.name == null || String(value.name).length < 2) {
-				issues.push({ message: '至少两个字', path: ['name'] })
-			}
-			if (issues.length > 0) {
-				return { issues }
-			}
-			return { value }
-		}
-	}
+ '~standard': {
+  version: 1,
+  vendor: 'my-rules',
+  validate: (value : any) => {
+   const issues : any[] = []
+   if (value == null || value.name == null || String(value.name).length < 2) {
+    issues.push({ message: '至少两个字', path: ['name'] })
+   }
+   if (issues.length > 0) {
+    return { issues }
+   }
+   return { value }
+  }
+ }
 }
 ```
 
@@ -184,27 +184,27 @@ const schema = {
 
 ```base
 function fromLegacyYup(yupSchema : any) {
-	return {
-		'~standard': {
-			version: 1,
-			vendor: 'yup',
-			async validate(value : any) {
-				try {
-					const next = await yupSchema.validate(value, { abortEarly: false })
-					return { value: next }
-				} catch (error) {
-					const caught = error as any
-					const list = caught != null && caught.inner != null && caught.inner.length > 0 ? caught.inner : [caught]
-					const issues = list.map((item : any) => {
-						const path = item != null && item.path != null ? String(item.path).split('.') : []
-						const message = item != null && item.message != null ? String(item.message) : '验证错误'
-						return { message, path }
-					})
-					return { issues }
-				}
-			}
-		}
-	}
+ return {
+  '~standard': {
+   version: 1,
+   vendor: 'yup',
+   async validate(value : any) {
+    try {
+     const next = await yupSchema.validate(value, { abortEarly: false })
+     return { value: next }
+    } catch (error) {
+     const caught = error as any
+     const list = caught != null && caught.inner != null && caught.inner.length > 0 ? caught.inner : [caught]
+     const issues = list.map((item : any) => {
+      const path = item != null && item.path != null ? String(item.path).split('.') : []
+      const message = item != null && item.message != null ? String(item.message) : '验证错误'
+      return { message, path }
+     })
+     return { issues }
+    }
+   }
+  }
+ }
 }
 ```
 
