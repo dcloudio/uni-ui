@@ -127,7 +127,18 @@ page {
 .uni-padding-wrap {
   padding: 0 15px;
 }
-
+.uni-margin-xs {
+  margin: 3px 0;
+}
+.uni-margin-sm {
+  margin: 6px 0;
+}
+.uni-margin-md {
+  margin: 10px 0;
+}
+.uni-margin-lg {
+  margin: 15px 0;
+}
 .uni-title {
   padding: 10px 0;
   color: var(--text-color, #333333);

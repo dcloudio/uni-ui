@@ -1,16 +1,22 @@
 <template>
-	<checkbox-group v-if="multiple && isLocal" class="uni-data-checkbox__group" :class="groupClass" @change="change">
-		<label v-for="(item, index) in dataList" :key="index" class="uni-data-checkbox__label" :class="labelClasses(item, index)">
-			<checkbox class="uni-data-checkbox__control" :class="controlClasses(item)" :value="String(item[map.value])" :checked="item.selected" :disabled="disabled || item.disabled" />
-			<text class="uni-data-checkbox__text" :class="textClasses(item)">{{ item[map.text] }}</text>
-			<view v-if="icon === 'right'" class="uni-data-checkbox__icon" :class="iconClasses(item)"></view>
+	<view v-if="(mode === 'button' || mode === 'tag') && isLocal" class="uni-data-checkbox__group" :class="groupClass">
+		<view v-for="(item, index) in dataList" :key="item._v" class="uni-data-checkbox__label" :class="[item._labelClass, labelClass, item.selected ? labelSelectedClass : '']" @click="optionClick(item)">
+			<text class="uni-data-checkbox__text" :class="[item._textClass, textClass, item.selected ? textSelectedClass : '']">{{ item._text }}</text>
+			<view v-if="icon === 'right'" class="uni-data-checkbox__icon" :class="[item._iconClass, iconClass]"></view>
+		</view>
+	</view>
+	<checkbox-group v-else-if="multiple && isLocal" class="uni-data-checkbox__group" :class="groupClass" @change="change">
+		<label v-for="(item, index) in dataList" :key="item._v" class="uni-data-checkbox__label" :class="[item._labelClass, labelClass, item.selected ? labelSelectedClass : '']" @click="onLabelClick(item)">
+			<checkbox v-if="icon !== 'right'" class="uni-data-checkbox__control" :class="[item._controlClass, checkboxClass, item.selected ? checkboxSelectedClass : '']" :value="item._v" :checked="item.selected" :disabled="disabled || item.disabled" />
+			<text class="uni-data-checkbox__text" :class="[item._textClass, textClass, item.selected ? textSelectedClass : '']">{{ item._text }}</text>
+			<view v-if="icon === 'right'" class="uni-data-checkbox__icon" :class="[item._iconClass, iconClass]"></view>
 		</label>
 	</checkbox-group>
 	<radio-group v-else-if="isLocal" class="uni-data-checkbox__group" :class="groupClass" @change="change">
-		<label v-for="(item, index) in dataList" :key="index" class="uni-data-checkbox__label" :class="labelClasses(item, index)">
-			<radio class="uni-data-checkbox__control" :class="controlClasses(item)" :value="String(item[map.value])" :checked="item.selected" :disabled="disabled || item.disabled" />
-			<text class="uni-data-checkbox__text" :class="textClasses(item)">{{ item[map.text] }}</text>
-			<view v-if="icon === 'right'" class="uni-data-checkbox__icon" :class="iconClasses(item)"></view>
+		<label v-for="(item, index) in dataList" :key="item._v" class="uni-data-checkbox__label" :class="[item._labelClass, labelClass, item.selected ? labelSelectedClass : '']" @click="onLabelClick(item)">
+			<radio v-if="icon !== 'right'" class="uni-data-checkbox__control" :class="[item._controlClass, checkboxClass, item.selected ? checkboxSelectedClass : '']" :value="item._v" :checked="item.selected" :disabled="disabled || item.disabled" />
+			<text class="uni-data-checkbox__text" :class="[item._textClass, textClass, item.selected ? textSelectedClass : '']">{{ item._text }}</text>
+			<view v-if="icon === 'right'" class="uni-data-checkbox__icon" :class="[item._iconClass, iconClass]"></view>
 		</label>
 	</radio-group>
 	<view v-else class="uni-data-checkbox__loading">
@@ -20,7 +26,7 @@
 	</view>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /**
  * 通过本地数据或 datacom 数据渲染单选、多选选项。
  */
@@ -77,8 +83,10 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue', 'change'])
 const dataList = ref([])
 const range = ref([])
-const isLocal = ref(true)
-const emptyMessage = ref('')
+
+// 是否使用本地/已就绪数据；配置 datacom 且尚无数据时派生为 false（显示 loading/空态）
+const isLocal = computed(() => !(props.localdata.length === 0 && props.collection && dataList.value.length === 0))
+const emptyMessage = computed(() => isLocal.value ? '' : props.emptyText)
 
 // datacom（组合式实现）：不依赖蒸汽模式专用的 uniCloud.useDatacom，VDOM 下同样可用
 const datacomLoading = ref(false)
@@ -133,39 +141,103 @@ function datacomRefresh() {
 
 function datacomReset() {
 	datacomResData.value = []
+	range.value = []
+	dataList.value = []
 	datacomPage.value.size = props.pageSize
 	datacomPage.value.current = 0
 	datacomPage.value.count = 0
 }
 
 const currentValue = computed(() => props.value === '' ? props.modelValue : props.value)
-const groupClass = computed(() => [props.mode === 'list' ? 'uni-data-checkbox__group--list' : ''])
+const groupClass = computed(() => props.mode === 'list' ? 'uni-data-checkbox__group--list' : props.mode === 'button' ? 'uni-data-checkbox__group--button' : '')
 
-function cloneRange(value) {
-	return (value || []).map(item => Object.assign({}, item))
+function joinClasses(parts) {
+	let cls = ''
+	for (let i = 0; i < parts.length; i++) {
+		const part = parts[i]
+		if (part != null && part !== '') cls += cls === '' ? part : ' ' + part
+	}
+	return cls
 }
 
-function selectedValues(value) {
-	if (!props.multiple) return value
-	if (Array.isArray(value) && value.length > 0) return value
-	return range.value.filter(item => item.selected).map(item => item[props.map.value])
-}
-
-function buildDataList(value) {
-	const selected = selectedValues(value)
-	const list = cloneRange(range.value).map(item => {
-		item.disabled = !!(item.disable || item.disabled)
-		item.selected = props.multiple ? Array.isArray(selected) && selected.some(val => val === item[props.map.value]) : selected === item[props.map.value]
-		return item
-	})
-	const selectedList = list.filter(item => item.selected)
-	const min = Number(props.min) || 0
-	const max = props.max === '' ? '' : Number(props.max)
-	list.forEach(item => {
-		if (props.multiple && selectedList.length <= min && item.selected) item.disabled = true
-		if (props.multiple && max !== '' && selectedList.length >= max && !item.selected) item.disabled = true
-	})
+// 依据选中/禁用状态一次性预计算每项的 class，避免模板内逐项调用方法
+function withClasses(list) {
+	const mode = props.mode
+	const iconRight = props.icon === 'right'
+	const total = list.length
+	for (let i = 0; i < total; i++) {
+		const item = list[i]
+		const selected = item.selected
+		const disabled = item.disabled || props.disabled
+		item._labelClass = joinClasses([
+			'uni-data-checkbox__label--' + mode,
+			selected && mode !== 'list' ? 'uni-data-checkbox__label--selected' : '',
+			disabled ? 'uni-data-checkbox__label--disabled' : '',
+			iconRight ? 'uni-data-checkbox__label--right-icon' : '',
+			mode === 'tag' && selected ? 'uni-data-checkbox__label--tag-selected' : '',
+			mode === 'button' && i === 0 ? 'uni-data-checkbox__label--button-first' : '',
+			mode === 'button' && i === total - 1 ? 'uni-data-checkbox__label--button-last' : '',
+			mode === 'button' && selected ? 'uni-data-checkbox__label--button-selected' : ''
+		])
+		item._textClass = joinClasses([
+			'uni-data-checkbox__text--' + mode,
+			mode !== 'button' && selected ? 'uni-data-checkbox__text--selected' : '',
+			disabled ? 'uni-data-checkbox__text--disabled' : '',
+			mode === 'tag' && selected ? 'uni-data-checkbox__text--tag-selected' : '',
+			mode === 'button' && selected ? 'uni-data-checkbox__text--button-selected' : ''
+		])
+		item._controlClass = joinClasses([
+			selected ? 'uni-data-checkbox__control--selected' : '',
+			disabled ? 'uni-data-checkbox__control--disabled' : ''
+		])
+		item._iconClass = joinClasses([
+			selected ? 'uni-data-checkbox__icon--selected' : '',
+			disabled ? 'uni-data-checkbox__icon--disabled' : ''
+		])
+	}
 	return list
+}
+
+// 单趟遍历生成渲染视图对象：归一化字段 + 预计算 class
+function buildDataList(value) {
+	const multiple = props.multiple
+	const mapValue = props.map.value
+	const mapText = props.map.text
+	const raw = range.value
+	const total = raw.length
+	const selectedSet = new Set<any>()
+	if (multiple) {
+		if (Array.isArray(value) && value.length > 0) {
+			for (let i = 0; i < value.length; i++) selectedSet.add(value[i])
+		} else {
+			for (let i = 0; i < total; i++) {
+				if (raw[i].selected) selectedSet.add(raw[i][mapValue])
+			}
+		}
+	}
+	const list = []
+	let selectedCount = 0
+	for (let i = 0; i < total; i++) {
+		const source = raw[i]
+		const selected = multiple ? selectedSet.has(source[mapValue]) : value === source[mapValue]
+		if (selected) selectedCount++
+		list.push({
+			_text: source[mapText],
+			_v: String(source[mapValue]),
+			selected: selected,
+			disabled: !!(source.disable || source.disabled)
+		})
+	}
+	if (multiple) {
+		const min = Number(props.min) || 0
+		const max = props.max === '' ? '' : Number(props.max)
+		for (let i = 0; i < total; i++) {
+			const item = list[i]
+			if (selectedCount <= min && item.selected) item.disabled = true
+			if (max !== '' && selectedCount >= max && !item.selected) item.disabled = true
+		}
+	}
+	return withClasses(list)
 }
 
 function refresh(value) {
@@ -175,25 +247,15 @@ function refresh(value) {
 function setRange(value) {
 	range.value = value || []
 	refresh(currentValue.value || '')
-	isLocal.value = true
 }
 
-watch(() => props.localdata, value => setRange(value), { deep: true, immediate: true })
-watch(() => props.value, value => refresh(value))
-watch(() => props.modelValue, value => refresh(value))
+watch(() => props.localdata, value => setRange(value), { immediate: true })
+watch(currentValue, value => refresh(value))
 watch(datacomResData, value => {
-	if (Array.isArray(value) && value.length > 0) {
-		emptyMessage.value = ''
-		setRange(value)
-	}
-	if (Array.isArray(value) && value.length === 0) {
-		isLocal.value = false
-		emptyMessage.value = props.emptyText
-	}
-}, { deep: true })
+	if (Array.isArray(value) && value.length > 0) setRange(value)
+})
 
 if (props.localdata.length === 0 && props.collection) {
-	isLocal.value = false
 	datacomEasyGet()
 }
 
@@ -201,56 +263,57 @@ function valueEquals(itemValue, value) {
 	return String(itemValue) === String(value)
 }
 
-function labelClasses(item, index) {
-	return [
-		'uni-data-checkbox__label--' + props.mode,
-		// list 列表模式下选中项不显示边框高亮
-		item.selected && props.mode !== 'list' ? 'uni-data-checkbox__label--selected' : '',
-		item.disabled || props.disabled ? 'uni-data-checkbox__label--disabled' : '',
-		// props.mode === 'list' && index > 0 ? 'uni-data-checkbox__label--border' : '',
-		props.icon === 'right' ? 'uni-data-checkbox__label--right-icon' : '',
-		props.mode === 'tag' && item.selected ? 'uni-data-checkbox__label--tag-selected' : '',
-		item.selected ? props.labelSelectedClass : props.labelClass,
-		props.labelClass
-	]
+function onLabelClick(item) {
+	// icon 在右侧时不再渲染原生 checkbox/radio，选中改由点击手动处理
+	if (props.icon === 'right') optionClick(item)
 }
 
-function textClasses(item) {
-	return [
-		'uni-data-checkbox__text--' + props.mode,
-		item.selected ? 'uni-data-checkbox__text--selected' : '',
-		item.disabled || props.disabled ? 'uni-data-checkbox__text--disabled' : '',
-		props.mode === 'tag' && item.selected ? 'uni-data-checkbox__text--tag-selected' : '',
-		item.selected ? props.textSelectedClass : props.textClass,
-		props.textClass
-	]
+function optionClick(item) {
+	if (props.disabled || item.disabled) return
+	const itemValue = item._v
+	if (props.multiple) {
+		const selected = []
+		const list = dataList.value
+		for (let i = 0; i < list.length; i++) {
+			if (list[i].selected) selected.push(list[i]._v)
+		}
+		const idx = selected.indexOf(itemValue)
+		const values = idx >= 0 ? selected.filter(value => value !== itemValue) : selected.concat([itemValue])
+		applyChange(values)
+	} else {
+		applyChange(itemValue)
+	}
 }
 
-function controlClasses(item) {
-	return [item.selected ? 'uni-data-checkbox__control--selected' : '', item.disabled || props.disabled ? 'uni-data-checkbox__control--disabled' : '', item.selected ? props.checkboxSelectedClass : props.checkboxClass, props.checkboxClass, props.icon === 'right' ? 'uni-data-checkbox__control--hidden' : '']
-}
-
-function iconClasses(item) {
-	return [item.selected ? 'uni-data-checkbox__icon--selected' : '', item.disabled || props.disabled ? 'uni-data-checkbox__icon--disabled' : '', props.iconClass]
-}
-
-function change(event) {
-	const values = props.multiple ? event.detail.value : event.detail.value
+function applyChange(values) {
+	const mapValue = props.map.value
+	const raw = range.value
 	let detail = { value: [], data: [] }
 	if (props.multiple) {
-		range.value.forEach(item => {
-			if (values.some(value => valueEquals(item[props.map.value], value))) {
-				detail.value.push(item[props.map.value])
+		const valueSet = new Set<string>()
+		for (let i = 0; i < values.length; i++) valueSet.add(String(values[i]))
+		for (let i = 0; i < raw.length; i++) {
+			const item = raw[i]
+			if (valueSet.has(String(item[mapValue]))) {
+				detail.value.push(item[mapValue])
 				detail.data.push(item)
 			}
-		})
+		}
 	} else {
-		const item = range.value.find(option => valueEquals(option[props.map.value], values))
-		if (item) detail = { value: item[props.map.value], data: item }
+		for (let i = 0; i < raw.length; i++) {
+			if (valueEquals(raw[i][mapValue], values)) {
+				detail = { value: raw[i][mapValue], data: raw[i] }
+				break
+			}
+		}
 	}
 	emit('update:modelValue', detail.value)
 	emit('change', { detail })
 	refresh(detail.value)
+}
+
+function change(event) {
+	applyChange(event.detail.value)
 }
 
 defineExpose({
@@ -283,22 +346,63 @@ defineExpose({
 	margin: 0;
 	padding-top: 10px;
 	padding-bottom: 10px;
+	padding-left: 8px;
+	padding-right: 8px;
 	border-top-width: 0;
 	border-top-style: solid;
 	border-top-color: #eeeeee;
 }
 /* .uni-data-checkbox__label--border { border-top-width: 1px; } */
-.uni-data-checkbox__label--button { padding: 5px 10px; margin-right: 10px; border-width: 1px; border-style: solid; border-color: #dcdfe6; border-radius: 3px; }
-.uni-data-checkbox__label--tag { padding: 5px 10px; margin-right: 10px; border-width: 1px; border-style: solid; border-color: #dcdfe6; border-radius: 3px; background-color: #f5f5f5; }
+.uni-data-checkbox__group--button {
+	flex-wrap: nowrap;
+	align-self: flex-start;
+	border-width: 1px;
+	border-style: solid;
+	border-color: #dcdfe6;
+	border-radius: 6px;
+	overflow: hidden;
+}
+.uni-data-checkbox__label--button {
+	flex-grow: 0;
+	justify-content: center;
+	margin: 0;
+	padding: 7px 16px;
+	border-width: 0;
+	border-left-width: 1px;
+	border-left-style: solid;
+	border-left-color: #dcdfe6;
+	border-radius: 0;
+	background-color: transparent;
+}
+.uni-data-checkbox__label--button-first {
+	border-left-width: 0;
+	border-top-left-radius: 6px;
+	border-bottom-left-radius: 6px;
+}
+.uni-data-checkbox__label--button-last {
+	border-top-right-radius: 6px;
+	border-bottom-right-radius: 6px;
+}
+.uni-data-checkbox__label--button-selected {
+	background-color: #2979ff;
+	border-left-color: #2979ff;
+}
+.uni-data-checkbox__text--button {
+	margin-left: 0;
+	color: #333333;
+}
+.uni-data-checkbox__text--button-selected {
+	color: #ffffff;
+}
+.uni-data-checkbox__label--tag { padding: 6px 14px; margin-right: 8px; border-width: 0; border-radius: 8px; background-color: #f2f2f2; }
 .uni-data-checkbox__label--selected { border-color: #2979ff; }
-.uni-data-checkbox__label--tag-selected { background-color: #2979ff; }
-.uni-data-checkbox__label--disabled { opacity: 0.4; }
+.uni-data-checkbox__label--tag-selected { background-color: #ecf5ff; }
+.uni-data-checkbox__label--disabled { opacity: 0.4;}
 .uni-data-checkbox__control { flex-shrink: 0; }
-.uni-data-checkbox__control--hidden { display: none; }
 .uni-data-checkbox__text { margin-left: 5px; font-size: 14px; }
-.uni-data-checkbox__text--tag { margin-left: 0; }
+.uni-data-checkbox__text--tag { margin-left: 0; color: #333333; }
 .uni-data-checkbox__text--selected { color: #2979ff; }
-.uni-data-checkbox__text--tag-selected { color: #ffffff; }
+.uni-data-checkbox__text--tag-selected { color: #2979ff; }
 .uni-data-checkbox__text--disabled { color: #999999; }
 .uni-data-checkbox__icon { width: 6px; height: 12px; margin-left: auto; margin-right: 5px; border-right-width: 1px; border-right-style: solid; border-right-color: #dcdfe6; border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: #dcdfe6; transform: rotate(45deg); opacity: 0; }
 .uni-data-checkbox__icon--selected { opacity: 1; border-color: #2979ff; }

@@ -1,23 +1,27 @@
 <template>
 	<text class="uni-h4">单选、无默认值、change</text>
 	<uni-data-checkbox v-model="sexValue" :localdata="sex" @update:modelValue="onUpdate" @change="onChange"></uni-data-checkbox>
-	<text class="demo-result">当前值：{{ sexValue }}{{ latestEvent }}</text>
+	<text class="uni-info">当前值：{{ sexValue }}{{ latestEvent }}</text>
 
 	<text class="uni-h4">多选、默认选1、change</text>
 	<uni-data-checkbox v-model="sexMultiValue" :localdata="hobby" @update:modelValue="onMultiUpdate" @change="onMultiChange" multiple></uni-data-checkbox>
-	<text class="demo-result">当前值：{{ sexMultiValue }}{{ latestMultiEvent }}</text>
+	<text class="uni-info">当前值：{{ sexMultiValue }}{{ latestMultiEvent }}</text>
 
-	<text class="uni-h4">button 模式与禁用项</text>
-	<uni-data-checkbox v-model="buttonValue" mode="button" :localdata="buttonOptions" :disabled="false" label-class="demo-button-label" text-class="demo-button-text" label-selected-class="demo-button-selected" text-selected-class="demo-button-text-selected" checkbox-class="demo-checkbox" checkbox-selected-class="demo-checkbox-selected"></uni-data-checkbox>
+	<text class="uni-h4">多选、最多选3个、最后一个禁用</text>
+	<uni-data-checkbox v-model="sexMultiMaxValue" :max="3" :localdata="hobbyMore" multiple></uni-data-checkbox>
 
-	<text class="uni-h4">tag 模式、多选、min=1、max=2、字段映射</text>
-	<uni-data-checkbox v-model="tagValue" mode="tag" multiple :localdata="mappedOptions" :map="mappedFields" :min="1" :max="2" :icon="tagIcon" icon-class="demo-check-icon" label-class="demo-tag-label" text-class="demo-tag-text" label-selected-class="demo-tag-selected" text-selected-class="demo-tag-text-selected"></uni-data-checkbox>
+	<text class="uni-h4">button 模式、单选</text>
+	<uni-data-checkbox v-model="buttonValue" mode="button" :localdata="buttonOptions"></uni-data-checkbox>
+	<text class="uni-info">当前值：{{ buttonValue }}</text>
+
+	<text class="uni-h4">tag 模式、多选、选择1~3个、字段映射</text>
+	<uni-data-checkbox v-model="tagValue" mode="tag" multiple :localdata="mappedOptions" :map="mappedFields" :min="1" :max="3" label-class="demo-tag-label" text-class="demo-tag-text"></uni-data-checkbox>
 
 	<text class="uni-h4">list 模式</text>
 	<uni-data-checkbox v-model="listValue" mode="list" :localdata="hobby" style="border: 1px solid #ccc;border-radius: 8px;" label-class="demo-list-label" text-class="demo-list-text" label-selected-class="demo-list-selected" text-selected-class="demo-list-text-selected" icon-class="demo-right-icon"></uni-data-checkbox>
 
 	<text class="uni-h4">list 模式与右侧对勾</text>
-	<uni-data-checkbox v-model="listRightValue" mode="list" icon="right" :localdata="hobby" label-class="demo-list-label" text-class="demo-list-text" label-selected-class="demo-list-selected" text-selected-class="demo-list-text-selected" icon-class="demo-right-icon"></uni-data-checkbox>
+	<uni-data-checkbox v-model="listRightValue" mode="list" icon="right" :localdata="hobby" style="border: 1px solid #ccc;border-radius: 8px;" label-class="demo-list-label" text-class="demo-list-text" label-selected-class="demo-list-selected" text-selected-class="demo-list-text-selected" icon-class="demo-right-icon"></uni-data-checkbox>
 
 
 	<text class="uni-h4">多选、min/max、全局 disabled 与 emptyText</text>
@@ -36,14 +40,16 @@ const hobby = [
 	{ text: '游泳', value: 2 }
 ]
 const buttonOptions = [
-	{ text: '可选', value: 'normal' },
-	{ text: '默认禁用', value: 'disabled', disabled: true },
-	{ text: '另一个', value: 'other' }
+	{ text: '选项一', value: 'normal' },
+	{ text: '选项二', value: 'other' },
+	{ text: '选项三', value: 'third' }
 ]
 const mappedOptions = [
-	{ name: '苹果', code: 'apple' },
-	{ name: '香蕉', code: 'banana' },
-	{ name: '橙子', code: 'orange' }
+	{ name: '流行', code: 'pop' },
+	{ name: '摇滚', code: 'rock' },
+	{ name: '爵士', code: 'jazz' },
+	{ name: '蓝调', code: 'blues' },
+	{ name: '古典', code: 'classic' }
 ]
 const disabledOptions = [
 	{ text: '固定选中', value: 'fixed', selected: true },
@@ -53,6 +59,15 @@ const disabledOptions = [
 
 const sexValue = ref(0)
 const sexMultiValue = ref([1])
+const sexMultiMaxValue = ref([])
+const hobbyMore = [
+	{ text: '足球', value: 0 },
+	{ text: '篮球', value: 1 },
+	{ text: '游泳', value: 2 },
+	{ text: '乒乓球', value: 3 },
+	{ text: '羽毛球', value: 4 },
+	{ text: '网球', value: 5, disable: true }
+]
 const buttonValue = ref('normal')
 const tagValue = ref(['apple'])
 const listValue = ref(1)
@@ -86,19 +101,8 @@ page {
 	padding: 10px;
 }
 
-.demo-result {
-	margin-top: 8px;
-	font-size: 12px;
-	color: #888888;
-}
-.demo-button-label { padding-top: 8px; padding-bottom: 8px; }
-.demo-button-text { color: #555555; }
-.demo-button-selected { border-color: #2979ff; }
-.demo-button-text-selected { color: #2979ff; }
-.demo-tag-label { margin-right: 6px; }
-.demo-tag-text { font-size: 13px; }
-.demo-tag-selected { border-color: #0a8f65; }
-.demo-tag-text-selected { color: #ffffff; }
+.demo-tag-label { margin-right: 8px; }
+.demo-tag-text { font-size: 14px; }
 .demo-list-label { padding-left: 8px; padding-right: 8px; }
 .demo-list-text { flex: 1; }
 .demo-list-selected { background-color: #fff3ed; }
