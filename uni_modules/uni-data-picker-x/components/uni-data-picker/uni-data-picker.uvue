@@ -1,6 +1,13 @@
 <template>
   <view class="uni-data-tree">
-    <view class="uni-data-tree-input" @click="handleInput">
+    <view
+      class="uni-data-tree-input"
+      @click="handleInput"
+      <!-- #ifdef WEB -->
+      :tabindex="readonly ? '-1' : '0'"
+      @keydown="onInputKeydown"
+      <!-- #endif -->
+    >
       <slot :data="dataPicker.selectedPaths" :error="dataPicker.error">
         <view class="input-value" :class="inputClass">
           <text v-if="dataPicker.error!=null" class="error-text" :class="errorClass">{{dataPicker.error!.errMsg}}</text>
@@ -155,6 +162,15 @@
   function handleClose() {
     hide()
   }
+
+  // #ifdef WEB
+  function onInputKeydown(event : KeyboardEvent) {
+    if (isOpened.value && event.key == 'Escape') {
+      event.preventDefault()
+      hide()
+    }
+  }
+  // #endif
 
   const onpickerviewchange = (e : any) => {
     dataPicker.selectedPaths = e.detail.value
