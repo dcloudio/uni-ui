@@ -72,7 +72,7 @@
     ...dataPickerProps,
     placeholder: {
       type: String,
-      default: '请选择'
+      default: ''
     },
     readonly: {
       type: Boolean,
@@ -96,7 +96,7 @@
     },
     popupTitle: {
       type: String,
-      default: '请选择'
+      default: ''
     }
   })
   defineOptions({
