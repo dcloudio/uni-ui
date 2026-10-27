@@ -181,6 +181,7 @@
 | model-value | String \| Object | '' | 当前值，支持 `v-model` |
 | value | String \| Object | '' | 当前值，`model-value` 的兼容写法 |
 | placeholder | String | '' | 未选择时的占位文字 |
+| tab-placeholder | String | '' | 层级 tab 未选择时的占位文字 |
 | popup-title | String | '' | 弹窗标题 |
 | readonly | Boolean | false | 是否只读，只读时点击触发 `inputclick` |
 | split | String | '/' | 多级已选值之间的分隔符 |
