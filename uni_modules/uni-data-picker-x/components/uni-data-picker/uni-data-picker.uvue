@@ -99,6 +99,10 @@
       default: '请选择'
     }
   })
+  defineOptions({
+    externalClasses: ['input-class', 'error-class']
+  })
+
   const dataPicker = useDataPicker(props)
 
   const emit = defineEmits(['popupopened', 'popupclosed', 'nodeclick', 'change', 'input', 'update:modelValue', 'inputclick'])

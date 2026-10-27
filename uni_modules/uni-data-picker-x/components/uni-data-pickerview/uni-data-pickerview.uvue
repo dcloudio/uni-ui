@@ -87,6 +87,10 @@
       default: ''
     }
   })
+  defineOptions({
+    externalClasses: ['tab-item-class', 'list-view-class', 'list-item-class', 'list-item-text-class', 'list-item-check-class', 'loading-class', 'error-class']
+  })
+
   const dataPicker = useDataPicker(props)
 
   const emit = defineEmits(['nodeclick', 'change', 'update:modelValue'])
