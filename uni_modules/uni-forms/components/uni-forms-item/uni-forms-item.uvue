@@ -690,7 +690,8 @@
 		padding-bottom: 10px;
 		padding-left: 8px;
 		border-radius: 8px;
-		background-color: #fff2f0;
+		/* 浅色默认浅红底。暗黑模式由主题变量或下面的媒体查询换成深色底，避免白字贴在浅粉底上。 */
+		background-color: var(--forms-error-background-color, #fff2f0);
 		border-top-width: 1px;
 		border-right-width: 1px;
 		border-bottom-width: 1px;
@@ -703,5 +704,12 @@
 		border-right-color: #ff4d4f;
 		border-bottom-color: #ff4d4f;
 		border-left-color: #ff4d4f;
+	}
+
+	/* 宿主没提供主题变量时，系统暗色仍使用深色错误底。 */
+	@media (prefers-color-scheme: dark) {
+		.uni-forms-item--error {
+			background-color: var(--forms-error-background-color, #3a1a1c);
+		}
 	}
 </style>

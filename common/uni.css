@@ -16,6 +16,7 @@ page {
 	--secondary-text-color: #657180;
 	--input-border-color: #dcdfe6;
 	--divider-color: #e5e5e5;
+	--forms-error-background-color: #fff2f0;
 	color: var(--text-color);
 }
 /* #endif */
@@ -36,6 +37,7 @@ page {
 	--secondary-text-color: #657180;
 	--input-border-color: #dcdfe6;
 	--divider-color: #e5e5e5;
+	--forms-error-background-color: #fff2f0;
 	color: var(--text-color);
 }
 
@@ -57,6 +59,7 @@ page {
 		--secondary-text-color: rgba(255, 255, 255, 0.65);
 		--input-border-color: rgba(255, 255, 255, 0.18);
 		--divider-color: rgba(255, 255, 255, 0.12);
+		--forms-error-background-color: #3a1a1c;
 	}
 	/* #endif */
 	.uni-theme-root {
@@ -75,6 +78,7 @@ page {
 		--secondary-text-color: rgba(255, 255, 255, 0.65);
 		--input-border-color: rgba(255, 255, 255, 0.18);
 		--divider-color: rgba(255, 255, 255, 0.12);
+		--forms-error-background-color: #3a1a1c;
 	}
 }
 
@@ -95,6 +99,7 @@ page {
 	--secondary-text-color: rgba(255, 255, 255, 0.65);
 	--input-border-color: rgba(255, 255, 255, 0.18);
 	--divider-color: rgba(255, 255, 255, 0.12);
+	--forms-error-background-color: #3a1a1c;
 	background-color: #1a1a1a;
 	color: #ffffff;
 }

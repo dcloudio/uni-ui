@@ -43,12 +43,12 @@
 			<uni-forms border>
 				<uni-forms-item label="左侧标签">
 					<view class="trail">
-						<input class="field" placeholder="请输入" />
+						<input class="field" placeholder-class="field-placeholder" placeholder="请输入" />
 					</view>
 				</uni-forms-item>
 				<uni-forms-item label="顶部标签" label-position="top">
 					<view class="top-field">
-						<input class="field field-left" placeholder="请输入" />
+						<input class="field field-left" placeholder-class="field-placeholder-left" placeholder="请输入" />
 					</view>
 				</uni-forms-item>
 			</uni-forms>
@@ -76,12 +76,12 @@
 			<uni-forms border>
 				<uni-forms-item label="用户名" label-width="96">
 					<view class="trail">
-						<input class="field" placeholder="请输入用户名" />
+						<input class="field" placeholder-class="field-placeholder" placeholder="请输入用户名" />
 					</view>
 				</uni-forms-item>
 				<uni-forms-item label="邮箱地址" label-width="96">
 					<view class="trail">
-						<input class="field" placeholder="请输入邮箱" />
+						<input class="field" placeholder-class="field-placeholder" placeholder="请输入邮箱" />
 					</view>
 				</uni-forms-item>
 			</uni-forms>
@@ -93,7 +93,7 @@
 			<uni-forms border>
 				<uni-forms-item label="用户名">
 					<view class="trail">
-						<input class="field" placeholder="请输入用户名" />
+						<input class="field" placeholder-class="field-placeholder" placeholder="请输入用户名" />
 					</view>
 				</uni-forms-item>
 				<uni-forms-item label="接收通知">
@@ -130,7 +130,7 @@
 				</uni-forms-item>
 				<uni-forms-item label="密码">
 					<view class="trail">
-						<input class="field" placeholder="请输入密码" />
+						<input class="field" placeholder-class="field-placeholder" placeholder="请输入密码" />
 					</view>
 				</uni-forms-item>
 			</uni-forms>
@@ -142,12 +142,12 @@
 			<uni-forms border>
 				<uni-forms-item label="用户名" description="登录时使用">
 					<view class="trail">
-						<input class="field" placeholder="请输入用户名" />
+						<input class="field" placeholder-class="field-placeholder" placeholder="请输入用户名" />
 					</view>
 				</uni-forms-item>
 				<uni-forms-item label="邮箱" description="用于找回密码" description-class="desc-custom">
 					<view class="trail">
-						<input class="field" placeholder="请输入邮箱" />
+						<input class="field" placeholder-class="field-placeholder" placeholder="请输入邮箱" />
 					</view>
 				</uni-forms-item>
 				<uni-forms-item label="点击态延迟" description="单位是毫秒" label-position="top">
@@ -164,12 +164,12 @@
 			<uni-forms ref="errorFormRef" v-model="errorForm" :rules="errorRules" err-show-type="toast" label-width="80">
 				<uni-forms-item name="name" label="用户名">
 					<view class="trail">
-						<input class="field" v-model="errorForm.name" placeholder="请输入用户名" />
+						<input class="field" placeholder-class="field-placeholder" v-model="errorForm.name" placeholder="请输入用户名" />
 					</view>
 				</uni-forms-item>
 				<uni-forms-item name="email" label="邮箱" error-class="email-error">
 					<view class="trail">
-						<input class="field" v-model="errorForm.email" placeholder="请输入邮箱" />
+						<input class="field" placeholder-class="field-placeholder" v-model="errorForm.email" placeholder="请输入邮箱" />
 					</view>
 				</uni-forms-item>
 			</uni-forms>
@@ -349,6 +349,15 @@
 	}
 
 	.field-left {
+		text-align: left;
+	}
+
+	/* Android 的 placeholder 不继承 input 的 text-align，对齐要写在 placeholder-class 上。iOS 和 Web 仍看 input 自己的 text-align。 */
+	.field-placeholder {
+		text-align: right;
+	}
+
+	.field-placeholder-left {
 		text-align: left;
 	}
 
