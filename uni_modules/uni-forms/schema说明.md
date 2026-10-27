@@ -53,7 +53,7 @@ const canUseDirectly = schema != null && typeof schema['~standard']?.validate ==
 | `profile.nickname` | `profile.nickname` |
 | `users[0].name` | `users[0].name` 或 `users.0.name` |
 
-`err-show-type="undertext"` 时，对得上的错误显示在控件下面。`toast` 和 `modal` 只提示第一条。没有对应表单项、或 `path` 为空的错误，仍出现在 `validate()` 的失败数组里，只是输入框下面没有位置显示。
+默认 `toast`：对得上的错误给出错表单项加红框，并只弹出第一条。`undertext` 只在控件下面显示错误文字，不加红框。没有对应表单项、或 `path` 为空的错误，仍出现在 `validate()` 的失败数组里，只是没有表单项可以套红框。
 
 失焦并且该字段会校验时，会跑一次 schema。当前字段显示自己的 schema 错误；同一次结果里其它字段的 schema 错误也会写到对应项上。当前字段没有 schema 错误时，不会清掉其它字段已经显示的规则错误。值变化触发的 `bind` 不跑 schema。同一份模型和同一个 schema 会复用这一次结果，不会为每个字段再执行一遍。
 

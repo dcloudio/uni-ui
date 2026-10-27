@@ -1,6 +1,6 @@
 <template>
 	<!-- 顶部布局包成一个根，写在表单项上的 class、style 才能包住下面的控件。 -->
-	<view v-if="isTop" class="uni-forms-item uni-forms-item--top" v-bind="attrs">
+	<view v-if="isTop" class="uni-forms-item uni-forms-item--top" :class="[errorStateClass, errorFrameClass]" v-bind="attrs">
 		<slot v-if="hasLabelSlot" name="label"></slot>
 		<text
 			v-else-if="required && label == ''"
@@ -36,7 +36,7 @@
 	</view>
 
 	<!-- 左侧布局：标签列与控件垂直居中。说明在标签下方。错误单独一行，不参与这次居中。 -->
-	<view v-if="!isTop" class="uni-forms-item" :class="borderClass" v-bind="attrs">
+	<view v-if="!isTop" class="uni-forms-item" :class="[borderClass, errorStateClass, errorFrameClass]" v-bind="attrs">
 		<view class="uni-forms-item__row">
 			<view v-if="hasLabelBlock" class="uni-forms-item__label-block" :style="labelBlockStyle">
 				<slot v-if="hasLabelSlot" name="label"></slot>
@@ -101,6 +101,7 @@
 	 * @property {String} requiredClass 必填标记自定义样式类
 	 * @property {String} contentClass 左侧布局中，控件所在列的自定义样式类。顶部布局没有这一层
 	 * @property {String} errorMessageClass 错误文本自定义样式类
+	 * @property {String} errorClass toast 失败时，红框的自定义样式类。只在红框出现时挂上
 	 */
 	import { UNI_FORM_CONTEXT, UNI_FORM_ITEM_CONTEXT, pathKey } from '../common'
 	import type {
@@ -121,7 +122,8 @@
 			'description-class',
 			'required-class',
 			'content-class',
-			'error-message-class'
+			'error-message-class',
+			'error-class'
 		]
 	})
 
@@ -141,7 +143,8 @@
 		descriptionClass?: string.ClassString,
 		requiredClass?: string.ClassString,
 		contentClass?: string.ClassString,
-		errorMessageClass?: string.ClassString
+		errorMessageClass?: string.ClassString,
+		errorClass?: string.ClassString
 	}
 
 	const props = withDefaults(defineProps<Props>(), {
@@ -159,7 +162,8 @@
 		descriptionClass: '',
 		requiredClass: '',
 		contentClass: '',
-		errorMessageClass: ''
+		errorMessageClass: '',
+		errorClass: ''
 	})
 
 	const form = inject<UniFormContext | null>(UNI_FORM_CONTEXT, null)
@@ -197,6 +201,23 @@
 	const isTop = computed<boolean>(() : boolean => positionValue.value == 'top')
 	const showBorder = computed<boolean>(() : boolean => form != null && form.getBorder())
 	const borderClass = computed<string>(() : string => showBorder.value ? 'uni-forms-item--border' : '')
+	/**
+	 * 只有 toast 提示时，才给失败的表单项加红框。下方已经写出错误文案时不再套框。
+	 * @returns 错误态类名，不是 toast 或尚未失败时为空
+	 */
+	const errorStateClass = computed<string>(() : string => {
+		if (validateState.value != 'error' || form == null || form.getErrShowType() != 'toast') {
+			return ''
+		}
+		return 'uni-forms-item--error'
+	})
+	/**
+	 * 红框出现时才挂上外部样式类，通过或不是 toast 时不作用到这一项。
+	 * @returns 页面传入的 error-class，或空字符串
+	 */
+	const errorFrameClass = computed<string.ClassString>(() : string.ClassString => {
+		return errorStateClass.value == '' ? '' : props.errorClass
+	})
 	const hasLabelSlot = computed<boolean>(() : boolean => slots['label'] != null)
 
 	/**
@@ -660,5 +681,28 @@
 		border-bottom-color: var(--divider-color, #e5e5e5);
 		padding-top: 10px;
 		padding-bottom: 10px;
+	}
+
+	.uni-forms-item--error {
+		margin-top: 6px;
+		margin-bottom: 6px;
+		padding-top: 10px;
+		padding-right: 8px;
+		padding-bottom: 10px;
+		padding-left: 8px;
+		border-radius: 8px;
+		background-color: #fff2f0;
+		border-top-width: 1px;
+		border-right-width: 1px;
+		border-bottom-width: 1px;
+		border-left-width: 1px;
+		border-top-style: solid;
+		border-right-style: solid;
+		border-bottom-style: solid;
+		border-left-style: solid;
+		border-top-color: #ff4d4f;
+		border-right-color: #ff4d4f;
+		border-bottom-color: #ff4d4f;
+		border-left-color: #ff4d4f;
 	}
 </style>

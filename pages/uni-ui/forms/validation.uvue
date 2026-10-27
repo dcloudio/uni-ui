@@ -19,6 +19,7 @@
 				v-model="formData"
 				:rules="rules"
 				validate-trigger="blur"
+				err-show-type="undertext"
 				label-position="left"
 				label-width="100"
 				border

@@ -10,6 +10,7 @@
 				ref="formRef"
 				v-model="formData"
 				:rules="rules"
+				err-show-type="undertext"
 				label-position="left"
 				label-width="120"
 				border

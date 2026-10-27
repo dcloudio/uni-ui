@@ -13,7 +13,7 @@
 	 * @property {Object} model 旧版表单数据属性，优先级高于 modelValue
 	 * @property {Object} rules DB Schema 风格校验规则
 	 * @property {Object} schema 可选的 Standard Schema 兼容对象，例如由 Valibot 应用侧传入
-	 * @property {String} errShowType 错误提示方式，可选 undertext、toast、modal
+	 * @property {String} errShowType 错误提示方式，默认 toast。可选 undertext、toast、modal
 	 * @property {String} validateTrigger 默认校验触发时机，可选 bind、blur、submit
 	 * @property {String} labelPosition 标签位置，可选 left、top
 	 * @property {String|Number} labelWidth 标签宽度
@@ -85,7 +85,7 @@
 		model: null,
 		rules: () : UniFormRules => ({}),
 		schema: null,
-		errShowType: 'undertext',
+		errShowType: 'toast',
 		validateTrigger: 'submit' as UniFormTrigger,
 		labelPosition: 'left',
 		labelWidth: '',
@@ -612,8 +612,6 @@
 		const issues: UniFormIssue[] = []
 		const legacyIssues: UniFormIssue[] = []
 		const validatedFields: UniFormFieldContext[] = []
-		const firstErrorOnly = props.errShowType == 'toast' || props.errShowType == 'modal'
-		let stoppedOnLegacyIssue = false
 		for (const field of selectedFields) {
 			if (runId != validationSequence) {
 				return { issues: [], data: cloneModel(currentModel.value) as UniFormModel, stale: true }
@@ -623,16 +621,12 @@
 			if (issue != null) {
 				legacyIssues.push(issue)
 				mergeIssue(issues, issue)
-				if (firstErrorOnly) {
-					stoppedOnLegacyIssue = true
-					break
-				}
 			}
 		}
 		if (runId != validationSequence) {
 			return { issues: [], data: cloneModel(currentModel.value) as UniFormModel, stale: true }
 		}
-		const shouldReadSchema = !stoppedOnLegacyIssue && (validateAllWhenEmpty || names.length > 0)
+		const shouldReadSchema = validateAllWhenEmpty || names.length > 0
 		const emptySchemaRun: StandardSchemaRun = { issues: [], value: undefined }
 		const schemaRun = shouldReadSchema ? await readSchemaRun(true) : emptySchemaRun
 		if (runId != validationSequence) {
@@ -643,14 +637,13 @@
 			names.map((name: UniFormPath): string => pathKey(name)),
 			validateAllWhenEmpty
 		)
-		const visibleSchemaIssues = firstErrorOnly ? schemaIssues.slice(0, 1) : schemaIssues
-		visibleSchemaIssues.forEach((issue: UniFormIssue) => {
+		schemaIssues.forEach((issue: UniFormIssue) => {
 			mergeIssue(issues, issue)
 		})
 		validatedFields.forEach((field: UniFormFieldContext) => {
 			const hasLegacyIssue = legacyIssues.some((issue: UniFormIssue): boolean => issue.key == field.key)
 			if (!hasLegacyIssue) {
-				const schemaIssue = visibleSchemaIssues.find((issue: UniFormIssue): boolean => issue.key == field.key) ?? null
+				const schemaIssue = schemaIssues.find((issue: UniFormIssue): boolean => issue.key == field.key) ?? null
 				if (schemaIssue != null) {
 					field.setError(schemaIssue)
 					notifyValidation(schemaIssue, false)

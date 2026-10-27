@@ -38,6 +38,7 @@
 				v-model="formData"
 				:rules="rules"
 				validate-trigger="blur"
+				err-show-type="undertext"
 				label-position="top"
 				label-width="80"
 				@validate="onValidate"

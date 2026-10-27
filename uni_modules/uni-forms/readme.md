@@ -110,7 +110,7 @@ function submit() {
 | rules | Object | - | 整张表的校验规则，见下方「校验规则」 |
 | schema | Object | - | 可选。传入带 `~standard.validate` 的校验对象，例如 Valibot 生成的 schema |
 | validate-trigger | String | submit | 什么时候校验。`bind` 值变化时，`blur` 失焦时，`submit` 调用 `validate` 时 |
-| err-show-type | String | undertext | 错误怎么提示。`undertext` 显示在控件下面，`toast` 弹出第一个错误，`modal` 用弹窗显示第一个错误 |
+| err-show-type | String | toast | 错误怎么提示。`toast` 弹出第一个错误，并给出错项加红框。`modal` 用弹窗显示第一个错误。`undertext` 只在控件下面显示文字，不加红框 |
 | label-position | String | left | `left` 标签在左，`top` 标签在上 |
 | label-width | String / Number | - | 左侧标签列宽度。数字单位是 px。不写则按文字宽度。只影响左侧布局 |
 | label-align | String | left | 标签文字对齐：`left`、`center`、`right` |
@@ -234,6 +234,7 @@ formRef.value.setRules({
 | required-class | String | - | 星号的样式类 |
 | content-class | String | - | 左侧布局里，输入区域那一列的样式类。标签在上时没有这一列 |
 | error-message-class | String | - | 错误文字的样式类 |
+| error-class | String | - | toast 失败时红框的样式类。只在红框出现时生效，可改边框、圆角和底色 |
 
 `rules` 在表单项上是数组，不是包一层 `label` 的对象：
 
@@ -411,7 +412,7 @@ const rules = {
 
 ## 错误显示在哪
 
-`err-show-type="undertext"` 时显示错误文字。左侧布局设了 `label-width` 时，错误在控件下方；没设宽度时，错误横跨整行。标签在上方时，错误在控件下方。`toast` 和 `modal` 只提示第一个错误，字段下面不写文字。
+默认 `err-show-type="toast"`。校验失败时弹出第一个错误，字段下面不写文案，出错的 `uni-forms-item` 显示红框。多项都失败时，每一项都会框出来，弹窗仍只有第一条。`modal` 只弹第一个错误，不加红框。`undertext` 把错误文字写在控件下面，也不加红框。左侧布局设了 `label-width` 时，这段文字在控件下方；没设宽度时横跨整行。
 
 某一项想临时指定文案时，给 `uni-forms-item` 写 `error-message`。
 

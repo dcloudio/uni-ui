@@ -1,5 +1,5 @@
 <template>
-	<scroll-view class="page">
+	<scroll-view class="page" :class="{ 'page-dark': isDarkMode }">
 		<view class="intro">
 			<text class="page-title">表单项布局</text>
 			<text class="page-desc">从 uni-forms 进入。看左侧标签的字号、宽度、垂直位置，以及说明和行尾箭头。</text>
@@ -7,7 +7,7 @@
 
 		<view class="card-block">
 			<text class="section-title card-heading">卡片</text>
-			<text class="section-desc card-heading">圆角卡片和分组。同一组用 label-width 把右侧控件左边缘对齐。标签在上方时，下划线画在 slider 下面。</text>
+			<text class="section-desc card-heading">圆角卡片和分组。同一组用 label-width 把右侧输入左边缘对齐。</text>
 			<uni-forms label-width="80">
 				<view class="demo-card-radius demo-card-color">
 					<uni-forms-item label="用户名" label-class="card-label">
@@ -26,22 +26,6 @@
 					</uni-forms-item>
 					<uni-forms-item label="密码" label-class="card-label">
 						<input placeholder="请输入密码" />
-					</uni-forms-item>
-				</view>
-			</uni-forms>
-			<uni-forms label-width="168">
-				<view class="demo-card demo-card-color">
-					<uni-forms-item label="是否指定按下样式类" label-class="card-label" class="card-line">
-						<switch />
-					</uni-forms-item>
-					<uni-forms-item label="是否阻止本节点的祖先节点出现点击态" label-class="card-label" class="card-line">
-						<switch />
-					</uni-forms-item>
-					<uni-forms-item label="按住后多久出现点击态(ms)" label-class="card-label" label-position="top" class="card-line">
-						<slider :min="50" :max="200" :step="50" show-value />
-					</uni-forms-item>
-					<uni-forms-item label="手指松开后点击态保留时间(ms)" label-class="card-label" label-position="top">
-						<slider :min="50" :max="400" :step="50" show-value />
 					</uni-forms-item>
 				</view>
 			</uni-forms>
@@ -175,26 +159,65 @@
 		</view>
 
 		<view class="section section-last">
-			<text class="section-title">错误文字</text>
-			<text class="section-desc">写了宽度时，错误只占输入那一列，并和输入内容靠右对齐。没写宽度时，错误从行首排开。</text>
-			<uni-forms border>
-				<uni-forms-item label="邮箱" label-width="88" error-message="请输入邮箱" error-message-class="error-end">
+			<text class="section-title">错误提示</text>
+			<text class="section-desc">点校验。失败时 toast 只提示第一条，控件下面不写文案。没通过的表单项会套上红框。邮箱这一行用 error-class 改了边框颜色。</text>
+			<uni-forms ref="errorFormRef" v-model="errorForm" :rules="errorRules" err-show-type="toast" label-width="80">
+				<uni-forms-item name="name" label="用户名">
 					<view class="trail">
-						<input class="field" placeholder="请输入邮箱" />
+						<input class="field" v-model="errorForm.name" placeholder="请输入用户名" />
 					</view>
 				</uni-forms-item>
-				<uni-forms-item label="昵称" error-message="请输入昵称">
+				<uni-forms-item name="email" label="邮箱" error-class="email-error">
 					<view class="trail">
-						<input class="field" placeholder="请输入昵称" />
+						<input class="field" v-model="errorForm.email" placeholder="请输入邮箱" />
 					</view>
 				</uni-forms-item>
 			</uni-forms>
+			<view class="button-row">
+				<button class="action-button" size="mini" @click="submitErrorForm">校验</button>
+				<button class="action-button secondary-button" size="mini" @click="clearErrorForm">清除</button>
+			</view>
 		</view>
 	</scroll-view>
 </template>
 
 <script setup lang="ts">
+	import { state } from '@/store/index.ts'
+
+	const isDarkMode = computed((): boolean => state.isDarkMode)
+
+	/**
+	 * 暗黑模式下把导航栏改成深色，和其它表单示例一致。
+	 */
+	function syncNavigationBar(): void {
+		// #ifdef APP
+		const dark = isDarkMode.value
+		uni.setNavigationBarColor({
+			frontColor: dark ? '#ffffff' : '#000000',
+			backgroundColor: dark ? '#1a1a1a' : '#efeff4'
+		})
+		// #endif
+	}
+
+	watch(isDarkMode, syncNavigationBar, { immediate: true })
+	onShow(syncNavigationBar)
+
 	const arrowOn = ref(true)
+	const errorFormRef = ref<any>(null)
+	const errorForm = ref({
+		name: '',
+		email: ''
+	})
+	const errorRules = {
+		name: {
+			label: '用户名',
+			rules: [{ required: true, errorMessage: '请输入用户名' }]
+		},
+		email: {
+			label: '邮箱',
+			rules: [{ required: true, errorMessage: '请输入邮箱' }]
+		}
+	}
 
 	/**
 	 * 切换「个人资料」一行的向右箭头。
@@ -203,12 +226,37 @@
 	function onArrowChange(event : UniSwitchChangeEvent) : void {
 		arrowOn.value = event.detail.value
 	}
+
+	/**
+	 * 校验底部示例。失败时由组件 toast，并给出错项加红框。
+	 */
+	function submitErrorForm() : void {
+		errorFormRef.value.validate().catch(() : void => {})
+	}
+
+	/**
+	 * 清掉底部示例的红框。
+	 */
+	function clearErrorForm() : void {
+		errorFormRef.value.clearValidate()
+	}
 </script>
 
 <style>
 	.page {
 		flex: 1;
 		background-color: var(--background-color, #f5f5f5);
+		--card-label-color: #878787;
+		--desc-custom-color: #576b95;
+		--email-error-bg: #fff7e8;
+		--email-error-border: #fa8c16;
+	}
+
+	.page-dark {
+		--card-label-color: rgba(255, 255, 255, 0.65);
+		--desc-custom-color: #9db7e8;
+		--email-error-bg: #3a2a12;
+		--email-error-border: #fa8c16;
 	}
 
 	.intro {
@@ -314,7 +362,23 @@
 	}
 
 	.desc-custom {
-		color: #576b95;
+		color: var(--desc-custom-color, #576b95);
+	}
+
+	.button-row {
+		flex-direction: row;
+		margin-top: 12px;
+	}
+
+	.action-button {
+		margin-right: 10px;
+		color: #ffffff;
+		background-color: #007aff;
+	}
+
+	.secondary-button {
+		color: var(--text-color, #333333);
+		background-color: var(--active-background-color, #e9eef5);
 	}
 
 	.card-block {
@@ -351,7 +415,7 @@
 	.card-label {
 		margin-left: 8px;
 		font-weight: bold;
-		color: #878787;
+		color: var(--card-label-color, #878787);
 	}
 
 	.card-line {
@@ -360,7 +424,11 @@
 		border-bottom-color: var(--divider-color, #cccccc);
 	}
 
-	.error-end {
-		text-align: right;
+	.email-error {
+		background-color: var(--email-error-bg, #fff7e8);
+		border-top-color: var(--email-error-border, #fa8c16);
+		border-right-color: var(--email-error-border, #fa8c16);
+		border-bottom-color: var(--email-error-border, #fa8c16);
+		border-left-color: var(--email-error-border, #fa8c16);
 	}
 </style>
