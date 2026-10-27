@@ -362,6 +362,7 @@ export function useDataPicker(props : DataPickerPropsType) : DataPickerInstance 
 
   // 加载数据(自动判定环境)
   function loadData() {
+    error.value = null;
     if (isLocalData.value) {
       loadLocalData()
     } else if (isCloudDataList.value) {

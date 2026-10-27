@@ -1,5 +1,7 @@
 <template>
-  <view class="page">
+  <scroll-view class="page">
+    <text class="desc">uni-data-picker 支持本地数据、云端数据和自定义插槽；下面示例会把 change、nodeclick、popupopened、popupclosed、inputclick 的触发结果实时显示在页面底部。</text>
+
     <text class="title">本地数据</text>
     <view class="uni-px-5 uni-pb-5">
       <uni-data-picker placeholder="请选择班级" popup-title="请选择" :localdata="classDataTree" v-model="classValue"
@@ -7,8 +9,21 @@
         @inputclick="inputclick"></uni-data-picker>
     </view>
 
+    <text class="title">只读模式（点击输入框触发 inputclick）</text>
+    <view class="uni-px-5 uni-pb-5">
+      <uni-data-picker placeholder="只读状态，不可选择" popup-title="请选择" :localdata="classDataTree"
+        :readonly="true" v-model="classValue" @inputclick="inputclick"></uni-data-picker>
+    </view>
+
+    <text class="title">externalClass 自定义输入框样式</text>
+    <view class="uni-px-5 uni-pb-5">
+      <uni-data-picker placeholder="请选择班级" popup-title="请选择" :localdata="classDataTree" v-model="externalClassValue"
+        input-class="demo-picker-input" error-class="demo-picker-error" @change="onchange" @nodeclick="onnodeclick"
+        @popupopened="onpopupopened" @popupclosed="onpopupclosed"></uni-data-picker>
+    </view>
+
     <text class="title">自定义插槽</text>
-    <uni-data-picker v-slot:default="{ data, error, options }" title="请选择" :localdata="classDataTree"
+    <uni-data-picker v-slot:default="{ data, error }" title="请选择" :localdata="classDataTree"
       v-model="classValue">
       <view class="input-border">
         <view v-if="error" class="error">
@@ -32,20 +47,59 @@
 
     <text class="title">uni-data-pickerview</text>
     <uni-data-pickerview class="data-pickerview" :preload="true" :step-searh="true" self-field="code"
-      parent-field="parent_code" collection="opendb-city-china" orderby="value asc" field="code as value, name as text" :page-size="50" v-model="address">
+      parent-field="parent_code" collection="opendb-city-china" orderby="value asc" field="code as value, name as text"
+      :page-size="50" v-model="address" list-view-class="demo-list-view" list-item-class="demo-list-item"
+      list-item-check-class="demo-check" error-class="demo-pickerview-error" @nodeclick="onnodeclick"
+      @change="onchange">
     </uni-data-pickerview>
-  </view>
+
+    <text class="title">事件结果</text>
+    <view class="event-panel">
+      <view class="event-row">
+        <text class="event-label">最近事件</text>
+        <text class="event-value">{{ eventState.lastEvent }}</text>
+      </view>
+      <view class="event-row">
+        <text class="event-label">弹窗状态</text>
+        <text class="event-value">{{ eventState.popupState }}</text>
+      </view>
+      <view class="event-row">
+        <text class="event-label">change</text>
+        <text class="event-value">{{ eventState.changeValue }}</text>
+      </view>
+      <view class="event-row">
+        <text class="event-label">nodeclick</text>
+        <text class="event-value">{{ eventState.nodeClick }}</text>
+      </view>
+      <view class="event-row">
+        <text class="event-label">inputclick</text>
+        <text class="event-value">{{ eventState.inputClickCount }} 次</text>
+      </view>
+    </view>
+  </scroll-view>
 </template>
 
 <script setup lang="ts">
-  const nation = ref('汉族')
+  type EventState = {
+    lastEvent : string,
+    popupState : string,
+    changeValue : string,
+    nodeClick : string,
+    inputClickCount : number
+  }
+
   const address = ref('110101')
-  // const map = ref({
-  //   text: "label",
-  //   value: "value"
-  // }),
   const classValue = ref('1-2')
+  const externalClassValue = ref('')
   const classDataTree = ref(buildClassDataTree())
+
+  const eventState = reactive<EventState>({
+    lastEvent: '暂无',
+    popupState: '未打开',
+    changeValue: '暂无',
+    nodeClick: '暂无',
+    inputClickCount: 0
+  })
 
   function buildClassDataTree() : Array<UTSJSONObject> {
     const tree : Array<UTSJSONObject> = []
@@ -68,38 +122,67 @@
     return tree
   }
 
+  function formatNodes(nodes : Array<UTSJSONObject>) : string {
+    if (nodes.length == 0) {
+      return '空'
+    }
+    const parts : Array<string> = []
+    nodes.forEach((node : UTSJSONObject) => {
+      parts.push(`${node['text']}(${node['value']})`)
+    })
+    return parts.join(' / ')
+  }
+
   function onnodeclick(e : any) {
-    console.log('nodeclick', e);
+    const node = e as UTSJSONObject
+    eventState.lastEvent = 'nodeclick'
+    eventState.nodeClick = `${node['text']}(${node['value']})`
+    console.log('nodeclick', node)
   }
 
   function onpopupopened(e : any) {
-    console.log('onpopupopened');
+    eventState.lastEvent = 'popupopened'
+    eventState.popupState = '已打开'
+    console.log('onpopupopened')
   }
 
   function onpopupclosed(e : any) {
-    console.log('onpopupclosed');
+    eventState.lastEvent = 'popupclosed'
+    eventState.popupState = '已关闭'
+    console.log('onpopupclosed')
   }
 
   function onchange(e : any) {
-    console.log('onchange');
-    console.log('onchange', e.detail.value);
+    const nodes = e.detail.value as Array<UTSJSONObject>
+    eventState.lastEvent = 'change'
+    eventState.changeValue = formatNodes(nodes)
+    console.log('onchange', nodes)
   }
 
   function inputclick(e : any) {
-    console.log('inputclick');
+    eventState.lastEvent = 'inputclick'
+    eventState.inputClickCount += 1
+    console.log('inputclick')
   }
 </script>
 
 <style>
   .page {
+    flex: 1;
     padding: 15px;
-    flex-direction: column;
+  }
+
+  .desc {
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--text-color, #64748b);
   }
 
   .title {
     font-size: 14px;
     font-weight: bold;
     margin: 20px 0 5px 0;
+    color: var(--text-color, #333333);
   }
 
   .input-border {
@@ -117,5 +200,60 @@
     height: 300px;
     border: 1px solid #e5e5e5;
     border-radius: 5px;
+  }
+
+  /* externalClass：自定义 uni-data-picker 输入框 */
+  .demo-picker-input {
+    background-color: #f0fdf4;
+    border-color: #22c55e;
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+
+  .demo-picker-error {
+    color: #ea580c;
+  }
+
+  /* externalClass：自定义 uni-data-pickerview 面板 */
+  .demo-list-view {
+    background-color: #f8fafc;
+  }
+
+  .demo-list-item {
+    background-color: #f0fdf4;
+  }
+
+  .demo-check {
+    border-color: #22c55e;
+  }
+
+  .demo-pickerview-error {
+    background-color: #fef2f2;
+    color: #dc2626;
+  }
+
+  .event-panel {
+    background-color: var(--active-background-color, #f8fafc);
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 20px;
+  }
+
+  .event-row {
+    flex-direction: row;
+    padding: 4px 0;
+  }
+
+  .event-label {
+    width: 76px;
+    font-size: 13px;
+    color: #64748b;
+  }
+
+  .event-value {
+    flex: 1;
+    font-size: 13px;
+    color: var(--text-color, #0f172a);
   }
 </style>

@@ -37,7 +37,7 @@
         </view>
       </view>
       <uni-data-pickerview ref="pickerView" v-bind="props" :in-data-picker="true" style="flex: 1;"
-        @change="onpickerviewchange" />
+        @change="onpickerviewchange" @nodeclick="onpickerviewnodeclick" />
     </view>
   </view>
 </template>
@@ -72,7 +72,7 @@
     ...dataPickerProps,
     placeholder: {
       type: String,
-      default: '请选择'
+      default: ''
     },
     readonly: {
       type: Boolean,
@@ -96,9 +96,13 @@
     },
     popupTitle: {
       type: String,
-      default: '请选择'
+      default: ''
     }
   })
+  defineOptions({
+    externalClasses: ['input-class', 'error-class']
+  })
+
   const dataPicker = useDataPicker(props)
 
   const emit = defineEmits(['popupopened', 'popupclosed', 'nodeclick', 'change', 'input', 'update:modelValue', 'inputclick'])
@@ -154,8 +158,16 @@
 
   const onpickerviewchange = (e : any) => {
     dataPicker.selectedPaths = e.detail.value
+    const nodes = e.detail.value as Array<UTSJSONObject>
+    if (nodes.length > 0) {
+      emit('update:modelValue', nodes[nodes.length - 1][dataPicker.mappingValueName])
+    }
     emit('change', e)
     hide()
+  }
+
+  const onpickerviewnodeclick = (e : any) => {
+    emit('nodeclick', e)
   }
 
   load()
