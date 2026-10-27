@@ -5,6 +5,48 @@
 			<text class="page-desc">从 uni-forms 进入。看左侧标签的字号、宽度、垂直位置，以及说明和行尾箭头。</text>
 		</view>
 
+		<view class="card-block">
+			<text class="section-title card-heading">卡片</text>
+			<text class="section-desc card-heading">圆角卡片和分组。同一组用 label-width 把右侧控件左边缘对齐。标签在上方时，下划线画在 slider 下面。</text>
+			<uni-forms label-width="80">
+				<view class="demo-card-radius demo-card-color">
+					<uni-forms-item label="用户名" label-class="card-label">
+						<input placeholder="请输入用户名" />
+					</uni-forms-item>
+					<uni-forms-item label="密码" label-class="card-label">
+						<input placeholder="请输入密码" />
+					</uni-forms-item>
+				</view>
+			</uni-forms>
+			<text class="card-group">分组标题</text>
+			<uni-forms label-width="80">
+				<view class="demo-card demo-card-color">
+					<uni-forms-item label="用户名" label-class="card-label" class="card-line">
+						<input placeholder="请输入用户名" />
+					</uni-forms-item>
+					<uni-forms-item label="密码" label-class="card-label">
+						<input placeholder="请输入密码" />
+					</uni-forms-item>
+				</view>
+			</uni-forms>
+			<uni-forms label-width="168">
+				<view class="demo-card demo-card-color">
+					<uni-forms-item label="是否指定按下样式类" label-class="card-label" class="card-line">
+						<switch />
+					</uni-forms-item>
+					<uni-forms-item label="是否阻止本节点的祖先节点出现点击态" label-class="card-label" class="card-line">
+						<switch />
+					</uni-forms-item>
+					<uni-forms-item label="按住后多久出现点击态(ms)" label-class="card-label" label-position="top" class="card-line">
+						<slider :min="50" :max="200" :step="50" show-value />
+					</uni-forms-item>
+					<uni-forms-item label="手指松开后点击态保留时间(ms)" label-class="card-label" label-position="top">
+						<slider :min="50" :max="400" :step="50" show-value />
+					</uni-forms-item>
+				</view>
+			</uni-forms>
+		</view>
+
 		<view class="section">
 			<text class="section-title">字号</text>
 			<text class="section-desc">左侧标签不写字号，应和「默认字号」一样大。标签在上方时固定 14px。</text>
@@ -273,6 +315,49 @@
 
 	.desc-custom {
 		color: #576b95;
+	}
+
+	.card-block {
+		padding-top: 16px;
+		padding-bottom: 8px;
+	}
+
+	.card-heading {
+		margin-left: 16px;
+		margin-right: 16px;
+	}
+
+	.card-group {
+		margin: 12px 16px 0;
+		font-size: 14px;
+		color: var(--secondary-text-color, #888888);
+	}
+
+	.demo-card {
+		margin: 10px 0;
+		padding: 10px;
+	}
+
+	.demo-card-radius {
+		margin: 10px;
+		padding: 10px;
+		border-radius: 10px;
+	}
+
+	.demo-card-color {
+		background-color: var(--content-background-color, #ffffff);
+	}
+
+	.card-label {
+		margin-left: 8px;
+		font-weight: bold;
+		color: #878787;
+	}
+
+	.card-line {
+		border-bottom-width: 0.5px;
+		border-bottom-style: solid;
+		border-bottom-color: var(--divider-color, #cccccc);
 	}
 
 	.error-end {

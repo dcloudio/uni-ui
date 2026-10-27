@@ -134,6 +134,27 @@ function clearTopForm() {
 .page {
 	flex: 1;
 	background-color: var(--background-color, #f5f5f5);
+	--left-surface-background: #f8fbff;
+	--left-label-color: #44546a;
+	--theme-surface-background: #fffaf2;
+	--theme-label-color: #8b5e34;
+}
+
+/* 跟随示例页的 page-dark。系统是暗色但媒体查询未生效时，仍用这组变量 */
+.page-dark {
+	--left-surface-background: #1c2838;
+	--left-label-color: #d3e0f0;
+	--theme-surface-background: #32281e;
+	--theme-label-color: #f0d0a6;
+}
+
+@media (prefers-color-scheme: dark) {
+	.page {
+		--left-surface-background: #1c2838;
+		--left-label-color: #d3e0f0;
+		--theme-surface-background: #32281e;
+		--theme-label-color: #f0d0a6;
+	}
 }
 
 .intro,
@@ -196,13 +217,13 @@ function clearTopForm() {
 
 .left-form-surface {
 	padding: 6px 12px;
-	background-color: #f8fbff;
+	background-color: var(--left-surface-background, #f8fbff);
 }
 
 .left-label {
 	font-size: 14px;
 	font-weight: bold;
-	color: #44546a;
+	color: var(--left-label-color, #44546a);
 }
 
 .left-content {
@@ -210,13 +231,13 @@ function clearTopForm() {
 }
 
 .theme-form-surface {
-	background-color: #fffaf2;
+	background-color: var(--theme-surface-background, #fffaf2);
 }
 
 .theme-label {
 	font-size: 15px;
 	font-weight: bold;
-	color: #8b5e34;
+	color: var(--theme-label-color, #8b5e34);
 }
 
 .theme-required {

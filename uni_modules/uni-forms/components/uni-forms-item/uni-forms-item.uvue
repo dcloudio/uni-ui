@@ -1,40 +1,39 @@
 <template>
-	<!-- 顶部布局是多根节点：标签、说明、控件、错误文本直接往下排，不再套一层父 view。 -->
-	<slot v-if="isTop && hasLabelSlot" name="label"></slot>
-	<text
-		v-else-if="isTop && required && label == ''"
-		flatten
-		class="uni-forms-item__required uni-forms-item__label-text--top"
-		:class="[requiredClass, fallthroughClass]"
-		:style="fallthroughStyle"
-	>*</text>
-	<view v-else-if="isTop && required" class="uni-forms-item__label uni-forms-item__label--top" :class="fallthroughClass" :style="[topLabelStyle, fallthroughStyle]">
-		<text flatten class="uni-forms-item__required uni-forms-item__top-font" :class="requiredClass">*</text>
-		<text flatten class="uni-forms-item__label-text uni-forms-item__label-text--flex uni-forms-item__top-font" :class="[labelClass, fallthroughClass]" :style="labelTextAlignStyle">{{ label }}</text>
+	<!-- 顶部布局包成一个根，写在表单项上的 class、style 才能包住下面的控件。 -->
+	<view v-if="isTop" class="uni-forms-item uni-forms-item--top" v-bind="attrs">
+		<slot v-if="hasLabelSlot" name="label"></slot>
+		<text
+			v-else-if="required && label == ''"
+			flatten
+			class="uni-forms-item__required uni-forms-item__label-text--top"
+			:class="requiredClass"
+		>*</text>
+		<view v-else-if="required" class="uni-forms-item__label uni-forms-item__label--top" :style="topLabelStyle">
+			<text flatten class="uni-forms-item__required uni-forms-item__top-font" :class="requiredClass">*</text>
+			<text flatten class="uni-forms-item__label-text uni-forms-item__label-text--flex uni-forms-item__top-font" :class="labelClass" :style="labelTextAlignStyle">{{ label }}</text>
+		</view>
+		<text
+			v-else-if="label != ''"
+			flatten
+			class="uni-forms-item__label-text uni-forms-item__label-text--top"
+			:class="labelClass"
+			:style="topLabelTextStyle"
+		>{{ label }}</text>
+		<text
+			v-if="description != ''"
+			flatten
+			class="uni-forms-item__description uni-forms-item__description--top"
+			:class="descriptionClass"
+		>{{ description }}</text>
+		<slot></slot>
+		<text
+			v-if="message != ''"
+			flatten
+			class="uni-forms-item__error-message"
+			:class="errorMessageClass"
+		>{{ message }}</text>
+		<view v-if="showBorder" class="uni-forms-item__line"></view>
 	</view>
-	<text
-		v-else-if="isTop && label != ''"
-		flatten
-		class="uni-forms-item__label-text uni-forms-item__label-text--top"
-		:class="[labelClass, fallthroughClass]"
-		:style="[topLabelTextStyle, fallthroughStyle]"
-	>{{ label }}</text>
-	<text
-		v-if="isTop && description != ''"
-		flatten
-		class="uni-forms-item__description uni-forms-item__description--top"
-		:class="[descriptionClass, fallthroughClass]"
-		:style="fallthroughStyle"
-	>{{ description }}</text>
-	<slot v-if="isTop"></slot>
-	<text
-		v-if="isTop && message != ''"
-		flatten
-		class="uni-forms-item__error-message"
-		:class="[errorMessageClass, fallthroughClass]"
-		:style="fallthroughStyle"
-	>{{ message }}</text>
-	<view v-if="isTop && showBorder" flatten class="uni-forms-item__line" :class="fallthroughClass" :style="fallthroughStyle"></view>
 
 	<!-- 左侧布局：标签列与控件垂直居中。说明在标签下方。错误单独一行，不参与这次居中。 -->
 	<view v-if="!isTop" class="uni-forms-item" :class="borderClass" v-bind="attrs">
@@ -199,14 +198,6 @@
 	const showBorder = computed<boolean>(() : boolean => form != null && form.getBorder())
 	const borderClass = computed<string>(() : string => showBorder.value ? 'uni-forms-item--border' : '')
 	const hasLabelSlot = computed<boolean>(() : boolean => slots['label'] != null)
-	const fallthroughClass = computed<string.ClassString>(() : string.ClassString => {
-		const value = (attrs as any).class
-		return value == null ? '' : value
-	})
-	const fallthroughStyle = computed<any>(() : any => {
-		const value = (attrs as any).style
-		return value == null ? '' : value
-	})
 
 	/**
 	 * 把标签宽度转成样式里能用的宽度字符串。
@@ -514,6 +505,11 @@
 		box-sizing: border-box;
 		padding-top: 8px;
 		padding-bottom: 8px;
+	}
+
+	.uni-forms-item--top {
+		padding-top: 0;
+		padding-bottom: 0;
 	}
 
 	.uni-forms-item__row {

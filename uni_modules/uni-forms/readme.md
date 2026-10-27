@@ -96,7 +96,7 @@ function submit() {
 
 `description` 写在标签下面，字号 12px，颜色 `#999999`，组件不给它设宽度。标签在左时，说明和标签同一列，这一列与右侧控件垂直居中。标签在上时，说明排在标签和控件之间。`description-class` 用来改说明的颜色、字号和间距。
 
-`label-position="top"` 把标签放到输入框上面，标签占满整行，不再使用 `label-width`。适合标签很长、需要单独占一行的字段。可以写在整个表单上，也可以只写在某一个 `uni-forms-item` 上。这种布局下，写在 `uni-forms-item` 上的 `class`、`style` 会落到标签、星号、错误文字和分隔线上，不会包住输入框。输入框的样式写在控件自己身上。
+`label-position="top"` 把标签放到输入框上面，标签占满整行，不再使用 `label-width`。适合标签很长、需要单独占一行的字段。可以写在整个表单上，也可以只写在某一个 `uni-forms-item` 上。写在 `uni-forms-item` 上的 `class`、`style` 作用在整一项上，边框会画在控件下面。输入框自己的样式仍写在控件上。
 
 `border` 为 true 时，字段下方显示分隔线。
 
