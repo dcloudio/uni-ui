@@ -23,7 +23,7 @@
     </view>
 
     <text class="title">自定义插槽</text>
-    <uni-data-picker v-slot:default="{ data, error, options }" title="请选择" :localdata="classDataTree"
+    <uni-data-picker v-slot:default="{ data, error }" title="请选择" :localdata="classDataTree"
       v-model="classValue">
       <view class="input-border">
         <view v-if="error" class="error">

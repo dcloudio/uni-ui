@@ -4,7 +4,8 @@
     <scroll-view v-if="!dataPicker.isCloudDataList" direction="horizontal" :show-scrollbar="false">
       <view class="selected-node-list">
         <template v-for="(item, index) in dataPicker.selectedNodes">
-          <text class="selected-node-item" :class="{'selected-node-item-active':index==dataPicker.selectedIndex}"
+          <text class="selected-node-item"
+            :class="[tabItemClass, index==dataPicker.selectedIndex ? 'selected-node-item-active' : '']"
             @click="dataPicker.onTabSelect(index)">
             {{item[dataPicker.mappingTextName]}}
           </text>
@@ -14,7 +15,7 @@
     <list-view ref="listView" class="list-view" :class="listViewClass" :scroll-y="true">
       <list-item class="list-item" :class="listItemClass" v-for="(item, index) in dataPicker.currentDataList" :key="index"
         @click="dataPicker.onNodeClick(item)">
-        <text class="item-text" :class="{'item-text-disabled': item['disable']}"
+        <text class="item-text" :class="[listItemTextClass, (item['disable'] as boolean) ? 'item-text-disabled' : '']"
           flatten>{{item[dataPicker.mappingTextName]}}</text>
         <text class="check" :class="listItemCheckClass"
           v-if="item[dataPicker.mappingValueName] == dataPicker.selectedNodes[dataPicker.selectedIndex][dataPicker.mappingValueName]"
@@ -98,7 +99,11 @@
   const listView = ref<UniElement | null>(null)
 
   dataPicker.onFinish = () => {
-    emit('change', {detail: {value: dataPicker.getChangeNodes()}})
+    const nodes = dataPicker.getChangeNodes()
+    if (nodes.length > 0) {
+      emit('update:modelValue', nodes[nodes.length - 1][dataPicker.mappingValueName])
+    }
+    emit('change', {detail: {value: nodes}})
   }
   dataPicker.emitNodeClick = (nodeData : UTSJSONObject) => {
     listView?.value!.scrollTo(0, 0);
