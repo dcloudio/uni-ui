@@ -1,6 +1,6 @@
 <template>
 	<!-- 顶部布局包成一个根，写在表单项上的 class、style 才能包住下面的控件。 -->
-	<view v-if="isTop" class="uni-forms-item uni-forms-item--top" :class="[errorStateClass, errorFrameClass]" v-bind="attrs">
+	<view v-if="isTop" class="uni-forms-item uni-forms-item--top" :class="[errorStateClass, errorFrameClass]" v-bind="$attrs">
 		<slot v-if="hasLabelSlot" name="label"></slot>
 		<text
 			v-else-if="required && label == ''"
@@ -36,7 +36,7 @@
 	</view>
 
 	<!-- 左侧布局：标签列与控件垂直居中。说明在标签下方。错误单独一行，不参与这次居中。 -->
-	<view v-if="!isTop" class="uni-forms-item" :class="[borderClass, errorStateClass, errorFrameClass]" v-bind="attrs">
+	<view v-if="!isTop" class="uni-forms-item" :class="[borderClass, errorStateClass, errorFrameClass]" v-bind="$attrs">
 		<view class="uni-forms-item__row">
 			<view v-if="hasLabelBlock" class="uni-forms-item__label-block" :style="labelBlockStyle">
 				<slot v-if="hasLabelSlot" name="label"></slot>
@@ -168,7 +168,6 @@
 
 	const form = inject<UniFormContext | null>(UNI_FORM_CONTEXT, null)
 	const slots = useSlots()
-	const attrs = useAttrs()
 	const localRules = ref<UniFormRule[] | null>(null)
 	const localErrorMessage = ref<string>('')
 	const validateState = ref<string>('untouched')
