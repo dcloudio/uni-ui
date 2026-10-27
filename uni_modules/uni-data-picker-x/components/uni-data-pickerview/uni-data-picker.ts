@@ -374,12 +374,18 @@ export function useDataPicker(props : DataPickerPropsType) : DataPickerInstance 
   // 加载本地数据
   function loadLocalData() {
     treeData.value = props.localdata
-    if (Array.isArray(dataValue.value)) {
-      const value = dataValue.value as Array<UTSJSONObject>
-      selectedPaths.value = value.slice(0)
-      pushSelectedTreeNodes(value, props.localdata)
+    // 优先回显已上次选择结果
+    if (selectedPaths.value.length > 0) {
+      pushSelectedTreeNodes(selectedPaths.value, treeData.value)
     } else {
-      pushSelectedNodes(props.localdata)
+      // 回显 props 的 value 属性
+      if (Array.isArray(dataValue.value)) {
+        const value = dataValue.value as Array<UTSJSONObject>
+        selectedPaths.value = value.slice(0)
+        pushSelectedTreeNodes(value, props.localdata)
+      } else {
+        pushSelectedNodes(props.localdata)
+      }
     }
   }
 
