@@ -4,26 +4,26 @@
 
     <text class="title">本地数据</text>
     <view class="uni-px-5 uni-pb-5">
-      <uni-data-picker placeholder="请选择班级" popup-title="请选择" :localdata="classDataTree" v-model="classValue"
-        @change="onchange" @nodeclick="onnodeclick" @popupopened="onpopupopened" @popupclosed="onpopupclosed"
-        @inputclick="inputclick"></uni-data-picker>
+      <uni-data-picker placeholder="请选择班级" popup-title="请选择" tab-placeholder="请选择" :localdata="classDataTree"
+        v-model="classValue" @change="onchange" @nodeclick="onnodeclick" @popupopened="onpopupopened"
+        @popupclosed="onpopupclosed" @inputclick="inputclick"></uni-data-picker>
     </view>
 
     <text class="title">只读模式（点击输入框触发 inputclick）</text>
     <view class="uni-px-5 uni-pb-5">
-      <uni-data-picker placeholder="只读状态，不可选择" popup-title="请选择" :localdata="classDataTree"
+      <uni-data-picker placeholder="只读状态，不可选择" popup-title="请选择" tab-placeholder="请选择" :localdata="classDataTree"
         :readonly="true" v-model="classValue" @inputclick="inputclick"></uni-data-picker>
     </view>
 
     <text class="title">externalClass 自定义输入框样式</text>
     <view class="uni-px-5 uni-pb-5">
-      <uni-data-picker placeholder="请选择班级" popup-title="请选择" :localdata="classDataTree" v-model="externalClassValue"
-        input-class="demo-picker-input" error-class="demo-picker-error" @change="onchange" @nodeclick="onnodeclick"
-        @popupopened="onpopupopened" @popupclosed="onpopupclosed"></uni-data-picker>
+      <uni-data-picker placeholder="请选择班级" popup-title="请选择" tab-placeholder="请选择" :localdata="classDataTree"
+        v-model="externalClassValue" input-class="demo-picker-input" error-class="demo-picker-error" @change="onchange"
+        @nodeclick="onnodeclick" @popupopened="onpopupopened" @popupclosed="onpopupclosed"></uni-data-picker>
     </view>
 
     <text class="title">自定义插槽</text>
-    <uni-data-picker v-slot:default="{ data, error }" title="请选择" :localdata="classDataTree"
+    <uni-data-picker v-slot:default="{ data, error }" title="请选择" :localdata="classDataTree" tab-placeholder="请选择"
       v-model="classValue">
       <view class="input-border">
         <view v-if="error" class="error">
@@ -39,18 +39,18 @@
     </uni-data-picker>
 
     <text class="title">Cloud 数据 (树形)</text>
-    <uni-data-picker placeholder="请选择地址" popup-title="请选择所在地区" :preload="true" :step-searh="true" self-field="code"
-      parent-field="parent_code" collection="opendb-city-china" orderby="value asc" :page-size="50"
-      field="code as value, name as text, eq(type, 2) as isleaf" v-model="address" @nodeclick="onnodeclick"
-      @change="onchange" @popupopened="onpopupopened" @popupclosed="onpopupclosed">
+    <uni-data-picker placeholder="请选择地址" popup-title="请选择所在地区" tab-placeholder="请选择" :preload="true"
+      :step-searh="true" self-field="code" parent-field="parent_code" collection="opendb-city-china" orderby="value asc"
+      :page-size="50" field="code as value, name as text, eq(type, 2) as isleaf" v-model="address"
+      @nodeclick="onnodeclick" @change="onchange" @popupopened="onpopupopened" @popupclosed="onpopupclosed">
     </uni-data-picker>
 
     <text class="title">uni-data-pickerview</text>
     <uni-data-pickerview class="data-pickerview" :preload="true" :step-searh="true" self-field="code"
       parent-field="parent_code" collection="opendb-city-china" orderby="value asc" field="code as value, name as text"
-      :page-size="50" v-model="address" list-view-class="demo-list-view" list-item-class="demo-list-item"
-      list-item-check-class="demo-check" error-class="demo-pickerview-error" @nodeclick="onnodeclick"
-      @change="onchange">
+      tab-placeholder="请选择" :page-size="50" v-model="address" list-view-class="demo-list-view"
+      list-item-class="demo-list-item" list-item-check-class="demo-check" error-class="demo-pickerview-error"
+      @nodeclick="onnodeclick" @change="onchange">
     </uni-data-pickerview>
 
     <text class="title">事件结果</text>

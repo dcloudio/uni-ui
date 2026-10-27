@@ -151,6 +151,10 @@ export const dataPickerProps = {
   },
   defaultProps: {
     type: Object as PropType<UTSJSONObject>,
+  },
+  tabPlaceholder: {
+    type: String,
+    default: ''
   }
 }
 
@@ -220,11 +224,7 @@ export type DataPickerPropsType = {
   value : any
   modelValue : any
   defaultProps : UTSJSONObject | null
-}
-
-const DefaultSelectedNode = {
-  text: '请选择',
-  value: ''
+  tabPlaceholder : string
 }
 
 // dataPicker 组合式逻辑，替换原 dataPicker mixin
@@ -251,6 +251,14 @@ export function useDataPicker(props : DataPickerPropsType) : DataPickerInstance 
       return true
     }
     return false
+  }
+
+  // 层级 tab 未选中时的占位节点，文字由外部 tabPlaceholder 属性传入
+  function createDefaultSelectedNode() : UTSJSONObject {
+    return {
+      text: props.tabPlaceholder,
+      value: ''
+    } as UTSJSONObject
   }
 
   const mappingTextName = computed<string>(() : string => {
@@ -685,7 +693,7 @@ export function useDataPicker(props : DataPickerPropsType) : DataPickerInstance 
   }
 
   function pushSelectedNodes(nodes : Array<UTSJSONObject>) {
-    selectedNodes.value.push(DefaultSelectedNode)
+    selectedNodes.value.push(createDefaultSelectedNode())
     selectedPages.value.push(nodes)
     selectedIndex.value = selectedPages.value.length - 1
   }
@@ -700,7 +708,7 @@ export function useDataPicker(props : DataPickerPropsType) : DataPickerInstance 
 
     const children = (nodeData['children'] as Array<UTSJSONObject>) || ([] as Array<UTSJSONObject>)
     if (children.length > 0) {
-      selectedNodes.value.push(DefaultSelectedNode)
+      selectedNodes.value.push(createDefaultSelectedNode())
       selectedPages.value.push(children)
     }
 
