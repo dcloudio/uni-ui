@@ -15,8 +15,8 @@
             :show-scrollbar="false">
             <view class="selected-list" flatten>
               <template v-for="(item, index) in dataPicker.selectedPaths" :key="index">
-                <text class="text-color" flatten>{{item[dataPicker.mappingTextName]}}</text>
-                <text v-if="index<dataPicker.selectedPaths.length-1" class="input-split-line" flatten>{{split}}</text>
+                <text class="text-color">{{item[dataPicker.mappingTextName]}}</text>
+                <text v-if="index<dataPicker.selectedPaths.length-1" class="input-split-line">{{split}}</text>
               </template>
             </view>
           </scroll-view>
