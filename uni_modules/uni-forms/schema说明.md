@@ -90,12 +90,12 @@
 </script>
 
 <template>
-	<uni-forms ref="formRef" v-model="formData" :schema="schema" label-width="80">
+	<uni-forms ref="formRef" v-model="formData" :schema="schema">
 		<uni-forms-item name="name" label="姓名" required>
-			<uni-easyinput v-model="formData.name" />
+			<input v-model="formData.name" />
 		</uni-forms-item>
 		<uni-forms-item name="age" label="年龄" required>
-			<uni-easyinput v-model="formData.age" />
+			<input v-model="formData.age" />
 		</uni-forms-item>
 	</uni-forms>
 </template>
