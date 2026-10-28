@@ -1,9 +1,16 @@
-## DataPicker 级联选择
+## uni-data-picker 级联选择器
 
 > **组件名：uni-data-picker**
 > 关联组件：`uni-data-pickerview`。
 
-`<uni-data-picker>` 是一个数据驱动的级联选择组件，支持单列和多列级联选择，列数没有限制。候选数据支持本地数据、uniCloud 云数据库数据，也支持通过默认插槽完全自定义输入框。
+`<uni-data-picker>` 是一个datacom规范的级联选择组件，支持单列和多列级联选择，列数没有限制。
+候选数据支持本地数据、uniCloud 云数据库数据，也支持通过默认插槽完全自定义输入框。
+
+相比picker组件，uni-data-picker有如下优势和不同：
+1. 弹出的候选区更大，比全屏略矮，选择更方便
+2. uni-data-picker是点击即选中，而picker是先滚动到中间、再点击右上角“确定”
+3. uni-data-picker没有列数限制，每次只显示一列候选，之前的选择在选择区的上方通过导航链接展示。picker是并排显示，屏幕空间有限，一般不超过3列，并且文字太长时显示不全。
+4. 符合datacom规范，绑定数据即可，减少大量模板代码编写
 
 `<uni-data-pickerview>` 是不带弹窗的选择面板，可以单独嵌入页面使用。`<uni-data-picker>` 内部的弹窗区域也是基于它实现的。
 
