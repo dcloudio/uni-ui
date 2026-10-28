@@ -20,8 +20,8 @@
 		</label>
 	</radio-group>
 	<view v-else class="uni-data-checkbox__loading">
-		<loading v-if="datacomLoading"></loading>
-		<text v-else-if="datacomErrorMessage" :class="emptyTextClass">{{ datacomErrorMessage }}</text>
+		<loading v-if="datacom.loading"></loading>
+		<text v-else-if="datacom.errorMessage" :class="emptyTextClass">{{ datacom.errorMessage }}</text>
 		<text v-else :class="emptyTextClass">{{ emptyMessage }}</text>
 	</view>
 </template>
@@ -40,26 +40,10 @@ defineOptions({
 })
 
 const props = defineProps({
-	// datacom 属性：使用组合式写法自行声明，兼容 VDOM 与蒸汽(vapor)模式
+	...uniCloud.datacomProps,
+	// 未关联服务空间时 datacomProps 可能不可用，本地数据能力不能依赖它。
 	localdata: { type: Array, default: () => [] },
-	options: { type: [Object, Array], default: () => ({}) },
 	collection: { type: String, default: '' },
-	action: { type: String, default: '' },
-	field: { type: String, default: '' },
-	orderby: { type: String, default: '' },
-	where: { type: [String, Object], default: '' },
-	pageData: { type: String, default: 'add' },
-	pageCurrent: { type: Number, default: 1 },
-	pageSize: { type: Number, default: 20 },
-	getcount: { type: [Boolean, String], default: false },
-	gettree: { type: [Boolean, String], default: false },
-	gettreepath: { type: [Boolean, String], default: false },
-	startwith: { type: String, default: '' },
-	limitlevel: { type: Number, default: 10 },
-	groupby: { type: String, default: '' },
-	groupField: { type: String, default: '' },
-	distinct: { type: [Boolean, String], default: false },
-	manual: { type: Boolean, default: false },
 	mode: { type: String, default: 'default' },
 	multiple: { type: Boolean, default: false },
 	value: { type: [Array, String, Number], default: '' },
@@ -83,70 +67,29 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue', 'change'])
 const dataList = ref([])
 const range = ref([])
+const fallbackDatacom: any = reactive({
+	loading: false,
+	errorMessage: '',
+	resData: [],
+	easyGet: () => {},
+	refresh: () => {},
+	reset: () => {
+		fallbackDatacom.resData = []
+		range.value = []
+		dataList.value = []
+	}
+})
+const shouldUseDatacom = props.localdata.length === 0 && props.collection !== ''
+const canUseDatacom = shouldUseDatacom && typeof uniCloud.useDatacom === 'function'
+const datacom: any = canUseDatacom ? uniCloud.useDatacom(props) : fallbackDatacom
+
+if (shouldUseDatacom && !canUseDatacom) {
+	fallbackDatacom.errorMessage = 'datacom 不可用，请关联 uniCloud 服务空间并检查 HBuilderX 版本'
+}
 
 // 是否使用本地/已就绪数据；配置 datacom 且尚无数据时派生为 false（显示 loading/空态）
 const isLocal = computed(() => !(props.localdata.length === 0 && props.collection && dataList.value.length === 0))
 const emptyMessage = computed(() => isLocal.value ? '' : props.emptyText)
-
-// datacom（组合式实现）：不依赖蒸汽模式专用的 uniCloud.useDatacom，VDOM 下同样可用
-const datacomLoading = ref(false)
-const datacomResData: any = ref([])
-const datacomErrorMessage: any = ref('')
-const datacomPage = ref({ current: props.pageCurrent, size: props.pageSize, count: 0 })
-
-function buildDatacomQuery() {
-	let db: any = uniCloud.databaseForJQL()
-	if (props.action) db = db.action(props.action)
-	db = db.collection(props.collection)
-	const where: any = props.where
-	if ((typeof where === 'string' && where.length > 0) || (where != null && typeof where === 'object' && Object.keys(where).length > 0)) {
-		db = db.where(where)
-	}
-	if (props.field) db = db.field(props.field)
-	if (props.groupby) db = db.groupBy(props.groupby)
-	if (props.groupField) db = db.groupField(props.groupField)
-	if (props.distinct === true) db = db.distinct()
-	if (props.orderby) db = db.orderBy(props.orderby)
-	const getOptions: any = { getCount: props.getcount }
-	const treeOptions: any = { limitLevel: props.limitlevel, startWith: props.startwith }
-	if (props.gettree) getOptions.getTree = treeOptions
-	if (props.gettreepath) getOptions.getTreePath = treeOptions
-	const size = datacomPage.value.size
-	const current = datacomPage.value.current
-	return db.skip(size * (current - 1)).limit(size).get(getOptions)
-}
-
-function datacomEasyGet(options: any = {}) {
-	if (datacomLoading.value) return
-	datacomLoading.value = true
-	datacomErrorMessage.value = ''
-	buildDatacomQuery().then((res: any) => {
-		datacomLoading.value = false
-		const data = res.data
-		const count = res.count
-		if (props.getcount && count != null) datacomPage.value.count = count
-		const result = options.getone === true ? (data.length > 0 ? data[0] : undefined) : data
-		datacomResData.value = result
-		if (options.success != null) options.success(result)
-	}).catch((err: any) => {
-		datacomLoading.value = false
-		datacomErrorMessage.value = err
-		if (options.fail != null) options.fail(err)
-	})
-}
-
-function datacomRefresh() {
-	datacomEasyGet()
-}
-
-function datacomReset() {
-	datacomResData.value = []
-	range.value = []
-	dataList.value = []
-	datacomPage.value.size = props.pageSize
-	datacomPage.value.current = 0
-	datacomPage.value.count = 0
-}
 
 const currentValue = computed(() => props.value === '' ? props.modelValue : props.value)
 const groupClass = computed(() => props.mode === 'list' ? 'uni-data-checkbox__group--list' : props.mode === 'button' ? 'uni-data-checkbox__group--button' : '')
@@ -175,31 +118,39 @@ function withClasses(list) {
 			disabled ? 'uni-data-checkbox__label--disabled' : '',
 			iconRight ? 'uni-data-checkbox__label--right-icon' : '',
 			mode === 'tag' && selected ? 'uni-data-checkbox__label--tag-selected' : '',
+			mode === 'tag' && disabled ? 'uni-data-checkbox__label--tag-disabled' : '',
+			mode === 'tag' && selected && disabled ? 'uni-data-checkbox__label--tag-selected-disabled' : '',
 			mode === 'button' && i === 0 ? 'uni-data-checkbox__label--button-first' : '',
 			mode === 'button' && i === total - 1 ? 'uni-data-checkbox__label--button-last' : '',
-			mode === 'button' && selected ? 'uni-data-checkbox__label--button-selected' : ''
+			mode === 'button' && selected ? 'uni-data-checkbox__label--button-selected' : '',
+			mode === 'button' && disabled ? 'uni-data-checkbox__label--button-disabled' : '',
+			mode === 'button' && selected && disabled ? 'uni-data-checkbox__label--button-selected-disabled' : ''
 		])
 		item._textClass = joinClasses([
 			'uni-data-checkbox__text--' + mode,
 			mode !== 'button' && selected ? 'uni-data-checkbox__text--selected' : '',
-			disabled ? 'uni-data-checkbox__text--disabled' : '',
 			mode === 'tag' && selected ? 'uni-data-checkbox__text--tag-selected' : '',
-			mode === 'button' && selected ? 'uni-data-checkbox__text--button-selected' : ''
+			mode === 'button' && selected ? 'uni-data-checkbox__text--button-selected' : '',
+			disabled ? 'uni-data-checkbox__text--disabled' : '',
+			selected && disabled ? 'uni-data-checkbox__text--selected-disabled' : '',
+			mode === 'button' && selected && disabled ? 'uni-data-checkbox__text--button-selected-disabled' : ''
 		])
 		item._controlClass = joinClasses([
 			selected ? 'uni-data-checkbox__control--selected' : '',
-			disabled ? 'uni-data-checkbox__control--disabled' : ''
+			disabled ? 'uni-data-checkbox__control--disabled' : '',
+			selected && disabled ? 'uni-data-checkbox__control--selected-disabled' : ''
 		])
 		item._iconClass = joinClasses([
 			selected ? 'uni-data-checkbox__icon--selected' : '',
-			disabled ? 'uni-data-checkbox__icon--disabled' : ''
+			disabled ? 'uni-data-checkbox__icon--disabled' : '',
+			selected && disabled ? 'uni-data-checkbox__icon--selected-disabled' : ''
 		])
 	}
 	return list
 }
 
 // 单趟遍历生成渲染视图对象：归一化字段 + 预计算 class
-function buildDataList(value) {
+function buildDataList(value, useSourceSelected = false) {
 	const multiple = props.multiple
 	const mapValue = props.map.value
 	const mapText = props.map.text
@@ -207,9 +158,9 @@ function buildDataList(value) {
 	const total = raw.length
 	const selectedSet = new Set<any>()
 	if (multiple) {
-		if (Array.isArray(value) && value.length > 0) {
+		if (Array.isArray(value) && (value.length > 0 || !useSourceSelected)) {
 			for (let i = 0; i < value.length; i++) selectedSet.add(value[i])
-		} else {
+		} else if (useSourceSelected && (value === '' || value == null || Array.isArray(value))) {
 			for (let i = 0; i < total; i++) {
 				if (raw[i].selected) selectedSet.add(raw[i][mapValue])
 			}
@@ -240,23 +191,24 @@ function buildDataList(value) {
 	return withClasses(list)
 }
 
-function refresh(value) {
-	dataList.value = buildDataList(value)
+function refresh(value, useSourceSelected = false) {
+	dataList.value = buildDataList(value, useSourceSelected)
 }
 
 function setRange(value) {
 	range.value = value || []
-	refresh(currentValue.value || '')
+	refresh(currentValue.value, true)
 }
 
-watch(() => props.localdata, value => setRange(value), { immediate: true })
+watch(() => props.localdata, value => setRange(value), { deep: true, immediate: true })
 watch(currentValue, value => refresh(value))
-watch(datacomResData, value => {
-	if (Array.isArray(value) && value.length > 0) setRange(value)
-})
+watch(() => props.map, () => refresh(currentValue.value), { deep: true })
+watch(() => datacom.resData, value => {
+	if (Array.isArray(value)) setRange(value)
+}, { deep: true })
 
-if (props.localdata.length === 0 && props.collection) {
-	datacomEasyGet()
+if (canUseDatacom) {
+	datacom.easyGet()
 }
 
 function valueEquals(itemValue, value) {
@@ -317,9 +269,9 @@ function change(event) {
 }
 
 defineExpose({
-	loadData: datacomEasyGet,
-	refresh: datacomRefresh,
-	clear: datacomReset
+	loadData: datacom.easyGet,
+	refresh: datacom.refresh,
+	clear: datacom.reset
 })
 </script>
 
@@ -350,7 +302,7 @@ defineExpose({
 	padding-right: 8px;
 	border-top-width: 0;
 	border-top-style: solid;
-	border-top-color: #eeeeee;
+	border-top-color: var(--divider-color, #eeeeee);
 }
 /* .uni-data-checkbox__label--border { border-top-width: 1px; } */
 .uni-data-checkbox__group--button {
@@ -358,7 +310,7 @@ defineExpose({
 	align-self: flex-start;
 	border-width: 1px;
 	border-style: solid;
-	border-color: #dcdfe6;
+	border-color: var(--input-border-color, #dcdfe6);
 	border-radius: 6px;
 	overflow: hidden;
 }
@@ -370,7 +322,7 @@ defineExpose({
 	border-width: 0;
 	border-left-width: 1px;
 	border-left-style: solid;
-	border-left-color: #dcdfe6;
+	border-left-color: var(--input-border-color, #dcdfe6);
 	border-radius: 0;
 	background-color: transparent;
 }
@@ -387,25 +339,173 @@ defineExpose({
 	background-color: #2979ff;
 	border-left-color: #2979ff;
 }
+.uni-data-checkbox__label--button-disabled {
+	background-color: #f5f6f7;
+	border-left-color: #d8dce1;
+}
+.uni-data-checkbox__label--button-selected-disabled {
+	background-color: #e1e4e8;
+	border-left-color: #c7cbd1;
+}
 .uni-data-checkbox__text--button {
 	margin-left: 0;
-	color: #333333;
+	color: var(--text-color, #333333);
+}
+.uni-data-checkbox__label--tag {
+	padding: 6px 14px;
+	margin-right: 8px;
+	border-width: 0;
+	border-radius: 8px;
+	background-color: var(--active-background-color, #f2f2f2);
+}
+.uni-data-checkbox__label--selected {
+	border-color: var(--tips-color, #2979ff);
+}
+.uni-data-checkbox__label--tag-selected {
+	background-color: var(--tips-background-color, #ecf5ff);
+}
+.uni-data-checkbox__label--tag-disabled {
+	background-color: #f5f6f7;
+}
+.uni-data-checkbox__label--tag-selected-disabled {
+	background-color: #e4e7eb;
+}
+.uni-data-checkbox__control {
+	flex-shrink: 0;
+}
+.uni-data-checkbox__control--disabled {
+	opacity: 0.5;
+}
+.uni-data-checkbox__text {
+	margin-left: 5px;
+	font-size: 14px;
+	color: var(--text-color, #333333);
+}
+.uni-data-checkbox__text--tag {
+	margin-left: 0;
+	color: var(--text-color, #333333);
+}
+.uni-data-checkbox__text--selected,
+.uni-data-checkbox__text--tag-selected {
+	color: var(--tips-color, #2979ff);
+}
+.uni-data-checkbox__text--disabled {
+	color: #a8abb2;
+}
+.uni-data-checkbox__text--selected-disabled {
+	color: #8f959c;
 }
 .uni-data-checkbox__text--button-selected {
 	color: #ffffff;
 }
-.uni-data-checkbox__label--tag { padding: 6px 14px; margin-right: 8px; border-width: 0; border-radius: 8px; background-color: #f2f2f2; }
-.uni-data-checkbox__label--selected { border-color: #2979ff; }
-.uni-data-checkbox__label--tag-selected { background-color: #ecf5ff; }
-.uni-data-checkbox__label--disabled { opacity: 0.4;}
-.uni-data-checkbox__control { flex-shrink: 0; }
-.uni-data-checkbox__text { margin-left: 5px; font-size: 14px; }
-.uni-data-checkbox__text--tag { margin-left: 0; color: #333333; }
-.uni-data-checkbox__text--selected { color: #2979ff; }
-.uni-data-checkbox__text--tag-selected { color: #2979ff; }
-.uni-data-checkbox__text--disabled { color: #999999; }
-.uni-data-checkbox__icon { width: 6px; height: 12px; margin-left: auto; margin-right: 5px; border-right-width: 1px; border-right-style: solid; border-right-color: #dcdfe6; border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: #dcdfe6; transform: rotate(45deg); opacity: 0; }
-.uni-data-checkbox__icon--selected { opacity: 1; border-color: #2979ff; }
-.uni-data-checkbox__icon--disabled { opacity: 0.4; }
-.uni-data-checkbox__loading { display: flex; flex-direction: row; justify-content: center; align-items: center; height: 36px; color: #999999; }
+.uni-data-checkbox__text--button-selected-disabled {
+	color: #8f959c;
+}
+.uni-data-checkbox__icon {
+	width: 6px;
+	height: 12px;
+	margin-left: auto;
+	margin-right: 5px;
+	border-right-width: 1px;
+	border-right-style: solid;
+	border-right-color: var(--input-border-color, #dcdfe6);
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+	border-bottom-color: var(--input-border-color, #dcdfe6);
+	transform: rotate(45deg);
+	opacity: 0;
+}
+.uni-data-checkbox__icon--selected {
+	opacity: 1;
+	border-color: var(--tips-color, #2979ff);
+}
+.uni-data-checkbox__icon--disabled {
+	opacity: 0;
+}
+.uni-data-checkbox__icon--selected-disabled {
+	opacity: 1;
+	border-color: #9aa0a6;
+}
+.uni-data-checkbox__loading {
+	display: flex;
+	flex-direction: row;
+	justify-content: center;
+	align-items: center;
+	height: 36px;
+	color: var(--secondary-text-color, #999999);
+}
+
+/* App 端组件内的自定义变量继承不稳定，暗黑状态直接覆盖具体属性。 */
+@media (prefers-color-scheme: dark) {
+	.uni-data-checkbox__label--list {
+		border-top-color: rgba(255, 255, 255, 0.12);
+	}
+	.uni-data-checkbox__group--button {
+		border-color: rgba(255, 255, 255, 0.18);
+	}
+	.uni-data-checkbox__label--button {
+		border-left-color: rgba(255, 255, 255, 0.18);
+	}
+	.uni-data-checkbox__label--button-selected {
+		background-color: #2979ff;
+		border-left-color: #2979ff;
+	}
+	.uni-data-checkbox__label--button-disabled {
+		background-color: #262626;
+		border-left-color: #3d3d3d;
+	}
+	.uni-data-checkbox__label--button-selected-disabled {
+		background-color: #3a3a3a;
+		border-left-color: #555555;
+	}
+	.uni-data-checkbox__label--tag {
+		background-color: #3b3b3b;
+	}
+	.uni-data-checkbox__label--selected {
+		border-color: #91caff;
+	}
+	.uni-data-checkbox__label--tag-selected {
+		background-color: #0b1b3a;
+	}
+	.uni-data-checkbox__label--tag-disabled {
+		background-color: #262626;
+	}
+	.uni-data-checkbox__label--tag-selected-disabled {
+		background-color: #363636;
+	}
+	.uni-data-checkbox__text,
+	.uni-data-checkbox__text--button,
+	.uni-data-checkbox__text--tag {
+		color: #ffffff;
+	}
+	.uni-data-checkbox__text--selected,
+	.uni-data-checkbox__text--tag-selected {
+		color: #91caff;
+	}
+	.uni-data-checkbox__text--disabled {
+		color: #6f6f6f;
+	}
+	.uni-data-checkbox__text--selected-disabled {
+		color: #929292;
+	}
+	.uni-data-checkbox__text--button-selected {
+		color: #ffffff;
+	}
+	.uni-data-checkbox__text--button-selected-disabled {
+		color: #a0a0a0;
+	}
+	.uni-data-checkbox__icon {
+		border-right-color: rgba(255, 255, 255, 0.18);
+		border-bottom-color: rgba(255, 255, 255, 0.18);
+	}
+	.uni-data-checkbox__icon--selected {
+		border-color: #91caff;
+	}
+	.uni-data-checkbox__icon--selected-disabled {
+		border-color: #777777;
+	}
+	.uni-data-checkbox__loading {
+		color: rgba(255, 255, 255, 0.65);
+	}
+}
 </style>
