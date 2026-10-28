@@ -125,7 +125,7 @@
 
 ### externalClass
 
-`uni-data-picker` 可通过 `input-class`、`error-class` 自定义输入框和错误提示：
+`uni-data-picker` 可通过 `input-class`、`error-class` 自定义输入框和错误提示，通过 `popup-class`、`cover-class` 自定义弹出框和遮罩层：
 
 ```html
 <uni-data-picker
@@ -133,6 +133,8 @@
   v-model="classValue"
   input-class="demo-picker-input"
   error-class="demo-picker-error"
+  popup-class="demo-picker-popup"
+  cover-class="demo-picker-cover"
 />
 ```
 
@@ -188,10 +190,12 @@
 | ellipsis | Boolean | true | 已选文字是否省略 |
 | input-class | String | '' | externalClass，输入框容器样式 |
 | error-class | String | '' | externalClass，错误提示文字样式 |
+| popup-class | String | '' | externalClass，弹出框容器样式 |
+| cover-class | String | '' | externalClass，遮罩层样式 |
 
 #### uni-data-pickerview
 
-`uni-data-pickerview` 支持上述除 `placeholder`、`popup-title`、`readonly`、`split`、`input-class` 之外的公共数据属性，另外支持：
+`uni-data-pickerview` 支持上述除 `placeholder`、`popup-title`、`readonly`、`split`、`input-class`、`popup-class`、`cover-class` 之外的公共数据属性，另外支持：
 
 | 属性名 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |

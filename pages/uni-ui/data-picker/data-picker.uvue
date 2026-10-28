@@ -15,10 +15,11 @@
         :readonly="true" v-model="classValue" @inputclick="inputclick"></uni-data-picker>
     </view>
 
-    <text class="title">externalClass 自定义输入框样式</text>
+    <text class="title">externalClass 自定义输入框、弹出框样式</text>
     <view class="uni-px-5 uni-pb-5">
       <uni-data-picker placeholder="请选择班级" popup-title="请选择" tab-placeholder="请选择" :localdata="classDataTree"
-        v-model="externalClassValue" input-class="demo-picker-input" error-class="demo-picker-error" @change="onchange"
+        v-model="externalClassValue" input-class="demo-picker-input" error-class="demo-picker-error"
+        popup-class="demo-picker-popup" cover-class="demo-picker-cover" @change="onchange"
         @nodeclick="onnodeclick" @popupopened="onpopupopened" @popupclosed="onpopupclosed"></uni-data-picker>
     </view>
 
@@ -212,6 +213,18 @@
 
   .demo-picker-error {
     color: #ea580c;
+  }
+
+  /* externalClass：自定义 uni-data-picker 弹出框和遮罩层 */
+  .demo-picker-popup {
+    height: 300px;
+    background-color: #f0fdf4;
+    border-top-left-radius: 16px;
+    border-top-right-radius: 16px;
+  }
+
+  .demo-picker-cover {
+    background-color: rgba(34, 197, 94, 0.25);
   }
 
   /* externalClass：自定义 uni-data-pickerview 面板 */

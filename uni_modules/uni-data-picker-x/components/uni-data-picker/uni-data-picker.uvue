@@ -32,8 +32,8 @@
         </slot>
       </view>
     </view>
-    <view class="uni-data-tree-cover" v-if="isOpened" @click="handleClose"></view>
-    <view class="uni-data-tree-dialog" v-if="isOpened">
+    <view class="uni-data-tree-cover" :class="coverClass" v-if="isOpened" @click="handleClose"></view>
+    <view class="uni-data-tree-dialog" :class="popupClass" v-if="isOpened">
       <view class="dialog-caption">
         <view class="dialog-title-view" flatten>
           <text class="dialog-title" flatten>{{popupTitle}}</text>
@@ -57,6 +57,8 @@
    * @description 支持单列、和多列级联选择。列数没有限制，如果屏幕显示不全，顶部tab区域会左右滚动。
    * @tutorial https://ext.dcloud.net.cn/plugin?id=xxx
    * @property {String} popup-title 弹出窗口标题
+   * @property {String} popup-class 弹出窗口自定义样式类名
+   * @property {String} cover-class 遮罩层自定义样式类名
    * @property {Array} localdata 本地数据，参考
    * @property {Boolean} border = [true|false] 是否有边框
    * @property {Boolean} readonly = [true|false] 是否仅读
@@ -104,10 +106,18 @@
     popupTitle: {
       type: String,
       default: ''
+    },
+    popupClass: {
+      type: String,
+      default: ''
+    },
+    coverClass: {
+      type: String,
+      default: ''
     }
   })
   defineOptions({
-    externalClasses: ['input-class', 'error-class']
+    externalClasses: ['input-class', 'error-class', 'popup-class', 'cover-class']
   })
 
   const dataPicker = useDataPicker(props)
@@ -294,9 +304,9 @@
   .uni-data-tree-dialog {
     position: fixed;
     left: 0;
-    top: 20%;
     right: 0;
     bottom: 0;
+    height: 80%;
     border-top-left-radius: 10px;
     border-top-right-radius: 10px;
     flex-direction: column;
