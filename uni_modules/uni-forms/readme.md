@@ -1,15 +1,19 @@
 # uni-forms 表单
 
-适用于 uni-app x 的表单组件，用于收集数据并按规则校验。包含：
+uni-forms组件，是 uni-app x 的增强表单组件。相比内置的 form 组件，它解决了如下问题：
+
+1. uni-forms内置了表单校验功能。
+2. uni-forms使用vue的`v-model`机制，方便收集、校验，也方便接入任意三方组件。
+	内置 form 组件使用的是平台form规范，很多小程序平台不提供三方组件接入到内置form表单中管理的功能，如果你开发了自定义的表单组件，只能通过 uni-forms 来跨平台接入表单中。
+
+本插件包含2个组件：
 
 - `uni-forms`：表单容器，负责数据和整表校验
-- `uni-forms-item`：表单项，负责标签、布局和错误状态
-
-输入框、选择器使用控件自己的 `v-model`。
+- `uni-forms-item`：表单项的包裹容器，通过label属性配置表单项样式，通过slot放置具体的表单组件（如input、uni-data-checkbox）。它支持各种常见样式风格，并支持校验错误状态显示。
 
 ## 基本用法
 
-```base
+```vue
 <template>
  <uni-forms ref="formRef" v-model="formData" :rules="rules" label-width="80">
   <uni-forms-item name="name" label="姓名" required>
@@ -55,7 +59,7 @@
 </script>
 ```
 
-`required` 只显示必填标记。字段是否必填由 `rules` 决定。
+`required` 只显示必填标记红色的`*`。字段是否必填由 `rules` 决定。
 
 ## 表单数据
 
@@ -70,17 +74,15 @@
 
 ## 标签
 
-`label-position` 默认 `left`，标签在左、控件在右。设为 `top` 时，标签在控件上方，此时不使用 `label-width`。
+`label-position` 默认 `left`，标签在左、表单控件在右，单行横排。设为 `top` 时，标签在上，表单控件在下，竖排。
 
-`label-width` 设置左侧标签列宽度，使各行控件对齐。数字单位为 px，也可以写百分比。不设置时按文字宽度排列。写在 `uni-forms-item` 上时只影响该项。
+`description` 显示在标签下方，可选，是标签的附加描述。
 
-`label-align` 设置标签在该宽度内的对齐方式：`left`、`center`、`right`。
-
-`description` 显示在标签下方。`show-arrow` 为 `true` 时，左侧布局的行尾显示向右箭头。`border` 为 `true` 时，表单项下方显示分隔线。
+`show-arrow` 为 `true` 时，单行横排布局的行尾显示向右箭头。
 
 以上属性写在 `uni-forms` 上作用于全部表单项，写在 `uni-forms-item` 上只覆盖该项。
 
-```base
+```vue
 <uni-forms v-model="formData" label-width="80" border>
  <uni-forms-item name="name" label="姓名" required>
   <uni-easyinput v-model="formData.name" placeholder="请输入姓名" />
@@ -96,7 +98,7 @@
 
 标签也可以用插槽替换。使用 `label` 插槽后，不再渲染 `label` 和必填标记。
 
-```base
+```vue
 <uni-forms-item name="name" required>
  <template #label>
   <text>联系人</text>
@@ -105,7 +107,7 @@
 </uni-forms-item>
 ```
 
-## 校验
+## 表单校验
 
 `validate-trigger` 设置校验时机，默认 `submit`。
 
@@ -121,7 +123,7 @@
 
 `rules` 的键与 `name` 相同。一个规则对象只配置一种校验，多种校验写成数组。
 
-```base
+```ts
 const rules = {
  name: {
   label: '姓名',
@@ -138,7 +140,7 @@ const rules = {
 
 规则也可以写在表单项上，此时覆盖表单 `rules` 中的同名字段：
 
-```base
+```vue
 <uni-forms-item
  name="age"
  label="年龄"
@@ -174,7 +176,7 @@ const rules = {
 
 `validateFunction` 的参数依次为规则、当前值、表单数据、回调。通过时返回 `true` 或调用 `callback()`；失败时返回错误文字、返回 `false`，或调用 `callback('错误原因')`。支持异步函数。
 
-```base
+```ts
 const rules = {
  confirmPassword: {
   label: '确认密码',
@@ -195,7 +197,7 @@ const rules = {
 
 ### 校验方法
 
-```base
+```js
 formRef.value.validate()
 formRef.value.validateField('email')
 formRef.value.validateField(['name', 'email'])
@@ -207,7 +209,7 @@ formRef.value.resetFields()
 
 未放在表单项中、但需要随结果返回的字段，传给 `validate` 的第一个参数：
 
-```base
+```js
 formRef.value.validate(['id'])
 ```
 
@@ -233,7 +235,7 @@ formRef.value.validate(['id'])
 
 `schema` 为实验性属性，后续可能改名，用法也会继续完善。除 `rules` 外，可通过它接入 Valibot、Zod 等校验库。字段名与 `uni-forms-item` 的 `name` 一致。
 
-```base
+```vue
 <script setup lang="ts">
  import * as v from 'valibot'
 
@@ -258,7 +260,7 @@ formRef.value.validate(['id'])
 
 支持 `v-model` 的控件放入 `uni-forms-item` 即可参与校验。需要在值变化或失焦时触发校验，可在组件内调用表单项方法：
 
-```base
+```ts
 const formItem = inject<any>('uniFormItem', null)
 
 function onInput(value : string) {
@@ -277,13 +279,13 @@ function onBlur(value : string) {
 | 属性 | 作用 |
 | --- | --- |
 | label-class | 标签 |
-| description-class | 说明 |
-| required-class | 必填标记 |
-| content-class | 左侧布局下的控件区域 |
+| description-class | 标签辅助说明 |
+| required-class | 红*必填标记 |
+| content-class | 单行横排布局下的控件区域 |
 | error-message-class | 控件下方的错误文字 |
 | error-class | `toast` 错误态 |
 
-```base
+```vue
 <uni-forms class="form-card" v-model="formData" label-width="80">
  <uni-forms-item name="name" label="姓名" label-class="name-label" error-class="name-error">
   <uni-easyinput v-model="formData.name" />
@@ -291,7 +293,7 @@ function onBlur(value : string) {
 </uni-forms>
 ```
 
-```base
+```css
 .form-card {
  padding: 12px;
  background-color: #ffffff;
