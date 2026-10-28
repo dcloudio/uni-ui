@@ -1,16 +1,22 @@
-# uni-data-checkbox 数据选择器
+# uni-data-checkbox 枚举类平铺型选择组件
 
-`uni-data-checkbox` 是数据驱动的单选、多选组件，适用于性别、分类、标签、筛选条件、偏好设置等需要平铺展示候选项的场景。
+`uni-data-checkbox` 是符合datacom规范的一组组件，适用于平铺展示枚举类候选项的场景。
+
+给组件传入一组数据，它可以生成多种展示候选的方案，包括单选radio、多选checkbox、并排radio-button、竖排列表、横排tag等多种形态。
+
+因为平铺了所有候选项，所以它不适合候选项非常多的场景。
+
+datacom规范和externalClass是良好的搭配，让组件使用即简单，又可以完全的自定义样式。
 
 组件支持：
 
-- 本地数组和 uniCloud 云端数据
 - 单选与多选
+- `default`、`list`、`button`、`tag` 四种展示模式。覆盖了常见的平铺候选UI样式。
+- external class，可以自定义所有样式
+- datacom规范，绑定本地数组 或 uniCloud 云端数据
 - 最少、最多选择数量限制
 - 整体禁用和单项禁用
-- `default`、`list`、`button`、`tag` 四种展示模式
 - 自定义字段映射
-- external class 样式扩展
 - 浅色、暗黑模式
 
 ## 兼容性
@@ -21,18 +27,20 @@
 | App | Android、iOS、HarmonyOS |
 | 小程序 | 微信小程序、支付宝小程序 |
 
-组件要求 uni-app x 5.33 或更高版本。使用 uniCloud 云端数据时，还需要 HBuilderX 5.32 或更高版本并关联服务空间。
+组件要求 uni-app x 5.33 或更高版本。使用 uniCloud 云端数据时，还需要 HBuilder 5.32 或更高版本并关联服务空间。
 
 ## 基本用法
 
-通过 `localdata` 提供候选数据，使用 `v-model` 绑定当前值。
+通过 `localdata` 提供候选数据（localdata是相对于uniCloud云端数据的本地数据概念），使用 `v-model` 绑定当前值。
+
+以下代码，简单的传入一组数据，即可渲染好候选内容。如果没有 uni-data-checkbox组件，开发者需要在template里写大量代码，包括checkbox-group、label、v-for等。
 
 ```vue
 <template>
   <uni-data-checkbox v-model="value" :localdata="options" />
 </template>
 
-<script setup lang="ts">
+<script setup>
 const value = ref(0)
 const options = [
   { text: '男', value: 0 },
