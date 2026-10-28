@@ -1,57 +1,440 @@
-# uni-data-checkbox 枚举类平铺型选择组件
+# uni-data-checkbox 数据选择器
 
-可单选或多选。支持 datacom 规范，云端数据能力由 `uniCloud.datacomProps` 和 `uniCloud.useDatacom` 提供。
+`uni-data-checkbox` 是数据驱动的单选、多选组件，适用于性别、分类、标签、筛选条件、偏好设置等需要平铺展示候选项的场景。
 
-仅使用 `localdata` 时不需要关联 uniCloud 服务空间，组件不会初始化 datacom。使用 `collection` 等云端数据能力时，需要 HBuilderX 5.32 及以上，并为项目关联 uniCloud 服务空间。本组件包声明的最低 uni-app x 版本为 5.33。
+组件支持：
 
-`collection`、`field`、`where`、分页等 datacom 属性由 `uniCloud.datacomProps` 统一提供，具体参数跟随 uniCloud datacom API。
+- 本地数组和 uniCloud 云端数据
+- 单选与多选
+- 最少、最多选择数量限制
+- 整体禁用和单项禁用
+- `default`、`list`、`button`、`tag` 四种展示模式
+- 自定义字段映射
+- external class 样式扩展
+- 浅色、暗黑模式
 
-## 主题适配
+## 兼容性
 
-组件默认样式支持浅色和暗黑模式。常规样式会读取宿主提供的 `--text-color`、`--secondary-text-color`、`--input-border-color`、`--divider-color`、`--active-background-color`、`--tips-color` 与 `--tips-background-color` 主题变量；暗黑模式下同时通过 `prefers-color-scheme` 为文字、边框、背景和选中态提供组件内置颜色，避免 App 端跨组件 CSS 变量继承差异导致回退到浅色值。
+| 平台 | 支持范围 |
+| --- | --- |
+| Web | Chrome、Safari |
+| App | Android、iOS、HarmonyOS |
+| 小程序 | 微信小程序、支付宝小程序 |
 
-禁用态分别处理普通禁用、选中禁用和原生选择控件，不使用整项透明度覆盖所有内容；`min` 锁定的已选项会保留选中语义，同时使用弱化文字和背景表明当前不可取消。Tag 模式的默认、选中与禁用状态统一为无描边样式。
+组件要求 uni-app x 5.33 或更高版本。使用 uniCloud 云端数据时，还需要 HBuilderX 5.32 或更高版本并关联服务空间。
 
-通过 `label-class`、`text-class`、`checkbox-class`、选中态 class、`icon-class` 和 `empty-text-class` 传入的 external class 拥有最终样式控制权；自定义颜色时应同时提供浅色与暗黑模式值。
+## 基本用法
 
-## 示例页面路径
+通过 `localdata` 提供候选数据，使用 `v-model` 绑定当前值。
 
-项目下 /pages/uni-ui/data-checkbox/data-checkbox.uvue 为组件使用示例页面。
+```vue
+<template>
+  <uni-data-checkbox v-model="value" :localdata="options" />
+</template>
 
-## 属性和方法
+<script setup lang="ts">
+const value = ref(0)
+const options = [
+  { text: '男', value: 0 },
+  { text: '女', value: 1 },
+  { text: '未知', value: 2 }
+]
+</script>
+```
 
-### Attributes
+单选模式下，`v-model` 为字符串或数字；多选模式下，`v-model` 为数组。
 
-|属性名         |类型        |可选值         |默认值           |说明                              |
-|:-:          |:-:        |:-:          |:-:            |:-:                              |
-|value/v-model     |Array/String/Number|-           |-             |默认值，multiple=true时为 Array类型，否则为 String或Number类型 |
-|localdata       |Array       |-           |-             |本地渲染数据                          |
-|mode          |String       |default/list/button/tag|default          |显示模式                            |
-|multiple        |Boolean      |-           |false           |是否多选                            |
-|min          |String/Number   |-           |-             |最小选择个数 ，multiple为true时生效              |
-|max          |String/Number   |-           |-             |最大选择个数 ，multiple为true时生效              |
-|label-class      |String       |            |              |                                |
-|text-class       |String       |            |              |                                |
-|checkbox-class     |String       |            |              |                                |
-|label-selected-class  |String       |            |              |                                |
-|text-selected-class  |String       |            |              |                                |
-|checkbox-selected-class|String       |            |              |                                |
-|icon          |String       |left/right       |left            |list 列表模式下 icon 显示的位置                |
-|icon-class       |String       |            |              |icon是一个带border的view生成，可通过css控制大小和颜色     |
-|emptyText       |String       |-           |暂无数据          |uniCloud没有数据时显示的文字。本地数据无效           |
-|emptyText-class    |String       |-           |暂无数据          |uniCloud没有数据时显示的文字。本地数据无效           |
-|map          |Object       |-           |{text:'text',value:'value'}|字段映射，将text/value映射到数据中的其他字段          |
+## 本地数据
 
-### Events
+`localdata` 中的每一项支持以下字段：
 
-@change 选中状态改变时触发事件
+| 字段 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| text | String | - | 选项显示文字 |
+| value | String / Number | - | 选项值，用于 `v-model` 和事件回传 |
+| disabled | Boolean | `false` | 是否禁用当前项 |
+| disable | Boolean | `false` | `disabled` 的兼容写法 |
+| selected | Boolean | `false` | 多选模式下的初始选中状态。绑定值为非空数组时，以 `v-model` 为准 |
 
-### Expose
+```vue
+<script setup lang="ts">
+const values = ref(['basketball'])
+const options = [
+  { text: '足球', value: 'football' },
+  { text: '篮球', value: 'basketball' },
+  { text: '游泳', value: 'swimming', disabled: true }
+]
+</script>
 
-|方法名|说明|
-|:-:|:-:|
-|loadData|加载 datacom 数据，对应 `datacom.easyGet`|
-|refresh|重新加载当前 datacom 数据|
-|clear|清空 datacom 数据及分页状态|
+<template>
+  <uni-data-checkbox v-model="values" :localdata="options" multiple />
+</template>
+```
 
-### TODO
+### 字段映射
+
+数据字段不是 `text`、`value` 时，通过 `map` 指定文字字段和值字段。
+
+```vue
+<script setup lang="ts">
+const values = ref(['pop'])
+const options = [
+  { name: '流行', code: 'pop' },
+  { name: '摇滚', code: 'rock' },
+  { name: '爵士', code: 'jazz' }
+]
+const fieldMap = { text: 'name', value: 'code' }
+</script>
+
+<template>
+  <uni-data-checkbox
+    v-model="values"
+    :localdata="options"
+    :map="fieldMap"
+    mode="tag"
+    multiple
+  />
+</template>
+```
+
+`map` 只映射文字和值字段。`disabled`、`disable`、`selected` 字段名保持不变。
+
+## 单选与多选
+
+### 单选
+
+默认是单选模式，选择新选项后替换当前值。
+
+```vue
+<uni-data-checkbox v-model="value" :localdata="options" />
+```
+
+### 多选
+
+设置 `multiple` 后启用多选，绑定值必须为数组。
+
+```vue
+<uni-data-checkbox v-model="values" :localdata="options" multiple />
+```
+
+```ts
+const values = ref([0, 2])
+```
+
+### 选择数量限制
+
+多选模式可通过 `min`、`max` 限制最少和最多选择数量。
+
+```vue
+<uni-data-checkbox
+  v-model="values"
+  :localdata="options"
+  multiple
+  :min="1"
+  :max="3"
+/>
+```
+
+- 达到 `min` 时，当前已选项不可继续取消。
+- 达到 `max` 时，未选项不可继续选择。
+- `min`、`max` 仅在 `multiple` 为 `true` 时生效。
+
+## 展示模式
+
+通过 `mode` 切换展示方式。
+
+| mode | 说明 | 常用场景 |
+| --- | --- | --- |
+| default | 默认平铺模式，显示单选或复选控件 | 表单选项、问卷 |
+| list | 纵向列表模式 | 设置项、单列选择 |
+| button | 分段按钮模式 | 少量选项、视图切换 |
+| tag | 标签模式 | 标签筛选、偏好选择 |
+
+```vue
+<uni-data-checkbox v-model="value" :localdata="options" />
+
+<uni-data-checkbox v-model="value" :localdata="options" mode="list" />
+
+<uni-data-checkbox v-model="value" :localdata="options" mode="button" />
+
+<uni-data-checkbox v-model="values" :localdata="options" mode="tag" multiple />
+```
+
+### 右侧选中标记
+
+`icon="right"` 时不显示左侧单选或复选控件，选中标记显示在选项右侧。该写法通常与 `list` 模式配合使用。
+
+```vue
+<uni-data-checkbox
+  v-model="value"
+  :localdata="options"
+  mode="list"
+  icon="right"
+/>
+```
+
+## 禁用状态
+
+通过组件的 `disabled` 禁用全部选项：
+
+```vue
+<uni-data-checkbox v-model="value" :localdata="options" disabled />
+```
+
+通过数据项的 `disabled` 或 `disable` 禁用指定选项：
+
+```ts
+const options = [
+  { text: '可用选项', value: 'available' },
+  { text: '不可用选项', value: 'unavailable', disabled: true }
+]
+```
+
+禁用项不会更新 `v-model`，也不会触发 `change`。
+
+## 在表单中使用
+
+将组件放在 `uni-forms-item` 中，并将 `v-model` 绑定到对应表单字段。
+
+```vue
+<template>
+  <uni-forms ref="formRef" v-model="formData" :rules="rules">
+    <uni-forms-item name="hobbies" label="兴趣">
+      <uni-data-checkbox
+        v-model="formData.hobbies"
+        :localdata="hobbyOptions"
+        multiple
+      />
+    </uni-forms-item>
+  </uni-forms>
+</template>
+
+<script setup lang="ts">
+const formRef = ref<any>(null)
+const formData = ref({ hobbies: [] as string[] })
+const hobbyOptions = [
+  { text: '阅读', value: 'reading' },
+  { text: '运动', value: 'sports' },
+  { text: '音乐', value: 'music' }
+]
+const rules = {
+  hobbies: {
+    rules: [{ required: true, errorMessage: '请选择兴趣' }]
+  }
+}
+</script>
+```
+
+## 云端数据
+
+不传 `localdata`，并设置 `collection` 后，组件从 uniCloud 云数据库加载候选数据。
+
+```vue
+<template>
+  <uni-data-checkbox
+    v-model="cityCode"
+    collection="opendb-city-china"
+    field="code as value, name as text"
+    where="eq(type, 2)"
+    orderby="code asc"
+    :page-size="50"
+    empty-text="暂无城市数据"
+  />
+</template>
+
+<script setup lang="ts">
+const cityCode = ref('110000')
+</script>
+```
+
+云端查询返回的数据需要包含 `text`、`value` 字段，也可以通过 `field` 设置别名，或结合 `map` 使用自定义字段。
+
+使用云端数据前，需要：
+
+1. 使用 HBuilderX 5.32 或更高版本。
+2. 为项目关联 uniCloud 服务空间。
+3. 配置目标集合的读取权限。
+
+只使用 `localdata` 时不需要关联 uniCloud 服务空间。`localdata` 与 `collection` 同时设置时，优先使用本地数据。
+
+数据格式与查询参数参见 [datacom 组件规范](https://uniapp.dcloud.net.cn/component/datacom.html) 和 [uniCloud Datacom API](https://doc.dcloud.net.cn/uni-app-x/api/unicloud/)。
+
+## 事件
+
+推荐使用 `v-model` 接收当前值，通过 `change` 获取值和完整数据项。
+
+```vue
+<template>
+  <uni-data-checkbox
+    v-model="value"
+    :localdata="options"
+    @update:modelValue="onUpdate"
+    @change="onChange"
+  />
+</template>
+
+<script setup lang="ts">
+function onUpdate(value : any) {
+  console.log('当前值', value)
+}
+
+function onChange(event : any) {
+  console.log('当前值', event.detail.value)
+  console.log('当前数据', event.detail.data)
+}
+</script>
+```
+
+单选模式的 `event.detail.data` 为当前数据项，多选模式为已选数据项数组。
+
+## 自定义样式
+
+组件通过 external class 开放选项样式。样式类写在使用组件的页面中。
+
+```vue
+<uni-data-checkbox
+  v-model="values"
+  :localdata="options"
+  multiple
+  label-class="choice-label"
+  text-class="choice-text"
+  checkbox-class="choice-control"
+  label-selected-class="choice-label-selected"
+  text-selected-class="choice-text-selected"
+  checkbox-selected-class="choice-control-selected"
+/>
+```
+
+```css
+.choice-label {
+  margin-right: 16px;
+}
+
+.choice-text {
+  font-size: 15px;
+}
+
+.choice-text-selected {
+  color: #007aff;
+}
+
+@media (prefers-color-scheme: dark) {
+  .choice-text-selected {
+    color: #91caff;
+  }
+}
+```
+
+| external class | 作用位置 |
+| --- | --- |
+| label-class | 每个选项的外层容器 |
+| text-class | 每个选项的文字 |
+| checkbox-class | 左侧单选或复选控件 |
+| label-selected-class | 已选项的外层容器 |
+| text-selected-class | 已选项的文字 |
+| checkbox-selected-class | 已选项的单选或复选控件 |
+| icon-class | `icon="right"` 时的右侧选中标记 |
+| empty-text-class | 云端数据为空或加载失败时的提示文字 |
+
+组件提供浅色和暗黑模式默认样式。自定义颜色时，应同时为浅色和暗黑模式设置合适的文字、背景和状态颜色，并检查默认、选中、禁用三种状态。
+
+## API
+
+### 属性
+
+| 属性名 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| v-model / model-value | String / Number / Array | `''` | 当前值。单选为字符串或数字，多选为数组 |
+| value | String / Number / Array | `''` | 当前值的兼容写法，推荐使用 `v-model` |
+| localdata | Array | `[]` | 本地候选数据 |
+| mode | String | `default` | 展示模式：`default`、`list`、`button`、`tag` |
+| multiple | Boolean | `false` | 是否启用多选 |
+| min | String / Number | `''` | 最少选择数量，仅多选模式生效 |
+| max | String / Number | `''` | 最多选择数量，仅多选模式生效 |
+| icon | String | `left` | 选中标记位置：`left`、`right` |
+| disabled | Boolean | `false` | 是否禁用全部选项 |
+| empty-text | String | `暂无数据` | 云端数据为空时显示的文字 |
+| map | Object | `{ text: 'text', value: 'value' }` | 自定义文字字段和值字段 |
+| label-class | String | `''` | 选项容器 external class |
+| text-class | String | `''` | 选项文字 external class |
+| checkbox-class | String | `''` | 左侧选择控件 external class |
+| label-selected-class | String | `''` | 已选项容器 external class |
+| text-selected-class | String | `''` | 已选项文字 external class |
+| checkbox-selected-class | String | `''` | 已选选择控件 external class |
+| icon-class | String | `''` | 右侧选中标记 external class |
+| empty-text-class | String | `''` | 空数据或加载失败提示 external class |
+
+不要同时使用 `value` 和 `v-model` 设置不同的值。需要双向绑定时使用 `v-model`。
+
+### 云端数据属性
+
+以下属性用于 uniCloud 数据查询：
+
+| 属性名 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| collection | String | `''` | 云数据库集合名称 |
+| options | Object / Array | `{}` | 额外的查询选项 |
+| action | String | `''` | clientDB action 名称 |
+| field | String | `''` | 查询字段，可将字段别名设置为 `text`、`value` |
+| where | String / Object | `''` | 查询条件 |
+| orderby | String | `''` | 排序条件 |
+| page-data | String | `add` | 多次加载结果的处理方式：`add` 追加、`replace` 替换 |
+| page-current | Number | `1` | 当前页码 |
+| page-size | Number | `20` | 每页数据条数 |
+| getcount | Boolean / String | `false` | 是否返回总数 |
+| gettree | Boolean / String | `false` | 是否按树形结构查询 |
+| gettreepath | Boolean / String | `false` | 是否查询树形节点路径 |
+| startwith | String | `''` | 树形查询的起始条件 |
+| limitlevel | Number | `10` | 树形查询最大层级 |
+| groupby | String | `''` | 分组字段 |
+| group-field | String | `''` | 分组后返回的字段 |
+| distinct | Boolean / String | `false` | 是否对查询结果去重 |
+| manual | Boolean | `false` | datacom 手动加载标记。组件首次展示云端数据时仍会加载数据 |
+
+`uni-data-checkbox` 展示平铺选项。使用树形或分组查询时，应确保最终返回的数据仍是组件可展示的候选项数组。
+
+### 事件
+
+| 事件名 | 说明 | 回调参数 |
+| --- | --- | --- |
+| update:modelValue | 用户选择变化时更新绑定值 | 单选为 String / Number，多选为 Array |
+| change | 用户选择变化时触发 | `event.detail.value` 为当前值，`event.detail.data` 为当前完整数据项 |
+
+### 方法
+
+以下方法通过组件 `ref` 调用，主要用于云端数据模式。
+
+```vue
+<template>
+  <uni-data-checkbox
+    ref="checkboxRef"
+    v-model="value"
+    collection="example"
+  />
+</template>
+
+<script setup lang="ts">
+const checkboxRef = ref<any>(null)
+
+function reload() {
+  checkboxRef.value?.refresh()
+}
+</script>
+```
+
+| 方法名 | 说明 |
+| --- | --- |
+| loadData() | 加载云端数据 |
+| refresh() | 按当前查询条件重新加载云端数据 |
+| clear() | 清空当前查询结果和分页状态，不会删除云数据库数据 |
+
+## 注意事项
+
+- 组件要求 uni-app x 5.33 或更高版本；云端数据能力要求 HBuilderX 5.32 或更高版本。
+- 单选绑定值必须与数据项 `value` 类型一致；多选数组中的每一项也必须与对应 `value` 类型一致。例如数字 `1` 与字符串 `'1'` 是不同的值。
+- `value` 应在候选数据中保持唯一，否则选中状态和事件数据可能不明确。
+- `multiple` 为 `true` 时，绑定值应始终使用数组，包括没有选中项时的空数组 `[]`。
+- 多选数据项设置 `selected: true` 时，空数组会按 `selected` 初始化；需要保持空选状态时，不要设置该字段。
+- 建议保证 `0 <= min <= max`，并确保初始值数量符合限制。
+- `localdata` 使用响应式数组时，更新选项文字、禁用状态或字段映射会同步刷新展示。
+- 自定义选中态颜色时，需要同时检查禁用项，避免禁用项呈现为可操作状态。
