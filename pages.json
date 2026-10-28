@@ -263,6 +263,12 @@
 					}
 				},
 				{
+					"path": "data-checkbox/alipay-label-event",
+					"style": {
+						"navigationBarTitleText": "label 点击验证"
+					}
+				},
+				{
 					"path": "data-picker/data-picker",
 					"style": {
 						"navigationBarTitleText": "uni-data-picker"
