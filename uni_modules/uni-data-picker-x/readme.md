@@ -14,11 +14,37 @@
 
 `<uni-data-picker-view>` 是不带弹窗的选择面板，可以单独嵌入页面使用。`<uni-data-picker>` 内部的弹窗区域也是基于它实现的。
 
-示例页面：`/pages/uni-ui/data-picker/data-picker.uvue`，包含本地数据、云端数据、自定义插槽、只读模式、externalClass 和事件回显等完整示例。
+示例页面：`/pages/uni-ui/data-picker/data-picker.uvue`，包含单列本地数据、多列本地树形数据、云端数据、自定义插槽、只读模式、externalClass 和事件回显等完整示例。
 
 ### 基本用法
 
-#### 本地数据
+#### 单列本地数据
+
+`localdata` 传入**不含 `children` 字段的扁平数组**时为单列模式，选中任一节点即完成选择并触发 `change`：
+
+```html
+<template>
+  <uni-data-picker
+    placeholder="请选择城市"
+    popup-title="请选择"
+    tab-placeholder="请选择"
+    :localdata="cityList"
+    v-model="cityValue"
+    @change="onChange"
+  />
+</template>
+
+<script setup lang="ts">
+  const cityValue = ref('')
+  const cityList = ref([
+    { text: '北京市', value: '1' },
+    { text: '上海市', value: '2' },
+    { text: '广州市', value: '3' }
+  ])
+</script>
+```
+
+#### 多列本地数据
 
 ```html
 <template>
@@ -47,7 +73,7 @@
 </script>
 ```
 
-本地数据为树形数组，每个节点支持以下字段：
+多列本地数据为树形数组，每个节点支持以下字段：
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -299,7 +325,7 @@
 ### 说明
 
 - `localdata` 优先级高于 `collection`，同时传入时使用本地数据。
-- 单列模式在选中节点后触发 `change`；树形模式在选中叶子节点（或没有子节点的节点）后触发 `change`，点击非叶子节点时只触发 `nodeclick`。
+- 单列模式在选中节点后触发 `change`；多列树形模式在选中叶子节点（或没有子节点的节点）后触发 `change`，点击非叶子节点时只触发 `nodeclick`。
 - `readonly` 只控制是否打开弹窗，不会禁用组件本身；只读时点击输入框会触发 `inputclick`。
 - 云端数据依赖 uniCloud 服务空间，未关联服务空间时查询会失败，错误信息会通过默认插槽的 `error` 参数或组件的 `error-class` 区域展示。
 - 组件已内置基础暗黑模式样式（`prefers-color-scheme: dark`）。如需更精细的暗色主题，可通过外部 `class` 与 externalClass 组合覆盖颜色。
