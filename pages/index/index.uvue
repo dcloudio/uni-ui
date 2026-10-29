@@ -4,6 +4,7 @@
 	<scroll-view class="page" :class="isDarkMode ? 'theme-dark' : 'theme-light'" style="flex: 1;">
 	<navigator class="nav-item" url="/pages/uni-ui/forms/formcard"><text class="nav-text">formcard</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/data-picker/data-picker"><text class="nav-text">data-picker</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/data-picker/data-picker-view"><text class="nav-text">data-picker-view</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/data-checkbox/data-checkbox"><text class="nav-text">data-checkbox</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/data-checkbox/alipay-label-event"><text class="nav-text">data-checkbox 支付宝 label 事件验证（临时）</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/badge-view/badge-view"><text class="nav-text">badge-view</text></navigator>

@@ -14,7 +14,9 @@
 
 `<uni-data-picker-view>` 是不带弹窗的选择面板，可以单独嵌入页面使用。`<uni-data-picker>` 内部的弹窗区域也是基于它实现的。
 
-示例页面：`/pages/uni-ui/data-picker/data-picker.uvue`，包含单列本地数据、多列本地树形数据、云端数据、自定义插槽、只读模式、externalClass 和事件回显等完整示例。
+示例页面：包含单列本地数据、多列本地树形数据、云端数据、自定义插槽、只读模式、externalClass 和事件回显等完整示例。
+- `/pages/uni-ui/data-picker/data-picker.uvue`
+- `/pages/uni-ui/data-picker/data-picker-view.uvue`
 
 ### 基本用法
 
