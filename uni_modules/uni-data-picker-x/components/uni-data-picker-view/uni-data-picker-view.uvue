@@ -12,7 +12,7 @@
         </template>
       </view>
     </scroll-view>
-    <list-view ref="listView" class="list-view" :class="listViewClass" :scroll-y="true">
+    <list-view ref="listView" class="list-view" :class="listViewClass" :scroll-y="true" @scroll="onListScroll">
       <list-item class="list-item" :class="listItemClass" v-for="(item, index) in dataPicker.currentDataList" :key="index"
         @click="dataPicker.onNodeClick(item)">
         <text class="item-text" :class="[listItemTextClass, (item['disable'] as boolean) ? 'item-text-disabled' : '']"
@@ -97,6 +97,15 @@
   const emit = defineEmits(['nodeclick', 'change', 'update:modelValue'])
 
   const listView = ref<UniElement | null>(null)
+  const listScrollTop = ref(0)
+
+  function onListScroll(e : UniScrollEvent) {
+    listScrollTop.value = e.detail.scrollTop
+  }
+
+  function getScrollTop() : number {
+    return listScrollTop.value
+  }
 
   dataPicker.onFinish = () => {
     const nodes = dataPicker.getChangeNodes()
@@ -130,7 +139,8 @@
   }
 
   defineExpose({
-    loadData
+    loadData,
+    getScrollTop
   })
 </script>
 

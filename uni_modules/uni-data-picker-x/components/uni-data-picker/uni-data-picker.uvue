@@ -32,9 +32,10 @@
         </slot>
       </view>
     </view>
-    <view class="uni-data-tree-cover" :class="coverClass" v-if="isOpened" @click="handleClose"></view>
-    <view class="uni-data-tree-dialog" :class="popupClass" v-if="isOpened">
-      <view class="dialog-caption">
+    <view ref="coverRef" class="uni-data-tree-cover" :class="[coverClass, active ? 'uni-data-tree-cover-active' : '']" v-if="isOpened" @click="handleClose"></view>
+    <view ref="dialogRef" class="uni-data-tree-dialog" :class="[popupClass, active ? 'uni-data-tree-dialog-active' : '']" v-if="isOpened">
+      <view class="dialog-caption" @touchstart="onTitleTouchStart" @touchmove="onTitleTouchMove"
+        @touchend="onTouchEnd" @touchcancel="onTouchEnd">
         <view class="dialog-title-view" flatten>
           <text class="dialog-title" flatten>{{popupTitle}}</text>
         </view>
@@ -43,8 +44,11 @@
           <view class="dialog-close-plus dialog-close-rotate" data-id="close" flatten></view>
         </view>
       </view>
-      <uni-data-picker-view ref="pickerView" v-bind="props" :in-data-picker="true" style="flex: 1;"
-        @change="onpickerviewchange" @nodeclick="onpickerviewnodeclick" />
+      <view class="dialog-body" @touchstart="onBodyTouchStart" @touchmove="onBodyTouchMove"
+        @touchend="onTouchEnd" @touchcancel="onTouchEnd">
+        <uni-data-picker-view ref="pickerView" v-bind="props" :in-data-picker="true" style="flex: 1;"
+          @change="onpickerviewchange" @nodeclick="onpickerviewnodeclick" />
+      </view>
     </view>
   </view>
 </template>
@@ -125,7 +129,20 @@
   const emit = defineEmits(['popupopened', 'popupclosed', 'nodeclick', 'change', 'input', 'update:modelValue', 'inputclick'])
 
   const isOpened = ref(false)
+  const active = ref(false)
   const pickerView = ref<ComponentPublicInstance | null>(null)
+  const dialogRef = ref<UniElement | null>(null)
+  const coverRef = ref<UniElement | null>(null)
+
+  const POPUP_DURATION = 250
+  const DRAG_CLOSE_THRESHOLD = 60
+  let startY = 0
+  let hasStart = false
+  let dragging = false
+  let animating = false
+  let curOffset = 0
+  let lastY = 0
+  let lastY2 = 0
 
   // #ifndef WEB
   onBackPress(() => {
@@ -145,20 +162,202 @@
     }
   }
 
+  function resetDrag() {
+    startY = 0
+    hasStart = false
+    dragging = false
+    curOffset = 0
+    lastY = 0
+    lastY2 = 0
+  }
+
+  function getTouchY(touch : Touch) : number {
+    if (touch.screenY > 0) {
+      return touch.screenY
+    }
+    if (touch.clientY > 0) {
+      return touch.clientY
+    }
+    return touch.pageY
+  }
+
+  function applyOffset(offset : number) {
+    curOffset = offset
+    dialogRef.value?.style?.setProperty('transform', 'translateY(' + offset.toFixed(2) + 'px)')
+  }
+
+  // 清除拖拽期间写入的内联样式，交回 CSS 过渡动画
+  function clearDragStyle() {
+    dialogRef.value?.style?.setProperty('transform', '')
+    dialogRef.value?.style?.setProperty('transition-duration', '')
+  }
+
+  // 打开：纯 CSS 过渡动画（.uni-data-tree-dialog-active）
   function show() {
+    if (isOpened.value) {
+      return
+    }
+    resetDrag()
     isOpened.value = true
     nextTick(() => {
       pickerView.value!.loadData(dataPicker.selectedPaths)
+      if (isWideScreenPopup()) {
+        // 宽屏无动画，直接显示
+        active.value = true
+        return
+      }
+      animating = true
+      // 等首帧渲染完成后再切换 active，触发 CSS 过渡
+      setTimeout(() => {
+        if (!isOpened.value) {
+          animating = false
+          return
+        }
+        active.value = true
+        setTimeout(() => {
+          animating = false
+        }, POPUP_DURATION)
+      }, 20)
     })
     emit('popupopened')
   }
 
+  // 关闭：纯 CSS 过渡动画，动画结束后再卸载
   function hide() {
-    if (!isOpened.value) {
+    if (!isOpened.value || !active.value) {
       return
     }
-    isOpened.value = false
-    emit('popupclosed')
+    animating = true
+    active.value = false
+
+    // TODO 这里的行为导致App平台的动画效果都不符合预期，效果都不同
+    nextTick(() => {
+      clearDragStyle()
+    })
+    // 宽屏无动画，立即卸载；否则等过渡动画结束
+    const delay = isWideScreenPopup() ? 0 : POPUP_DURATION
+    setTimeout(() => {
+      animating = false
+      resetDrag()
+      isOpened.value = false
+      emit('popupclosed')
+    }, delay + 50)
+  }
+
+  // 松手未达关闭阈值：清除内联样式，由 CSS 过渡回弹到原位
+  function resume() {
+    clearDragStyle()
+    dragging = false
+    curOffset = 0
+  }
+
+  function getListScrollTop() : number {
+    const inst = pickerView.value
+    if (inst == null) {
+      return 0
+    }
+    return inst.getScrollTop()
+  }
+
+  // 与 H5 宽屏媒体查询（min-width: 768px）保持一致，宽屏下无过渡动画
+  function isWideScreenPopup() : boolean {
+    // #ifdef H5
+    return uni.getWindowInfo().windowWidth >= 768
+    // #endif
+    // #ifndef H5
+    return false
+    // #endif
+  }
+
+  function onTitleTouchStart(_e : TouchEvent) {
+    if (animating) {
+      return
+    }
+    resetDrag()
+    dialogRef.value?.style?.setProperty('transition-duration', '0ms')
+  }
+
+  function onBodyTouchStart(e : TouchEvent) {
+    onTitleTouchStart(e)
+  }
+
+  // 拖拽处理：allowDrag 为 true（标题栏）时不校验内部滚动位置
+  function handleDragMove(touchY : number, allowDrag : boolean) {
+    if (animating) {
+      return
+    }
+    lastY2 = lastY
+    lastY = touchY
+    if (!allowDrag) {
+      // 内部列表未滚动到顶部时不接管手势
+      if (getListScrollTop() > 0.01 && !dragging) {
+        return
+      }
+    }
+    if (!hasStart) {
+      startY = touchY
+      hasStart = true
+    }
+    const offset = touchY - startY
+    if (offset > 0) {
+      dragging = true
+      applyOffset(offset)
+    } else if (curOffset > 0) {
+      let back = startY - touchY
+      if (back > curOffset) {
+        back = 0
+        dragging = false
+      }
+      applyOffset(back)
+    }
+  }
+
+  function onTitleTouchMove(e : TouchEvent) {
+    if (animating) {
+      return
+    }
+    handleDragMove(getTouchY(e.touches[0]), true)
+    // #ifdef WEB
+    if (dragging) {
+      e.preventDefault()
+    }
+    // #endif
+  }
+
+  function onBodyTouchMove(e : TouchEvent) {
+    if (animating) {
+      return
+    }
+    handleDragMove(getTouchY(e.touches[0]), false)
+    // #ifdef WEB
+    if (dragging) {
+      e.preventDefault()
+    }
+    // #endif
+  }
+
+  function onTouchEnd(_e : TouchEvent) {
+    if (animating) {
+      return
+    }
+    if (!dragging && curOffset <= 0) {
+      clearDragStyle()
+      resetDrag()
+      return
+    }
+    // 拖动超过阈值，或快速下滑动量，则关闭
+    let shouldClose = curOffset > DRAG_CLOSE_THRESHOLD
+    if (!shouldClose) {
+      shouldClose = curOffset > 0 && (lastY - lastY2) > 3
+    }
+    if (shouldClose) {
+      hide()
+    } else if (curOffset > 0) {
+      resume()
+    } else {
+      clearDragStyle()
+      resetDrag()
+    }
   }
 
   function handleInput() {
@@ -299,6 +498,14 @@
     background-color: rgba(0, 0, 0, .4);
     flex-direction: column;
     z-index: 100;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 250ms;
+    transition-timing-function: ease-out;
+  }
+
+  .uni-data-tree-cover-active {
+    opacity: 1;
   }
 
   .uni-data-tree-dialog {
@@ -311,6 +518,20 @@
     border-top-right-radius: 10px;
     flex-direction: column;
     z-index: 102;
+    overflow: hidden;
+    transform: translateY(100%);
+    transition-property: transform;
+    transition-duration: 250ms;
+    transition-timing-function: ease-out;
+  }
+
+  .uni-data-tree-dialog-active {
+    transform: translateY(0);
+  }
+
+  .dialog-body {
+    flex: 1;
+    flex-direction: column;
     overflow: hidden;
   }
 
@@ -362,6 +583,18 @@
       min-height: 200px;
       max-height: 50vh;
       overflow: unset;
+      /* 宽屏下不使用滑入/滑出动画，直接显示 */
+      transform: none;
+      transition-duration: 0ms;
+    }
+
+    .uni-data-tree-dialog-active {
+      transform: none;
+    }
+
+    .uni-data-tree-cover {
+      opacity: 1;
+      transition-duration: 0ms;
     }
 
     .dialog-caption {
