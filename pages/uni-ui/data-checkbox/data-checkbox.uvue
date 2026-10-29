@@ -95,7 +95,6 @@
 					label-class="demo-list-label"
 					text-class="demo-list-text"
 					label-selected-class="demo-list-selected"
-					text-selected-class="demo-list-text-selected"
 					icon-class="demo-right-icon"
 				/>
 			</view>
@@ -110,8 +109,20 @@
 					label-class="demo-list-label"
 					text-class="demo-list-text"
 					label-selected-class="demo-list-selected"
-					text-selected-class="demo-list-text-selected"
 					icon-class="demo-right-icon"
+				/>
+			</view>
+
+			<text class="subsection-title subsection-spaced">左右对齐</text>
+			<view class="list-frame">
+				<uni-data-checkbox
+					v-model="listAlignValue"
+					mode="list"
+					:localdata="alignOptions"
+					label-class="demo-list-label demo-list-align"
+					text-class="demo-list-text-align"
+					label-selected-class="demo-list-selected"
+					text-selected-class="demo-list-text-selected"
 				/>
 			</view>
 		</view>
@@ -201,6 +212,12 @@ const buttonValue = ref('normal')
 const tagValue = ref(['pop'])
 const listValue = ref(1)
 const listRightValue = ref(1)
+const alignOptions = [
+	{ text: '50毫秒', value: 50 },
+	{ text: '200毫秒', value: 200 },
+	{ text: '400毫秒', value: 400 }
+]
+const listAlignValue = ref(200)
 const disabledValues = ref([])
 const mappedFields = reactive({ text: 'name', value: 'code' })
 const latestEvent = ref('未触发')
@@ -368,6 +385,15 @@ defineExpose({
 
 .demo-list-text {
 	flex: 1;
+}
+
+.demo-list-align {
+	justify-content: space-between;
+}
+
+.demo-list-text-align {
+	flex: 1;
+	text-align: right;
 }
 
 .demo-list-selected {

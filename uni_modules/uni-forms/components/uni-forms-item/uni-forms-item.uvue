@@ -577,10 +577,6 @@
 		line-height: 20px;
 	}
 
-	.uni-forms-item__label-text {
-		color: var(--text-color, #333333);
-	}
-
 	.uni-forms-item__label-text--flex {
 		flex: 1;
 		min-width: 0;

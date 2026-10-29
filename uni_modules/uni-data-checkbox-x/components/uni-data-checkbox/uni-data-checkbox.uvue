@@ -385,10 +385,6 @@ defineExpose({
 	margin-left: 0;
 	color: var(--text-color, #333333);
 }
-.uni-data-checkbox__text--selected,
-.uni-data-checkbox__text--tag-selected {
-	color: var(--tips-color, #2979ff);
-}
 .uni-data-checkbox__text--disabled {
 	color: #a8abb2;
 }
@@ -477,10 +473,6 @@ defineExpose({
 	.uni-data-checkbox__text--button,
 	.uni-data-checkbox__text--tag {
 		color: #ffffff;
-	}
-	.uni-data-checkbox__text--selected,
-	.uni-data-checkbox__text--tag-selected {
-		color: #91caff;
 	}
 	.uni-data-checkbox__text--disabled {
 		color: #6f6f6f;
