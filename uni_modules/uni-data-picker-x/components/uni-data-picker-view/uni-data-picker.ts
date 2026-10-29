@@ -389,7 +389,7 @@ export function useDataPicker(props : DataPickerPropsType) : DataPickerInstance 
     } else {
       // 回显 props 的 value 属性
       if (Array.isArray(dataValue.value)) {
-        const value = dataValue.value as Array<UTSJSONObject>
+        const value = dataValue.value as Array<UTSJSONObject> || []
         selectedPaths.value = value.slice(0)
         pushSelectedTreeNodes(value, props.localdata)
       } else {
@@ -483,12 +483,22 @@ export function useDataPicker(props : DataPickerPropsType) : DataPickerInstance 
   }
 
   function loadCloudData(options ?: GetCommandOptions, callback ?: ((data : Array<UTSJSONObject>) => void)) {
+    error.value = null
+
+    try {
+      if(!uniCloud || !uniCloud.databaseForJQL()) {
+        callback?.([])
+        return
+      }
+    } catch (_) {
+      callback?.([])
+      return
+    }
+
     if (loading.value) {
       return
     }
     loading.value = true
-
-    error.value = null
 
     getCommand(options).then((response : UniCloudDBGetResult) => {
       callback?.(response.data)
