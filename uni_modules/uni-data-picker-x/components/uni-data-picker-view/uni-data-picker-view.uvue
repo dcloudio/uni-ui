@@ -106,7 +106,11 @@
     emit('change', {detail: {value: nodes}})
   }
   dataPicker.emitNodeClick = (nodeData : UTSJSONObject) => {
-    listView?.value!.scrollTo(0, 0);
+    nextTick(() => {
+      if (dataPicker.selectedNodes.length > 1) {
+        listView?.value!.scrollTo(0, 0)
+      }
+    })
     emit('nodeclick', nodeData)
   }
 
