@@ -1,5 +1,5 @@
 <template>
-  <view class="uni-data-pickerview">
+  <view class="uni-data-picker-view">
     <text v-if="dataPicker.error!=null" class="error-text" :class="errorClass">{{dataPicker.error!.errMsg}}</text>
     <scroll-view v-if="!dataPicker.isCloudDataList" direction="horizontal" :show-scrollbar="false">
       <view class="selected-node-list">
@@ -23,7 +23,7 @@
       </list-item>
     </list-view>
     <view class="loading-cover" v-if="dataPicker.loading">
-      <slot name="pickerview-loading" :loading="dataPicker.loading">
+      <slot name="picker-view-loading" :loading="dataPicker.loading">
         <loading class="loading-size" :class="loadingClass"></loading>
       </slot>
     </view>
@@ -35,7 +35,7 @@
 
   /**
    * DataPickerview
-   * @description uni-data-pickerview
+   * @description uni-data-picker-view
    * @tutorial https://ext.dcloud.net.cn/plugin?id=xxx
    * @property {Array} localdata 本地数据，参考
    * @property {Boolean} step-searh = [true|false] 是否分布查询
@@ -131,5 +131,5 @@
 </script>
 
 <style>
-  @import url("uni-data-pickerview.css");
+  @import url("uni-data-picker-view.css");
 </style>

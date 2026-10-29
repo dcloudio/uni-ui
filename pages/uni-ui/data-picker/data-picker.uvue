@@ -46,13 +46,13 @@
       @nodeclick="onnodeclick" @change="onchange" @popupopened="onpopupopened" @popupclosed="onpopupclosed">
     </uni-data-picker>
 
-    <text class="title">uni-data-pickerview</text>
-    <uni-data-pickerview class="data-pickerview" :preload="true" :step-searh="true" self-field="code"
+    <text class="title">uni-data-picker-view</text>
+    <uni-data-picker-view class="data-picker-view" :preload="true" :step-searh="true" self-field="code"
       parent-field="parent_code" collection="opendb-city-china" orderby="value asc" field="code as value, name as text"
       tab-placeholder="请选择" :page-size="50" v-model="address" list-view-class="demo-list-view"
-      list-item-class="demo-list-item" list-item-check-class="demo-check" error-class="demo-pickerview-error"
+      list-item-class="demo-list-item" list-item-check-class="demo-check" error-class="demo-picker-view-error"
       @nodeclick="onnodeclick" @change="onchange">
-    </uni-data-pickerview>
+    </uni-data-picker-view>
 
     <text class="title">事件结果</text>
     <view class="event-panel">
@@ -197,7 +197,7 @@
     line-height: 2;
   }
 
-  .data-pickerview {
+  .data-picker-view {
     height: 300px;
     border: 1px solid #e5e5e5;
     border-radius: 5px;
@@ -227,7 +227,7 @@
     background-color: rgba(34, 197, 94, 0.25);
   }
 
-  /* externalClass：自定义 uni-data-pickerview 面板 */
+  /* externalClass：自定义 uni-data-picker-view 面板 */
   .demo-list-view {
     background-color: #f8fafc;
   }
@@ -240,7 +240,7 @@
     border-color: #22c55e;
   }
 
-  .demo-pickerview-error {
+  .demo-picker-view-error {
     background-color: #fef2f2;
     color: #dc2626;
   }

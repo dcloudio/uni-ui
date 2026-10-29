@@ -1,4 +1,4 @@
-.uni-data-pickerview {
+.uni-data-picker-view {
   position: relative;
   flex-direction: column;
   overflow: hidden;
@@ -79,7 +79,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  .uni-data-pickerview {
+  .uni-data-picker-view {
     background-color: #2b2b2b;
   }
 

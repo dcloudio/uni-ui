@@ -1,7 +1,7 @@
 ## uni-data-picker 级联选择器
 
 > **组件名：uni-data-picker**
-> 关联组件：`uni-data-pickerview`。
+> 关联组件：`uni-data-picker-view`。
 
 `<uni-data-picker>` 是一个datacom规范的级联选择组件，支持单列和多列级联选择，列数没有限制。
 候选数据支持本地数据、uniCloud 云数据库数据，也支持通过默认插槽完全自定义输入框。
@@ -12,7 +12,7 @@
 3. uni-data-picker没有列数限制，每次只显示一列候选，之前的选择在选择区的上方通过导航链接展示。picker是并排显示，屏幕空间有限，一般不超过3列，并且文字太长时显示不全。
 4. 符合datacom规范，绑定数据即可，减少大量模板代码编写
 
-`<uni-data-pickerview>` 是不带弹窗的选择面板，可以单独嵌入页面使用。`<uni-data-picker>` 内部的弹窗区域也是基于它实现的。
+`<uni-data-picker-view>` 是不带弹窗的选择面板，可以单独嵌入页面使用。`<uni-data-picker>` 内部的弹窗区域也是基于它实现的。
 
 示例页面：`/pages/uni-ui/data-picker/data-picker.uvue`，包含本地数据、云端数据、自定义插槽、只读模式、externalClass 和事件回显等完整示例。
 
@@ -145,10 +145,10 @@
 />
 ```
 
-`uni-data-pickerview` 可通过以下扩展类自定义选择面板：
+`uni-data-picker-view` 可通过以下扩展类自定义选择面板：
 
 ```html
-<uni-data-pickerview
+<uni-data-picker-view
   collection="opendb-city-china"
   field="code as value, name as text"
   v-model="address"
@@ -200,9 +200,9 @@
 | popup-class | String | '' | externalClass，弹出框容器样式 |
 | cover-class | String | '' | externalClass，遮罩层样式 |
 
-#### uni-data-pickerview
+#### uni-data-picker-view
 
-`uni-data-pickerview` 支持上述除 `placeholder`、`popup-title`、`readonly`、`split`、`input-class`、`popup-class`、`cover-class` 之外的公共数据属性，另外支持：
+`uni-data-picker-view` 支持上述除 `placeholder`、`popup-title`、`readonly`、`split`、`input-class`、`popup-class`、`cover-class` 之外的公共数据属性，另外支持：
 
 | 属性名 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -228,7 +228,7 @@
 | inputclick | 只读模式下点击输入框时触发 | - |
 | update:modelValue | v-model 回写，值为最后一级节点的 `value` | `value: string` |
 
-#### uni-data-pickerview
+#### uni-data-picker-view
 
 | 事件名 | 说明 | 回调参数 |
 | --- | --- | --- |
@@ -245,15 +245,15 @@
 | default | 自定义输入框区域 | `data: Array<UTSJSONObject>`、`error: UniCloudError \| null` |
 | picker-loading | 已选值加载中的自定义内容 | `loading: boolean` |
 
-#### uni-data-pickerview
+#### uni-data-picker-view
 
 | 插槽名 | 说明 | 插槽参数 |
 | --- | --- | --- |
-| pickerview-loading | 面板加载中的自定义内容 | `loading: boolean` |
+| picker-view-loading | 面板加载中的自定义内容 | `loading: boolean` |
 
 ### Expose
 
-#### uni-data-pickerview
+#### uni-data-picker-view
 
 | 方法名 | 说明 |
 | --- | --- |

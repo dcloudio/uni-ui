@@ -43,14 +43,14 @@
           <view class="dialog-close-plus dialog-close-rotate" data-id="close" flatten></view>
         </view>
       </view>
-      <uni-data-pickerview ref="pickerView" v-bind="props" :in-data-picker="true" style="flex: 1;"
+      <uni-data-picker-view ref="pickerView" v-bind="props" :in-data-picker="true" style="flex: 1;"
         @change="onpickerviewchange" @nodeclick="onpickerviewnodeclick" />
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
-  import { dataPickerProps, useDataPicker } from "../uni-data-pickerview/uni-data-picker.ts"
+  import { dataPickerProps, useDataPicker } from "../uni-data-picker-view/uni-data-picker.ts"
 
   /**
    * DataPicker 级联选择
@@ -200,7 +200,7 @@
 </script>
 
 <style>
-  @import url("../uni-data-pickerview/uni-data-pickerview.css");
+  @import url("../uni-data-picker-view/uni-data-picker-view.css");
 
   .uni-data-tree {
     position: relative;
