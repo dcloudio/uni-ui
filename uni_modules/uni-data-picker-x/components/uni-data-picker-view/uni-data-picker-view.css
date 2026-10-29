@@ -46,6 +46,7 @@
 .list-item {
   flex-direction: row;
   justify-content: space-between;
+  align-items: center;
   padding: 12px 15px;
   border-bottom: 0.5px solid #f0f0f0;
 }
@@ -97,5 +98,9 @@
 
   .item-text {
     color: #ccc;
+  }
+
+  .check {
+    border-color: #fff;
   }
 }
