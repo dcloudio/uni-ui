@@ -74,13 +74,13 @@ uni-forms组件，是 uni-app x 的增强表单组件。相比内置的 form 组
 
 ## 标签
 
-`label-position` 默认 `left`，即单行横排布局：标签在左，表单控件在右。设为 `top` 时为上下竖排布局：标签在上，表单控件在下。
+`label-position` 默认 `left`，即单行横排布局：标签在左，表单控件在右。设为 `top` 时为上下竖排布局：标签在上，表单控件在下。该属性可以写在 `uni-forms` 上，也可以写在 `uni-forms-item` 上覆盖表单设置。
 
-`description` 显示在标签下方，可选，是标签的附加描述。
+`description` 显示在标签下方，是 `uni-forms-item` 的可选附加描述。
 
-`show-arrow` 为 `true` 时，单行横排布局的行尾显示向右箭头。
+`show-arrow` 为 `true` 时，`uni-forms-item` 在单行横排布局的行尾显示向右箭头。
 
-以上属性写在 `uni-forms` 上作用于全部表单项，写在 `uni-forms-item` 上只覆盖该项。
+`label-position`、`label-width`、`label-align` 和 `border` 可以写在 `uni-forms` 上；`uni-forms-item` 可以用同名属性覆盖标签相关设置。`description` 和 `show-arrow` 只属于 `uni-forms-item`。
 
 ```vue
 <uni-forms v-model="formData" label-width="80" border>
@@ -130,7 +130,7 @@ const rules = {
 }
 ```
 
-`errorMessage` 中可使用 `{label}`、`{minLength}`、`{maxLength}`、`{minimum}`、`{maximum}`。
+`errorMessage` 支持使用规则对象中的占位符。校验失败时，`{label}` 会替换为字段标签（没有标签时使用字段路径），`{minLength}`、`{maxLength}`、`{minimum}`、`{maximum}` 会替换为当前规则配置的对应值。
 
 规则也可以写在表单项上，此时覆盖表单 `rules` 中的同名字段：
 
@@ -161,10 +161,16 @@ const rules = {
 
 | format | 说明 |
 | --- | --- |
-| string / number / int / boolean | 字符串、数字、整数、布尔值。`integer` 同 `int`，`bool` 同 `boolean` |
+| string / password | 字符串，`password` 为字符串类型的兼容别名 |
+| number / double / long | 数字，`double` 和 `long` 为数字类型的兼容别名 |
+| integer / int | 整数，`int` 为整数类型的兼容别名 |
+| float | 浮点数 |
+| boolean / bool | 布尔值，`bool` 为布尔类型的兼容别名 |
 | array / object | 数组、对象 |
+| date / timestamp | 日期对象、时间戳 |
+| file | 文件对象 |
 | email / url / idcard | 邮箱、网址、身份证号 |
-| timestamp / date | 时间戳、日期 |
+| url-https / url-scheme / url-web | URL 兼容格式 |
 
 ### 自定义校验
 
@@ -213,7 +219,7 @@ formRef.value.clearValidate()
 formRef.value.resetFields()
 ```
 
-`validate` 返回 Promise。通过时得到表单项数据，未通过时得到错误数组，每项包含 `key` 和 `errorMessage`。传入回调时不再返回 Promise，回调参数为 `(errors, data)`，通过时 `errors` 为 `null`。
+`validate` 返回 Promise。通过时得到表单项数据，未通过时得到错误数组，每项包含 `key`、`path` 和 `errorMessage`。传入回调时不再返回 Promise，回调参数为 `(errors, data)`，通过时 `errors` 为 `null`。
 
 未放在表单项中、但需要随结果返回的字段，传给 `validate` 的第一个参数：
 
@@ -322,13 +328,15 @@ function onBlur(value : string) {
 
 | 属性名 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| v-model | Object | - | 表单数据 |
-| rules | Object | - | 校验规则 |
-| schema | Object | - | 实验性。接入校验库 schema，后续可能改名或调整 |
+| model-value / v-model | Object | `null` | 表单数据，推荐使用 `v-model` |
+| value | Object | `null` | [已废弃] 旧版表单数据属性 |
+| model | Object | `null` | [已废弃] 旧版表单数据属性，优先级高于 `model-value` |
+| rules | Object | `{}` | 校验规则 |
+| schema | Object | `null` | 实验性属性，接入 Standard Schema 兼容校验库 |
 | validate-trigger | String | submit | 校验时机：`bind`、`blur`、`submit` |
 | err-show-type | String | toast | 错误提示：`toast`、`modal`、`undertext` |
 | label-position | String | left | 标签位置：`left` 单行横排布局，`top` 上下竖排布局 |
-| label-width | String / Number | - | 单行横排布局的标签宽度 |
+| label-width | String / Number | `''` | 单行横排布局的标签宽度 |
 | label-align | String | left | 标签对齐：`left`、`center`、`right` |
 | border | Boolean | false | 是否显示分隔线 |
 
@@ -336,7 +344,9 @@ function onBlur(value : string) {
 
 | 事件名 | 说明 | 回调参数 |
 | --- | --- | --- |
+| update:modelValue | 表单数据更新时触发 | 新的表单数据 |
 | validate | 校验结果变化时触发 | 通过时为 `null`，未通过时为错误对象或错误数组 |
+| submit | [已废弃] 调用 `submit` 方法时触发 | `event.detail.value`、`event.detail.errors` |
 
 ### 方法
 
@@ -348,8 +358,8 @@ function onBlur(value : string) {
 | resetFields(names?) | 恢复初始值并清除错误 |
 | reset(names?) | 同 `resetFields` |
 | setRules(rules) | 合并规则。传入 `null` 恢复为 `rules` 属性 |
-| setValue(name, value) | 设置字段值并校验 |
-| submit() | 旧方法，请使用 `validate` |
+| setValue(name, value) | 设置字段值；字段已注册时触发该字段校验 |
+| submit(keepItem?, callback?, type?) | [已废弃] 请使用 `validate` |
 
 ## uni-forms-item
 
@@ -357,17 +367,23 @@ function onBlur(value : string) {
 
 | 属性名 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| name | String / Array | - | 字段名。参与校验时必填 |
-| rules | Array | - | 当前项的规则，覆盖表单中的同名字段 |
-| label | String | - | 标签文字 |
+| name | String / Array | `''` | 字段路径。参与校验时必填，支持嵌套路径和数组路径 |
+| rules | Array | `null` | 当前项的规则，覆盖表单中的同名字段 |
+| label | String | `''` | 标签文字 |
 | required | Boolean | false | 是否显示必填标记 |
-| description | String | - | 标签下方的说明 |
+| description | String | `''` | 标签下方的说明 |
 | show-arrow | Boolean | false | 单行横排布局时是否显示向右箭头 |
-| label-width | String / Number | 跟随表单 | 当前项在单行横排布局下的标签宽度 |
-| label-align | String | 跟随表单 | 当前项标签对齐 |
-| label-position | String | 跟随表单 | 当前项标签位置：`left` 单行横排布局，`top` 上下竖排布局 |
-| validate-trigger | String | 跟随表单 | 当前项校验时机 |
-| error-message | String / Boolean | - | 指定错误文字。`false` 时不显示 |
+| label-width | String / Number | `''` | 当前项在单行横排布局下的标签宽度；不设置时跟随表单 |
+| label-align | String | `''` | 当前项标签对齐；不设置时跟随表单 |
+| label-position | String | `''` | 当前项标签位置；不设置时跟随表单 |
+| validate-trigger | String | `''` | 当前项校验时机；不设置时跟随表单 |
+| error-message | String / Boolean | `''` | 指定错误文字。`false` 时不显示 |
+| label-class | String | `''` | 标签文字 external class |
+| description-class | String | `''` | 说明文字 external class |
+| required-class | String | `''` | 必填标记 external class |
+| content-class | String | `''` | 左侧布局控件区域 external class |
+| error-message-class | String | `''` | 错误文字 external class |
+| error-class | String | `''` | toast 错误边框 external class |
 
 ### 方法
 

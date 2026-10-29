@@ -28,7 +28,86 @@
 
 <script setup lang="ts">
 /**
- * 通过本地数据或 datacom 数据渲染单选、多选选项。
+ * DataChecklist 数据选择器
+ * @description 通过本地数据或 datacom 数据渲染单选、多选选项
+ * @uniPlatform {
+ *   "app": {
+ *     "android": {
+ *       "uniVer": "x",
+ *       "unixVer": "5.33",
+ *       "unixVaporVer": "5.33"
+ *     },
+ *     "ios": {
+ *       "uniVer": "x",
+ *       "unixVer": "5.33",
+ *       "unixVaporVer": "5.33"
+ *     },
+ *     "harmony": {
+ *       "uniVer": "x",
+ *       "unixVer": "5.33",
+ *       "unixVaporVer": "5.33"
+ *     }
+ *   },
+ *   "mp": {
+ *     "weixin": {
+ *       "uniVer": "x",
+ *       "unixVer": "5.33"
+ *     },
+ *     "alipay": {
+ *       "uniVer": "x",
+ *       "unixVer": "5.33"
+ *     }
+ *   },
+ *   "web": {
+ *     "uniVer": "x",
+ *     "unixVer": "5.33"
+ *   }
+ * }
+ * @property {String} mode = [default|list|button|tag] 显示模式，默认值 default
+ * @value default 默认平铺模式
+ * @value list 纵向列表模式
+ * @value button 分段按钮模式
+ * @value tag 标签模式
+ * @property {Boolean} multiple = [true|false] 是否启用多选，默认值 false
+ * @property {Array|String|Number} value 当前值的兼容属性，推荐使用 v-model，默认值为空字符串
+ * @property {Array|String|Number} modelValue v-model 绑定值；单选为字符串或数字，多选为数组，默认值为空字符串
+ * @property {Array} localdata 本地候选数据，数据项默认使用 text、value、disabled、disable、selected 字段，默认值 []
+ * @property {String|Number} min 多选模式的最少选择数量，默认值为空字符串
+ * @property {String|Number} max 多选模式的最多选择数量，默认值为空字符串
+ * @property {String} icon = [left|right] 选中标记位置，默认值 left
+ * @value left 在选项左侧显示原生选择控件
+ * @value right 隐藏左侧选择控件，在选项右侧显示选中标记
+ * @property {String} emptyText 云端数据为空或加载失败时显示的文字，默认值 暂无数据
+ * @property {Object} map 自定义文字字段和值字段，默认值 { text: 'text', value: 'value' }
+ * @property {Boolean} disabled 是否禁用全部选项，默认值 false
+ * @property {String} labelClass 选项外层容器的 external class，默认值为空字符串
+ * @property {String} textClass 选项文字的 external class，默认值为空字符串
+ * @property {String} checkboxClass 左侧单选或复选控件的 external class，默认值为空字符串
+ * @property {String} labelSelectedClass 已选项外层容器的 external class，默认值为空字符串
+ * @property {String} textSelectedClass 已选项文字的 external class，默认值为空字符串
+ * @property {String} checkboxSelectedClass 已选选择控件的 external class，默认值为空字符串
+ * @property {String} iconClass 右侧选中标记的 external class，默认值为空字符串
+ * @property {String} emptyTextClass 空数据或加载失败提示文字的 external class，默认值为空字符串
+ * @property {String} collection uniCloud 数据库集合名称；设置后且未提供 localdata 时使用云端数据，默认值为空字符串
+ * @property {Object|Array} options datacom 查询选项，默认值 {}
+ * @property {String} action datacom clientDB action 名称，默认值为空字符串
+ * @property {String} field datacom 查询字段，默认值为空字符串
+ * @property {String|Object} where datacom 查询条件，默认值为空字符串
+ * @property {String} orderby datacom 排序条件，默认值为空字符串
+ * @property {String} pageData datacom 多次加载结果的处理方式，默认值 add
+ * @property {Number} pageCurrent datacom 当前页码，默认值 1
+ * @property {Number} pageSize datacom 每页数据条数，默认值 20
+ * @property {Boolean|String} getcount 是否返回总数，默认值 false
+ * @property {Boolean|String} gettree 是否按树形结构查询，默认值 false
+ * @property {Boolean|String} gettreepath 是否查询树形节点路径，默认值 false
+ * @property {String} startwith 树形查询起始条件，默认值为空字符串
+ * @property {Number} limitlevel 树形查询最大层级，默认值 10
+ * @property {String} groupby 分组字段，默认值为空字符串
+ * @property {String} groupField 分组后返回的字段，默认值为空字符串
+ * @property {Boolean|String} distinct 是否对查询结果去重，默认值 false
+ * @property {Boolean} manual datacom 手动加载标记，具体加载时机由 datacom 处理，默认值 false
+ * @event {Function} update:modelValue 用户选择变化时更新绑定值
+ * @event {Function} change 用户选择变化时触发，参数为 { detail: { value, data } }
  */
 defineOptions({
 	name: 'UniDataCheckbox',
@@ -84,7 +163,7 @@ const canUseDatacom = shouldUseDatacom && typeof uniCloud.useDatacom === 'functi
 const datacom: any = canUseDatacom ? uniCloud.useDatacom(props) : fallbackDatacom
 
 if (shouldUseDatacom && !canUseDatacom) {
-	fallbackDatacom.errorMessage = 'datacom 不可用，请关联 uniCloud 服务空间并检查 HBuilderX 版本'
+	fallbackDatacom.errorMessage = 'datacom 不可用，请关联 uniCloud 服务空间并检查 HBuilder 版本'
 }
 
 // 是否使用本地/已就绪数据；配置 datacom 且尚无数据时派生为 false（显示 loading/空态）

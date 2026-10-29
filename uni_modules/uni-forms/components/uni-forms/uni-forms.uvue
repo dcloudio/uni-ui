@@ -6,22 +6,63 @@
 
 <script setup lang="ts">
 	/**
-	 * uni-forms 表单
-	 * @description 通过 v-model 收集字段值，提供字段注册、DB Schema 兼容校验、Standard Schema 可选校验和重置能力。
-	 * @property {Object} value 旧版表单数据属性，保留用于向下兼容
-	 * @property {Object} modelValue 表单数据，支持 v-model
-	 * @property {Object} model 旧版表单数据属性，优先级高于 modelValue
-	 * @property {Object} rules DB Schema 风格校验规则
-	 * @property {Object} schema 可选的 Standard Schema 兼容对象，例如由 Valibot 应用侧传入
-	 * @property {String} errShowType 错误提示方式，默认 toast。可选 undertext、toast、modal
-	 * @property {String} validateTrigger 默认校验触发时机，可选 bind、blur、submit
-	 * @property {String} labelPosition 标签位置，可选 left、top
-	 * @property {String|Number} labelWidth 标签宽度
-	 * @property {String} labelAlign 标签对齐方式，可选 left、center、right
-	 * @property {Boolean} border 是否显示字段分隔线
-	 * @event {Function} update:modelValue 表单数据更新时触发
-	 * @event {Function} validate 校验结果发生变化时触发
-	 * @event {Function} submit 调用废弃兼容方法 submit 时触发
+	 * Forms 表单
+	 * @description 通过 v-model 收集字段值，提供字段注册、DB Schema 兼容校验、Standard Schema 可选校验和重置能力
+	 * @uniPlatform {
+	 *   "app": {
+	 *     "android": {
+	 *       "uniVer": "x",
+	 *       "unixVer": "5.07",
+	 *       "unixVaporVer": "5.21"
+	 *     },
+	 *     "ios": {
+	 *       "uniVer": "x",
+	 *       "unixVer": "5.07",
+	 *       "unixVaporVer": "5.11"
+	 *     },
+	 *     "harmony": {
+	 *       "uniVer": "x",
+	 *       "unixVer": "5.07",
+	 *       "unixVaporVer": "5.07"
+	 *     }
+	 *   },
+	 *   "mp": {
+	 *     "weixin": {
+	 *       "uniVer": "x",
+	 *       "unixVer": "5.07"
+	 *     },
+	 *     "alipay": {
+	 *       "uniVer": "x",
+	 *       "unixVer": "5.31"
+	 *     }
+	 *   },
+	 *   "web": {
+	 *     "uniVer": "x",
+	 *     "unixVer": "5.07"
+	 *   }
+	 * }
+	 * @property {Object} value [已废弃] 旧版表单数据属性，默认值 null
+	 * @property {Object} modelValue 表单数据，支持 v-model，默认值 null
+	 * @property {Object} model [已废弃] 旧版表单数据属性，优先级高于 modelValue，默认值 null
+	 * @property {Object} rules DB Schema 风格校验规则，键为字段路径，默认值 {}
+	 * @property {Object} schema Standard Schema 兼容对象，例如由 Valibot 应用侧传入，默认值 null
+	 * @property {String} errShowType = [undertext|toast|modal] 校验错误提示方式，默认值 toast
+	 * @value undertext 在表单项下方显示错误文字
+	 * @value toast 弹出第一条错误，并为失败项显示错误边框
+	 * @value modal 弹出第一条错误，不显示表单项错误文字
+	 * @property {String} validateTrigger = [bind|blur|submit] 默认校验触发时机，默认值 submit
+	 * @value bind 表单数据变化时触发
+	 * @value blur 表单项失焦时触发
+	 * @value submit 调用 validate 或 validateField 时触发
+	 * @property {String} labelPosition = [left|top] 标签位置，默认值 left
+	 * @value left 标签与控件单行横排
+	 * @value top 标签在控件上方，竖排显示
+	 * @property {String|Number} labelWidth 单行横排布局的标签宽度，默认值为空字符串
+	 * @property {String} labelAlign = [left|center|right] 标签文字对齐方式，默认值 left
+	 * @property {Boolean} border 是否显示字段分隔线，默认值 false
+	 * @event {Function} update:modelValue 表单数据更新时触发，参数为新的表单数据
+	 * @event {Function} validate 校验结果发生变化时触发，参数为 null 或错误对象/数组
+	 * @event {Function} submit [已废弃] 调用 submit 方法时触发
 	 */
 	import {
 		UNI_FORM_CONTEXT,

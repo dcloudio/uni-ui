@@ -6,7 +6,7 @@
 
 因为平铺了所有候选项，所以它不适合候选项非常多的场景。
 
-datacom规范和externalClass是良好的搭配，让组件使用即简单，又可以完全的自定义样式。
+datacom 规范和 external class 配合使用，既可以简化数据绑定，也可以通过样式类定制选项外观。
 
 组件支持：
 
@@ -259,7 +259,7 @@ const cityCode = ref('110000')
 
 使用云端数据前，需要：
 
-1. 使用 HBuilderX 5.32 或更高版本。
+1. 使用 HBuilder 5.32 或更高版本。
 2. 为项目关联 uniCloud 服务空间。
 3. 配置目标集合的读取权限。
 
@@ -352,8 +352,8 @@ function onChange(event : any) {
 
 | 属性名 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| v-model / model-value | String / Number / Array | `''` | 当前值。单选为字符串或数字，多选为数组 |
-| value | String / Number / Array | `''` | 当前值的兼容写法，推荐使用 `v-model` |
+| model-value / v-model | String / Number / Array | `''` | 当前值。单选为字符串或数字，多选为数组 |
+| value | String / Number / Array | `''` | 兼容属性，用于传入当前值；组件更新时只触发 `update:modelValue`，推荐使用 `v-model` |
 | localdata | Array | `[]` | 本地候选数据 |
 | mode | String | `default` | 展示模式：`default`、`list`、`button`、`tag` |
 | multiple | Boolean | `false` | 是否启用多选 |
@@ -372,7 +372,7 @@ function onChange(event : any) {
 | icon-class | String | `''` | 右侧选中标记 external class |
 | empty-text-class | String | `''` | 空数据或加载失败提示 external class |
 
-不要同时使用 `value` 和 `v-model` 设置不同的值。需要双向绑定时使用 `v-model`。
+不要同时使用 `value` 和 `v-model` 设置不同的值。需要双向绑定时必须使用 `v-model`。
 
 ### 云端数据属性
 
@@ -397,7 +397,7 @@ function onChange(event : any) {
 | groupby | String | `''` | 分组字段 |
 | group-field | String | `''` | 分组后返回的字段 |
 | distinct | Boolean / String | `false` | 是否对查询结果去重 |
-| manual | Boolean | `false` | datacom 手动加载标记。组件首次展示云端数据时仍会加载数据 |
+| manual | Boolean | `false` | datacom 手动加载标记。组件会调用 datacom 的加载入口，具体加载时机由 datacom 处理 |
 
 `uni-data-checkbox` 展示平铺选项。使用树形或分组查询时，应确保最终返回的数据仍是组件可展示的候选项数组。
 
@@ -438,7 +438,7 @@ function reload() {
 
 ## 注意事项
 
-- 组件要求 uni-app x 5.33 或更高版本；云端数据能力要求 HBuilderX 5.32 或更高版本。
+- 组件要求 uni-app x 5.33 或更高版本；云端数据能力要求 HBuilder 5.32 或更高版本。
 - 单选绑定值必须与数据项 `value` 类型一致；多选数组中的每一项也必须与对应 `value` 类型一致。例如数字 `1` 与字符串 `'1'` 是不同的值。
 - `value` 应在候选数据中保持唯一，否则选中状态和事件数据可能不明确。
 - `multiple` 为 `true` 时，绑定值应始终使用数组，包括没有选中项时的空数组 `[]`。

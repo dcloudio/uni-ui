@@ -84,24 +84,62 @@
 <script setup lang="ts">
 	/**
 	 * uni-forms-item 表单项
-	 * @description 提供字段路径、标签布局、错误展示和字段上下文，必须放在 uni-forms 内使用才能参与表单管理。
-	 * @property {String|Array} name 表单字段路径，支持嵌套路径和数组路径
-	 * @property {Array} rules 当前字段的 DB Schema 风格校验规则
-	 * @property {Boolean} required 是否显示必填标记
-	 * @property {String} label 标签文本
-	 * @property {String} description 标签下方的说明，不设宽度
-	 * @property {Boolean} showArrow 为 true 时，左侧布局行尾显示向右箭头
-	 * @property {String|Number} labelWidth 标签宽度。不写则不设宽度
-	 * @property {String} labelAlign 标签对齐方式
-	 * @property {String} labelPosition 标签位置
-	 * @property {String} validateTrigger 当前字段校验触发时机
-	 * @property {String|Boolean} errorMessage 覆盖组件内部错误信息
-	 * @property {String} labelClass 标签文本自定义样式类
-	 * @property {String} descriptionClass 说明文字自定义样式类
-	 * @property {String} requiredClass 必填标记自定义样式类
-	 * @property {String} contentClass 左侧布局中，控件所在列的自定义样式类。顶部布局没有这一层
-	 * @property {String} errorMessageClass 错误文本自定义样式类
-	 * @property {String} errorClass toast 失败时，红框的自定义样式类。只在红框出现时挂上
+	 * @description 提供字段路径、标签布局、错误展示和字段上下文，必须放在 uni-forms 内使用才能参与表单管理
+	 * @uniPlatform {
+	 *   "app": {
+	 *     "android": {
+	 *       "uniVer": "x",
+	 *       "unixVer": "5.07",
+	 *       "unixVaporVer": "5.21"
+	 *     },
+	 *     "ios": {
+	 *       "uniVer": "x",
+	 *       "unixVer": "5.07",
+	 *       "unixVaporVer": "5.11"
+	 *     },
+	 *     "harmony": {
+	 *       "uniVer": "x",
+	 *       "unixVer": "5.07",
+	 *       "unixVaporVer": "5.07"
+	 *     }
+	 *   },
+	 *   "mp": {
+	 *     "weixin": {
+	 *       "uniVer": "x",
+	 *       "unixVer": "5.07"
+	 *     },
+	 *     "alipay": {
+	 *       "uniVer": "x",
+	 *       "unixVer": "5.31"
+	 *     }
+	 *   },
+	 *   "web": {
+	 *     "uniVer": "x",
+	 *     "unixVer": "5.07"
+	 *   }
+	 * }
+	 * @property {String|Array} name 表单字段路径，支持嵌套路径和数组路径，默认值为空字符串
+	 * @property {Array} rules 当前字段的 DB Schema 风格校验规则，覆盖表单中同名字段的规则，默认值 null
+	 * @property {Boolean} required 是否显示红色必填标记；字段是否必填由 rules 决定，默认值 false
+	 * @property {String} label 标签文本，默认值为空字符串
+	 * @property {String} description 标签下方的说明文字，默认值为空字符串
+	 * @property {Boolean} showArrow 是否在左侧布局行尾显示向右箭头，默认值 false
+	 * @property {String|Number} labelWidth 标签宽度；不设置时跟随表单或不设固定宽度，默认值为空字符串
+	 * @property {String} labelAlign 标签文字对齐方式；不设置时跟随表单，默认值为空字符串
+	 * @property {String} labelPosition = [left|top] 标签位置；不设置时跟随表单，默认值为空字符串
+	 * @value left 标签与控件单行横排
+	 * @value top 标签在控件上方，竖排显示
+	 * @property {String} validateTrigger = [bind|blur|submit] 当前字段校验触发时机；不设置时跟随表单，默认值为空字符串
+	 * @value bind 表单数据变化时触发
+	 * @value blur 表单项失焦时触发
+	 * @value submit 调用表单校验方法时触发
+	 * @property {String|Boolean} errorMessage 覆盖组件内部错误信息；传入 false 时不显示错误文字，默认值为空字符串
+	 * @property {String} labelClass 标签文本自定义样式类，默认值为空字符串
+	 * @property {String} descriptionClass 说明文字自定义样式类，默认值为空字符串
+	 * @property {String} requiredClass 必填标记自定义样式类，默认值为空字符串
+	 * @property {String} contentClass 左侧布局中控件所在列的自定义样式类，顶部布局没有这一层，默认值为空字符串
+	 * @property {String} errorMessageClass 错误文字自定义样式类，默认值为空字符串
+	 * @property {String} errorClass toast 失败时表单项错误边框的自定义样式类，默认值为空字符串
 	 */
 	import { UNI_FORM_CONTEXT, UNI_FORM_ITEM_CONTEXT, pathKey } from '../common'
 	import type {
