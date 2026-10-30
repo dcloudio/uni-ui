@@ -19,16 +19,6 @@ datacom 规范和 external class 配合使用，既可以简化数据绑定，�
 - 自定义字段映射
 - 浅色、暗黑模式
 
-## 兼容性
-
-| 平台 | 支持范围 |
-| --- | --- |
-| Web | Chrome、Safari |
-| App | Android、iOS、HarmonyOS |
-| 小程序 | 微信小程序、支付宝小程序 |
-
-组件要求 uni-app x 5.33 或更高版本。使用 uniCloud 云端数据时，还需要 HBuilder 5.32 或更高版本并关联服务空间。
-
 ## 基本用法
 
 通过 `localdata` 提供候选数据（localdata是相对于uniCloud云端数据的本地数据概念），使用 `v-model` 绑定当前值。
@@ -267,6 +257,8 @@ const cityCode = ref('110000')
 
 数据格式与查询参数参见 [datacom 组件规范](https://uniapp.dcloud.net.cn/component/datacom.html) 和 [uniCloud Datacom API](https://doc.dcloud.net.cn/uni-app-x/api/unicloud/)。
 
+使用树形或分组查询时，应确保最终返回的数据仍是组件可平铺展示的候选项数组。
+
 ## 事件
 
 推荐使用 `v-model` 接收当前值，通过 `change` 获取值和完整数据项。
@@ -333,112 +325,11 @@ function onChange(event : any) {
 }
 ```
 
-| external class | 作用位置 |
-| --- | --- |
-| label-class | 每个选项的外层容器 |
-| text-class | 每个选项的文字 |
-| checkbox-class | 左侧单选或复选控件 |
-| label-selected-class | 已选项的外层容器 |
-| text-selected-class | 已选项的文字 |
-| checkbox-selected-class | 已选项的单选或复选控件 |
-| icon-class | `icon="right"` 时的右侧选中标记 |
-| empty-text-class | 云端数据为空或加载失败时的提示文字 |
-
 组件提供浅色和暗黑模式默认样式。自定义颜色时，应同时为浅色和暗黑模式设置合适的文字、背景和状态颜色，并检查默认、选中、禁用三种状态。
-
-## API
-
-### 属性
-
-| 属性名 | 类型 | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| model-value / v-model | String / Number / Array | `''` | 当前值。单选为字符串或数字，多选为数组 |
-| value | String / Number / Array | `''` | 兼容属性，用于传入当前值；组件更新时只触发 `update:modelValue`，推荐使用 `v-model` |
-| localdata | Array | `[]` | 本地候选数据 |
-| mode | String | `default` | 展示模式：`default`、`list`、`button`、`tag` |
-| multiple | Boolean | `false` | 是否启用多选 |
-| min | String / Number | `''` | 最少选择数量，仅多选模式生效 |
-| max | String / Number | `''` | 最多选择数量，仅多选模式生效 |
-| icon | String | `left` | 选中标记位置：`left`、`right` |
-| disabled | Boolean | `false` | 是否禁用全部选项 |
-| empty-text | String | `暂无数据` | 云端数据为空时显示的文字 |
-| map | Object | `{ text: 'text', value: 'value' }` | 自定义文字字段和值字段 |
-| label-class | String | `''` | 选项容器 external class |
-| text-class | String | `''` | 选项文字 external class |
-| checkbox-class | String | `''` | 左侧选择控件 external class |
-| label-selected-class | String | `''` | 已选项容器 external class |
-| text-selected-class | String | `''` | 已选项文字 external class |
-| checkbox-selected-class | String | `''` | 已选选择控件 external class |
-| icon-class | String | `''` | 右侧选中标记 external class |
-| empty-text-class | String | `''` | 空数据或加载失败提示 external class |
-
-不要同时使用 `value` 和 `v-model` 设置不同的值。需要双向绑定时必须使用 `v-model`。
-
-### 云端数据属性
-
-以下属性用于 uniCloud 数据查询：
-
-| 属性名 | 类型 | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| collection | String | `''` | 云数据库集合名称 |
-| options | Object / Array | `{}` | 额外的查询选项 |
-| action | String | `''` | clientDB action 名称 |
-| field | String | `''` | 查询字段，可将字段别名设置为 `text`、`value` |
-| where | String / Object | `''` | 查询条件 |
-| orderby | String | `''` | 排序条件 |
-| page-data | String | `add` | 多次加载结果的处理方式：`add` 追加、`replace` 替换 |
-| page-current | Number | `1` | 当前页码 |
-| page-size | Number | `20` | 每页数据条数 |
-| getcount | Boolean / String | `false` | 是否返回总数 |
-| gettree | Boolean / String | `false` | 是否按树形结构查询 |
-| gettreepath | Boolean / String | `false` | 是否查询树形节点路径 |
-| startwith | String | `''` | 树形查询的起始条件 |
-| limitlevel | Number | `10` | 树形查询最大层级 |
-| groupby | String | `''` | 分组字段 |
-| group-field | String | `''` | 分组后返回的字段 |
-| distinct | Boolean / String | `false` | 是否对查询结果去重 |
-| manual | Boolean | `false` | datacom 手动加载标记。组件会调用 datacom 的加载入口，具体加载时机由 datacom 处理 |
-
-`uni-data-checkbox` 展示平铺选项。使用树形或分组查询时，应确保最终返回的数据仍是组件可展示的候选项数组。
-
-### 事件
-
-| 事件名 | 说明 | 回调参数 |
-| --- | --- | --- |
-| update:modelValue | 用户选择变化时更新绑定值 | 单选为 String / Number，多选为 Array |
-| change | 用户选择变化时触发 | `event.detail.value` 为当前值，`event.detail.data` 为当前完整数据项 |
-
-### 方法
-
-以下方法通过组件 `ref` 调用，主要用于云端数据模式。
-
-```vue
-<template>
-  <uni-data-checkbox
-    ref="checkboxRef"
-    v-model="value"
-    collection="example"
-  />
-</template>
-
-<script setup lang="ts">
-const checkboxRef = ref<any>(null)
-
-function reload() {
-  checkboxRef.value?.refresh()
-}
-</script>
-```
-
-| 方法名 | 说明 |
-| --- | --- |
-| loadData() | 加载云端数据 |
-| refresh() | 按当前查询条件重新加载云端数据 |
-| clear() | 清空当前查询结果和分页状态，不会删除云数据库数据 |
 
 ## 注意事项
 
-- 组件要求 uni-app x 5.33 或更高版本；云端数据能力要求 HBuilder 5.32 或更高版本。
+- 不要同时使用 `value` 和 `v-model` 设置不同的值。需要双向绑定时使用 `v-model`。
 - 单选绑定值必须与数据项 `value` 类型一致；多选数组中的每一项也必须与对应 `value` 类型一致。例如数字 `1` 与字符串 `'1'` 是不同的值。
 - `value` 应在候选数据中保持唯一，否则选中状态和事件数据可能不明确。
 - `multiple` 为 `true` 时，绑定值应始终使用数组，包括没有选中项时的空数组 `[]`。

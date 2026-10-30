@@ -125,11 +125,14 @@
 	 * @property {String} description 标签下方的说明文字，默认值为空字符串
 	 * @property {Boolean} showArrow 是否在左侧布局行尾显示向右箭头，默认值 false
 	 * @property {String|Number} labelWidth 标签宽度；不设置时跟随表单或不设固定宽度，默认值为空字符串
-	 * @property {String} labelAlign 标签文字对齐方式；不设置时跟随表单，默认值为空字符串
+	 * @property {String} labelAlign = [left|center|right] 标签文字对齐方式；不设置时跟随表单，默认值为空字符串
+	 * @value left 左对齐
+	 * @value center 居中对齐
+	 * @value right 右对齐
 	 * @property {String} labelPosition = [left|top] 标签位置；不设置时跟随表单，默认值为空字符串
 	 * @value left 标签与控件单行横排
 	 * @value top 标签在控件上方，竖排显示
-	 * @property {String} validateTrigger = [bind|blur|submit] 当前字段校验触发时机；不设置时跟随表单，默认值为空字符串
+	 * @property {String} validateTrigger = [bind|blur|submit] 当前字段校验触发时机；不设置时跟随表单
 	 * @value bind 表单数据变化时触发
 	 * @value blur 表单项失焦时触发
 	 * @value submit 调用表单校验方法时触发
@@ -166,22 +169,97 @@
 	})
 
 	type Props = {
+		/**
+		 * @description 表单字段路径，支持点号路径、数组下标路径和路径数组；参与表单校验时必填
+		 * @default ""
+		 */
 		name?: UniFormPath,
+		/**
+		 * @description 当前字段的 DB Schema 风格校验规则，覆盖表单中同名字段的规则
+		 * @default null
+		 */
 		rules?: UniFormRule[] | null,
+		/**
+		 * @description 是否显示红色必填标记；字段是否必填由 rules 决定
+		 * @default false
+		 */
 		required?: boolean,
+		/**
+		 * @description 标签文字
+		 * @default ""
+		 */
 		label?: string,
+		/**
+		 * @description 标签下方的说明文字
+		 * @default ""
+		 */
 		description?: string,
+		/**
+		 * @description 是否在单行横排布局的行尾显示向右箭头
+		 * @default false
+		 */
 		showArrow?: boolean,
+		/**
+		 * @description 当前项的标签宽度，数字按 px 处理；不设置时跟随表单
+		 * @default ""
+		 */
 		labelWidth?: string | number,
+		/**
+		 * @description 当前项的标签文字对齐方式；不设置时跟随表单
+		 * @default ""
+		 * @value left 左对齐
+		 * @value center 居中对齐
+		 * @value right 右对齐
+		 */
 		labelAlign?: string,
+		/**
+		 * @description 当前项的标签位置；不设置时跟随表单
+		 * @default ""
+		 * @value left 标签与控件单行横排
+		 * @value top 标签在控件上方，竖排显示
+		 */
 		labelPosition?: string,
+		/**
+		 * @description 当前字段的校验触发时机；不设置时跟随表单
+		 * @value bind 表单数据变化时触发
+		 * @value blur 表单项失焦时触发
+		 * @value submit 调用表单校验方法时触发
+		 */
 		validateTrigger?: UniFormTrigger,
+		/**
+		 * @description 覆盖组件内部错误信息；传入 false 时不显示错误文字
+		 * @default ""
+		 */
 		errorMessage?: string | boolean,
+		/**
+		 * @description 标签文字的自定义样式类
+		 * @default ""
+		 */
 		labelClass?: string.ClassString,
+		/**
+		 * @description 标签辅助说明的自定义样式类
+		 * @default ""
+		 */
 		descriptionClass?: string.ClassString,
+		/**
+		 * @description 必填标记的自定义样式类
+		 * @default ""
+		 */
 		requiredClass?: string.ClassString,
+		/**
+		 * @description 单行横排布局中控件区域的自定义样式类，顶部布局不使用
+		 * @default ""
+		 */
 		contentClass?: string.ClassString,
+		/**
+		 * @description 控件下方错误文字的自定义样式类
+		 * @default ""
+		 */
 		errorMessageClass?: string.ClassString,
+		/**
+		 * @description toast 错误提示方式下表单项错误边框的自定义样式类
+		 * @default ""
+		 */
 		errorClass?: string.ClassString
 	}
 
@@ -203,6 +281,17 @@
 		errorMessageClass: '',
 		errorClass: ''
 	})
+
+	defineSlots<{
+		/**
+		 * @description 表单控件内容
+		 */
+		default(props: {}) : any,
+		/**
+		 * @description 自定义标签；使用后不再渲染 label 属性和必填标记
+		 */
+		label(props: {}) : any
+	}>()
 
 	const form = inject<UniFormContext | null>(UNI_FORM_CONTEXT, null)
 	const slots = useSlots()
@@ -379,6 +468,13 @@
 		}
 	})
 
+	/**
+	 * @description 校验当前表单项并更新错误状态
+	 * @param trigger 本次校验的触发时机
+	 * @param force 是否忽略触发时机配置并强制校验
+	 * @param includeSchema 是否同时执行 Standard Schema 校验
+	 * @param notify 是否向表单发送 validate 事件
+	 */
 	async function validate(trigger: UniFormTrigger = 'submit', force: boolean = false, includeSchema: boolean = true, notify: boolean = true): Promise<UniFormIssue | null> {
 		if (form == null || fieldKey.value == '') {
 			return null
@@ -444,6 +540,10 @@
 		nextTick(() => skipNextModelChange = false)
 	}
 
+	/**
+	 * @description 设置当前字段的值
+	 * @param value 字段值
+	 */
 	function setValue(value: any): void {
 		if (form != null) {
 			skipNextChange()
@@ -451,6 +551,11 @@
 		}
 	}
 
+	/**
+	 * @description 通知表单字段值已变化，并按 bind 触发时机执行校验
+	 * @param value 新字段值；不传时使用表单模型中的当前值
+	 * @param force 是否强制执行校验
+	 */
 	async function onFieldChange(value?: any, force: boolean = false): Promise<UniFormIssue | null> {
 		if (value !== undefined) {
 			setValue(value)
@@ -458,6 +563,10 @@
 		return validate(force ? 'submit' : 'bind', force, force)
 	}
 
+	/**
+	 * @description 通知表单字段已失焦，并按 blur 触发时机执行校验
+	 * @param value 新字段值；不传时使用表单模型中的当前值
+	 */
 	async function onFieldBlur(value?: any): Promise<UniFormIssue | null> {
 		if (value !== undefined) {
 			setValue(value)
@@ -465,6 +574,9 @@
 		return validate('blur')
 	}
 
+	/**
+	 * @description 清除当前表单项的校验状态和错误信息
+	 */
 	function clearValidate(): void {
 		validationSequence += 1
 		activeValidationTrigger = null
@@ -541,6 +653,10 @@
 		}
 	})
 
+	/**
+	 * @description 设置当前项规则；传入 null 时恢复 rules 属性
+	 * @param rules 当前字段的规则数组
+	 */
 	function setRules(rules: UniFormRule[] | null): void {
 		localRules.value = rules
 		clearValidate()

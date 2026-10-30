@@ -28,7 +28,7 @@
 
 <script setup lang="ts">
 /**
- * DataChecklist 数据选择器
+ * DataCheckbox 枚举类平铺型选择组件
  * @description 通过本地数据或 datacom 数据渲染单选、多选选项
  * @uniPlatform {
  *   "app": {
@@ -77,7 +77,7 @@
  * @property {String} icon = [left|right] 选中标记位置，默认值 left
  * @value left 在选项左侧显示原生选择控件
  * @value right 隐藏左侧选择控件，在选项右侧显示选中标记
- * @property {String} emptyText 云端数据为空或加载失败时显示的文字，默认值 暂无数据
+ * @property {String} emptyText 云端数据为空时显示的文字，默认值 暂无数据
  * @property {Object} map 自定义文字字段和值字段，默认值 { text: 'text', value: 'value' }
  * @property {Boolean} disabled 是否禁用全部选项，默认值 false
  * @property {String} labelClass 选项外层容器的 external class，默认值为空字符串
@@ -88,13 +88,15 @@
  * @property {String} checkboxSelectedClass 已选选择控件的 external class，默认值为空字符串
  * @property {String} iconClass 右侧选中标记的 external class，默认值为空字符串
  * @property {String} emptyTextClass 空数据或加载失败提示文字的 external class，默认值为空字符串
- * @property {String} collection uniCloud 数据库集合名称；设置后且未提供 localdata 时使用云端数据，默认值为空字符串
+ * @property {String} collection uniCloud 数据库集合名称；设置后且未提供 localdata 时使用云端数据，需要 HBuilder 5.32 或更高版本并关联服务空间，默认值为空字符串
  * @property {Object|Array} options datacom 查询选项，默认值 {}
  * @property {String} action datacom clientDB action 名称，默认值为空字符串
  * @property {String} field datacom 查询字段，默认值为空字符串
  * @property {String|Object} where datacom 查询条件，默认值为空字符串
  * @property {String} orderby datacom 排序条件，默认值为空字符串
- * @property {String} pageData datacom 多次加载结果的处理方式，默认值 add
+ * @property {String} pageData = [add|replace] datacom 多次加载结果的处理方式，默认值 add
+ * @value add 追加到已有数据
+ * @value replace 替换已有数据
  * @property {Number} pageCurrent datacom 当前页码，默认值 1
  * @property {Number} pageSize datacom 每页数据条数，默认值 20
  * @property {Boolean|String} getcount 是否返回总数，默认值 false
@@ -121,29 +123,124 @@ defineOptions({
 const props = defineProps({
 	...uniCloud.datacomProps,
 	// 未关联服务空间时 datacomProps 可能不可用，本地数据能力不能依赖它。
+	/**
+	 * @description 本地候选数据；数据项默认使用 text、value、disabled、disable、selected 字段
+	 * @default []
+	 */
 	localdata: { type: Array, default: () => [] },
+	/**
+	 * @description uniCloud 数据库集合名称；设置后且未提供 localdata 时使用云端数据，需要 HBuilder 5.32 或更高版本并关联服务空间
+	 * @default ""
+	 */
 	collection: { type: String, default: '' },
+	/**
+	 * @description 展示模式
+	 * @default "default"
+	 * @value default 默认平铺模式
+	 * @value list 纵向列表模式
+	 * @value button 分段按钮模式
+	 * @value tag 标签模式
+	 */
 	mode: { type: String, default: 'default' },
+	/**
+	 * @description 是否启用多选
+	 * @default false
+	 */
 	multiple: { type: Boolean, default: false },
+	/**
+	 * @description 当前值的兼容属性，推荐使用 v-model；组件更新时只触发 update:modelValue
+	 * @default ""
+	 */
 	value: { type: [Array, String, Number], default: '' },
+	/**
+	 * @description v-model 绑定值；单选为字符串或数字，多选为数组
+	 * @default ""
+	 */
 	modelValue: { type: [Array, String, Number], default: '' },
+	/**
+	 * @description 多选模式的最少选择数量
+	 * @default ""
+	 */
 	min: { type: [Number, String], default: '' },
+	/**
+	 * @description 多选模式的最多选择数量
+	 * @default ""
+	 */
 	max: { type: [Number, String], default: '' },
+	/**
+	 * @description 选中标记位置
+	 * @default "left"
+	 * @value left 在选项左侧显示原生选择控件
+	 * @value right 隐藏左侧选择控件，在选项右侧显示选中标记
+	 */
 	icon: { type: String, default: 'left' },
+	/**
+	 * @description 云端数据为空时显示的文字
+	 * @default "暂无数据"
+	 */
 	emptyText: { type: String, default: '暂无数据' },
+	/**
+	 * @description 自定义候选数据的文字字段和值字段
+	 * @default { text: 'text', value: 'value' }
+	 */
 	map: { type: Object, default: () => ({ text: 'text', value: 'value' }) },
+	/**
+	 * @description 每个选项外层容器的自定义样式类
+	 * @default ""
+	 */
 	labelClass: { type: String, default: '' },
+	/**
+	 * @description 每个选项文字的自定义样式类
+	 * @default ""
+	 */
 	textClass: { type: String, default: '' },
+	/**
+	 * @description 左侧单选或复选控件的自定义样式类
+	 * @default ""
+	 */
 	checkboxClass: { type: String, default: '' },
+	/**
+	 * @description 已选项外层容器的自定义样式类
+	 * @default ""
+	 */
 	labelSelectedClass: { type: String, default: '' },
+	/**
+	 * @description 已选项文字的自定义样式类
+	 * @default ""
+	 */
 	textSelectedClass: { type: String, default: '' },
+	/**
+	 * @description 已选单选或复选控件的自定义样式类
+	 * @default ""
+	 */
 	checkboxSelectedClass: { type: String, default: '' },
+	/**
+	 * @description icon 为 right 时右侧选中标记的自定义样式类
+	 * @default ""
+	 */
 	iconClass: { type: String, default: '' },
+	/**
+	 * @description 云端数据为空或加载失败提示文字的自定义样式类
+	 * @default ""
+	 */
 	emptyTextClass: { type: String, default: '' },
+	/**
+	 * @description 是否禁用全部选项
+	 * @default false
+	 */
 	disabled: { type: Boolean, default: false }
 })
 
-const emit = defineEmits(['update:modelValue', 'change'])
+const emit = defineEmits<{
+	/**
+	 * @description 用户选择变化时更新绑定值；单选参数为字符串或数字，多选参数为数组
+	 */
+	'update:modelValue': [value: any],
+	/**
+	 * @description 用户选择变化时触发；event.detail.value 为当前值，event.detail.data 为当前完整数据项
+	 */
+	change: [event: any]
+}>()
 const dataList = ref([])
 const range = ref([])
 const fallbackDatacom: any = reactive({
@@ -348,8 +445,17 @@ function change(event) {
 }
 
 defineExpose({
+	/**
+	 * @description 加载云端数据
+	 */
 	loadData: datacom.easyGet,
+	/**
+	 * @description 按当前查询条件重新加载云端数据
+	 */
 	refresh: datacom.refresh,
+	/**
+	 * @description 清空当前查询结果和分页状态，不会删除云数据库数据
+	 */
 	clear: datacom.reset
 })
 </script>

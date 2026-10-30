@@ -288,16 +288,7 @@ function onBlur(value : string) {
 
 ## 自定义样式
 
-`uni-forms`、`uni-forms-item` 的 `class` 和 `style` 作用在组件根节点上。下表是 external class，写在 `uni-forms-item` 上，由组件挂到内部节点：
-
-| external class | 作用 |
-| --- | --- |
-| label-class | 标签文字 |
-| description-class | 标签辅助说明 |
-| required-class | 红色必填标记 |
-| content-class | 单行横排布局下的控件区域。上下竖排布局不使用 |
-| error-message-class | 控件下方的错误文字 |
-| error-class | `toast` 下校验失败时，表单项的错误边框 |
+`uni-forms`、`uni-forms-item` 的 `class` 和 `style` 作用在组件根节点上。`uni-forms-item` 还提供 external class，用于调整标签、说明、必填标记、控件区域和错误状态的样式。
 
 ```vue
 <uni-forms class="form-card" v-model="formData">
@@ -321,84 +312,3 @@ function onBlur(value : string) {
  border-radius: 8px;
 }
 ```
-
-## uni-forms
-
-### 属性
-
-| 属性名 | 类型 | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| model-value / v-model | Object | `null` | 表单数据，推荐使用 `v-model` |
-| value | Object | `null` | [已废弃] 旧版表单数据属性 |
-| model | Object | `null` | [已废弃] 旧版表单数据属性，优先级高于 `model-value` |
-| rules | Object | `{}` | 校验规则 |
-| schema | Object | `null` | 实验性属性，接入 Standard Schema 兼容校验库 |
-| validate-trigger | String | submit | 校验时机：`bind`、`blur`、`submit` |
-| err-show-type | String | toast | 错误提示：`toast`、`modal`、`undertext` |
-| label-position | String | left | 标签位置：`left` 单行横排布局，`top` 上下竖排布局 |
-| label-width | String / Number | `''` | 单行横排布局的标签宽度 |
-| label-align | String | left | 标签对齐：`left`、`center`、`right` |
-| border | Boolean | false | 是否显示分隔线 |
-
-### 事件
-
-| 事件名 | 说明 | 回调参数 |
-| --- | --- | --- |
-| update:modelValue | 表单数据更新时触发 | 新的表单数据 |
-| validate | 校验结果变化时触发 | 通过时为 `null`，未通过时为错误对象或错误数组 |
-| submit | [已废弃] 调用 `submit` 方法时触发 | `event.detail.value`、`event.detail.errors` |
-
-### 方法
-
-| 方法 | 说明 |
-| --- | --- |
-| validate(keepItem?, callback?) | 校验整张表 |
-| validateField(names?, callback?) | 校验指定字段，`names` 为字符串或数组 |
-| clearValidate(names?) | 清除错误。不传则清除全部 |
-| resetFields(names?) | 恢复初始值并清除错误 |
-| reset(names?) | 同 `resetFields` |
-| setRules(rules) | 合并规则。传入 `null` 恢复为 `rules` 属性 |
-| setValue(name, value) | 设置字段值；字段已注册时触发该字段校验 |
-| submit(keepItem?, callback?, type?) | [已废弃] 请使用 `validate` |
-
-## uni-forms-item
-
-### 属性
-
-| 属性名 | 类型 | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| name | String / Array | `''` | 字段路径。参与校验时必填，支持嵌套路径和数组路径 |
-| rules | Array | `null` | 当前项的规则，覆盖表单中的同名字段 |
-| label | String | `''` | 标签文字 |
-| required | Boolean | false | 是否显示必填标记 |
-| description | String | `''` | 标签下方的说明 |
-| show-arrow | Boolean | false | 单行横排布局时是否显示向右箭头 |
-| label-width | String / Number | `''` | 当前项在单行横排布局下的标签宽度；不设置时跟随表单 |
-| label-align | String | `''` | 当前项标签对齐；不设置时跟随表单 |
-| label-position | String | `''` | 当前项标签位置；不设置时跟随表单 |
-| validate-trigger | String | `''` | 当前项校验时机；不设置时跟随表单 |
-| error-message | String / Boolean | `''` | 指定错误文字。`false` 时不显示 |
-| label-class | String | `''` | 标签文字 external class |
-| description-class | String | `''` | 说明文字 external class |
-| required-class | String | `''` | 必填标记 external class |
-| content-class | String | `''` | 左侧布局控件区域 external class |
-| error-message-class | String | `''` | 错误文字 external class |
-| error-class | String | `''` | toast 错误边框 external class |
-
-### 方法
-
-| 方法 | 说明 |
-| --- | --- |
-| validate() | 校验当前项 |
-| clearValidate() | 清除当前项错误 |
-| setValue(value) | 设置当前项的值 |
-| setRules(rules) | 设置当前项规则。传入 `null` 恢复为属性上的 `rules` |
-| onFieldChange(value) | 通知值已变化 |
-| onFieldBlur(value) | 通知已失焦 |
-
-### 插槽
-
-| 插槽名 | 说明 |
-| --- | --- |
-| default | 表单控件 |
-| label | 自定义标签 |
