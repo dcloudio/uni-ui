@@ -234,8 +234,7 @@
       return
     }
     animating = true
-    // 必须在切换 active 之前同步清除拖拽期间写入的 0ms 内联过渡，
-    // 否则 App 平台点击关闭按钮（click 早于 caption 的 touchend）时会以 0ms 过渡切换，导致无动画
+    // 先在切换 active 之前清除拖拽期间的过渡禁用状态，保证关闭时用 CSS 的 250ms 过渡
     clearDragStyle()
     active.value = false
 
