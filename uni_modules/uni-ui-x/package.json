@@ -60,7 +60,8 @@
       "uni-time-format",
       "uni-combobox",
       "uni-icons",
-      "uni-expandable-text"
+      "uni-expandable-text",
+      "uni-forms-x"
     ],
     "encrypt": [],
     "platforms": {

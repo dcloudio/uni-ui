@@ -64,7 +64,7 @@ uni-ui x 没有写死的颜色和文字:
 | uni-easyinput | [增强输入框](https://ext.dcloud.net.cn/plugin?name=uni-easyinput) |
 | uni-fab-button | [uni-fab-button](https://ext.dcloud.net.cn/plugin?name=uni-fab-button) |
 | uni-index-bar | [uni-index-bar](https://ext.dcloud.net.cn/plugin?name=uni-index-bar) |
-| uni-forms | [表单](https://ext.dcloud.net.cn/plugin?name=uni-forms) |
+| uni-forms | [表单](https://ext.dcloud.net.cn/plugin?name=uni-forms-x) |
 | uni-icons | [图标](https://ext.dcloud.net.cn/plugin?name=uni-icons-x) |
 | uni-link | [链接](https://ext.dcloud.net.cn/plugin?name=uni-link-x) |
 | uni-nav-bar | [uni-nav-bar](https://ext.dcloud.net.cn/plugin?name=uni-nav-bar-x) |
@@ -98,7 +98,7 @@ uni-ui x 没有写死的颜色和文字:
 |uni-fab							|悬浮按钮								|改用uni-fab-button																	|
 |uni-fav							|收藏按钮								|无																									|
 |uni-file-picker			|文件选择上传						|无																									|
-|uni-forms						|表单										|改用uni-forms																				|
+|uni-forms						|表单										|改用[uni-forms](https://ext.dcloud.net.cn/plugin?name=uni-forms-x)																				|
 |uni-goods-nav				|商品导航								|无																									|
 |uni-grid							|宫格										|无																									|
 |uni-group						|分组										|无																									|

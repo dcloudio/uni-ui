@@ -1,8 +1,10 @@
 {
-  "id": "uni-forms",
+  "id": "uni-forms-x",
   "displayName": "uni-forms 表单 form 校验",
   "version": "1.0.0",
   "description": "适用于 uni-app x 的跨端表单模型、字段注册和校验组件。",
+  "isExt": true,
+  "extUrl": "",
   "keywords": [
     "uni-ui-x",
     "uni-app-x",
@@ -34,11 +36,11 @@
       "data": "无",
       "permissions": "无"
     },
+    "npmurl": "https://www.npmjs.com/package/@dcloudio/uni-ui-x",
     "darkmode": "√",
     "i18n": "x",
     "widescreen": "√",
-    "vapor": "√",
-    "npmurl": ""
+    "vapor": "√"
   },
   "uni_modules": {
     "dependencies": [],
@@ -50,6 +52,38 @@
         "alipay": "x"
       },
       "client": {
+        "uni-app": {
+          "vue": {
+            "vue2": "x",
+            "vue3": "x"
+          },
+          "web": {
+            "safari": "-",
+            "chrome": "-"
+          },
+          "app": {
+            "vue": "x",
+            "nvue": "x",
+            "android": "-",
+            "ios": "-",
+            "harmony": "-"
+          },
+          "mp": {
+            "weixin": "-",
+            "alipay": "-",
+            "toutiao": "-",
+            "baidu": "-",
+            "kuaishou": "-",
+            "jd": "-",
+            "harmony": "-",
+            "qq": "-",
+            "lark": "-"
+          },
+          "quickapp": {
+            "huawei": "-",
+            "union": "-"
+          }
+        },
         "uni-app-x": {
           "web": {
             "safari": "√",
