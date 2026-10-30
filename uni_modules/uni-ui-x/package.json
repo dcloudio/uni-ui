@@ -61,7 +61,8 @@
       "uni-combobox",
       "uni-icons",
       "uni-expandable-text",
-      "uni-forms-x"
+      "uni-forms-x",
+      "uni-data-checkbox-x"
     ],
     "encrypt": [],
     "platforms": {

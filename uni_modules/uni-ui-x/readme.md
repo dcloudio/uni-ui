@@ -60,6 +60,7 @@ uni-ui x 没有写死的颜色和文字:
 | uni-badge-view | [数字角标](https://ext.dcloud.net.cn/plugin?name=uni-badge-view) |
 | uni-collapse | [折叠面板](https://ext.dcloud.net.cn/plugin?name=uni-collapse-x) |
 | uni-combox | [组合框](https://ext.dcloud.net.cn/plugin?name=uni-combox-x) |
+| uni-data-checkbox | [数据选择器](https://ext.dcloud.net.cn/plugin?name=uni-data-checkbox-x) |
 | uni-drag-cell | [可拖拽排序组件](https://ext.dcloud.net.cn/plugin?name=uni-drag-cell) |
 | uni-easyinput | [增强输入框](https://ext.dcloud.net.cn/plugin?name=uni-easyinput) |
 | uni-fab-button | [uni-fab-button](https://ext.dcloud.net.cn/plugin?name=uni-fab-button) |
@@ -89,7 +90,7 @@ uni-ui x 没有写死的颜色和文字:
 |uni-collapse					|折叠面板								|改用uni-collapse																		|
 |uni-combox						|组合框									|改用uni-combox														|
 |uni-countdown				|倒计时									|无																									|
-|uni-data-checkbox		|数据选择器							|无																									|
+|uni-data-checkbox		|数据选择器							|改用[uni-data-checkbox](https://ext.dcloud.net.cn/plugin?name=uni-data-checkbox-x)	|
 |uni-data-picker			|数据驱动的picker选择器	|组件本身支持uni-app x																|
 |uni-dateformat				|日期格式化							|改用uni-time-format																	|
 |uni-datetime-picker	|日期选择器							|内置组件picker支持mode=date													|
