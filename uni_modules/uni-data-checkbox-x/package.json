@@ -6,8 +6,7 @@
   "isExt": true,
   "extUrl": "",
   "keywords": [
-    "uni-ui-x",
-    "uni-app-x",
+    "checkbox",
     "单选框",
     "多选框",
     "复选框",
@@ -39,7 +38,7 @@
     },
     "npmurl": "https://www.npmjs.com/package/@dcloudio/uni-ui-x",
     "darkmode": "√",
-    "i18n": "√",
+    "i18n": "x",
     "widescreen": "√",
     "vapor": "√"
   },
