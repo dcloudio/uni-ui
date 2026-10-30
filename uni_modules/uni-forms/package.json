@@ -1,7 +1,7 @@
 {
   "id": "uni-forms",
-  "displayName": "uni-forms 表单",
-  "version": "0.1.0",
+  "displayName": "uni-forms 表单 form 校验",
+  "version": "1.0.0",
   "description": "适用于 uni-app x 的跨端表单模型、字段注册和校验组件。",
   "keywords": [
     "uni-ui-x",
@@ -9,11 +9,12 @@
     "form",
     "validation",
     "表单"
-  ],
+],
   "repository": "https://gitcode.com/dcloud/uni-ui-x",
   "engines": {
     "HBuilderX": "^5.0",
-    "uni-app-x": "^5.07"
+    "uni-app-x": "^5.07",
+    "uni-app": ""
   },
   "dcloudext": {
     "type": "component-vue",
@@ -25,25 +26,28 @@
         "price": "0.00"
       }
     },
-    "contact": {},
+    "contact": {
+        "qq": ""
+    },
     "declaration": {
       "ads": "无",
       "data": "无",
       "permissions": "无"
     },
     "darkmode": "√",
-    "i18n": "-",
+    "i18n": "x",
     "widescreen": "√",
-    "vapor": "√"
+    "vapor": "√",
+    "npmurl": ""
   },
   "uni_modules": {
     "dependencies": [],
     "encrypt": [],
     "platforms": {
       "cloud": {
-        "tcb": "-",
-        "aliyun": "-",
-        "alipay": "-"
+        "tcb": "x",
+        "aliyun": "x",
+        "alipay": "x"
       },
       "client": {
         "uni-app-x": {
