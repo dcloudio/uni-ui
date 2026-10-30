@@ -1,10 +1,10 @@
 <template>
 	<view style="align-items: center; justify-content: center;" class="fab" :class="plusClass.length > 0 ? 'fab-custom-plus' : ''" @click="handleClick">
-		<!-- #ifdef WEB -->
+		<!-- #ifdef WEB || MP -->
 		<!-- 保留自定义样式的承载节点，竖线由伪元素绘制 -->
 		<view v-if="plusClass.length > 0" class="plus" :class="plusClass" style="position: absolute;"></view>
 		<!-- #endif -->
-		<!-- #ifndef WEB -->
+		<!-- #ifndef WEB || MP -->
 		<view flatten class="plus" :class="plusClass" style="position: absolute;"></view>
 		<view flatten class="plus" :class="plusClass" style="position: absolute;transform: rotate(90deg);"></view>
 		<!-- #endif -->
@@ -155,7 +155,7 @@
 		height: 2px;
 	}
 
-	/* #ifdef WEB */
+	/* #ifdef WEB || MP */
 	.plus {
 		/* 竖线旋转后超出横线尺寸，需覆盖uni-view默认的裁剪样式 */
 		overflow: visible;
