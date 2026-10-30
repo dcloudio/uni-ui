@@ -9,11 +9,12 @@
     "picker",
     "级联",
     "省市区"
-  ],
+],
   "repository": "https://gitcode.com/dcloud/uni-ui-x",
   "engines": {
     "HBuilderX": "",
-    "uni-app-x": "^5.33"
+    "uni-app-x": "^5.33",
+    "uni-app": ""
   },
   "directories": {
     "example": ""
@@ -38,12 +39,12 @@
     "npmurl": "https://www.npmjs.com/package/@dcloudio/uni-ui",
     "type": "component-vue",
     "darkmode": "√",
-    "widescreen": "x",
-    "vapor": "√"
+    "widescreen": "√",
+    "vapor": "√",
+    "i18n": "x"
   },
   "uni_modules": {
-    "dependencies": [
-    ],
+    "dependencies": [],
     "encrypt": [],
     "platforms": {
       "cloud": {
@@ -61,7 +62,10 @@
             "android": "√",
             "ios": "√",
             "harmony": "√"
-          }
+        },
+        "mp": {
+            "weixin": "-"
+        }
         }
       }
     }
