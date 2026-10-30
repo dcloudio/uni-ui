@@ -17,7 +17,7 @@
 
 	type Props = {
 		/**
-		 * @description 图标名称，取值范围见 icons.uts 导出的 IconsType，未传入或取值不存在时不显示图标
+		 * @description 图标名称，取值范围见 icons.ts 导出的 IconsType，未传入或取值不存在时不显示图标
 		 * @default ""
 		 * @uniPlatform {
 		 *   "app": {
@@ -70,9 +70,6 @@
 		/* #endif */
 	}
 	/* #ifdef WEB || MP */
-	.uni-icon-left::before {
-		content: "\e6b7";
-	}
 	.uni-icon-arrow-down::before {
 		content: "\e6be";
 	}
