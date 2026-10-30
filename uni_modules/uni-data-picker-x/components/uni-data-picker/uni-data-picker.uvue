@@ -33,7 +33,9 @@
       </view>
     </view>
     <view ref="coverRef" class="uni-data-tree-cover" :class="[coverClass, active ? 'uni-data-tree-cover-active' : '']" v-if="isOpened" @click="handleClose"></view>
-    <view ref="dialogRef" class="uni-data-tree-dialog" :class="[popupClass, active ? 'uni-data-tree-dialog-active' : '']" v-if="isOpened">
+    <view class="uni-data-tree-dialog"
+      :class="[popupClass, active ? 'uni-data-tree-dialog-active' : '', dragTransitionOff ? 'uni-data-tree-dialog-drag' : '']"
+      :style="dialogStyle" v-if="isOpened">
       <view class="dialog-caption" @touchstart="onTitleTouchStart" @touchmove="onTitleTouchMove"
         @touchend="onTouchEnd" @touchcancel="onTouchEnd">
         <view class="dialog-title-view" flatten>
@@ -131,8 +133,12 @@
   const isOpened = ref(false)
   const active = ref(false)
   const pickerView = ref<ComponentPublicInstance | null>(null)
-  const dialogRef = ref<UniElement | null>(null)
   const coverRef = ref<UniElement | null>(null)
+  // 拖拽期间的位移，通过模板 :style 绑定下发，替代 element.style.setProperty（规避部分平台的兼容问题）
+  const dialogStyle = ref('')
+  // 拖拽期间禁用过渡。必须用 class 开关而不能写内联 transition-duration：
+  // App 端同一属性被内联样式设置过后，再清空内联样式不会恢复 class 上的过渡，会导致后续关闭无动画
+  const dragTransitionOff = ref(false)
 
   const POPUP_DURATION = 250
   const DRAG_CLOSE_THRESHOLD = 60
@@ -183,13 +189,13 @@
 
   function applyOffset(offset : number) {
     curOffset = offset
-    dialogRef.value?.style?.setProperty('transform', 'translateY(' + offset.toFixed(2) + 'px)')
+    dialogStyle.value = 'transform: translateY(' + offset.toFixed(2) + 'px);'
   }
 
   // 清除拖拽期间写入的内联样式，交回 CSS 过渡动画
   function clearDragStyle() {
-    dialogRef.value?.style?.setProperty('transform', '')
-    dialogRef.value?.style?.setProperty('transition-duration', '')
+    dialogStyle.value = ''
+    dragTransitionOff.value = false
   }
 
   // 打开：纯 CSS 过渡动画（.uni-data-tree-dialog-active）
@@ -228,20 +234,19 @@
       return
     }
     animating = true
+    // 必须在切换 active 之前同步清除拖拽期间写入的 0ms 内联过渡，
+    // 否则 App 平台点击关闭按钮（click 早于 caption 的 touchend）时会以 0ms 过渡切换，导致无动画
+    clearDragStyle()
     active.value = false
 
-    // TODO 这里的行为导致App平台的动画效果都不符合预期，效果都不同
-    nextTick(() => {
-      clearDragStyle()
-    })
     // 宽屏无动画，立即卸载；否则等过渡动画结束
-    const delay = isWideScreenPopup() ? 0 : POPUP_DURATION
+    const delay = isWideScreenPopup() ? 0 : POPUP_DURATION + 50
     setTimeout(() => {
       animating = false
       resetDrag()
       isOpened.value = false
       emit('popupclosed')
-    }, delay + 50)
+    }, delay)
   }
 
   // 松手未达关闭阈值：清除内联样式，由 CSS 过渡回弹到原位
@@ -274,7 +279,7 @@
       return
     }
     resetDrag()
-    dialogRef.value?.style?.setProperty('transition-duration', '0ms')
+    dragTransitionOff.value = true
   }
 
   function onBodyTouchStart(e : TouchEvent) {
@@ -527,6 +532,10 @@
 
   .uni-data-tree-dialog-active {
     transform: translateY(0);
+  }
+
+  .uni-data-tree-dialog-drag {
+    transition-duration: 0ms;
   }
 
   .dialog-body {
