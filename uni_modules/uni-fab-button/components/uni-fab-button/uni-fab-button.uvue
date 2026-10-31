@@ -4,7 +4,7 @@
 		<!-- 保留自定义样式的承载节点，竖线由伪元素绘制 -->
 		<view v-if="plusClass.length > 0" class="plus" :class="plusClass" style="position: absolute;"></view>
 		<!-- #endif -->
-		<!-- #ifndef WEB || MP -->
+		<!-- #ifdef APP -->
 		<view flatten class="plus" :class="plusClass" style="position: absolute;"></view>
 		<view flatten class="plus" :class="plusClass" style="position: absolute;transform: rotate(90deg);"></view>
 		<!-- #endif -->
@@ -137,7 +137,7 @@
 </script>
 <style>
 	.fab {
-		position: relative; 
+		position: relative;
 		width: 44px;
 		height: 44px;
 		background-color: #007AFF;
