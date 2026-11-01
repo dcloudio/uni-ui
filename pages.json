@@ -244,13 +244,13 @@
 					}
 				}
 				// #endif
-				// {
-				// 	"path": "sizebar/sizebar",
-				// 	"style": {
-				// 		"navigationBarTitleText": ""
-				// 	}
-				// },
 				,{
+					"path": "sidebar/sidebar",
+					"style": {
+						"navigationBarTitleText": "uni-sidebar"
+					}
+				},
+				{
 					"path": "forms/formcard",
 					"style": {
 						"navigationBarTitleText": ""
@@ -278,6 +278,12 @@
 					"path": "data-picker/data-picker-view",
 					"style": {
 						"navigationBarTitleText": "uni-data-picker-view"
+					}
+				},
+				{
+					"path": "data-vertical-marquee/data-vertical-marquee",
+					"style": {
+						"navigationBarTitleText": "uni-data-vertical-marquee"
 					}
 				}
 			]
