@@ -1,16 +1,15 @@
 <template>
 	<!-- <input placeholder="123"/>
 	<input value="123"/> -->
-	<scroll-view class="page" :class="isDarkMode ? 'theme-dark' : 'theme-light'" style="flex: 1;">
-	<navigator class="nav-item" url="/pages/uni-ui/forms/formcard"><text class="nav-text">formcard</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/sidebar/sidebar"><text class="nav-text">sidebar</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/data-vertical-marquee/data-vertical-marquee"><text class="nav-text">data-vertical-marquee</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/icons/icons"><text class="nav-text">icons</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/easyinput/easyinput"><text class="nav-text">easyinput</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/data-picker/data-picker"><text class="nav-text">data-picker</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/data-picker/data-picker-view"><text class="nav-text">data-picker-view</text></navigator>
-	<navigator class="nav-item" url="/pages/uni-ui/data-vertical-marquee/data-vertical-marquee"><text class="nav-text">data-vertical-marquee</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/data-checkbox/data-checkbox"><text class="nav-text">data-checkbox</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/data-checkbox/alipay-label-event"><text class="nav-text">data-checkbox 支付宝 label 事件验证（临时）</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/badge-view/badge-view"><text class="nav-text">badge-view</text></navigator>
-	<navigator class="nav-item" url="/pages/uni-ui/icons/icons"><text class="nav-text">icons</text></navigator>
-	<navigator class="nav-item" url="/pages/uni-ui/easyinput/easyinput"><text class="nav-text">easyinput</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/forms/forms"><text class="nav-text">forms</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/rate/rate"><text class="nav-text">rate</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/tab-bar/tab-bar"><text class="nav-text">tab-bar</text></navigator>
@@ -35,7 +34,6 @@
 	<navigator class="nav-item" url="/pages/uni-ui/link/link"><text class="nav-text">link</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/time-format/time-format"><text class="nav-text">time-format</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/index-bar/index-bar"><text class="nav-text">index-bar</text></navigator>
-	<navigator class="nav-item" url="/pages/uni-ui/sidebar/sidebar"><text class="nav-text">sidebar</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/drag-cell/drag-cell"><text class="nav-text">drag-cell</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/expandable-text/expandable-text"><text class="nav-text">expandable-text</text></navigator>
 	<!-- #ifndef MP-ALIPAY -->
@@ -48,22 +46,15 @@
 	<button class="nav-item"><text style="color: green;">子text绿色</text></button>
 	<button class="nav-item" style="color: aqua;">button青色</button>
 	<button class="nav-item" style="color: aqua;"><text style="color: green;" hover-class="navigator-hover">父青子绿</text></button> --> <!-- TODO hover-class="navigator-hover" 会引发鸿蒙崩溃！-->
-	</scroll-view>
 </template>
 
 <script setup lang="ts">
-	import { state } from '@/store/index.ts'
-
-	const isDarkMode = computed((): boolean => {
-		return state.isDarkMode
-	})
-
 	onReady(() => {
 		// console.log((getCurrentInstance()!.proxy! as BasePage).$nativePage!.getDomJson())
 	})
 </script>
 <style>
-.page {
+page {
 	background-color: var(--background-color, #ffffff);
 }
 .nav-item {
