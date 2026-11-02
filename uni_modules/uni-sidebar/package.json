@@ -9,8 +9,8 @@
     "sidebar",
     "uni-ui",
     "uniui",
-    "侧边滚动导航",
-],
+    "侧边滚动导航"
+  ],
   "repository": "https://gitcode.com/dcloud/uni-ui-x",
   "engines": {
     "HBuilderX": "^5.35",
