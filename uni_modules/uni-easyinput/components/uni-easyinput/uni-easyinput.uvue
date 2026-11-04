@@ -200,20 +200,25 @@
 		return (className == '' ? (props.iconClass ?? '') : className + ' ' + (props.iconClass ?? '')) as string.ClassString
 	})
 
+	/**
+	 * 组装占位文字样式类。
+	 * 普通状态不附加默认类，保留 input / textarea 自带的 placeholder 颜色和字号。
+	 * 仅禁用、错误态，以及开发者传入的 placeholder-class 会覆盖。
+	 */
 	const placeholderClassText = computed((): string.ClassString => {
-		let className = 'uni-easyinput__placeholder'
+		let className = ''
 		if (props.disabled == true) {
-			className += ' uni-easyinput__placeholder--disabled'
+			className = 'uni-easyinput__placeholder--disabled'
 		} else if (hasError.value) {
-			className += ' uni-easyinput__placeholder--error'
+			className = 'uni-easyinput__placeholder--error'
 		}
 		const placeholderClass = props.placeholderClass
 		if (placeholderClass != null && placeholderClass != '') {
-			className += ' ' + placeholderClass
+			className = className == '' ? placeholderClass : className + ' ' + placeholderClass
 		}
 		const errorClass = props.errorClass
 		if (hasError.value && errorClass != null && errorClass != '') {
-			className += ' ' + errorClass
+			className = className == '' ? errorClass : className + ' ' + errorClass
 		}
 		return className as string.ClassString
 	})
@@ -387,11 +392,6 @@
 		margin: 6px 0;
 		padding: 0 10px;
 		line-height: 21px;
-	}
-
-	.uni-easyinput__placeholder {
-		color: var(--active-color, #999999);
-		font-size: 12px;
 	}
 
 	.uni-easyinput__placeholder--disabled {
