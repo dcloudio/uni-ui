@@ -2,6 +2,7 @@
 	<!-- <input placeholder="123"/>
 	<input value="123"/> -->
 	<navigator class="nav-item" url="/pages/uni-ui/sidebar/sidebar"><text class="nav-text">sidebar</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/back-arrow-circle/back-arrow-circle"><text class="nav-text">back-arrow-circle</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/data-vertical-marquee/data-vertical-marquee"><text class="nav-text">data-vertical-marquee</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/icons/icons"><text class="nav-text">icons</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/easyinput/easyinput"><text class="nav-text">easyinput</text></navigator>
