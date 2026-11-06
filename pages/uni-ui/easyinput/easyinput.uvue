@@ -2,7 +2,7 @@
 	<scroll-view class="page" :class="{ 'page-dark': isDarkMode }">
 		<view class="intro">
 			<text class="page-title">Easyinput 增强输入框</text>
-			<text class="page-desc">支持单行、多行、密码、清空、错误态、空白裁剪和自定义内部样式。</text>
+			<text class="page-desc">支持单行、多行、密码、清空、前后插槽和自定义内部样式。</text>
 		</view>
 
 		<view class="section">
@@ -43,14 +43,13 @@
 		</view>
 
 		<view class="section">
-			<text class="section-title">去除全部空白</text>
+			<text class="section-title">Vue 修饰符</text>
 			<uni-easyinput
-				v-model="data.trimValue"
-				trim="all"
-				placeholder="输入空格会被移除"
-				input-class="test-trim-input"
+				v-model.trim="data.modifierValue"
+				placeholder="首尾空格由 v-model.trim 处理"
+				input-class="test-modifier-input"
 			/>
-			<text class="result-text">当前值：{{ data.trimValue }}</text>
+			<text class="result-text">当前值：[{{ data.modifierValue }}]</text>
 		</view>
 
 		<view class="section">
@@ -96,13 +95,6 @@
 				class="state-input state-borderless"
 				v-model="data.borderlessValue"
 				placeholder="无边框（class 覆盖）"
-			/>
-			<uni-easyinput
-				class="state-input"
-				v-model="data.errorValue"
-				error-message="输入内容有误"
-				error-class="test-error"
-				placeholder="错误状态"
 			/>
 		</view>
 
@@ -163,12 +155,11 @@ onShow(syncNavigationBar)
 type Data = {
 	basicValue : string,
 	externalValue : string | number | null,
-	trimValue : string,
+	modifierValue : string,
 	passwordValue : string,
 	passwordVisible : boolean,
 	textareaValue : string,
 	borderlessValue : string,
-	errorValue : string,
 	slotValue : string,
 	customValue : string,
 	iconColorValue : string,
@@ -184,12 +175,11 @@ type Data = {
 const data = reactive<Data>({
 	basicValue: '初始内容',
 	externalValue: '初始值',
-	trimValue: '',
+	modifierValue: '',
 	passwordValue: '123456',
 	passwordVisible: false,
 	textareaValue: '',
 	borderlessValue: '',
-	errorValue: '',
 	slotValue: '',
 	customValue: '窄布局内容',
 	iconColorValue: '',
@@ -321,10 +311,6 @@ defineExpose({
 
 .demo-textarea {
 	min-height: 96px;
-}
-
-.test-error {
-	border-color: #f56c6c;
 }
 
 .custom-root {
