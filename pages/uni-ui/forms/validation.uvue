@@ -103,7 +103,7 @@ const isDarkMode = computed((): boolean => state.isDarkMode)
 
 /** 暗黑模式下同步导航栏颜色，与图标示例页保持一致 */
 function syncNavigationBar(): void {
-	// #ifdef APP
+	// #ifdef APP || WEB
 	const dark = isDarkMode.value
 	uni.setNavigationBarColor({
 		frontColor: dark ? '#ffffff' : '#000000',
@@ -297,7 +297,34 @@ function onValidate(result : any) {
 <style>
 .page {
 	flex: 1;
-	background-color: var(--background-color, #f5f5f5);
+	--list-background-color: #ffffff;
+	--background-color: #f5f5f5;
+	--active-color: #a0a0a0;
+	--active-background-color: #f8f8f8;
+	--text-color: #333333;
+	--arrow-color: #999999;
+	--tips-background-color: #e6f4ff;
+	--content-background-color: #ffffff;
+	--secondary-text-color: #657180;
+	--input-border-color: #dcdfe6;
+	--divider-color: #e5e5e5;
+	--forms-error-background-color: #fff2f0;
+	background-color: var(--background-color);
+}
+
+.page-dark {
+	--list-background-color: #2d2d2d;
+	--background-color: #1a1a1a;
+	--active-color: #8f8f8f;
+	--active-background-color: #3b3b3b;
+	--text-color: #ffffff;
+	--arrow-color: #ffffff;
+	--tips-background-color: #0b1b3a;
+	--content-background-color: #2d2d2d;
+	--secondary-text-color: rgba(255, 255, 255, 0.65);
+	--input-border-color: rgba(255, 255, 255, 0.18);
+	--divider-color: rgba(255, 255, 255, 0.12);
+	--forms-error-background-color: #3a1a1c;
 }
 
 .intro,
@@ -428,5 +455,22 @@ function onValidate(result : any) {
 .demo-error {
 	font-weight: bold;
 	color: #dd524d;
+}
+
+@media (prefers-color-scheme: dark) {
+	.page {
+		--list-background-color: #2d2d2d;
+		--background-color: #1a1a1a;
+		--active-color: #8f8f8f;
+		--active-background-color: #3b3b3b;
+		--text-color: #ffffff;
+		--arrow-color: #ffffff;
+		--tips-background-color: #0b1b3a;
+		--content-background-color: #2d2d2d;
+		--secondary-text-color: rgba(255, 255, 255, 0.65);
+		--input-border-color: rgba(255, 255, 255, 0.18);
+		--divider-color: rgba(255, 255, 255, 0.12);
+		--forms-error-background-color: #3a1a1c;
+	}
 }
 </style>

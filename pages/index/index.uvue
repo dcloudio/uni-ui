@@ -1,45 +1,45 @@
 <template>
 	<!-- <input placeholder="123"/>
 	<input value="123"/> -->
-	<navigator class="nav-item" url="/pages/uni-ui/sidebar/sidebar"><text class="nav-text">sidebar</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/backarrow-circle/backarrow-circle"><text class="nav-text">backarrow-circle</text></navigator>
-	<navigator class="nav-item" url="/pages/uni-ui/data-vertical-marquee/data-vertical-marquee"><text class="nav-text">data-vertical-marquee</text></navigator>
-	<navigator class="nav-item" url="/pages/uni-ui/icons/icons"><text class="nav-text">icons</text></navigator>
-	<navigator class="nav-item" url="/pages/uni-ui/easyinput/easyinput"><text class="nav-text">easyinput</text></navigator>
-	<navigator class="nav-item" url="/pages/uni-ui/data-picker/data-picker"><text class="nav-text">data-picker</text></navigator>
-	<navigator class="nav-item" url="/pages/uni-ui/data-picker/data-picker-view"><text class="nav-text">data-picker-view</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/badge-view/badge-view"><text class="nav-text">badge-view</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/collapse/collapse"><text class="nav-text">collapse</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/combobox/combobox"><text class="nav-text">combobox</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/combox/combox"><text class="nav-text">combox（已废弃）</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/data-checkbox/data-checkbox"><text class="nav-text">data-checkbox</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/data-checkbox/alipay-label-event"><text class="nav-text">data-checkbox 支付宝 label 事件验证（临时）</text></navigator>
-	<navigator class="nav-item" url="/pages/uni-ui/badge-view/badge-view"><text class="nav-text">badge-view</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/data-picker/data-picker"><text class="nav-text">data-picker</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/data-picker/data-picker-view"><text class="nav-text">data-picker-view</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/data-vertical-marquee/data-vertical-marquee"><text class="nav-text">data-vertical-marquee</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/drag-cell/drag-cell"><text class="nav-text">drag-cell</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/easyinput/easyinput"><text class="nav-text">easyinput</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/expandable-text/expandable-text"><text class="nav-text">expandable-text</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/fab-button/fab-button"><text class="nav-text">fab-button</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/forms/forms"><text class="nav-text">forms</text></navigator>
-	<navigator class="nav-item" url="/pages/uni-ui/rate/rate"><text class="nav-text">rate</text></navigator>
-	<navigator class="nav-item" url="/pages/uni-ui/tab-bar/tab-bar"><text class="nav-text">tab-bar</text></navigator>
-	<navigator class="nav-item" url="/pages/uni-ui/tab-bar/tab-bar-dark"><text class="nav-text">tab-bar-dark</text></navigator>
-	<navigator class="nav-item" url="/pages/uni-ui/tab-bar/tab-bar-custom"><text class="nav-text">tab-bar-custom</text></navigator>
-	<!-- #ifndef APP && !VUE3-VAPOR -->
-	<navigator class="nav-item" url="/pages/uni-ui/tab-bar/tab-bar-blur"><text class="nav-text">tab-bar-blur</text></navigator>
-	<!-- #endif -->
-	<navigator class="nav-item" url="/pages/uni-ui/tab-bar/tab-bar-midbutton"><text class="nav-text">tab-bar-midbutton</text></navigator>
-	<navigator class="nav-item" url="/pages/uni-ui/tab-bar/tab-bar-midbutton-notch"><text class="nav-text">tab-bar-midbutton-notch</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/icons/icons"><text class="nav-text">icons</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/index-bar/index-bar"><text class="nav-text">index-bar</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/link/link"><text class="nav-text">link</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/nav-bar/nav-bar"><text class="nav-text">nav-bar</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/number-box/number-box"><text class="nav-text">number-box</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/rate/rate"><text class="nav-text">rate</text></navigator>
 	<!-- #ifndef MP-ALIPAY -->
 	<navigator class="nav-item" url="/pages/uni-ui/refresh-box/refresh-box"><text class="nav-text">refresh-box</text></navigator>
 	<!-- #endif -->
+	<navigator class="nav-item" url="/pages/uni-ui/sidebar/sidebar"><text class="nav-text">sidebar</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/tab-bar/tab-bar"><text class="nav-text">tab-bar</text></navigator>
+	<!-- #ifndef APP && !VUE3-VAPOR -->
+	<navigator class="nav-item" url="/pages/uni-ui/tab-bar/tab-bar-blur"><text class="nav-text">tab-bar-blur</text></navigator>
+	<!-- #endif -->
+	<navigator class="nav-item" url="/pages/uni-ui/tab-bar/tab-bar-custom"><text class="nav-text">tab-bar-custom</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/tab-bar/tab-bar-dark"><text class="nav-text">tab-bar-dark</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/tab-bar/tab-bar-midbutton"><text class="nav-text">tab-bar-midbutton</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/tab-bar/tab-bar-midbutton-notch"><text class="nav-text">tab-bar-midbutton-notch</text></navigator>
 <!-- 	<navigator class="nav-item" url="/pages/uni-ui/movable-view/movable-view"><text class="nav-text">movable-view</text></navigator> -->
 <!-- 	<navigator class="nav-item" url="/pages/uni-ui/pop-view/pop-view"><text class="nav-text">pop-view</text></navigator> -->
-	<navigator class="nav-item" url="/pages/uni-ui/fab-button/fab-button"><text class="nav-text">fab-button</text></navigator>
-	<navigator class="nav-item" url="/pages/uni-ui/number-box/number-box"><text class="nav-text">number-box</text></navigator>
-	<navigator class="nav-item" url="/pages/uni-ui/combobox/combobox"><text class="nav-text">combobox</text></navigator>
-	<navigator class="nav-item" url="/pages/uni-ui/combox/combox"><text class="nav-text">combox（已废弃）</text></navigator>
-	<navigator class="nav-item" url="/pages/uni-ui/collapse/collapse"><text class="nav-text">collapse</text></navigator>
-	<navigator class="nav-item" url="/pages/uni-ui/link/link"><text class="nav-text">link</text></navigator>
-	<navigator class="nav-item" url="/pages/uni-ui/time-format/time-format"><text class="nav-text">time-format</text></navigator>
-	<navigator class="nav-item" url="/pages/uni-ui/index-bar/index-bar"><text class="nav-text">index-bar</text></navigator>
-	<navigator class="nav-item" url="/pages/uni-ui/drag-cell/drag-cell"><text class="nav-text">drag-cell</text></navigator>
-	<navigator class="nav-item" url="/pages/uni-ui/expandable-text/expandable-text"><text class="nav-text">expandable-text</text></navigator>
 	<!-- #ifndef MP-ALIPAY -->
 	<navigator class="nav-item" url="/pages/theme-change/theme-change"><text class="nav-text">theme-change</text></navigator>
 	<!-- #endif -->
+	<navigator class="nav-item" url="/pages/uni-ui/time-format/time-format"><text class="nav-text">time-format</text></navigator>
 	<!-- <text>--测试navigator和button嵌套text组件的表现--</text>
 	<navigator class="nav-item" url="/pages/uni-ui/refresh-box/refresh-box" hover-class="navigator-hover"><text style="color: green;">子text绿色</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/refresh-box/refresh-box" style="color: aqua;">navigator青色</navigator>

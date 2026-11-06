@@ -269,12 +269,6 @@
 					}
 				},
 				{
-					"path": "forms/formcard",
-					"style": {
-						"navigationBarTitleText": ""
-					}
-				},
-				{
 					"path": "data-checkbox/data-checkbox",
 					"style": {
 						"navigationBarTitleText": "uni-data-checkbox"

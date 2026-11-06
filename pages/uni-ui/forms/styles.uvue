@@ -84,7 +84,7 @@ const isDarkMode = computed((): boolean => state.isDarkMode)
 
 /** 暗黑模式下同步导航栏颜色，与图标示例页保持一致 */
 function syncNavigationBar(): void {
-	// #ifdef APP
+	// #ifdef APP || WEB
 	const dark = isDarkMode.value
 	uni.setNavigationBarColor({
 		frontColor: dark ? '#ffffff' : '#000000',
@@ -133,15 +133,36 @@ function clearTopForm() {
 <style>
 .page {
 	flex: 1;
-	background-color: var(--background-color, #f5f5f5);
+	--list-background-color: #ffffff;
+	--background-color: #f5f5f5;
+	--active-color: #a0a0a0;
+	--active-background-color: #f8f8f8;
+	--text-color: #333333;
+	--arrow-color: #999999;
+	--content-background-color: #ffffff;
+	--secondary-text-color: #657180;
+	--input-border-color: #dcdfe6;
+	--divider-color: #e5e5e5;
+	--forms-error-background-color: #fff2f0;
 	--left-surface-background: #f8fbff;
 	--left-label-color: #44546a;
 	--theme-surface-background: #fffaf2;
 	--theme-label-color: #8b5e34;
+	background-color: var(--background-color);
 }
 
-/* 跟随示例页的 page-dark。系统是暗色但媒体查询未生效时，仍用这组变量 */
 .page-dark {
+	--list-background-color: #2d2d2d;
+	--background-color: #1a1a1a;
+	--active-color: #8f8f8f;
+	--active-background-color: #3b3b3b;
+	--text-color: #ffffff;
+	--arrow-color: #ffffff;
+	--content-background-color: #2d2d2d;
+	--secondary-text-color: rgba(255, 255, 255, 0.65);
+	--input-border-color: rgba(255, 255, 255, 0.18);
+	--divider-color: rgba(255, 255, 255, 0.12);
+	--forms-error-background-color: #3a1a1c;
 	--left-surface-background: #1c2838;
 	--left-label-color: #d3e0f0;
 	--theme-surface-background: #32281e;
@@ -150,6 +171,17 @@ function clearTopForm() {
 
 @media (prefers-color-scheme: dark) {
 	.page {
+		--list-background-color: #2d2d2d;
+		--background-color: #1a1a1a;
+		--active-color: #8f8f8f;
+		--active-background-color: #3b3b3b;
+		--text-color: #ffffff;
+		--arrow-color: #ffffff;
+		--content-background-color: #2d2d2d;
+		--secondary-text-color: rgba(255, 255, 255, 0.65);
+		--input-border-color: rgba(255, 255, 255, 0.18);
+		--divider-color: rgba(255, 255, 255, 0.12);
+		--forms-error-background-color: #3a1a1c;
 		--left-surface-background: #1c2838;
 		--left-label-color: #d3e0f0;
 		--theme-surface-background: #32281e;
