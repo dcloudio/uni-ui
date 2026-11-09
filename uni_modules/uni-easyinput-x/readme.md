@@ -144,7 +144,7 @@ function blurInput() {
 组件的 Props 类型已导出，可直接与自定义属性做类型合并，便于二次封装时保留代码提示：
 
 ```ts
-import { UniEasyinputProps } from '@/uni_modules/uni-easyinput/components/uni-easyinput/types.uts'
+import { UniEasyinputProps } from '@/uni_modules/uni-easyinput-x/components/uni-easyinput/types.uts'
 
 export type MyInputProps = UniEasyinputProps & {
 	label? : string
