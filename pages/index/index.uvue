@@ -1,13 +1,14 @@
 <template>
 	<!-- <input placeholder="123"/>
 	<input value="123"/> -->
+	<navigator class="nav-item" url="/pages/uni-ui/sidebar/sidebar"><text class="nav-text">sidebar</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/calendar-view/calendar-view"><text class="nav-text">calendar-view</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/backarrow-circle/backarrow-circle"><text class="nav-text">backarrow-circle</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/badge-view/badge-view"><text class="nav-text">badge-view</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/collapse/collapse"><text class="nav-text">collapse</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/combobox/combobox"><text class="nav-text">combobox</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/combox/combox"><text class="nav-text">combox（已废弃）</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/data-checkbox/data-checkbox"><text class="nav-text">data-checkbox</text></navigator>
-	<navigator class="nav-item" url="/pages/uni-ui/data-checkbox/alipay-label-event"><text class="nav-text">data-checkbox 支付宝 label 事件验证（临时）</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/data-picker/data-picker"><text class="nav-text">data-picker</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/data-picker/data-picker-view"><text class="nav-text">data-picker-view</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/data-vertical-marquee/data-vertical-marquee"><text class="nav-text">data-vertical-marquee</text></navigator>

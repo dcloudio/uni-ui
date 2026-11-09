@@ -297,6 +297,12 @@
 					"style": {
 						"navigationBarTitleText": "uni-data-vertical-marquee"
 					}
+				},
+				{
+					"path": "calendar-view/calendar-view",
+					"style": {
+						"navigationBarTitleText": "calendar-view"
+					}
 				}
 			]
 		}
