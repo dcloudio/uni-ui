@@ -24,7 +24,8 @@
 						props.dayWrapClass,
 						day.isSelected ? 'day-selected' : '',
 						day.isSelected ? 'day-selected-wrap' : '',
-						day.isSelected ? props.daySelectedClass : ''
+						day.isSelected ? props.daySelectedClass : '',
+						day.day > 0 && !day.isDisabled ? 'day-clickable' : ''
 					]">
 						<text flatten class="day-extra-text" :class="[
 							props.dayTopClass,
@@ -57,7 +58,8 @@
 						day.isDisabled ? 'day-disabled' : '',
 						day.isSelected ? 'day-selected' : '',
 						day.isSelected ? 'day-selected-normal' : '',
-						day.isSelected ? props.daySelectedClass : ''
+						day.isSelected ? props.daySelectedClass : '',
+						day.day > 0 && !day.isDisabled ? 'day-clickable' : ''
 					]">{{ day.day > 0 ? day.day : '' }}</text>
 				</template>
 			</view>
@@ -250,7 +252,7 @@ type Props = {
 	 */
 	weekStart?: number
 	/**
-	 * @description 日期附加文字列表，用于在日期数字上方、下方显示自定义文字，如农历、节日、入住/离店等
+	 * @description 日期附加文字列表，用于在日期数字上方、下方显示自定义文字，如农历、节日、入住/离店等；组件内部按日期建立一次索引，切换月份时不会重复构建；数据量很大时建议只传当前显示月份前后各一个月的数据，并整体替换数组以触发刷新
 	 * @default []
 	 * @uniPlatform {
 	 *   "app": {
@@ -892,8 +894,19 @@ function isDateDisabled(dateStr : string) : boolean {
 	return false
 }
 
+let holidaySet : Set<string> = new Set<string>()
+
+function buildHolidaySet() : void {
+	const set = new Set<string>()
+	const holidays = props.holidays
+	for (let i = 0; i < holidays.length; i++) {
+		set.add(holidays[i])
+	}
+	holidaySet = set
+}
+
 function isHolidayDate(dateStr : string) : boolean {
-	return props.holidays.includes(dateStr)
+	return holidaySet.has(dateStr)
 }
 
 function createEmptyDay() : DayInfo {
@@ -1002,7 +1015,6 @@ function getNextMonth(year : number, month : number) : number[] {
 }
 
 function initSwiperItems() {
-	buildDayExtrasMap()
 	const items : MonthItem[] = []
 	const prev = getPrevMonth(currentYear.value, currentMonth.value)
 	const next = getNextMonth(currentYear.value, currentMonth.value)
@@ -1014,7 +1026,6 @@ function initSwiperItems() {
 }
 
 function switchToMonth(targetYear : number, targetMonth : number, targetIndex : number) {
-	buildDayExtrasMap()
 	const changed = targetYear != currentYear.value || targetMonth != currentMonth.value
 	currentYear.value = targetYear
 	currentMonth.value = targetMonth
@@ -1206,10 +1217,12 @@ watch(() : number => props.weekStart, () => {
 })
 
 watch(() : CalendarDayExtra[] => props.dayExtras, () => {
+	buildDayExtrasMap()
 	refreshAllMonths()
-}, { deep: true })
+})
 
 watch(() : string[] => props.holidays, () => {
+	buildHolidaySet()
 	refreshAllMonths()
 })
 
@@ -1259,6 +1272,8 @@ watch(() : boolean => hasDayExtras.value, () => {
 })
 /* #endif */
 
+buildDayExtrasMap()
+buildHolidaySet()
 initSwiperItems()
 
 defineExpose({
@@ -1302,6 +1317,9 @@ defineExpose({
 		justify-content: center;
 		margin-left: 10px;
 		margin-right: 10px;
+		/* #ifdef WEB */
+		cursor: pointer;
+		/* #endif */
 	}
 
 	.year-month-arrow {
@@ -1310,6 +1328,9 @@ defineExpose({
 		line-height: 40px;
 		font-size: 28px;
 		text-align: center;
+		/* #ifdef WEB */
+		cursor: pointer;
+		/* #endif */
 	}
 
 	.year-month-text {
@@ -1355,6 +1376,13 @@ defineExpose({
 		align-items: center;
 		justify-content: center;
 	}
+
+	/* 可点击的日期（非空白格、非禁用日期），web 端显示手型光标 */
+	/* #ifdef WEB */
+	.day-clickable {
+		cursor: pointer;
+	}
+	/* #endif */
 
 	.day-text {
 		width: 14.28%;

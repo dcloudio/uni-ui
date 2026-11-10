@@ -192,11 +192,67 @@ const dayExtras : CalendarDayExtra[] = [
 
 说明：
 
-- 未传 `day-extras` 或数组为空时，组件保持单个 `text` 拍平渲染，不产生额外节点；传入后按日期预索引（Map），渲染阶段无额外查找计算，上方、下方文字均为拍平的单层 `text`，兼顾性能与自定义能力。
+- 未传 `day-extras` 或数组为空时，组件保持单个 `text` 拍平渲染，不产生额外节点；传入后按日期预索引（Map），索引仅在数据变化时构建一次，切换月份不会重复构建，渲染阶段无额外查找计算，上方、下方文字均为拍平的单层 `text`，兼顾性能与自定义能力。
 - 传入 `day-extras` 时，选中态样式应用于整个日期单元格（与点击单元一致），选中日期的数字与上下方文字默认显示为白色，可通过 `day-selected-class`、`day-top-class`、`day-bottom-class` 覆盖。
 - 上方、下方文字默认单行显示，超出单元格宽度的部分会被省略。
 - `day-wrap-class` 仅在传入 `day-extras` 时生效，通过它可以调整单元格高度；App 平台下日历整体高度通过 swiper 的 `auto-height` 自动跟随单元格高度，其他平台（Web、小程序）受 swiper-item 绝对定位限制，组件会在渲染后按日期网格的实际高度自动校正日历高度（默认 60px 单元格时为 360px），日期点击的命中位置始终与视觉单元格一致。
-- `dayExtras` 变化后组件会自动刷新日历数据，可按需动态更新文字。
+- `day-extras` 采用浅侦听刷新，变化后需整体替换数组（如 `dayExtras.value = [...]`）才会触发日历刷新；原地修改数组内元素不会自动刷新。
+
+### 数据量大时（分批加载）
+
+组件一次只渲染当前显示月份及前后各一个月，`day-extras` 只需要覆盖这 3 个月（约 126 个日期）。数据量很大时（如多年农历、房价数据），不建议一次性传入全量数据，推荐只传当前月份前后各一个月，并在 `month-change` 事件中整体替换数组：
+
+```html
+<uni-calendar-view v-model="selectedDate" :day-extras="dayExtras" @month-change="onMonthChange" />
+```
+
+```ts
+const dayExtras = ref<CalendarDayExtra[]>([])
+
+function loadExtras(year : number, month : number) {
+  const list : CalendarDayExtra[] = []
+  // 组装 year-month 所在月份及前后各一个月的数据（本地计算或按需从接口/缓存读取）
+  dayExtras.value = list
+}
+
+function onMonthChange(year : number, month : number) {
+  loadExtras(year, month)
+}
+
+const today = new Date()
+loadExtras(today.getFullYear(), today.getMonth() + 1)
+```
+
+说明：
+
+- 切换月份不会因 `day-extras` 数据量大而变慢：组件内部对 `day-extras`、`holidays` 建立了 O(1) 的预索引，切换月份不重复构建，日期渲染阶段无查找计算；分批加载可以进一步降低首次加载时的数据准备与传输开销。
+- `day-extras` 变化后需整体替换数组才会刷新，原地修改数组内元素不会触发刷新。
+
+### 追加中国法定节假日数据
+
+中国法定节假日的放假安排（含调休）每年由国务院办公厅以《关于 XXXX 年部分节假日安排的通知》公布，一般于上一年 11 月前后发布，无法通过算法推导，需要按年录入。推荐将每个年份的放假日期维护为独立的 `CalendarDayExtra` 数组，再合并进 `day-extras`：
+
+```ts
+// 官方通知发布后，按格式新增对应年份的数据
+// top 用节日名或统一标记（如“休”），bottom 无需填写（由农历/节气自动生成）
+const statutoryHolidays2026 : CalendarDayExtra[] = [
+  { date: '2026-01-01', top: '元旦' },
+  { date: '2026-01-02', top: '休' },
+  { date: '2026-02-17', top: '春节' },
+  // ...
+]
+
+// 汇总所有已录入年份，新年份在拼接处追加，如 statutoryHolidays2026.concat(statutoryHolidays2027)
+const statutoryHolidays : CalendarDayExtra[] = statutoryHolidays2026
+
+// 生成某月数据后合并（同日期以法定数据覆盖）
+```
+
+说明：
+
+- 数据以中国政府网发布的国务院办公厅通知为准，需每年关注并追加新年份，历史年份无需改动、可独立维护。
+- 建议结合上一节的按需加载：只将当前显示月份附近的法定日期合并进 `day-extras`，避免随年份累积后数据量越来越大。
+- 调休补班日（如春节前后需要在周末上班的日期）如需标注，可在数据中以“班”等标记追加。
 
 ## 限制可选范围与节假日
 
