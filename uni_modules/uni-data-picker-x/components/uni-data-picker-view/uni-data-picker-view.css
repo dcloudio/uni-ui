@@ -89,7 +89,7 @@
   height: 48px;
 }
 
-/* #ifdef H5 */
+/* #ifdef WEB */
 @media all and (min-width: 768px) {
   .list-view {
     flex-direction: row;
