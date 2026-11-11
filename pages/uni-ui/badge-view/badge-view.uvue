@@ -103,7 +103,7 @@
 
 	<text class="uni-h4">按钮中badge文字：</text>
 
-	<button size="mini">按钮&nbsp;<uni-badge-view text="9"/></button>
+	<button size="mini">按钮&nbsp;<uni-badge-view text="9" badge-class="button-badge"/></button>
 	<!-- Bug: 插槽有问题。Web特别窄，安卓不渲染。 -->
 
 	<view
@@ -162,6 +162,12 @@
 	.align-self-start {
 		align-self: flex-start;
 	}
+
+	/* #ifdef WEB */
+	.button-badge {
+		display: inline-block;
+	}
+	/* #endif */
 
 	.custom-badge-purple {
 		background-color: #6f42c1;
