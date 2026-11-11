@@ -6,7 +6,7 @@
 
 	<!-- 基础用法 -->
 	<view class="section">
-		<text class="section-title">基础用法</text>
+		<text class="uni-h4">基础用法</text>
 		<text class="section-desc">v-model 双向绑定选中日期，点击左右箭头、滑动日历或点击年月选择月份。</text>
 		<view class="calendar-wrap">
 			<uni-calendar-view v-model="data.basicDate" @change="onBasicChange" @month-change="onBasicMonthChange" />
@@ -17,7 +17,7 @@
 
 	<!-- 自定义样式 -->
 	<view class="section">
-		<text class="section-title">自定义样式（externalClass）</text>
+		<text class="uni-h4">自定义样式（externalClass）</text>
 		<text class="section-desc">同时使用 year-month-class、year-month-arrow-class、week-class、week-item-class、day-class、day-selected-class 定制外观。今天默认高亮，可通过 today-class 覆盖。</text>
 		<view class="calendar-wrap">
 			<uni-calendar-view v-model="data.styleDate" year-month-class="custom-year-month"
@@ -29,7 +29,7 @@
 
 	<!-- 日期范围 -->
 	<view class="section">
-		<text class="section-title">可选日期范围</text>
+		<text class="uni-h4">可选日期范围</text>
 		<text class="section-desc">通过 min-date、max-date 限制可选范围，超出范围的日期置灰且不可点击。示例范围为今天起 30 天。</text>
 		<view class="calendar-wrap">
 			<uni-calendar-view :model-value="data.rangeDate" :min-date="minDate" :max-date="maxDate"
@@ -40,7 +40,7 @@
 
 	<!-- 节假日 -->
 	<view class="section">
-		<text class="section-title">节假日高亮</text>
+		<text class="uni-h4">节假日高亮</text>
 		<text class="section-desc">通过 holidays 传入节假日日期列表，命中的日期以橙色显示。</text>
 		<view class="calendar-wrap">
 			<uni-calendar-view v-model="data.holidayDate" date="2026-10-01" :holidays="holidays"
@@ -51,7 +51,7 @@
 
 	<!-- 日期上下方文字 -->
 	<view class="section">
-		<text class="section-title">日期上下方文字</text>
+		<text class="uni-h4">日期上下方文字</text>
 		<text class="section-desc">通过 day-extras 在日期数字上方、下方显示节日、节气、农历等文字。示例按当前显示月份前后各一个月动态生成数据：农历、节气、节日由算法生成（支持任意年份），中国法定节假日通过单独数据按年追加。切换月份时整体替换数组，组件自动刷新。上方、下方文字样式由 day-top-class、day-bottom-class 定制，单元格样式由 day-wrap-class 定制。</text>
 		<view class="calendar-wrap">
 			<uni-calendar-view v-model="data.extraDate" :day-extras="dayExtras" @month-change="onExtrasMonthChange"
@@ -64,7 +64,7 @@
 
 	<!-- 一周起始日 -->
 	<view class="section">
-		<text class="section-title">一周起始日</text>
+		<text class="uni-h4">一周起始日</text>
 		<text class="section-desc">week-start 可指定一周起始日，-1 表示按语言自动适配。星期标题行固定显示。</text>
 		<view class="option-row">
 			<text v-for="(item, index) in weekStartOptions" :key="index" class="option-item"
@@ -79,7 +79,7 @@
 
 	<!-- 国际化 -->
 	<view class="section">
-		<text class="section-title">国际化</text>
+		<text class="uni-h4">国际化</text>
 		<text class="section-desc">内置 17 种语言的月份名称和星期缩写，不传 locale 时跟随系统语言。点击下方语言切换查看效果。</text>
 		<view class="locale-list">
 			<text v-for="(item, index) in localeOptions" :key="item.value" class="locale-item"
@@ -94,11 +94,12 @@
 
 	<!-- 组件方法 -->
 	<view class="section">
-		<text class="section-title">组件方法</text>
-		<text class="section-desc">通过 ref 调用 prevMonth、nextMonth、goToDate、getSelectedDate 等方法控制日历。</text>
+		<text class="uni-h4">组件方法</text>
+		<text class="section-desc">通过 ref 调用 prevMonth、nextMonth、goToMonth、goToDate、getSelectedDate 等方法控制日历。</text>
 		<view class="button-row">
 			<button class="demo-btn" size="mini" @click="onPrevMonth">上一月</button>
 			<button class="demo-btn" size="mini" @click="onNextMonth">下一月</button>
+			<button class="demo-btn" size="mini" @click="onGoToMonth">跳到 2027-06</button>
 			<button class="demo-btn" size="mini" @click="onJumpDate">跳到 2027-01-15</button>
 			<button class="demo-btn" size="mini" @click="onReadSelected">读取选中日期</button>
 		</view>
@@ -629,6 +630,10 @@
 		methodCalendarRef.value?.nextMonth()
 	}
 
+	function onGoToMonth() {
+		methodCalendarRef.value?.goToMonth(2027, 6)
+	}
+
 	function onJumpDate() {
 		methodCalendarRef.value?.goToDate('2027-01-15')
 	}
@@ -674,12 +679,6 @@
 		margin-bottom: 12px;
 		padding: 12px;
 		border-radius: 10px;
-	}
-
-	.section-title {
-		font-size: 15px;
-		font-weight: bold;
-		color: var(--text-color, #333333);
 	}
 
 	.section-desc {

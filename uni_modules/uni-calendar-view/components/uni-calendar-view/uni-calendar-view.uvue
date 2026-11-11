@@ -73,17 +73,15 @@
  * @description 内嵌在页面中的日历，支持月份切换、日期选择、日期范围限制、节假日高亮、日期上下方自定义文字和国际化
  * @uniPlatform {
  *   "app": {
- *     "android": {"unixVer": "5.26", "unixVaporVer": "5.26"},
- *     "ios": {"unixVer": "5.26", "unixVaporVer": "5.26"},
- *     "harmony": {"unixVer": "5.26", "unixVaporVer": "5.26"}
+ *     "android": {"unixVaporVer": "5.26"},
+ *     "ios": {"unixVaporVer": "5.26"},
+ *     "harmony": {"unixVaporVer": "5.26"}
  *   },
  *   "mp": {
  *     "weixin": {"unixVer": "5.26"},
  *     "alipay": {"unixVer": "5.31"}
  *   },
- *   "web": {
- *     "unixVer": "5.26"
- *   }
+ *   "web": {"unixVer": "5.26"}
  * }
  */
 
@@ -104,15 +102,15 @@ defineOptions({
 
 type CalendarDayExtra = {
 	/**
-	 * 日期，格式 YYYY-MM-DD
+	 * @description 日期，格式 YYYY-MM-DD
 	 */
 	date : string
 	/**
-	 * 日期数字上方显示的文字
+	 * @description 日期数字上方显示的文字
 	 */
 	top ?: string
 	/**
-	 * 日期数字下方显示的文字
+	 * @description 日期数字下方显示的文字
 	 */
 	bottom ?: string
 }
@@ -123,17 +121,15 @@ type Props = {
 	 * @default ""
 	 * @uniPlatform {
 	 *   "app": {
-	 *     "android": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "ios": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "harmony": {"unixVer": "5.26", "unixVaporVer": "5.26"}
+	 *     "android": {"unixVaporVer": "5.26"},
+	 *     "ios": {"unixVaporVer": "5.26"},
+	 *     "harmony": {"unixVaporVer": "5.26"}
 	 *   },
 	 *   "mp": {
 	 *     "weixin": {"unixVer": "5.26"},
 	 *     "alipay": {"unixVer": "5.31"}
 	 *   },
-	 *   "web": {
-	 *     "unixVer": "5.26"
-	 *   }
+	 *   "web": {"unixVer": "5.26"}
 	 * }
 	 */
 	modelValue?: string
@@ -142,17 +138,15 @@ type Props = {
 	 * @default ""
 	 * @uniPlatform {
 	 *   "app": {
-	 *     "android": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "ios": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "harmony": {"unixVer": "5.26", "unixVaporVer": "5.26"}
+	 *     "android": {"unixVaporVer": "5.26"},
+	 *     "ios": {"unixVaporVer": "5.26"},
+	 *     "harmony": {"unixVaporVer": "5.26"}
 	 *   },
 	 *   "mp": {
 	 *     "weixin": {"unixVer": "5.26"},
 	 *     "alipay": {"unixVer": "5.31"}
 	 *   },
-	 *   "web": {
-	 *     "unixVer": "5.26"
-	 *   }
+	 *   "web": {"unixVer": "5.26"}
 	 * }
 	 */
 	date?: string
@@ -161,17 +155,15 @@ type Props = {
 	 * @default ""
 	 * @uniPlatform {
 	 *   "app": {
-	 *     "android": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "ios": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "harmony": {"unixVer": "5.26", "unixVaporVer": "5.26"}
+	 *     "android": {"unixVaporVer": "5.26"},
+	 *     "ios": {"unixVaporVer": "5.26"},
+	 *     "harmony": {"unixVaporVer": "5.26"}
 	 *   },
 	 *   "mp": {
 	 *     "weixin": {"unixVer": "5.26"},
 	 *     "alipay": {"unixVer": "5.31"}
 	 *   },
-	 *   "web": {
-	 *     "unixVer": "5.26"
-	 *   }
+	 *   "web": {"unixVer": "5.26"}
 	 * }
 	 */
 	minDate?: string
@@ -180,17 +172,15 @@ type Props = {
 	 * @default ""
 	 * @uniPlatform {
 	 *   "app": {
-	 *     "android": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "ios": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "harmony": {"unixVer": "5.26", "unixVaporVer": "5.26"}
+	 *     "android": {"unixVaporVer": "5.26"},
+	 *     "ios": {"unixVaporVer": "5.26"},
+	 *     "harmony": {"unixVaporVer": "5.26"}
 	 *   },
 	 *   "mp": {
 	 *     "weixin": {"unixVer": "5.26"},
 	 *     "alipay": {"unixVer": "5.31"}
 	 *   },
-	 *   "web": {
-	 *     "unixVer": "5.26"
-	 *   }
+	 *   "web": {"unixVer": "5.26"}
 	 * }
 	 */
 	maxDate?: string
@@ -199,17 +189,15 @@ type Props = {
 	 * @default []
 	 * @uniPlatform {
 	 *   "app": {
-	 *     "android": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "ios": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "harmony": {"unixVer": "5.26", "unixVaporVer": "5.26"}
+	 *     "android": {"unixVaporVer": "5.26"},
+	 *     "ios": {"unixVaporVer": "5.26"},
+	 *     "harmony": {"unixVaporVer": "5.26"}
 	 *   },
 	 *   "mp": {
 	 *     "weixin": {"unixVer": "5.26"},
 	 *     "alipay": {"unixVer": "5.31"}
 	 *   },
-	 *   "web": {
-	 *     "unixVer": "5.26"
-	 *   }
+	 *   "web": {"unixVer": "5.26"}
 	 * }
 	 */
 	holidays?: string[]
@@ -218,17 +206,15 @@ type Props = {
 	 * @default ""
 	 * @uniPlatform {
 	 *   "app": {
-	 *     "android": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "ios": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "harmony": {"unixVer": "5.26", "unixVaporVer": "5.26"}
+	 *     "android": {"unixVaporVer": "5.26"},
+	 *     "ios": {"unixVaporVer": "5.26"},
+	 *     "harmony": {"unixVaporVer": "5.26"}
 	 *   },
 	 *   "mp": {
 	 *     "weixin": {"unixVer": "5.26"},
 	 *     "alipay": {"unixVer": "5.31"}
 	 *   },
-	 *   "web": {
-	 *     "unixVer": "5.26"
-	 *   }
+	 *   "web": {"unixVer": "5.26"}
 	 * }
 	 */
 	locale?: string
@@ -237,17 +223,15 @@ type Props = {
 	 * @default -1
 	 * @uniPlatform {
 	 *   "app": {
-	 *     "android": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "ios": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "harmony": {"unixVer": "5.26", "unixVaporVer": "5.26"}
+	 *     "android": {"unixVaporVer": "5.26"},
+	 *     "ios": {"unixVaporVer": "5.26"},
+	 *     "harmony": {"unixVaporVer": "5.26"}
 	 *   },
 	 *   "mp": {
 	 *     "weixin": {"unixVer": "5.26"},
 	 *     "alipay": {"unixVer": "5.31"}
 	 *   },
-	 *   "web": {
-	 *     "unixVer": "5.26"
-	 *   }
+	 *   "web": {"unixVer": "5.26"}
 	 * }
 	 */
 	weekStart?: number
@@ -256,17 +240,15 @@ type Props = {
 	 * @default []
 	 * @uniPlatform {
 	 *   "app": {
-	 *     "android": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "ios": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "harmony": {"unixVer": "5.26", "unixVaporVer": "5.26"}
+	 *     "android": {"unixVaporVer": "5.26"},
+	 *     "ios": {"unixVaporVer": "5.26"},
+	 *     "harmony": {"unixVaporVer": "5.26"}
 	 *   },
 	 *   "mp": {
 	 *     "weixin": {"unixVer": "5.26"},
 	 *     "alipay": {"unixVer": "5.31"}
 	 *   },
-	 *   "web": {
-	 *     "unixVer": "5.26"
-	 *   }
+	 *   "web": {"unixVer": "5.26"}
 	 * }
 	 */
 	dayExtras?: CalendarDayExtra[]
@@ -275,17 +257,15 @@ type Props = {
 	 * @default ""
 	 * @uniPlatform {
 	 *   "app": {
-	 *     "android": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "ios": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "harmony": {"unixVer": "5.26", "unixVaporVer": "5.26"}
+	 *     "android": {"unixVaporVer": "5.26"},
+	 *     "ios": {"unixVaporVer": "5.26"},
+	 *     "harmony": {"unixVaporVer": "5.26"}
 	 *   },
 	 *   "mp": {
 	 *     "weixin": {"unixVer": "5.26"},
 	 *     "alipay": {"unixVer": "5.31"}
 	 *   },
-	 *   "web": {
-	 *     "unixVer": "5.26"
-	 *   }
+	 *   "web": {"unixVer": "5.26"}
 	 * }
 	 */
 	yearMonthClass?: string.ClassString
@@ -294,17 +274,15 @@ type Props = {
 	 * @default ""
 	 * @uniPlatform {
 	 *   "app": {
-	 *     "android": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "ios": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "harmony": {"unixVer": "5.26", "unixVaporVer": "5.26"}
+	 *     "android": {"unixVaporVer": "5.26"},
+	 *     "ios": {"unixVaporVer": "5.26"},
+	 *     "harmony": {"unixVaporVer": "5.26"}
 	 *   },
 	 *   "mp": {
 	 *     "weixin": {"unixVer": "5.26"},
 	 *     "alipay": {"unixVer": "5.31"}
 	 *   },
-	 *   "web": {
-	 *     "unixVer": "5.26"
-	 *   }
+	 *   "web": {"unixVer": "5.26"}
 	 * }
 	 */
 	yearMonthArrowClass?: string.ClassString
@@ -313,17 +291,15 @@ type Props = {
 	 * @default ""
 	 * @uniPlatform {
 	 *   "app": {
-	 *     "android": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "ios": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "harmony": {"unixVer": "5.26", "unixVaporVer": "5.26"}
+	 *     "android": {"unixVaporVer": "5.26"},
+	 *     "ios": {"unixVaporVer": "5.26"},
+	 *     "harmony": {"unixVaporVer": "5.26"}
 	 *   },
 	 *   "mp": {
 	 *     "weixin": {"unixVer": "5.26"},
 	 *     "alipay": {"unixVer": "5.31"}
 	 *   },
-	 *   "web": {
-	 *     "unixVer": "5.26"
-	 *   }
+	 *   "web": {"unixVer": "5.26"}
 	 * }
 	 */
 	weekClass?: string.ClassString
@@ -332,17 +308,15 @@ type Props = {
 	 * @default ""
 	 * @uniPlatform {
 	 *   "app": {
-	 *     "android": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "ios": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "harmony": {"unixVer": "5.26", "unixVaporVer": "5.26"}
+	 *     "android": {"unixVaporVer": "5.26"},
+	 *     "ios": {"unixVaporVer": "5.26"},
+	 *     "harmony": {"unixVaporVer": "5.26"}
 	 *   },
 	 *   "mp": {
 	 *     "weixin": {"unixVer": "5.26"},
 	 *     "alipay": {"unixVer": "5.31"}
 	 *   },
-	 *   "web": {
-	 *     "unixVer": "5.26"
-	 *   }
+	 *   "web": {"unixVer": "5.26"}
 	 * }
 	 */
 	weekItemClass?: string.ClassString
@@ -351,17 +325,15 @@ type Props = {
 	 * @default ""
 	 * @uniPlatform {
 	 *   "app": {
-	 *     "android": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "ios": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "harmony": {"unixVer": "5.26", "unixVaporVer": "5.26"}
+	 *     "android": {"unixVaporVer": "5.26"},
+	 *     "ios": {"unixVaporVer": "5.26"},
+	 *     "harmony": {"unixVaporVer": "5.26"}
 	 *   },
 	 *   "mp": {
 	 *     "weixin": {"unixVer": "5.26"},
 	 *     "alipay": {"unixVer": "5.31"}
 	 *   },
-	 *   "web": {
-	 *     "unixVer": "5.26"
-	 *   }
+	 *   "web": {"unixVer": "5.26"}
 	 * }
 	 */
 	dayClass?: string.ClassString
@@ -370,17 +342,15 @@ type Props = {
 	 * @default ""
 	 * @uniPlatform {
 	 *   "app": {
-	 *     "android": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "ios": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "harmony": {"unixVer": "5.26", "unixVaporVer": "5.26"}
+	 *     "android": {"unixVaporVer": "5.26"},
+	 *     "ios": {"unixVaporVer": "5.26"},
+	 *     "harmony": {"unixVaporVer": "5.26"}
 	 *   },
 	 *   "mp": {
 	 *     "weixin": {"unixVer": "5.26"},
 	 *     "alipay": {"unixVer": "5.31"}
 	 *   },
-	 *   "web": {
-	 *     "unixVer": "5.26"
-	 *   }
+	 *   "web": {"unixVer": "5.26"}
 	 * }
 	 */
 	daySelectedClass?: string.ClassString
@@ -389,17 +359,15 @@ type Props = {
 	 * @default ""
 	 * @uniPlatform {
 	 *   "app": {
-	 *     "android": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "ios": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "harmony": {"unixVer": "5.26", "unixVaporVer": "5.26"}
+	 *     "android": {"unixVaporVer": "5.26"},
+	 *     "ios": {"unixVaporVer": "5.26"},
+	 *     "harmony": {"unixVaporVer": "5.26"}
 	 *   },
 	 *   "mp": {
 	 *     "weixin": {"unixVer": "5.26"},
 	 *     "alipay": {"unixVer": "5.31"}
 	 *   },
-	 *   "web": {
-	 *     "unixVer": "5.26"
-	 *   }
+	 *   "web": {"unixVer": "5.26"}
 	 * }
 	 */
 	todayClass?: string.ClassString
@@ -408,17 +376,15 @@ type Props = {
 	 * @default ""
 	 * @uniPlatform {
 	 *   "app": {
-	 *     "android": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "ios": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "harmony": {"unixVer": "5.26", "unixVaporVer": "5.26"}
+	 *     "android": {"unixVaporVer": "5.26"},
+	 *     "ios": {"unixVaporVer": "5.26"},
+	 *     "harmony": {"unixVaporVer": "5.26"}
 	 *   },
 	 *   "mp": {
 	 *     "weixin": {"unixVer": "5.26"},
 	 *     "alipay": {"unixVer": "5.31"}
 	 *   },
-	 *   "web": {
-	 *     "unixVer": "5.26"
-	 *   }
+	 *   "web": {"unixVer": "5.26"}
 	 * }
 	 */
 	dayTopClass?: string.ClassString
@@ -427,17 +393,15 @@ type Props = {
 	 * @default ""
 	 * @uniPlatform {
 	 *   "app": {
-	 *     "android": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "ios": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "harmony": {"unixVer": "5.26", "unixVaporVer": "5.26"}
+	 *     "android": {"unixVaporVer": "5.26"},
+	 *     "ios": {"unixVaporVer": "5.26"},
+	 *     "harmony": {"unixVaporVer": "5.26"}
 	 *   },
 	 *   "mp": {
 	 *     "weixin": {"unixVer": "5.26"},
 	 *     "alipay": {"unixVer": "5.31"}
 	 *   },
-	 *   "web": {
-	 *     "unixVer": "5.26"
-	 *   }
+	 *   "web": {"unixVer": "5.26"}
 	 * }
 	 */
 	dayBottomClass?: string.ClassString
@@ -446,17 +410,15 @@ type Props = {
 	 * @default ""
 	 * @uniPlatform {
 	 *   "app": {
-	 *     "android": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "ios": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "harmony": {"unixVer": "5.26", "unixVaporVer": "5.26"}
+	 *     "android": {"unixVaporVer": "5.26"},
+	 *     "ios": {"unixVaporVer": "5.26"},
+	 *     "harmony": {"unixVaporVer": "5.26"}
 	 *   },
 	 *   "mp": {
 	 *     "weixin": {"unixVer": "5.26"},
 	 *     "alipay": {"unixVer": "5.31"}
 	 *   },
-	 *   "web": {
-	 *     "unixVer": "5.26"
-	 *   }
+	 *   "web": {"unixVer": "5.26"}
 	 * }
 	 */
 	dayWrapClass?: string.ClassString
@@ -489,17 +451,15 @@ const emit = defineEmits<{
 	 * @param date 选中的日期，格式 YYYY-MM-DD
 	 * @uniPlatform {
 	 *   "app": {
-	 *     "android": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "ios": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "harmony": {"unixVer": "5.26", "unixVaporVer": "5.26"}
+	 *     "android": {"unixVaporVer": "5.26"},
+	 *     "ios": {"unixVaporVer": "5.26"},
+	 *     "harmony": {"unixVaporVer": "5.26"}
 	 *   },
 	 *   "mp": {
 	 *     "weixin": {"unixVer": "5.26"},
 	 *     "alipay": {"unixVer": "5.31"}
 	 *   },
-	 *   "web": {
-	 *     "unixVer": "5.26"
-	 *   }
+	 *   "web": {"unixVer": "5.26"}
 	 * }
 	 */
 	'update:modelValue': [date: string]
@@ -508,17 +468,15 @@ const emit = defineEmits<{
 	 * @param date 选中的日期，格式 YYYY-MM-DD
 	 * @uniPlatform {
 	 *   "app": {
-	 *     "android": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "ios": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "harmony": {"unixVer": "5.26", "unixVaporVer": "5.26"}
+	 *     "android": {"unixVaporVer": "5.26"},
+	 *     "ios": {"unixVaporVer": "5.26"},
+	 *     "harmony": {"unixVaporVer": "5.26"}
 	 *   },
 	 *   "mp": {
 	 *     "weixin": {"unixVer": "5.26"},
 	 *     "alipay": {"unixVer": "5.31"}
 	 *   },
-	 *   "web": {
-	 *     "unixVer": "5.26"
-	 *   }
+	 *   "web": {"unixVer": "5.26"}
 	 * }
 	 */
 	change: [date: string]
@@ -528,17 +486,15 @@ const emit = defineEmits<{
 	 * @param month 当前月份，1-12
 	 * @uniPlatform {
 	 *   "app": {
-	 *     "android": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "ios": {"unixVer": "5.26", "unixVaporVer": "5.26"},
-	 *     "harmony": {"unixVer": "5.26", "unixVaporVer": "5.26"}
+	 *     "android": {"unixVaporVer": "5.26"},
+	 *     "ios": {"unixVaporVer": "5.26"},
+	 *     "harmony": {"unixVaporVer": "5.26"}
 	 *   },
 	 *   "mp": {
 	 *     "weixin": {"unixVer": "5.26"},
 	 *     "alipay": {"unixVer": "5.31"}
 	 *   },
-	 *   "web": {
-	 *     "unixVer": "5.26"
-	 *   }
+	 *   "web": {"unixVer": "5.26"}
 	 * }
 	 */
 	'month-change': [year: number, month: number]
