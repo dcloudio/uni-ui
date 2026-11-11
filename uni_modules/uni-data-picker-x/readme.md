@@ -159,8 +159,8 @@
 
 ### 自定义样式
 
-`uni-data-picker` 可通过 `input-class`、`error-class` 自定义输入框和错误提示，通过 `popup-class`、`mask-class` 自定义弹出框和遮罩层（`cover-class` 为旧命名，仍兼容，建议改用 `mask-class`）。
-`uni-data-picker-view` 可通过 `tab-item-class`、`list-view-class`、`list-item-class`、`list-item-text-class`、`list-item-check-class`、`loading-class`、`error-class` 自定义选择面板。
+`uni-data-picker` 可通过 `input-class`、`error-class` 自定义输入框和错误提示，通过 `popup-class`、`mask-class` 自定义弹出框和遮罩层。
+`uni-data-picker-view` 可通过 `tab-item-class`、`list-class`、`list-item-class`、`list-item-text-class`、`list-item-check-class`、`loading-class`、`error-class` 自定义选择面板。
 
 ```html
 <uni-data-picker
@@ -177,7 +177,7 @@
   field="code as value, name as text"
   v-model="address"
   tab-item-class="demo-tab"
-  list-view-class="demo-list-view"
+  list-class="demo-list"
   list-item-class="demo-list-item"
   list-item-text-class="demo-list-item-text"
   list-item-check-class="demo-check"

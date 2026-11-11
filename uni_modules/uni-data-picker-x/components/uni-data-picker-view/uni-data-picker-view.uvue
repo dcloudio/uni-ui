@@ -17,7 +17,7 @@
         </template>
       </view>
     </scroll-view>
-    <scroll-view ref="listView" class="list-view" :class="listViewClass" @scroll="onListScroll">
+    <scroll-view ref="listView" class="list-view" :class="listClass" @scroll="onListScroll">
       <view class="list-item" :class="[listItemClass, index==highlightIndex ? 'list-item--highlight' : '']" v-for="(item, index) in dataPicker.currentDataList" :key="index"
         @click="dataPicker.onNodeClick(item)"
         <!-- #ifdef WEB -->
@@ -76,7 +76,7 @@
    * @property {String|JQLString} where 查询条件
    * @property {Boolean} ellipsis 列表文字是否省略，默认值 true
    * @property {String} tab-item-class 顶部层级 tab 的 external class，默认值为空字符串
-   * @property {String} list-view-class 列表容器的 external class，默认值为空字符串
+   * @property {String} list-class 列表容器的 external class，默认值为空字符串
    * @property {String} list-item-class 列表项的 external class，默认值为空字符串
    * @property {String} list-item-text-class 列表项文字的 external class，默认值为空字符串
    * @property {String} list-item-check-class 选中标记的 external class，默认值为空字符串
@@ -117,7 +117,7 @@
      * @description 列表容器的 external class
      * @default ""
      */
-    listViewClass: {
+    listClass: {
       type: String,
       default: ''
     },
@@ -163,7 +163,7 @@
     }
   })
   defineOptions({
-    externalClasses: ['tab-item-class', 'list-view-class', 'list-item-class', 'list-item-text-class', 'list-item-check-class', 'loading-class', 'error-class']
+    externalClasses: ['tab-item-class', 'list-class', 'list-item-class', 'list-item-text-class', 'list-item-check-class', 'loading-class', 'error-class']
   })
 
   const dataPicker = useDataPicker(props)

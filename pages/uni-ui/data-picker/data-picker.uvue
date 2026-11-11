@@ -54,8 +54,7 @@
   <text class="section-desc">传入 self-field 与 parent-field 开启树形模式，可配置 gettree、gettreepath、startwith、limitlevel。</text>
   <uni-data-picker placeholder="请选择地址" popup-title="请选择所在地区" tab-placeholder="请选择" :preload="true"
     :step-searh="true" self-field="code" parent-field="parent_code" collection="opendb-city-china" orderby="value asc"
-    :page-size="50" field="code as value, name as text, eq(type, 2) as isleaf" gettree="true"
-    startwith="" :limitlevel="10" v-model="address" @nodeclick="onnodeclick" @change="onchange"
+    :page-size="50" field="code as value, name as text, eq(type, 2) as isleaf" :limitlevel="10" v-model="address" @nodeclick="onnodeclick" @change="onchange"
     @popupopened="onpopupopened" @popupclosed="onpopupclosed">
   </uni-data-picker>
 

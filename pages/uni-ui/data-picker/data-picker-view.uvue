@@ -54,7 +54,7 @@
   <uni-data-picker-view class="data-picker-view" :preload="true" :step-searh="true" self-field="code"
     parent-field="parent_code" collection="opendb-city-china" orderby="value asc" field="code as value, name as text"
     tab-placeholder="请选择" :page-size="50" v-model="externalAddress" tab-item-class="demo-tab"
-    list-view-class="demo-list-view" list-item-class="demo-list-item" list-item-text-class="demo-list-item-text"
+    list-class="demo-list" list-item-class="demo-list-item" list-item-text-class="demo-list-item-text"
     list-item-check-class="demo-check" loading-class="demo-loading" error-class="demo-picker-view-error"
     @nodeclick="onnodeclick" @change="onExternalChange">
   </uni-data-picker-view>
@@ -341,7 +341,7 @@
     font-weight: bold;
   }
 
-  .demo-list-view {
+  .demo-list {
     background-color: #f8fafc;
   }
 
@@ -394,7 +394,7 @@
   }
 
   @media (prefers-color-scheme: dark) {
-    .demo-list-view {
+    .demo-list {
       background-color: #262626;
     }
 
