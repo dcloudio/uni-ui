@@ -17,7 +17,11 @@
 	<!-- 日历主体，使用 swiper 承载前后月份，flatten 拍平日期文本提升渲染性能 -->
 	<swiper class="calendar-swiper" auto-height :circular="true" :current="swiperCurrent" :style="swiperStyle" @change="onSwiperChange">
 		<swiper-item v-for="(item, index) in swiperItems" :key="item.key" class="calendar-swiper-item">
-			<view class="calendar-grid" :class="index == 0 ? 'calendar-grid-measure' : ''" @click="onCalendarClick">
+			<view
+				<!-- #ifdef MP -->
+				:id="calendarGridIdPrefix + index"
+				<!-- #endif -->
+				class="calendar-grid" :class="index == 0 ? 'calendar-grid-measure' : ''" @click="onCalendarClick">
 				<!-- 无自定义文字时保持单 text 拍平渲染，避免额外节点 -->
 				<template v-if="hasDayExtras">
 					<view v-for="(day, dayIndex) in item.days" :key="dayIndex" flatten class="day-cell" :class="[
@@ -828,6 +832,10 @@ const selectedDate = ref(resolveInitialSelectedDate())
 const initialMonth = resolveInitialMonth()
 const currentYear = ref(initialMonth[0])
 const currentMonth = ref(initialMonth[1])
+
+// #ifdef MP
+const calendarGridIdPrefix = 'uni-calendar-grid-' + Math.floor(Math.random() * 1e9) + '-'
+// #endif
 
 const swiperCurrent = ref(1)
 const swiperItems = ref<MonthItem[]>([])
