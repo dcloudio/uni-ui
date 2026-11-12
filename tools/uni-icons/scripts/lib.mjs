@@ -156,6 +156,30 @@ export async function validateManifest(manifest, baseline, options = {}) {
 		}
 	}
 
+	const demoHiddenNames = manifest.demo?.hiddenNames || []
+	if (!Array.isArray(demoHiddenNames)) {
+		throw new Error('Manifest demo.hiddenNames must be an array.')
+	}
+	const hiddenNames = new Set()
+	for (const name of demoHiddenNames) {
+		assertIconName(name, 'Demo hidden name')
+		if (!names.has(name)) throw new Error(`Demo hidden name ${name} is not a public icon name.`)
+		if (hiddenNames.has(name)) throw new Error(`Duplicate demo hidden name: ${name}`)
+		hiddenNames.add(name)
+	}
+	const demoOrder = manifest.demo?.order || []
+	if (!Array.isArray(demoOrder)) {
+		throw new Error('Manifest demo.order must be an array.')
+	}
+	const orderedNames = new Set()
+	for (const name of demoOrder) {
+		assertIconName(name, 'Demo ordered name')
+		if (!names.has(name)) throw new Error(`Demo ordered name ${name} is not a public icon name.`)
+		if (hiddenNames.has(name)) throw new Error(`Demo ordered name ${name} is also hidden.`)
+		if (orderedNames.has(name)) throw new Error(`Duplicate demo ordered name: ${name}`)
+		orderedNames.add(name)
+	}
+
 	const nextCodepoint = parseCodepoint(manifest.allocation.nextCodepoint, 'allocation.nextCodepoint')
 	if (codepoints.has(nextCodepoint)) throw new Error('allocation.nextCodepoint is already in use.')
 
@@ -518,8 +542,20 @@ function validateGeneratedComponent(componentSource) {
 	}
 }
 
-function generateDemoTypes(mappings) {
-	const items = mappings.map(({ name, codepoint }) => ({ font_class: name, unicode: codepoint.toLowerCase() }))
+function generateDemoTypes(mappings, manifest) {
+	const hiddenNames = new Set(manifest.demo?.hiddenNames || [])
+	const order = new Map((manifest.demo?.order || []).map((name, index) => [name, index]))
+	const items = mappings
+		.filter(({ name }) => !hiddenNames.has(name))
+		.sort((left, right) => {
+			const leftIndex = order.get(left.name)
+			const rightIndex = order.get(right.name)
+			if (leftIndex !== undefined && rightIndex !== undefined) return leftIndex - rightIndex
+			if (leftIndex !== undefined) return -1
+			if (rightIndex !== undefined) return 1
+			return left.name.localeCompare(right.name, 'en')
+		})
+		.map(({ name, codepoint }) => ({ font_class: name, unicode: codepoint.toLowerCase() }))
 	return [
 		'/**',
 		' * uni-icons demo data.',
@@ -571,7 +607,7 @@ export async function generateAssets(manifest, baseline, { svgSources } = {}) {
 		[outputPaths.iconsTs]: generateIconsTs(mappings),
 		[outputPaths.iconCss]: generateCss(mappings),
 		[outputPaths.component]: generatedComponent,
-		[outputPaths.demoTypes]: generateDemoTypes(mappings)
+		[outputPaths.demoTypes]: generateDemoTypes(mappings, manifest)
 	}
 }
 

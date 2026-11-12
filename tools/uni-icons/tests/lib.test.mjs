@@ -80,6 +80,7 @@ test('approved icon refresh remains compatible and font-ready', async () => {
 	}
 	assert.equal(manifest.glyphs.find(({ name }) => name === 'first-page').aliases.includes('skip-left-line'), true)
 	assert.equal(manifest.glyphs.find(({ name }) => name === 'last-page').aliases.includes('skip-right-line'), true)
+	assert.deepEqual(manifest.demo.hiddenNames, ['skip-left-line', 'skip-right-line', 'weixin'])
 	assert.equal(baseline.retiredCodepoints.includes('E65C'), false)
 	const checkpointCheckmark = fullCheckpoint.state.svgSources['checkmarkempty.svg'].trim()
 	const currentCheckmark = (await readFile('tools/uni-icons/svg/checkmarkempty.svg', 'utf8')).trim()
@@ -105,6 +106,15 @@ test('approved icon refresh remains compatible and font-ready', async () => {
 	const trash = await readFile('tools/uni-icons/svg/trash.svg', 'utf8')
 	assert.match(trash, /M884\.364 279\.273C903\.541 279\.128/)
 	assert.match(trash, /M633\.716 93\.091H390\.284/)
+	const home = await readFile('tools/uni-icons/svg/home.svg', 'utf8')
+	assert.match(home, /M512 96Q526 96 537 105L919 426Q933 438 931 455/)
+	assert.match(home, /M384 832V592Q384 560 416 560H608Q640 560 640 592V832/)
+	const sidebar = await readFile('tools/uni-icons/svg/sidebar.svg', 'utf8')
+	const copy = await readFile('tools/uni-icons/svg/copy.svg', 'utf8')
+	assert.match(sidebar, /M136 96H888Q928 96 928 136V888Q928 928 888 928/)
+	assert.match(sidebar, /M352 160H416V864H352/)
+	assert.match(copy, /M360 96H872Q928 96 928 152V656Q928 712 872 712/)
+	assert.match(copy, /M192 320Q160 320 160 352V832Q160 864 192 864/)
 	for (const name of approvedNames) {
 		const official = manifest.glyphs.find((item) => item.name === name)
 		assert.ok(official, `${name} must exist in the formal manifest`)
@@ -124,8 +134,27 @@ test('approved icon refresh remains compatible and font-ready', async () => {
 	}
 	const leftPath = (await readFile('tools/uni-icons/svg/left.svg', 'utf8')).match(/<path d="([^"]+)"/)?.[1]
 	const rightPath = (await readFile('tools/uni-icons/svg/right.svg', 'utf8')).match(/<path d="([^"]+)"/)?.[1]
-	assert.ok((await readFile('tools/uni-icons/svg/first-page.svg', 'utf8')).includes(leftPath))
-	assert.ok((await readFile('tools/uni-icons/svg/last-page.svg', 'utf8')).includes(rightPath))
+	const firstPage = await readFile('tools/uni-icons/svg/first-page.svg', 'utf8')
+	const lastPage = await readFile('tools/uni-icons/svg/last-page.svg', 'utf8')
+	assert.ok(firstPage.includes(leftPath))
+	assert.ok(lastPage.includes(rightPath))
+	assert.match(firstPage, /M220 157C241 157 258 174 258 195V827C258 848 241 865 220 865 199 865 182 848 182 827/)
+	assert.match(lastPage, /M804 157C825 157 842 174 842 195V827C842 848 825 865 804 865 783 865 766 848 766 827/)
+	const demoTypes = await readFile(outputPaths.demoTypes, 'utf8')
+	const demoNames = [...demoTypes.matchAll(/"font_class": "([^"]+)"/g)].map((match) => match[1])
+	assert.deepEqual(demoNames.slice(0, 12), [
+		'left', 'up', 'bottom', 'right',
+		'arrow-left', 'arrow-up', 'arrow-down', 'arrow-right',
+		'top', 'down', 'first-page', 'last-page'
+	])
+	assert.match(demoTypes, /"font_class": "first-page"/)
+	assert.match(demoTypes, /"font_class": "last-page"/)
+	assert.doesNotMatch(demoTypes, /"font_class": "skip-(?:left|right)-line"/)
+	assert.doesNotMatch(demoTypes, /"font_class": "weixin"/)
+	const groupedEnd = demoNames.indexOf('logout')
+	for (const name of ['bars', 'compose', 'font', 'gear', 'list', 'pulldown', 'reload', 'scan', 'search', 'spinner-cycle', 'trash']) {
+		assert.ok(demoNames.indexOf(name) > groupedEnd, `${name} must follow the grouped demo icons`)
+	}
 })
 
 test('removing a public alias is rejected', async () => {
