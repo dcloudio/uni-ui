@@ -1,0 +1,92 @@
+.candidate-body { overflow: auto; background: #f4f5f3; }
+.candidate-body .topbar { position: sticky; top: 0; z-index: 10; }
+
+.candidate-notice {
+	color: #272c28;
+	background: #eef3f8;
+	border-bottom: 1px solid #cbd5df;
+}
+.candidate-notice-inner { width: min(1380px, 100%); margin: 0 auto; padding: 20px 24px; }
+.candidate-notice h2 { margin: 2px 0 7px; font-size: 18px; line-height: 26px; }
+.candidate-notice p { max-width: 960px; margin: 0; font-size: 13px; line-height: 20px; color: #43505b; }
+.candidate-rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 28px; margin: 15px 0 0; padding-left: 20px; }
+.candidate-rules li { padding-left: 2px; font-size: 12px; line-height: 18px; color: #3f4b55; }
+.candidate-source-links { display: flex; align-items: center; flex-wrap: wrap; gap: 9px 16px; margin-top: 15px; font-size: 12px; }
+.candidate-source-links a { color: #12639a; }
+.candidate-source-links code { max-width: 100%; }
+
+.candidate-workspace { width: min(1500px, 100%); margin: 0 auto; }
+.candidate-toolbar {
+	position: sticky;
+	top: 76px;
+	z-index: 6;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 13px 24px;
+	background: rgba(248, 249, 247, .97);
+	border-bottom: 1px solid var(--border);
+	backdrop-filter: blur(8px);
+}
+.candidate-toolbar .search-field { flex: 1 1 360px; }
+.weight-control { display: inline-flex; align-items: center; padding: 3px; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
+.weight-button { min-height: 30px; padding: 4px 10px; border: 0; border-radius: 4px; color: #555e57; background: transparent; font-size: 12px; }
+.weight-button.active { color: #fff; background: #394c5d; }
+.difficulty-filter { display: flex; align-items: center; gap: 7px; white-space: nowrap; color: var(--muted); font-size: 12px; }
+.difficulty-filter select { height: 34px; padding: 0 28px 0 9px; border: 1px solid var(--border); border-radius: 6px; color: #303531; background: #fff; }
+
+.selection-bar { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 11px 24px; border-bottom: 1px solid var(--border); background: #fff; }
+.selection-bar > div:first-child { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 10px; }
+.selection-bar strong { font-size: 13px; }
+.selection-bar span { color: var(--muted); font-size: 11px; }
+.selection-actions { display: flex; gap: 8px; }
+
+.candidate-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); align-content: start; gap: 10px; padding: 18px 24px 36px; }
+.candidate-card { min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 7px; background: #fff; }
+.candidate-card:hover { border-color: #92a09a; box-shadow: 0 3px 10px rgba(30, 38, 32, .08); }
+.candidate-card.selected { border-color: #327154; box-shadow: inset 0 3px 0 #327154; }
+.candidate-preview-button { width: 100%; min-height: 132px; display: grid; grid-template-rows: 72px auto auto; place-items: center; gap: 5px; padding: 12px 10px 9px; border: 0; color: inherit; background: transparent; text-align: center; }
+.candidate-preview-button:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+.candidate-icon-preview { width: 68px; height: 68px; display: grid; place-items: center; color: #222925; }
+.candidate-icon-preview svg { width: 48px; height: 48px; overflow: visible; }
+.candidate-preview-button strong { max-width: 100%; font-size: 12px; line-height: 17px; overflow-wrap: anywhere; }
+.difficulty-badge { padding: 2px 6px; border-radius: 4px; font-size: 10px; line-height: 15px; }
+.difficulty-badge.low { color: #22623f; background: #e7f2eb; }
+.difficulty-badge.medium { color: #76510b; background: #fff3d8; }
+.difficulty-badge.high { color: #8a2923; background: #fbe8e6; }
+.candidate-select { min-height: 38px; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 8px; border-top: 1px solid #e7e9e7; color: #525a54; background: #fafbfa; font-size: 11px; cursor: pointer; }
+.candidate-select input, .candidate-detail-select input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); }
+
+.candidate-detail-dialog { width: min(820px, calc(100vw - 32px)); overflow: auto; }
+.candidate-detail-shell { padding: 24px; }
+.candidate-detail-shell h2 { margin: 2px 0 0; font-size: 23px; overflow-wrap: anywhere; }
+.candidate-weight-previews { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin-top: 20px; border: 1px solid var(--border); background: var(--border); }
+.candidate-weight-preview { min-width: 0; display: grid; gap: 8px; padding: 18px; text-align: center; background: #fff; }
+.candidate-weight-preview > div { height: 210px; display: grid; place-items: center; }
+.candidate-weight-preview svg { width: 160px; height: 160px; max-width: 85%; max-height: 85%; overflow: visible; }
+.candidate-weight-preview strong { font-size: 12px; }
+.candidate-difficulty-note { margin-top: 18px; padding: 13px 15px; border-left: 3px solid #327154; background: #edf5f0; }
+.candidate-difficulty-note.medium { border-left-color: #a56b00; background: #fff7e8; }
+.candidate-difficulty-note.high { border-left-color: var(--danger); background: var(--danger-soft); }
+.candidate-difficulty-note strong { font-size: 13px; }
+.candidate-difficulty-note p { margin: 4px 0 0; font-size: 12px; line-height: 18px; }
+.candidate-detail-select { min-height: 44px; display: flex; align-items: center; gap: 9px; margin-top: 16px; padding: 11px 13px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; cursor: pointer; }
+
+@media (max-width: 820px) {
+	.candidate-notice-inner { padding-inline: 16px; }
+	.candidate-rules { grid-template-columns: 1fr; }
+	.candidate-toolbar { top: 100px; flex-wrap: wrap; padding-inline: 16px; }
+	.candidate-toolbar .search-field { flex-basis: 100%; }
+	.selection-bar { align-items: flex-start; padding-inline: 16px; }
+	.candidate-grid { grid-template-columns: repeat(auto-fill, minmax(126px, 1fr)); padding-inline: 16px; }
+}
+
+@media (max-width: 620px) {
+	.candidate-toolbar { position: static; }
+	.selection-bar { flex-direction: column; gap: 9px; }
+	.candidate-grid { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; padding: 12px; }
+	.candidate-preview-button { min-height: 124px; padding-inline: 7px; }
+	.candidate-weight-previews { grid-template-columns: 1fr; }
+	.candidate-weight-preview > div { height: 150px; }
+	.candidate-weight-preview svg { width: 112px; height: 112px; }
+}

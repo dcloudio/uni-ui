@@ -73,11 +73,16 @@ body.busy button { pointer-events: none; opacity: .62; }
 
 .button {
 	min-height: 34px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
 	padding: 7px 12px;
 	border: 1px solid transparent;
 	border-radius: 6px;
 	font-size: 13px;
 	font-weight: 600;
+	line-height: 18px;
+	text-decoration: none;
 }
 .button-primary { color: #fff; background: var(--accent); }
 .button-primary:hover:not(:disabled) { background: var(--accent-hover); }

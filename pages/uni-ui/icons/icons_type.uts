@@ -57,6 +57,10 @@ export const iconlist = [
     "unicode": "e62c"
   },
   {
+    "font_class": "checkmarkempty",
+    "unicode": "e65c"
+  },
+  {
     "font_class": "circle",
     "unicode": "e65b"
   },
@@ -97,6 +101,10 @@ export const iconlist = [
     "unicode": "e695"
   },
   {
+    "font_class": "copy",
+    "unicode": "e81d"
+  },
+  {
     "font_class": "down",
     "unicode": "e6b8"
   },
@@ -119,6 +127,10 @@ export const iconlist = [
   {
     "font_class": "eye-slash-filled",
     "unicode": "e6b4"
+  },
+  {
+    "font_class": "first-page",
+    "unicode": "e777"
   },
   {
     "font_class": "font",
@@ -185,6 +197,10 @@ export const iconlist = [
     "unicode": "e649"
   },
   {
+    "font_class": "last-page",
+    "unicode": "e778"
+  },
+  {
     "font_class": "left",
     "unicode": "e6b7"
   },
@@ -199,6 +215,10 @@ export const iconlist = [
   {
     "font_class": "location-filled",
     "unicode": "e6af"
+  },
+  {
+    "font_class": "logout",
+    "unicode": "e821"
   },
   {
     "font_class": "map-pin",
@@ -289,6 +309,14 @@ export const iconlist = [
     "unicode": "e654"
   },
   {
+    "font_class": "share",
+    "unicode": "e81e"
+  },
+  {
+    "font_class": "sidebar",
+    "unicode": "e81c"
+  },
+  {
     "font_class": "skip-left-line",
     "unicode": "e777"
   },
@@ -303,6 +331,14 @@ export const iconlist = [
   {
     "font_class": "sound-filled",
     "unicode": "e686"
+  },
+  {
+    "font_class": "sound-slash",
+    "unicode": "e81f"
+  },
+  {
+    "font_class": "sound-slash-filled",
+    "unicode": "e820"
   },
   {
     "font_class": "spinner-cycle",

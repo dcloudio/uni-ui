@@ -1,6 +1,9 @@
 {
   "schemaVersion": 1,
   "description": "Exact mappings commented out in icons.ts before the local font migration.",
+  "restoredMappings": {
+    "checkmarkempty": "E65C"
+  },
   "mappings": {
     "auth": "E6AB",
     "auth-filled": "E6CC",

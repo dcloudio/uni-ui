@@ -29,11 +29,15 @@ import {
 const HOST = '127.0.0.1'
 const PORT = Number.parseInt(process.env.UNI_ICONS_PORT || '4178', 10)
 const STUDIO_DIR = path.join(toolsDir, 'studio')
+const DEEPSEEK_CANDIDATE_DIR = path.join(toolsDir, 'candidates', 'deepseek-harness')
 const JSON_LIMIT = 1_100_000
 const MIME_TYPES = new Map([
 	['.html', 'text/html; charset=utf-8'],
 	['.css', 'text/css; charset=utf-8'],
 	['.js', 'text/javascript; charset=utf-8'],
+	['.json', 'application/json; charset=utf-8'],
+	['.md', 'text/markdown; charset=utf-8'],
+	['.txt', 'text/plain; charset=utf-8'],
 	['.svg', 'image/svg+xml; charset=utf-8'],
 	['.woff2', 'font/woff2']
 ])
@@ -353,6 +357,15 @@ const server = createServer(async (request, response) => {
 			const file = decodeURIComponent(url.pathname.slice('/svg/'.length))
 			if (draft && Object.hasOwn(draft.svgSources, file)) send(response, 200, draft.svgSources[file], 'image/svg+xml; charset=utf-8')
 			else await serveStatic(response, svgDir, file)
+			return
+		}
+		if (request.method === 'GET' && url.pathname.startsWith('/candidates/deepseek-harness/')) {
+			const relativePath = decodeURIComponent(url.pathname.slice('/candidates/deepseek-harness/'.length))
+			if (relativePath === 'LICENSE') {
+				send(response, 200, await readFile(path.join(DEEPSEEK_CANDIDATE_DIR, 'LICENSE')), 'text/plain; charset=utf-8')
+			} else {
+				await serveStatic(response, DEEPSEEK_CANDIDATE_DIR, relativePath)
+			}
 			return
 		}
 		if (request.method === 'GET') {

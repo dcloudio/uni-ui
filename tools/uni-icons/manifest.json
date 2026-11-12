@@ -11,7 +11,7 @@
     "defaultAdvanceWidth": 1024
   },
   "allocation": {
-    "nextCodepoint": "E81C"
+    "nextCodepoint": "E822"
   },
   "glyphs": [
     {
@@ -179,6 +179,13 @@
       "name": "circle",
       "codepoint": "E65B",
       "file": "circle.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "checkmarkempty",
+      "codepoint": "E65C",
+      "file": "checkmarkempty.svg",
       "advanceWidth": 1024,
       "aliases": []
     },
@@ -565,16 +572,62 @@
       "aliases": []
     },
     {
-      "name": "skip-left-line",
+      "name": "first-page",
       "codepoint": "E777",
-      "file": "skip-left-line.svg",
+      "file": "first-page.svg",
+      "advanceWidth": 1024,
+      "aliases": [
+        "skip-left-line"
+      ]
+    },
+    {
+      "name": "last-page",
+      "codepoint": "E778",
+      "file": "last-page.svg",
+      "advanceWidth": 1024,
+      "aliases": [
+        "skip-right-line"
+      ]
+    },
+    {
+      "name": "sidebar",
+      "codepoint": "E81C",
+      "file": "sidebar.svg",
       "advanceWidth": 1024,
       "aliases": []
     },
     {
-      "name": "skip-right-line",
-      "codepoint": "E778",
-      "file": "skip-right-line.svg",
+      "name": "copy",
+      "codepoint": "E81D",
+      "file": "copy.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "share",
+      "codepoint": "E81E",
+      "file": "share.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "sound-slash",
+      "codepoint": "E81F",
+      "file": "sound-slash.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "sound-slash-filled",
+      "codepoint": "E820",
+      "file": "sound-slash-filled.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "logout",
+      "codepoint": "E821",
+      "file": "logout.svg",
       "advanceWidth": 1024,
       "aliases": []
     }

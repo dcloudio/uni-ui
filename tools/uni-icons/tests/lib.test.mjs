@@ -18,6 +18,7 @@ const manifest = await readJson(manifestPath)
 const baseline = await readJson(baselinePath)
 const legacyReduction = await readJson('tools/uni-icons/legacy-reduction.json')
 const fullCheckpoint = await readJson('tools/uni-icons/history/20261111-191721-646_checkpoint_full-icons.json')
+const deepSeekCandidates = await readJson('tools/uni-icons/candidates/deepseek-harness/icons.json')
 
 function clone(value) {
 	return JSON.parse(JSON.stringify(value))
@@ -25,6 +26,106 @@ function clone(value) {
 
 test('current manifest preserves the compatibility baseline', async () => {
 	await assert.doesNotReject(validateManifest(clone(manifest), clone(baseline), { readSvg: false }))
+})
+
+test('DeepSeek MIT candidates stay separate, attributed, and safe to preview', async () => {
+	assert.equal(deepSeekCandidates.source.commit, '2d463af8d22d067cdb5a349d21045d305f15f7d2')
+	assert.equal(deepSeekCandidates.license.spdx, 'MIT')
+	assert.equal(deepSeekCandidates.icons.length, 101)
+	assert.equal(new Set(deepSeekCandidates.icons.map(({ name }) => name)).size, deepSeekCandidates.icons.length)
+	assert.deepEqual(
+		deepSeekCandidates.icons.reduce((counts, { difficulty }) => {
+			counts[difficulty.level] += 1
+			return counts
+		}, { low: 0, medium: 0, high: 0 }),
+		{ low: 70, medium: 28, high: 3 }
+	)
+	for (const icon of deepSeekCandidates.icons) {
+		assert.match(icon.name, /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/)
+		assert.ok(['low', 'medium', 'high'].includes(icon.difficulty.level))
+		for (const svg of Object.values(icon.svg)) {
+			assert.match(svg, /^<svg\b[^>]*>[\s\S]*<\/svg>$/)
+			assert.doesNotMatch(svg, /<(?:script|foreignObject|image|iframe|audio|video)\b/i)
+			assert.doesNotMatch(svg, /\bon[a-z]+\s*=/i)
+		}
+	}
+	const license = await readFile('tools/uni-icons/candidates/deepseek-harness/LICENSE', 'utf8')
+	assert.match(license, /^MIT License/)
+	assert.match(license, /Copyright \(c\) 2026 DeepSeek/)
+	assert.equal(manifest.glyphs.some(({ name }) => name === 'panel-left-outline'), false)
+})
+
+test('approved icon refresh remains compatible and font-ready', async () => {
+	const approvedNames = [
+		'checkmarkempty', 'eye-slash', 'eye-slash-filled', 'first-page', 'last-page', 'home', 'trash',
+		'scan', 'eye', 'eye-filled', 'sidebar', 'copy', 'share', 'sound-slash', 'sound-slash-filled', 'logout'
+	]
+	const expectedMappings = {
+		checkmarkempty: 'E65C',
+		'first-page': 'E777',
+		'skip-left-line': 'E777',
+		'last-page': 'E778',
+		'skip-right-line': 'E778',
+		sidebar: 'E81C',
+		copy: 'E81D',
+		share: 'E81E',
+		'sound-slash': 'E81F',
+		'sound-slash-filled': 'E820',
+		logout: 'E821'
+	}
+	const activeMappings = new Map(collectMappings(manifest).map(({ name, codepoint }) => [name, codepoint]))
+	for (const [name, codepoint] of Object.entries(expectedMappings)) {
+		assert.equal(activeMappings.get(name), codepoint)
+		assert.equal(baseline.mappings[name], codepoint)
+	}
+	assert.equal(manifest.glyphs.find(({ name }) => name === 'first-page').aliases.includes('skip-left-line'), true)
+	assert.equal(manifest.glyphs.find(({ name }) => name === 'last-page').aliases.includes('skip-right-line'), true)
+	assert.equal(baseline.retiredCodepoints.includes('E65C'), false)
+	const checkpointCheckmark = fullCheckpoint.state.svgSources['checkmarkempty.svg'].trim()
+	const currentCheckmark = (await readFile('tools/uni-icons/svg/checkmarkempty.svg', 'utf8')).trim()
+	assert.equal(currentCheckmark, checkpointCheckmark)
+	const eyeOutline = await readFile('tools/uni-icons/svg/eye.svg', 'utf8')
+	const eyeFilled = await readFile('tools/uni-icons/svg/eye-filled.svg', 'utf8')
+	const pathContours = (source) => (source.match(/<path d="([^"]+)"/)?.[1].match(/M[^M]+/g) || []).map((contour) => contour.trim())
+	assert.equal(eyeFilled.match(/viewBox="([^"]+)"/)?.[1], eyeOutline.match(/viewBox="([^"]+)"/)?.[1])
+	assert.equal(pathContours(eyeFilled)[0], pathContours(eyeOutline)[0])
+	assert.match(eyeOutline, /M111 512Q265 205 512 205 759 205 913 512/)
+	assert.match(eyeFilled, /M678 512Q678 346 512 346 346 346 346 512/)
+	assert.match(eyeFilled, /M602 512Q602 602 512 602 422 602 422 512/)
+	const soundOutline = await readFile('tools/uni-icons/svg/sound-slash.svg', 'utf8')
+	const soundFilled = await readFile('tools/uni-icons/svg/sound-slash-filled.svg', 'utf8')
+	const currentSound = await readFile('tools/uni-icons/svg/sound.svg', 'utf8')
+	const currentSoundFilled = await readFile('tools/uni-icons/svg/sound-filled.svg', 'utf8')
+	assert.equal(soundFilled.match(/viewBox="([^"]+)"/)?.[1], soundOutline.match(/viewBox="([^"]+)"/)?.[1])
+	assert.equal(pathContours(soundOutline)[0], pathContours(currentSound)[0])
+	assert.equal(pathContours(soundOutline)[1], pathContours(currentSound)[2])
+	assert.equal(pathContours(soundFilled)[0], pathContours(currentSoundFilled)[0])
+	assert.equal(pathContours(soundOutline).at(-1), pathContours(soundFilled).at(-1))
+	assert.match(soundOutline, /M620 452L660 412 720 472 780 412 820 452/)
+	const trash = await readFile('tools/uni-icons/svg/trash.svg', 'utf8')
+	assert.match(trash, /M884\.364 279\.273C903\.541 279\.128/)
+	assert.match(trash, /M633\.716 93\.091H390\.284/)
+	for (const name of approvedNames) {
+		const official = manifest.glyphs.find((item) => item.name === name)
+		assert.ok(official, `${name} must exist in the formal manifest`)
+		const source = await readFile(`tools/uni-icons/svg/${official.file}`, 'utf8')
+		assert.equal(normalizeSvg(source), source)
+		assert.doesNotMatch(source, /\bstroke=/)
+	}
+	assert.equal(
+		await readFile('tools/uni-icons/svg/eye-slash.svg', 'utf8'),
+		await readFile('tools/uni-icons/svg/eye-slash-filled.svg', 'utf8')
+	)
+	for (const name of ['home', 'trash', 'scan', 'sidebar', 'copy', 'sound-slash', 'sound-slash-filled', 'logout']) {
+		const source = await readFile(`tools/uni-icons/svg/${name}.svg`, 'utf8')
+		const pathData = source.match(/<path d="([^"]+)"/)?.[1] || ''
+		assert.ok(pathData.length < 5_000, `${name} must use clean, non-expanded font contours`)
+		assert.ok((pathData.match(/M/g) || []).length <= 8, `${name} must keep a small number of closed contours`)
+	}
+	const leftPath = (await readFile('tools/uni-icons/svg/left.svg', 'utf8')).match(/<path d="([^"]+)"/)?.[1]
+	const rightPath = (await readFile('tools/uni-icons/svg/right.svg', 'utf8')).match(/<path d="([^"]+)"/)?.[1]
+	assert.ok((await readFile('tools/uni-icons/svg/first-page.svg', 'utf8')).includes(leftPath))
+	assert.ok((await readFile('tools/uni-icons/svg/last-page.svg', 'utf8')).includes(rightPath))
 })
 
 test('removing a public alias is rejected', async () => {
@@ -119,18 +220,24 @@ test('the active profile removes all and only the legacy reduction mappings', ()
 	const activeMappings = new Map(collectMappings(manifest).map(({ name, codepoint }) => [name, codepoint]))
 	const fullMappings = new Map(collectMappings(fullCheckpoint.state.manifest).map(({ name, codepoint }) => [name, codepoint]))
 	const removedMappings = Object.entries(legacyReduction.mappings)
+	const restoredMappings = legacyReduction.restoredMappings || {}
 	assert.equal(removedMappings.length, 85)
 	for (const [name, codepoint] of fullMappings) {
-		if (manifest.profile === 'reduced' && legacyReduction.mappings[name] === codepoint) {
+		if (manifest.profile === 'reduced' && legacyReduction.mappings[name] === codepoint && restoredMappings[name] !== codepoint) {
 			assert.equal(activeMappings.has(name), false, `${name} must remain removed`)
 			assert.ok(baseline.retiredCodepoints.includes(codepoint), `U+${codepoint} must remain retired`)
 		} else {
 			assert.equal(activeMappings.get(name), codepoint, `${name} must remain available at U+${codepoint}`)
 		}
 	}
+	for (const [name, codepoint] of Object.entries(restoredMappings)) {
+		assert.equal(legacyReduction.mappings[name], codepoint)
+		assert.equal(activeMappings.get(name), codepoint)
+		assert.equal(baseline.retiredCodepoints.includes(codepoint), false)
+	}
 	if (manifest.profile === 'reduced') {
-		assert.ok(manifest.glyphs.length >= 80)
-		assert.ok(activeMappings.size >= 82)
+		assert.ok(manifest.glyphs.length >= 87)
+		assert.ok(activeMappings.size >= 91)
 	} else {
 		assert.ok(manifest.glyphs.length >= 164)
 		assert.ok(activeMappings.size >= 167)

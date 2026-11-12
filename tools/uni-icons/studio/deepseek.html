@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>DeepSeek MIT 候选图标</title>
+	<link rel="stylesheet" href="/styles.css">
+	<link rel="stylesheet" href="/deepseek.css">
+</head>
+<body class="candidate-body">
+	<header class="topbar">
+		<div class="brand-block">
+			<h1>DeepSeek Harness MIT 候选图标</h1>
+			<p id="candidate-summary">正在读取候选图标...</p>
+		</div>
+		<div class="topbar-actions">
+			<span id="candidate-status" class="status" role="status">就绪</span>
+			<a class="button button-secondary" href="/">返回字体维护</a>
+		</div>
+	</header>
+
+	<section class="candidate-notice" aria-labelledby="candidate-notice-title">
+		<div class="candidate-notice-inner">
+			<div>
+				<p class="eyebrow">使用前必须确认</p>
+				<h2 id="candidate-notice-title">这是决策候选库，不是当前 uni-icons 字体</h2>
+				<p>本页图标来自 DeepSeek 官方开源项目 DeepSeek Harness 的固定版本，采用 MIT 许可证。页面中的选择只保存在当前浏览器，不会新增、替换或生成任何正式字体文件。</p>
+			</div>
+			<ul class="candidate-rules">
+				<li>使用时必须保留 MIT 版权和许可声明；通用图标许可不等于 DeepSeek 商标授权。</li>
+				<li>不要引入 DeepSeek 名称、Logo 或其他品牌特征，也不要暗示与 DeepSeek 存在官方合作。</li>
+				<li>本开源图标集不保证与 chat.deepseek.com 当前生产界面完全一致。</li>
+				<li>SVG 多为描边结构，选中后仍需转换为闭合填充轮廓并通过多尺寸字体验收。</li>
+			</ul>
+			<div class="candidate-source-links">
+				<a href="https://github.com/deepseek-ai/deepseek-harness/blob/2d463af8d22d067cdb5a349d21045d305f15f7d2/packages/client/ui-primitives/src/icons/artwork.ts" target="_blank" rel="noreferrer">查看固定上游源码</a>
+				<a href="/candidates/deepseek-harness/LICENSE" target="_blank">查看 MIT 许可证</a>
+				<code>2d463af8d22d067cdb5a349d21045d305f15f7d2</code>
+			</div>
+		</div>
+	</section>
+
+	<main class="candidate-workspace">
+		<div class="candidate-toolbar">
+			<label class="search-field">
+				<span class="visually-hidden">搜索候选图标</span>
+				<input id="candidate-search" type="search" autocomplete="off" placeholder="搜索候选图标名称">
+			</label>
+			<div class="weight-control" role="group" aria-label="预览字重">
+				<button class="weight-button active" type="button" data-weight="regular" aria-pressed="true">Regular</button>
+				<button class="weight-button" type="button" data-weight="medium" aria-pressed="false">Medium</button>
+			</div>
+			<label class="difficulty-filter">转换难度
+				<select id="difficulty-filter">
+					<option value="all">全部</option>
+					<option value="low">低</option>
+					<option value="medium">中</option>
+					<option value="high">高</option>
+				</select>
+			</label>
+			<span id="candidate-visible-count" class="visible-count"></span>
+		</div>
+
+		<section class="selection-bar" aria-live="polite">
+			<div><strong id="selected-count">已选 0 个</strong><span>选择仅用于形成决策清单，不会写入字体。</span></div>
+			<div class="selection-actions">
+				<button id="clear-selection" class="button button-secondary" type="button" disabled>清空选择</button>
+				<button id="copy-selection" class="button button-primary" type="button" disabled>复制选择清单</button>
+			</div>
+		</section>
+
+		<section id="candidate-grid" class="candidate-grid" aria-label="DeepSeek MIT 候选图标"></section>
+	</main>
+
+	<dialog id="candidate-detail-dialog" class="candidate-detail-dialog">
+		<div class="candidate-detail-shell">
+			<div class="dialog-heading">
+				<div>
+					<p id="candidate-detail-difficulty" class="eyebrow"></p>
+					<h2 id="candidate-detail-name"></h2>
+				</div>
+				<button class="icon-button" type="button" data-close="candidate-detail-dialog" aria-label="关闭">&times;</button>
+			</div>
+			<div id="candidate-detail-content"></div>
+		</div>
+	</dialog>
+
+	<script src="/deepseek.js" type="module"></script>
+</body>
+</html>

@@ -38,6 +38,9 @@
 .uni-icon-checkbox-filled::before {
 	content: "\e62c";
 }
+.uni-icon-checkmarkempty::before {
+	content: "\e65c";
+}
 .uni-icon-circle::before {
 	content: "\e65b";
 }
@@ -68,6 +71,9 @@
 .uni-icon-contact-filled::before {
 	content: "\e695";
 }
+.uni-icon-copy::before {
+	content: "\e81d";
+}
 .uni-icon-down::before {
 	content: "\e6b8";
 }
@@ -85,6 +91,9 @@
 }
 .uni-icon-eye-slash-filled::before {
 	content: "\e6b4";
+}
+.uni-icon-first-page::before {
+	content: "\e777";
 }
 .uni-icon-font::before {
 	content: "\e6a3";
@@ -134,6 +143,9 @@
 .uni-icon-info-filled::before {
 	content: "\e649";
 }
+.uni-icon-last-page::before {
+	content: "\e778";
+}
 .uni-icon-left::before {
 	content: "\e6b7";
 }
@@ -145,6 +157,9 @@
 }
 .uni-icon-location-filled::before {
 	content: "\e6af";
+}
+.uni-icon-logout::before {
+	content: "\e821";
 }
 .uni-icon-map-pin::before {
 	content: "\e6ad";
@@ -212,6 +227,12 @@
 .uni-icon-search::before {
 	content: "\e654";
 }
+.uni-icon-share::before {
+	content: "\e81e";
+}
+.uni-icon-sidebar::before {
+	content: "\e81c";
+}
 .uni-icon-skip-left-line::before {
 	content: "\e777";
 }
@@ -223,6 +244,12 @@
 }
 .uni-icon-sound-filled::before {
 	content: "\e686";
+}
+.uni-icon-sound-slash::before {
+	content: "\e81f";
+}
+.uni-icon-sound-slash-filled::before {
+	content: "\e820";
 }
 .uni-icon-spinner-cycle::before {
 	content: "\e68a";

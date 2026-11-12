@@ -7,8 +7,10 @@
 	"scripts": {
 		"build:changelog": "node scripts/collect-changelog.js",
 		"icons:build": "node tools/uni-icons/scripts/build.mjs",
+		"icons:candidates:build": "node tools/uni-icons/scripts/build-deepseek-candidates.mjs",
+		"icons:candidates:check": "node tools/uni-icons/scripts/build-deepseek-candidates.mjs --check",
 		"icons:check": "node tools/uni-icons/scripts/check.mjs",
-		"icons:ci": "npm run icons:test && npm run icons:check",
+		"icons:ci": "npm run icons:test && npm run icons:check && npm run icons:candidates:check",
 		"icons:lock": "node tools/uni-icons/scripts/lock.mjs",
 		"icons:normalize": "node tools/uni-icons/scripts/normalize.mjs",
 		"icons:studio": "node tools/uni-icons/scripts/studio.mjs",
