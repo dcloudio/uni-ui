@@ -30,7 +30,6 @@
 				currentValue == '' ? 'uni-combobox__result--placeholder' : '',
 				disabled ? 'uni-combobox__result--disabled' : ''
 			]"
-			max-lines="1"
 			flatten
 		>{{ displayText }}</text>
 		<view class="uni-combobox__arrow-wrap" @click.stop="toggleOptionsByArrow">
@@ -68,7 +67,6 @@
 						<text
 							class="uni-combobox__option uni-combobox__option--empty"
 							:class="optionTextClass"
-							max-lines="1"
 							flatten
 						>{{ emptyText }}</text>
 					</view>
@@ -86,7 +84,6 @@
 						<text
 							class="uni-combobox__option"
 							:class="[optionTextClass, index == highlightedIndex ? optionTextHighlightClass : '']"
-							max-lines="1"
 							flatten
 						>{{ item }}</text>
 					</view>
