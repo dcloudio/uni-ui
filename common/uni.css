@@ -104,6 +104,9 @@ page {
 	color: #ffffff;
 }
 
+page{
+	padding: 8px;
+}
 .uni-h1 {
   font-size: 28px;
   font-weight: bold;
@@ -125,9 +128,9 @@ page {
   font-weight: bold;
   margin: 8px 0;
 }
-.uni-theme-text{
+/* .uni-theme-text{
 	color: var(--text-color);
-}
+} */
 
 .uni-padding-wrap {
   padding: 0 15px;
@@ -139,32 +142,46 @@ page {
   margin: 6px 0;
 }
 .uni-margin-md {
-  margin: 10px 0;
+  margin: 8px;
+}
+.uni-margin-r-b-md { /* 右下中等边距*/
+  margin: 0px 8px 8px 0px;
 }
 .uni-margin-lg {
-  margin: 15px 0;
+  margin: 14px 0;
 }
-.uni-title {
+/* .uni-title {
   padding: 10px 0;
   color: var(--text-color, #333333);
-}
+} */
 
-.uni-title-text {
+/* .uni-title-text {
   font-size: 15px;
   font-weight: bold;
   color: var(--text-color, #333333);
-}
+} */
 
-.uni-subtitle-text {
+/* .uni-subtitle-text {
   color: #888;
   font-size: 12px;
   font-weight: bold;
   margin-top: 5px;
-}
+} */
 
 .uni-info {
   font-size: 12px;
-  color: #999;
+  color: var(--secondary-text-color, #999999);
+	margin-bottom: 8px;
+}
+
+.uni-log{
+	font-size: 12px;
+  border: 1px solid var(--border-color, rgba(0, 0, 0, .06));
+	border-radius: 4px;
+	background-color: #191a1b;
+	color: #e5e5e5;
+	padding: 8px;
+  margin: 8px 0px;
 }
 
 .uni-common-mb {
@@ -183,10 +200,10 @@ page {
   margin-top: 15px;
 }
 
-.uni-hello-text {
+/* .uni-hello-text {
   color: var(--text-color, #333333);
   line-height: 22px;
-}
+} */
 
 .uni-tips{
   font-size: 13px;
@@ -265,23 +282,6 @@ page {
   flex: 1;
   box-sizing: content-box;
   background-color: var(--list-background-color,#ffffff);
-}
-/*
-.uni-flex {
-  display: flex;
-  flex-direction: row;
-}
- */
-.uni-flex-item {
-  flex: 1;
-}
-
-.uni-row {
-  flex-direction: row;
-}
-
-.uni-column {
-  flex-direction: column;
 }
 
 .uni-bg-red {
