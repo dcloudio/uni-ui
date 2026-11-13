@@ -32,7 +32,7 @@
 			]"
 			flatten
 		>{{ displayText }}</text>
-		<view class="uni-combobox__arrow-wrap" @click.stop="toggleOptionsByArrow">
+		<view class="uni-combobox__arrow-wrap" @click.stop="toggleOptions">
 			<!-- 箭头带有旋转过渡动画，拍平后 transition 对渲染属性不生效，故不使用 flatten -->
 			<view class="uni-combobox__arrow" :class="[arrowClass, opened ? 'uni-combobox__arrow--open' : '']"></view>
 		</view>
@@ -846,7 +846,7 @@ function closeOptions() {
 	popupReady.value = false
 }
 
-function toggleOptionsByArrow(event : UniPointerEvent) {
+function toggleOptions(event : UniPointerEvent) {
 	// #ifdef APP
 	appOpeningClickTime = event.timeStamp
 	// #endif
@@ -868,10 +868,13 @@ function onFieldClick(event : UniPointerEvent) {
 		return
 	}
 	if (inputMode.value) {
-		openOptionsWithMode(true)
+		// 点击输入框调整光标时保持当前列表和滚动位置。
+		if (!opened.value) {
+			openOptionsWithMode(true)
+		}
 		return
 	}
-	openOptions()
+	toggleOptions(event)
 }
 
 function onInput(event : UniInputEvent) {
@@ -884,7 +887,7 @@ function onInput(event : UniInputEvent) {
 }
 
 function onInputFocus(_event : UniInputFocusEvent) {
-	if (props.disabled) {
+	if (props.disabled || opened.value) {
 		return
 	}
 	openOptionsWithMode(true)
