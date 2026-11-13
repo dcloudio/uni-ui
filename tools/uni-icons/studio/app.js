@@ -180,6 +180,14 @@ function openDetail(name) {
 		? glyph.aliases.map((alias) => `<code>${alias}</code>`).join('')
 		: '<span class="muted">无</span>'
 	const sampleSizes = [12, 16, 20, 24, 32, 48]
+	const appRender = state.renderMappings.app[glyph.name]
+	const webRender = state.renderMappings.webMp[glyph.name]
+	const renderLabel = (mapping) => {
+		const provider = mapping.provider === 'builtin' ? '内置字体' : '扩展字体'
+		const target = mapping.provider === 'custom' && mapping.target !== glyph.name ? ` · ${mapping.target}` : ''
+		const rotate = mapping.rotate === 0 ? '' : ` · rotate(${mapping.rotate}deg)`
+		return `${provider} · ${mapping.fontFamily} · U+${mapping.codepoint}${target}${rotate}`
+	}
 	elements.detailContent.innerHTML = `
 		<div class="detail-actions">
 			<button id="delete-button" class="button button-danger-quiet" type="button">删除</button>
@@ -198,6 +206,8 @@ function openDetail(name) {
 			<div><dt>Unicode</dt><dd><code>U+${glyph.codepoint}</code></dd></div>
 			<div><dt>源文件</dt><dd><code>svg/${glyph.file}</code></dd></div>
 			<div><dt>兼容别名</dt><dd class="alias-list">${aliases}</dd></div>
+			<div><dt>App 渲染</dt><dd>${renderLabel(appRender)}</dd></div>
+			<div><dt>Web/小程序渲染</dt><dd>${renderLabel(webRender)}</dd></div>
 		</dl>
 		<div class="compatibility-note ${glyph.locked ? '' : 'unlocked'}">
 			<strong>${glyph.locked ? '已锁定公开兼容性' : '尚未锁定，可删除'}</strong>

@@ -30,6 +30,7 @@ export const outputPaths = {
 
 export const ICON_NAME_RE = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/
 const CODEPOINT_RE = /^[0-9A-F]{4,6}$/
+const RENDER_PLATFORMS = new Set(['app', 'web-mp'])
 const GENERATED_START = '\t/* @uni-icons-generated-start */'
 const GENERATED_END = '\t/* @uni-icons-generated-end */'
 const FONT_TIMESTAMP = 1609459200
@@ -86,6 +87,32 @@ export function collectMappings(manifest) {
 	return mappings.sort((left, right) => left.name.localeCompare(right.name, 'en'))
 }
 
+export function collectRenderMappings(manifest, platform, options = {}) {
+	if (!RENDER_PLATFORMS.has(platform)) throw new Error(`Unsupported render platform: ${platform}.`)
+	const glyphs = new Map(manifest.glyphs.map((glyph) => [glyph.name, glyph]))
+	const rendering = manifest.rendering || {}
+	const configuredMappings = rendering.mappings || {}
+	const customFontFamily = rendering.customFontFamily || manifest.font.family
+	const builtinFontFamily = rendering.builtinFontFamily || 'uni-icon'
+
+	return collectMappings(manifest).map((mapping) => {
+		const config = configuredMappings[mapping.name] || {}
+		const target = config.customTarget || mapping.target
+		const targetGlyph = target == null ? null : glyphs.get(target)
+		const builtin = config.builtin
+		const useBuiltin = options.preferBuiltin !== false && builtin?.platforms.includes(platform) == true
+		return {
+			name: mapping.name,
+			codepoint: useBuiltin ? builtin.codepoint : (targetGlyph?.codepoint || mapping.codepoint),
+			target,
+			provider: useBuiltin ? 'builtin' : 'custom',
+			fontFamily: useBuiltin ? builtinFontFamily : customFontFamily,
+			rotate: config.rotate || 0,
+			builtinPlatforms: builtin?.platforms || []
+		}
+	})
+}
+
 export async function validateManifest(manifest, baseline, options = {}) {
 	if (manifest.schemaVersion !== 1 || baseline.schemaVersion !== 1) {
 		throw new Error('Unsupported uni-icons manifest or compatibility schema version.')
@@ -138,6 +165,57 @@ export async function validateManifest(manifest, baseline, options = {}) {
 		}
 		names.set(mapping.name, mapping.codepoint)
 	}
+	for (const name of Object.keys(baseline.mappings)) {
+		if (!names.has(name)) throw new Error(`Compatibility violation: public name ${name} was removed.`)
+	}
+
+	const rendering = manifest.rendering || {}
+	if (rendering == null || typeof rendering !== 'object' || Array.isArray(rendering)) {
+		throw new Error('Manifest rendering must be an object.')
+	}
+	for (const [label, family] of [
+		['rendering.customFontFamily', rendering.customFontFamily || manifest.font.family],
+		['rendering.builtinFontFamily', rendering.builtinFontFamily || 'uni-icon']
+	]) {
+		if (typeof family !== 'string' || !/^[A-Za-z][A-Za-z0-9-]*$/.test(family)) {
+			throw new Error(`${label} must be a CSS-safe font family name.`)
+		}
+	}
+	const renderMappings = rendering.mappings || {}
+	if (renderMappings == null || typeof renderMappings !== 'object' || Array.isArray(renderMappings)) {
+		throw new Error('Manifest rendering.mappings must be an object.')
+	}
+	const glyphNames = new Set(manifest.glyphs.map(({ name }) => name))
+	for (const [name, config] of Object.entries(renderMappings)) {
+		if (!names.has(name)) throw new Error(`Render mapping references unknown public name ${name}.`)
+		if (config == null || typeof config !== 'object' || Array.isArray(config)) {
+			throw new Error(`Render mapping for ${name} must be an object.`)
+		}
+		if (config.customTarget != null && !glyphNames.has(config.customTarget)) {
+			throw new Error(`Render mapping for ${name} references unknown custom target ${config.customTarget}.`)
+		}
+		if (config.rotate != null && (
+			!Number.isInteger(config.rotate) ||
+			config.rotate <= -360 ||
+			config.rotate >= 360 ||
+			config.rotate % 45 !== 0
+		)) {
+			throw new Error(`Render mapping for ${name} must rotate by a 45-degree increment between -359 and 359.`)
+		}
+		if (config.builtin != null) {
+			if (config.builtin == null || typeof config.builtin !== 'object' || Array.isArray(config.builtin)) {
+				throw new Error(`Builtin render mapping for ${name} must be an object.`)
+			}
+			parseCodepoint(config.builtin.codepoint, `Builtin codepoint for ${name}`)
+			if (!Array.isArray(config.builtin.platforms) || config.builtin.platforms.length === 0) {
+				throw new Error(`Builtin render mapping for ${name} must list at least one platform.`)
+			}
+			const platforms = new Set(config.builtin.platforms)
+			if (platforms.size !== config.builtin.platforms.length || [...platforms].some((item) => !RENDER_PLATFORMS.has(item))) {
+				throw new Error(`Builtin render mapping for ${name} has invalid or duplicate platforms.`)
+			}
+		}
+	}
 
 	for (const [name, codepoint] of Object.entries(baseline.mappings)) {
 		if (!names.has(name)) throw new Error(`Compatibility violation: public name ${name} was removed.`)
@@ -179,6 +257,16 @@ export async function validateManifest(manifest, baseline, options = {}) {
 		if (orderedNames.has(name)) throw new Error(`Duplicate demo ordered name: ${name}`)
 		orderedNames.add(name)
 	}
+	const transformExamples = manifest.demo?.transformExamples || []
+	if (!Array.isArray(transformExamples)) throw new Error('Manifest demo.transformExamples must be an array.')
+	const exampleNames = new Set()
+	for (const name of transformExamples) {
+		assertIconName(name, 'Demo transform example')
+		if (!names.has(name)) throw new Error(`Demo transform example ${name} is not a public icon name.`)
+		if (hiddenNames.has(name)) throw new Error(`Demo transform example ${name} is hidden.`)
+		if (exampleNames.has(name)) throw new Error(`Duplicate demo transform example: ${name}`)
+		exampleNames.add(name)
+	}
 
 	const nextCodepoint = parseCodepoint(manifest.allocation.nextCodepoint, 'allocation.nextCodepoint')
 	if (codepoints.has(nextCodepoint)) throw new Error('allocation.nextCodepoint is already in use.')
@@ -192,6 +280,8 @@ export async function validateManifest(manifest, baseline, options = {}) {
 			}
 		}
 	}
+	collectRenderMappings(manifest, 'app')
+	collectRenderMappings(manifest, 'web-mp')
 	return { names, codepoints }
 }
 
@@ -468,32 +558,71 @@ function normalizeWoff2Padding(input) {
 	return buffer
 }
 
-function generateIconsTs(mappings) {
+function generateIconsTs(appMappings, webMappings) {
 	const lines = [
 		'/**',
-		' * uni-icons name-to-Unicode map.',
+		' * uni-icons platform render maps.',
 		' * @generated by `npm run icons:build`; edit tools/uni-icons/manifest.json instead.',
 		' */',
 		'export const uniIconsMap = {'
 	]
-	for (const mapping of mappings) lines.push(`\t'${mapping.name}': '\\u${mapping.codepoint.toLowerCase()}',`)
+	for (const mapping of appMappings) lines.push(`\t'${mapping.name}': '\\u${mapping.codepoint.toLowerCase()}',`)
 	lines.push('}', '')
-	lines.push(`export type IconsType = ${mappings.map(({ name }) => `'${name}'`).join(' | ')}`, '')
+	lines.push('export const uniIconsWebMap = {')
+	for (const mapping of webMappings) lines.push(`\t'${mapping.name}': '\\u${mapping.codepoint.toLowerCase()}',`)
+	lines.push('}', '')
+	lines.push(`export type IconsType = ${appMappings.map(({ name }) => `'${name}'`).join(' | ')}`, '')
 	return lines.join('\n')
 }
 
-function generateCss(mappings) {
+function appendSelectorGroup(lines, selectors, declarations) {
+	selectors.forEach((selector, index) => {
+		lines.push(`${selector}${index === selectors.length - 1 ? ' {' : ','}`)
+	})
+	for (const declaration of declarations) lines.push(`\t${declaration}`)
+	lines.push('}')
+}
+
+function appendBuiltinFontGroup(lines, mappings, condition) {
+	const selectors = mappings
+		.filter(({ provider }) => provider === 'builtin')
+		.map(({ name }) => `.uni-icon-${name}`)
+	if (selectors.length === 0) return
+	lines.push(`/* #ifdef ${condition} */`)
+	appendSelectorGroup(lines, selectors, ['font-family: uni-icon;'])
+	lines.push('/* #endif */')
+}
+
+function generateCss(appMappings, webMappings) {
 	const lines = [
 		'/**',
-		' * uni-icons Web and mini-program pseudo classes.',
+		' * uni-icons platform font and transform classes.',
 		' * @generated by `npm run icons:build`; edit tools/uni-icons/manifest.json instead.',
-		' */'
+		' */',
+		'.uni-icons {',
+		'\tfont-family: UniIconsFontFamily;',
+		'}',
+		'/* #ifdef WEB || MP */',
+		'.uni-icons {',
+		'\tdisplay: inline-block;',
+		'}',
+		'/* #endif */'
 	]
-	for (const mapping of mappings) {
-		lines.push(`.uni-icon-${mapping.name}::before {`)
-		lines.push(`\tcontent: "\\${mapping.codepoint.toLowerCase()}";`)
-		lines.push('}')
+	const rotateGroups = new Map()
+	for (const mapping of appMappings) {
+		if (mapping.rotate === 0) continue
+		const selectors = rotateGroups.get(mapping.rotate) || []
+		selectors.push(`.uni-icon-${mapping.name}`)
+		rotateGroups.set(mapping.rotate, selectors)
 	}
+	for (const [rotate, selectors] of rotateGroups) {
+		appendSelectorGroup(lines, selectors, [
+			`transform: rotate(${rotate}deg);`,
+			'transform-origin: center center;'
+		])
+	}
+	appendBuiltinFontGroup(lines, appMappings, 'APP')
+	appendBuiltinFontGroup(lines, webMappings, 'WEB || MP')
 	lines.push('')
 	return lines.join('\n')
 }
@@ -515,7 +644,9 @@ function updateComponentCss(componentSource) {
 	}
 	const styleStart = source.lastIndexOf('<style>')
 	if (styleStart < 0) throw new Error('Could not locate the style block in uni-icons.uvue.')
-	const importBlock = "\t/* #ifdef WEB || MP */\n\t@import './uni-icons.css';\n\t/* #endif */"
+	const conditionalImport = "\t/* #ifdef WEB || MP */\n\t@import './uni-icons.css';\n\t/* #endif */"
+	if (source.includes(conditionalImport)) source = source.replace(conditionalImport, "\t@import './uni-icons.css';")
+	const importBlock = "\t@import './uni-icons.css';"
 	if (!source.includes("@import './uni-icons.css';")) {
 		const insertionPoint = styleStart + '<style>'.length
 		source = `${source.slice(0, insertionPoint)}\n${importBlock}${source.slice(insertionPoint)}`
@@ -538,14 +669,14 @@ function validateGeneratedComponent(componentSource) {
 		!componentSource.includes("src: url('./uniicons.woff2') format('woff2');") ||
 		!componentSource.includes("src: url('./uniicons.ttf');")
 	) {
-		throw new Error('Generated uni-icons.uvue has an invalid font-face or pseudo-class structure.')
+		throw new Error('Generated uni-icons.uvue has an invalid font-face or render-class structure.')
 	}
 }
 
-function generateDemoTypes(mappings, manifest) {
+function orderedDemoMappings(mappings, manifest) {
 	const hiddenNames = new Set(manifest.demo?.hiddenNames || [])
 	const order = new Map((manifest.demo?.order || []).map((name, index) => [name, index]))
-	const items = mappings
+	return mappings
 		.filter(({ name }) => !hiddenNames.has(name))
 		.sort((left, right) => {
 			const leftIndex = order.get(left.name)
@@ -555,7 +686,48 @@ function generateDemoTypes(mappings, manifest) {
 			if (rightIndex !== undefined) return 1
 			return left.name.localeCompare(right.name, 'en')
 		})
-		.map(({ name, codepoint }) => ({ font_class: name, unicode: codepoint.toLowerCase() }))
+}
+
+function toDemoItem(mapping) {
+	return {
+		font_class: mapping.name,
+		unicode: mapping.codepoint.toLowerCase(),
+		provider: mapping.provider,
+		base: mapping.provider === 'builtin' ? 'uni-icon' : mapping.target,
+		rotate: mapping.rotate
+	}
+}
+
+function generateDemoPlatformBlock(platform, mappings, manifest) {
+	const ordered = orderedDemoMappings(mappings, manifest)
+	const mappingsByName = new Map(ordered.map((mapping) => [mapping.name, mapping]))
+	const transformExampleNames = manifest.demo?.transformExamples || []
+	const transformExamples = new Set(transformExampleNames)
+	const builtinIconList = ordered.filter(({ provider }) => provider === 'builtin').map(toDemoItem)
+	const transformIconList = transformExampleNames.map((name) => mappingsByName.get(name)).filter(Boolean).map(toDemoItem)
+	const extensionIconList = ordered
+		.filter(({ name, provider }) => provider === 'custom' && !transformExamples.has(name))
+		.map(toDemoItem)
+	const generateList = (name, items) => {
+		const lines = [`export const ${name} = [`]
+		for (const item of items) {
+			lines.push(`\t{ font_class: '${item.font_class}', unicode: '${item.unicode}', provider: '${item.provider}', base: '${item.base}', rotate: ${item.rotate} },`)
+		}
+		lines.push('] as iconType[]')
+		return lines.join('\n')
+	}
+	return [
+		`/* #ifdef ${platform === 'app' ? 'APP' : 'WEB || MP'} */`,
+		generateList('builtinIconList', builtinIconList),
+		'',
+		generateList('transformIconList', transformIconList),
+		'',
+		generateList('extensionIconList', extensionIconList),
+		`/* #endif */`
+	].join('\n')
+}
+
+function generateDemoTypes(appMappings, webMappings, manifest) {
 	return [
 		'/**',
 		' * uni-icons demo data.',
@@ -564,9 +736,14 @@ function generateDemoTypes(mappings, manifest) {
 		'export type iconType = {',
 		'\tfont_class : string',
 		'\tunicode : string',
+		'\tprovider : string',
+		'\tbase : string',
+		'\trotate : number',
 		'}',
 		'',
-		`export const iconlist = ${JSON.stringify(items, null, 2)}`,
+		generateDemoPlatformBlock('app', appMappings, manifest),
+		'',
+		generateDemoPlatformBlock('web-mp', webMappings, manifest),
 		''
 	].join('\n')
 }
@@ -582,6 +759,8 @@ export async function generateAssets(manifest, baseline, { svgSources } = {}) {
 		}
 	}
 	const mappings = collectMappings(manifest)
+	const appMappings = collectRenderMappings(manifest, 'app')
+	const webMappings = collectRenderMappings(manifest, 'web-mp')
 	const svgFont = await createSvgFont(manifest, svgSources)
 	const rawTtf = svg2ttf(svgFont, {
 		id: manifest.font.fileName,
@@ -604,10 +783,10 @@ export async function generateAssets(manifest, baseline, { svgSources } = {}) {
 	return {
 		[outputPaths.ttf]: ttf,
 		[outputPaths.woff2]: woff2,
-		[outputPaths.iconsTs]: generateIconsTs(mappings),
-		[outputPaths.iconCss]: generateCss(mappings),
+		[outputPaths.iconsTs]: generateIconsTs(appMappings, webMappings),
+		[outputPaths.iconCss]: generateCss(appMappings, webMappings),
 		[outputPaths.component]: generatedComponent,
-		[outputPaths.demoTypes]: generateDemoTypes(mappings, manifest)
+		[outputPaths.demoTypes]: generateDemoTypes(appMappings, webMappings, manifest)
 	}
 }
 

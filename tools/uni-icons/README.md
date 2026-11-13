@@ -2,13 +2,13 @@
 
 本目录是 `uni-icons-x` 字体图标的唯一维护源。字体不再以 iconfont.cn 项目作为唯一来源，所有可维护内容都保存在仓库中：
 
-- `manifest.json`：图标名称、Unicode 码位、SVG 文件和兼容别名
+- `manifest.json`：图标名称、Unicode 码位、SVG 文件、兼容别名，以及分平台运行时映射
 - `svg/`：每个字形的 SVG 源文件
 - `legacy-reduction.json`：旧 `icons.ts` 注释形成的 85 个历史裁剪项，以及后来明确恢复的映射
 - `compatibility-baseline.json`：不可破坏的公开名称和码位基线
 - `studio/`：仅本机访问的图形化维护页面
 - `candidates/deepseek-harness/`：固定版本的 DeepSeek Harness MIT 候选图标、许可证和决策数据
-- `scripts/`：字体、映射、类型、伪类和演示数据生成脚本
+- `scripts/`：字体、映射、类型、渲染样式和演示数据生成脚本
 - `history/`：精简前固定检查点和本机最近修改快照
 
 ## 新人快速开始
@@ -71,6 +71,7 @@ npm run icons:ci
 | --- | --- | --- |
 | 图标名称 | 决定名称，并在新增或改名输入框中填写 | 校验小写 kebab-case、检查重名 |
 | Unicode 码位 | 不需要填写，禁止自行挑选 | 新增时分配永久且未使用的码位 |
+| 运行时来源 | 评审图标应使用内置字体、扩展字体还是基础字形旋转 | 校验目标字形、平台、码点和旋转角度，并生成 Unicode 映射与分平台 CSS |
 | SVG | 选择或设计最终图形，在维护页导入 | 安全校验、归一化、转换为统一的 1024 画布填充轮廓 |
 | 替换图标 | 选择现有名称并上传新 SVG | 保持原名称和原码位不变 |
 | 改名 | 输入框已带入当前名称，在此基础上修改 | 新名称成为主名称，旧名称自动成为兼容别名，码位不变 |
@@ -123,12 +124,16 @@ npm run icons:ci
 | `legacy-reduction.json` | 禁止 | 初次迁移审计记录，不属于日常配置 |
 | `history/*.json` | 禁止 | 由保存和恢复流程管理；普通最近历史不会提交到 Git |
 | `uniicons.ttf`、`uniicons.woff2` | 禁止 | 自动生成产物 |
-| `icons.ts`、`uni-icons.css` | 禁止 | 自动生成的名称、类型和 Web/小程序伪类 |
+| `icons.ts`、`uni-icons.css` | 禁止 | 自动生成的名称、类型、Unicode 映射和分平台渲染类 |
 | `pages/uni-ui/icons/icons_type.uts` | 禁止 | 自动生成的示例页数据 |
 
 如果只是调整示例页的显示顺序或隐藏项，目前需要由熟悉清单结构的维护者修改 `manifest.json` 中的 `demo.order` 或 `demo.hiddenNames`，然后执行 `npm run icons:build` 和 `npm run icons:ci`。这不会删除字体、类型或公开映射。
 
 当前正式字体包含 87 个字形和 91 个公开名称。初次迁移严格按旧 `icons.ts` 注释裁剪 85 个名称；本轮仅把 `checkmarkempty` 按历史原名称、原码位 `E65C` 和原轮廓恢复，另外 84 个历史裁剪项保持不变。其余被裁剪码位继续登记为 retired，后续新增图标不得复用。
+
+运行时渲染由 `manifest.json` 的 `rendering.mappings` 维护。没有配置的公开名称默认使用自身扩展字体字形；配置项可以指定 `customTarget` 复用另一个扩展字形、通过 `rotate` 设置旋转角度，并通过 `builtin` 指定内置 `uni-icon` 码点及适用平台。App 和 Web/小程序的 Unicode 映射生成到 `icons.ts`，各平台的字体族及旋转样式生成到 `uni-icons.css`。内置字体和扩展字体的码点属于不同字体族，允许数值相同。
+
+当前调整只改变运行时映射，不删除字体字形或 SVG。Web/小程序使用 HBuilderX 5.36 提供的 6 个内置字形，其中当前公开名称与 `back`、`close`、`info`、`success_no_circle`、`search` 重叠；`warn` 暂无同名公开名称。其他 App 专用内置字形在 Web/小程序使用扩展字体。兼容基线继续锁定原始公开名称和扩展字体码点。维护页详情会同时显示 App 与 Web/小程序实际使用的字体来源、码点、基础字形和旋转角度。
 
 `history/20261111-191721-646_checkpoint_full-icons.json` 是精简前完整字体的固定检查点，包含 164 个字形、167 个公开名称、全部 SVG 源文件和 WOFF2 预览字体。维护页可以预览并一键恢复该版本；固定检查点提交到 Git，不计入最近 5 次本机修改的清理范围。
 
@@ -197,7 +202,7 @@ http://127.0.0.1:4178/deepseek.html
 
 后续真正采用时，只处理评审通过的少量图标：先从固定上游源提取选定字重，将描边转为闭合填充轮廓，再通过正式维护页的“新增图标”或“替换 SVG”进入草稿。保存生成、兼容锁定和平台验收规则与其他图标完全一致。禁止直接把候选 SVG 绕过校验写入字体。
 
-新增、替换、改名和删除只进入当前服务进程的内存草稿。工具会为草稿生成独立的预览字体，但不会修改正式的清单、SVG、TTF、WOFF2、映射、类型、伪类或演示数据，也不会产生历史记录。
+新增、替换、改名和删除只进入当前服务进程的内存草稿。工具会为草稿生成独立的预览字体，但不会修改正式的清单、SVG、TTF、WOFF2、映射、类型、渲染类或演示数据，也不会产生历史记录。
 
 点击“保存并生成”后，工具才会把整批草稿作为一个事务执行完整校验、写入源文件、重建全部产物并记录一个历史版本。任一步失败都会恢复原来的正式文件。点击“放弃修改”或关闭维护页面会清空草稿；页面会在存在未保存草稿时提示确认离开。
 
@@ -219,7 +224,7 @@ http://127.0.0.1:4178/deepseek.html
 - 普通快照文件由 `.gitignore` 排除，只用于当前工作树本机恢复；固定检查点单独提交到 Git
 - “预览版本”使用快照内保存的字体显示该版本全部图标，不依赖当前字体
 - “一键恢复”会先备份当前版本，因此恢复操作本身也可以再次撤销
-- 恢复会重新生成 TTF、WOFF2、映射、类型、伪类和演示数据，禁止只恢复其中一部分
+- 恢复会重新生成 TTF、WOFF2、映射、类型、渲染类和演示数据，禁止只恢复其中一部分
 - 恢复会使用快照自身的清单、兼容基线和 SVG，保证精简版与完整检查点可以完整切换
 - 每次恢复前仍会自动备份当前状态，因此从完整字体恢复后也可以一键回到精简字体
 
@@ -303,13 +308,13 @@ npm run icons:ci
 - `uni_modules/uni-icons-x/components/uni-icons/uniicons.ttf`
 - `uni_modules/uni-icons-x/components/uni-icons/uniicons.woff2`
 - `uni_modules/uni-icons-x/components/uni-icons/icons.ts`
-- `uni_modules/uni-icons-x/components/uni-icons/uni-icons.css`：Web/小程序伪类
-- `uni_modules/uni-icons-x/components/uni-icons/uni-icons.uvue`：条件导入和字体源结构
+- `uni_modules/uni-icons-x/components/uni-icons/uni-icons.css`：分平台字体族和旋转渲染类
+- `uni_modules/uni-icons-x/components/uni-icons/uni-icons.uvue`：Unicode 直显和字体源结构
 - `pages/uni-ui/icons/icons_type.uts`
 
 这些文件必须与 `manifest.json` 和 `svg/` 一起提交。`icons.ts`、`uni-icons.css` 和演示数据上的 `@generated` 标记表示不要手工编辑。
 
-`uni-icons.uvue` 在 `WEB || MP` 条件内导入 `uni-icons.css` 并使用 WOFF2；APP 不导入伪类文件，继续通过 `icons.ts` 取 Unicode 并加载 TTF。生成器会检查该条件编译结构，避免伪类误入 APP 包。
+`uni-icons.uvue` 全平台导入 `uni-icons.css`，通过 `icons.ts` 取得当前平台 Unicode 并在 `text` 中直显。字体来源和旋转统一由 CSS 处理，生成器会检查该结构。
 
 字体生成固定时间戳、字宽和纵向指标，同一份源文件会得到可重复的 TTF 和 WOFF2。WOFF2 使用 WebAssembly 版本的 Google WOFF2 编码器，不需要本机编译环境。
 
@@ -382,6 +387,6 @@ npm run icons:ci
 - 名称删除、码位变化、字形删除或历史码位复用
 - 与 `legacy-reduction.json` 不一致的多删或少删
 - 非法或未规范化 SVG
-- 清单与 TTF、WOFF2、映射、类型、独立伪类文件、演示数据不一致
-- Web/小程序伪类文件进入错误的条件编译范围
+- 清单与 TTF、WOFF2、映射、类型、独立渲染类文件、演示数据不一致
+- Web/小程序渲染类文件进入错误的条件编译范围
 

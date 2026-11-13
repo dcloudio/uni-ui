@@ -17,19 +17,19 @@
     "hiddenNames": [
       "skip-left-line",
       "skip-right-line",
-      "weixin"
+      "weixin",
+      "up",
+      "down"
     ],
     "order": [
       "left",
-      "up",
-      "bottom",
+      "top",
       "right",
+      "bottom",
       "arrow-left",
       "arrow-up",
       "arrow-down",
       "arrow-right",
-      "top",
-      "down",
       "first-page",
       "last-page",
       "home",
@@ -97,7 +97,120 @@
       "copy",
       "share",
       "logout"
+    ],
+    "transformExamples": [
+      "left",
+      "top",
+      "right",
+      "bottom",
+      "closeempty",
+      "plusempty",
+      "close",
+      "plus",
+      "clear",
+      "plus-filled",
+      "arrow-left",
+      "arrow-up",
+      "arrow-right",
+      "arrow-down",
+      "first-page",
+      "last-page"
     ]
+  },
+  "rendering": {
+    "builtinFontFamily": "uni-icon",
+    "customFontFamily": "UniIconsFontFamily",
+    "mappings": {
+      "left": {
+        "customTarget": "left",
+        "builtin": { "codepoint": "E601", "platforms": ["app", "web-mp"] }
+      },
+      "up": {
+        "customTarget": "left",
+        "rotate": 90,
+        "builtin": { "codepoint": "E601", "platforms": ["app", "web-mp"] }
+      },
+      "top": {
+        "customTarget": "left",
+        "rotate": 90,
+        "builtin": { "codepoint": "E601", "platforms": ["app", "web-mp"] }
+      },
+      "right": {
+        "customTarget": "left",
+        "rotate": 180,
+        "builtin": { "codepoint": "E601", "platforms": ["app", "web-mp"] }
+      },
+      "down": {
+        "customTarget": "left",
+        "rotate": -90,
+        "builtin": { "codepoint": "E601", "platforms": ["app", "web-mp"] }
+      },
+      "bottom": {
+        "customTarget": "left",
+        "rotate": -90,
+        "builtin": { "codepoint": "E601", "platforms": ["app", "web-mp"] }
+      },
+      "arrow-up": { "customTarget": "arrow-left", "rotate": 90 },
+      "arrow-right": { "customTarget": "arrow-left", "rotate": 180 },
+      "arrow-down": { "customTarget": "arrow-left", "rotate": -90 },
+      "last-page": { "customTarget": "first-page", "rotate": 180 },
+      "skip-right-line": { "customTarget": "first-page", "rotate": 180 },
+      "eye-slash": { "customTarget": "eye-slash-filled" },
+      "checkbox": {
+        "builtin": { "codepoint": "EA07", "platforms": ["app"] }
+      },
+      "checkbox-filled": {
+        "builtin": { "codepoint": "EA06", "platforms": ["app"] }
+      },
+      "checkmarkempty": {
+        "builtin": { "codepoint": "EA08", "platforms": ["app", "web-mp"] }
+      },
+      "closeempty": {
+        "builtin": { "codepoint": "E650", "platforms": ["app", "web-mp"] }
+      },
+      "plusempty": {
+        "customTarget": "closeempty",
+        "rotate": 45,
+        "builtin": { "codepoint": "E650", "platforms": ["app", "web-mp"] }
+      },
+      "close": {
+        "builtin": { "codepoint": "EA0B", "platforms": ["app"] }
+      },
+      "plus": {
+        "customTarget": "close",
+        "rotate": 45,
+        "builtin": { "codepoint": "EA0B", "platforms": ["app"] }
+      },
+      "clear": {
+        "builtin": { "codepoint": "EA14", "platforms": ["app"] }
+      },
+      "plus-filled": {
+        "customTarget": "clear",
+        "rotate": 45,
+        "builtin": { "codepoint": "EA14", "platforms": ["app"] }
+      },
+      "info": {
+        "builtin": { "codepoint": "EA04", "platforms": ["app"] }
+      },
+      "info-filled": {
+        "builtin": { "codepoint": "EA03", "platforms": ["app", "web-mp"] }
+      },
+      "search": {
+        "builtin": { "codepoint": "EA23", "platforms": ["app", "web-mp"] }
+      },
+      "circle": {
+        "builtin": { "codepoint": "EA01", "platforms": ["app"] }
+      },
+      "star": {
+        "builtin": { "codepoint": "E604", "platforms": ["app"] }
+      },
+      "home": {
+        "builtin": { "codepoint": "E605", "platforms": ["app"] }
+      },
+      "more-filled": {
+        "builtin": { "codepoint": "E606", "platforms": ["app"] }
+      }
+    }
   },
   "glyphs": [
     {

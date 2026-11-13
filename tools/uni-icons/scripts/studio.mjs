@@ -7,6 +7,7 @@ import {
 	allocateCodepoint,
 	baselinePath,
 	collectMappings,
+	collectRenderMappings,
 	componentDir,
 	generateAssets,
 	manifestPath,
@@ -171,6 +172,10 @@ async function loadState() {
 		font = await readFile(path.join(componentDir, 'uniicons.woff2'))
 	}
 	const lockedCodepoints = new Set(baseline.glyphCodepoints)
+	const renderMappings = {
+		app: Object.fromEntries(collectRenderMappings(manifest, 'app').map((mapping) => [mapping.name, mapping])),
+		webMp: Object.fromEntries(collectRenderMappings(manifest, 'web-mp').map((mapping) => [mapping.name, mapping]))
+	}
 	return {
 		glyphs: manifest.glyphs.map((glyph) => ({
 			...glyph,
@@ -178,6 +183,7 @@ async function loadState() {
 			draftAction: draftActionForGlyph(glyph.name, changes)
 		})),
 		reservedMappings: manifest.reservedMappings,
+		renderMappings,
 		mappingCount: collectMappings(manifest).length,
 		unlockedCount: manifest.glyphs.filter(({ codepoint }) => !lockedCodepoints.has(codepoint)).length,
 		fontHash: sha256(font).slice(0, 12),
@@ -238,6 +244,11 @@ async function renameIcon(body) {
 		glyph.name = body.newName
 		glyph.file = `${body.newName}.svg`
 		glyph.aliases = [...new Set([...glyph.aliases, oldName])].sort((left, right) => left.localeCompare(right, 'en'))
+		const renderMappings = manifest.rendering?.mappings || {}
+		if (renderMappings[oldName]) renderMappings[glyph.name] = structuredClone(renderMappings[oldName])
+		for (const config of Object.values(renderMappings)) {
+			if (config.customTarget === oldName) config.customTarget = glyph.name
+		}
 		svgSources[glyph.file] = svgSources[oldFile]
 		delete svgSources[oldFile]
 		changes.push({ type: 'rename', from: oldName, to: glyph.name, codepoint: glyph.codepoint })
@@ -255,7 +266,11 @@ async function deleteIcon(body) {
 		if (baseline.glyphCodepoints.includes(glyph.codepoint)) {
 			throw new Error(`${glyph.name} is locked by the compatibility baseline and cannot be deleted.`)
 		}
+		const renderMappings = manifest.rendering?.mappings || {}
+		const dependent = Object.entries(renderMappings).find(([name, config]) => name !== glyph.name && config.customTarget === glyph.name)
+		if (dependent) throw new Error(`${glyph.name} is the custom render target for ${dependent[0]} and cannot be deleted.`)
 		manifest.glyphs.splice(glyphIndex, 1)
+		delete renderMappings[glyph.name]
 		baseline.retiredCodepoints = [...new Set([...baseline.retiredCodepoints, glyph.codepoint])]
 			.sort((left, right) => Number.parseInt(left, 16) - Number.parseInt(right, 16))
 		delete svgSources[glyph.file]

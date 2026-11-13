@@ -5,6 +5,7 @@ import test from 'node:test'
 import {
 	baselinePath,
 	collectMappings,
+	collectRenderMappings,
 	generateAssets,
 	manifestPath,
 	normalizeSvg,
@@ -80,7 +81,7 @@ test('approved icon refresh remains compatible and font-ready', async () => {
 	}
 	assert.equal(manifest.glyphs.find(({ name }) => name === 'first-page').aliases.includes('skip-left-line'), true)
 	assert.equal(manifest.glyphs.find(({ name }) => name === 'last-page').aliases.includes('skip-right-line'), true)
-	assert.deepEqual(manifest.demo.hiddenNames, ['skip-left-line', 'skip-right-line', 'weixin'])
+	assert.deepEqual(manifest.demo.hiddenNames, ['skip-left-line', 'skip-right-line', 'weixin', 'up', 'down'])
 	assert.equal(baseline.retiredCodepoints.includes('E65C'), false)
 	const checkpointCheckmark = fullCheckpoint.state.svgSources['checkmarkempty.svg'].trim()
 	const currentCheckmark = (await readFile('tools/uni-icons/svg/checkmarkempty.svg', 'utf8')).trim()
@@ -141,20 +142,68 @@ test('approved icon refresh remains compatible and font-ready', async () => {
 	assert.match(firstPage, /M220 157C241 157 258 174 258 195V827C258 848 241 865 220 865 199 865 182 848 182 827/)
 	assert.match(lastPage, /M804 157C825 157 842 174 842 195V827C842 848 825 865 804 865 783 865 766 848 766 827/)
 	const demoTypes = await readFile(outputPaths.demoTypes, 'utf8')
-	const demoNames = [...demoTypes.matchAll(/"font_class": "([^"]+)"/g)].map((match) => match[1])
-	assert.deepEqual(demoNames.slice(0, 12), [
-		'left', 'up', 'bottom', 'right',
-		'arrow-left', 'arrow-up', 'arrow-down', 'arrow-right',
-		'top', 'down', 'first-page', 'last-page'
-	])
-	assert.match(demoTypes, /"font_class": "first-page"/)
-	assert.match(demoTypes, /"font_class": "last-page"/)
-	assert.doesNotMatch(demoTypes, /"font_class": "skip-(?:left|right)-line"/)
-	assert.doesNotMatch(demoTypes, /"font_class": "weixin"/)
-	const groupedEnd = demoNames.indexOf('logout')
-	for (const name of ['bars', 'compose', 'font', 'gear', 'list', 'pulldown', 'reload', 'scan', 'search', 'spinner-cycle', 'trash']) {
-		assert.ok(demoNames.indexOf(name) > groupedEnd, `${name} must follow the grouped demo icons`)
+	assert.match(demoTypes, /export const builtinIconList/)
+	assert.match(demoTypes, /export const transformIconList/)
+	assert.match(demoTypes, /export const extensionIconList/)
+	assert.doesNotMatch(demoTypes, /fallback(?:Transform|Extension)IconList/)
+	assert.match(demoTypes, /font_class: 'first-page'/)
+	assert.match(demoTypes, /font_class: 'last-page'/)
+	assert.doesNotMatch(demoTypes, /font_class: 'skip-(?:left|right)-line'/)
+	assert.doesNotMatch(demoTypes, /font_class: 'weixin'/)
+})
+
+test('runtime mappings prefer builtins and reuse transform bases without deleting glyphs', () => {
+	const appMappings = new Map(collectRenderMappings(manifest, 'app').map((mapping) => [mapping.name, mapping]))
+	const webMappings = new Map(collectRenderMappings(manifest, 'web-mp').map((mapping) => [mapping.name, mapping]))
+	const expected = {
+		left: ['E601', 'builtin', 'left', 0],
+		up: ['E601', 'builtin', 'left', 90],
+		right: ['E601', 'builtin', 'left', 180],
+		down: ['E601', 'builtin', 'left', -90],
+		plusempty: ['E650', 'builtin', 'closeempty', 45],
+		plus: ['EA0B', 'builtin', 'close', 45],
+		'plus-filled': ['EA14', 'builtin', 'clear', 45],
+		'arrow-up': ['E6BC', 'custom', 'arrow-left', 90],
+		'arrow-right': ['E6BC', 'custom', 'arrow-left', 180],
+		'arrow-down': ['E6BC', 'custom', 'arrow-left', -90],
+		'last-page': ['E777', 'custom', 'first-page', 180],
+		'eye-slash': ['E6B4', 'custom', 'eye-slash-filled', 0]
 	}
+	for (const [name, values] of Object.entries(expected)) {
+		const mapping = appMappings.get(name)
+		assert.deepEqual([mapping.codepoint, mapping.provider, mapping.target, mapping.rotate], values)
+	}
+	assert.equal(webMappings.get('left').provider, 'builtin')
+	assert.equal(webMappings.get('checkmarkempty').provider, 'builtin')
+	assert.equal(webMappings.get('search').provider, 'builtin')
+	assert.equal(webMappings.get('checkbox').provider, 'custom')
+	assert.equal(webMappings.get('plus').codepoint, 'E673')
+	assert.equal(webMappings.get('plus').target, 'close')
+	assert.equal(webMappings.get('plus').rotate, 45)
+	assert.equal(manifest.demo.transformExamples.includes('eye-slash'), false)
+	assert.equal(manifest.demo.transformExamples.includes('eye-slash-filled'), false)
+	assert.equal(manifest.demo.hiddenNames.includes('up'), true)
+	assert.equal(manifest.demo.hiddenNames.includes('down'), true)
+	assert.equal(manifest.demo.transformExamples.includes('top'), true)
+	assert.equal(manifest.demo.transformExamples.includes('bottom'), true)
+	assert.equal(manifest.demo.transformExamples.includes('up'), false)
+	assert.equal(manifest.demo.transformExamples.includes('down'), false)
+	assert.equal(manifest.glyphs.length, 87)
+})
+
+test('runtime mappings reject unknown targets and unsupported platforms', async () => {
+	const unknownTarget = clone(manifest)
+	unknownTarget.rendering.mappings.plus.customTarget = 'missing-base'
+	await assert.rejects(
+		validateManifest(unknownTarget, clone(baseline), { readSvg: false }),
+		/unknown custom target missing-base/
+	)
+	const unsupportedPlatform = clone(manifest)
+	unsupportedPlatform.rendering.mappings.search.builtin.platforms.push('desktop')
+	await assert.rejects(
+		validateManifest(unsupportedPlatform, clone(baseline), { readSvg: false }),
+		/invalid or duplicate platforms/
+	)
 })
 
 test('removing a public alias is rejected', async () => {
@@ -235,14 +284,29 @@ test('unsafe or stroked SVG is rejected', () => {
 	)
 })
 
-test('generated Web/MP pseudo classes live in a separate conditional stylesheet', async () => {
+test('generated platform CSS owns font selection and transforms while Unicode stays direct', async () => {
 	const source = await readFile('uni_modules/uni-icons-x/components/uni-icons/uni-icons.uvue', 'utf8')
+	const iconsSource = await readFile(outputPaths.iconsTs, 'utf8')
+	const demoSource = await readFile('pages/uni-ui/icons/icons.uvue', 'utf8')
 	const css = await readFile(outputPaths.iconCss, 'utf8')
-	assert.match(source, /\/\* #ifdef WEB \|\| MP \*\/\s+@import '\.\/uni-icons\.css';\s+\/\* #endif \*\//)
+	assert.match(source, /<text :class="iconClass">\{\{ iconText \}\}<\/text>/)
+	assert.match(source, /<style>\s+@import '\.\/uni-icons\.css';/)
 	assert.doesNotMatch(source, /\.uni-icon-[a-z]/)
-	for (const mapping of collectMappings(manifest)) {
-		assert.match(css, new RegExp(`\\.uni-icon-${mapping.name}::before \\{`))
+	for (const mapping of collectRenderMappings(manifest, 'app').filter(({ rotate }) => rotate !== 0)) {
+		assert.match(css, new RegExp(`\\.uni-icon-${mapping.name}(?:,| \\{)`))
 	}
+	assert.match(css, /\.uni-icons \{\s+font-family: UniIconsFontFamily;/)
+	assert.match(css, /\/\* #ifdef APP \*\/[\s\S]*?\.uni-icon-checkbox,[\s\S]*?font-family: uni-icon;/)
+	assert.match(css, /\/\* #ifdef WEB \|\| MP \*\/[\s\S]*?\.uni-icon-left,[\s\S]*?font-family: uni-icon;/)
+	assert.match(css, /\.uni-icon-arrow-up(?:,| \{)[\s\S]*?transform: rotate\(90deg\);/)
+	assert.match(css, /\.uni-icon-plus(?:,| \{)[\s\S]*?transform: rotate\(45deg\);/)
+	assert.doesNotMatch(css, /::before|content:/)
+	assert.doesNotMatch(css, /fallback/)
+	assert.match(source, /uniIconsWebMap/)
+	assert.match(source, /"web": \{"unixVer": "5\.36"\}/)
+	assert.doesNotMatch(iconsSource, /uniIconsFontFamilyMap|uniIconsRotateMap|uniIconsWebProviderMap|uniIconsWebFallbackMap/)
+	assert.doesNotMatch(source, /iconStyle|shouldUseWebBuiltin|webIconText|webIconClass|document\.fonts|onMounted/)
+	assert.doesNotMatch(demoSource, /builtinFontAvailable|fallback(?:Transform|Extension)IconList|document\.fonts/)
 })
 
 test('the active profile removes all and only the legacy reduction mappings', () => {
