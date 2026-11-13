@@ -517,7 +517,12 @@ export function useDataPicker(props : DataPickerPropsType) : DataPickerInstance 
   function loadCloudDataList() {
     loadCloudData(null, (data : Array<UTSJSONObject>) => {
       treeData.value = data
-      pushSelectedNodes(data)
+      if (selectedPaths.value.length > 0) {
+        pushSelectedTreeNodes(selectedPaths.value, data)
+      }
+      if (selectedPages.value.length == 0) {
+        pushSelectedNodes(data)
+      }
     })
   }
 
