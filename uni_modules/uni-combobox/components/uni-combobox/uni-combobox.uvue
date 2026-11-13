@@ -451,7 +451,7 @@ const popupRef = ref<UniElement | null>(null)
 const optionIdPrefix = `uni_combobox_option_${Math.ceil(Math.random() * 10e8).toString(36)}_`
 const defaultOptionHeight = 36
 // #ifdef WEB
-const pcOptionHeight = 32
+const compactOptionHeight = 32
 // #endif
 const defaultMaxOptionsHeight = 200
 const popupBorderHeight = 2
@@ -460,8 +460,8 @@ const popupGap = 4
 
 function getOptionHeight() : number {
 	// #ifdef WEB
-	if (uni.getWindowInfo().windowWidth >= 768) {
-		return pcOptionHeight
+	if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+		return compactOptionHeight
 	}
 	// #endif
 	return defaultOptionHeight
@@ -1229,7 +1229,7 @@ onBackPress(() : boolean => {
 }
 
 /* #ifdef WEB */
-@media (min-width: 768px) {
+@media (hover: hover) and (pointer: fine) {
 	.uni-combobox__option-row {
 		height: 32px;
 	}
