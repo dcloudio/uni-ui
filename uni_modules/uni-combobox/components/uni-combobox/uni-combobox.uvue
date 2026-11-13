@@ -4,7 +4,7 @@
 		class="uni-combobox__field"
 		style="position: relative;"
 		:class="[fieldClass, disabled ? 'uni-combobox__field--disabled' : '']"
-		@click="onFieldClick"
+		@click.stop="onFieldClick"
 		<!-- #ifdef WEB -->
 		:tabindex="disabled ? '-1' : '0'"
 		@keydown="onInputKeydown"
@@ -53,6 +53,7 @@
 			class="uni-combobox__options"
 			:class="optionsViewClass"
 			:style="optionsStyle"
+			@click.stop
 		>
 			<scroll-view
 				direction="vertical"
@@ -96,6 +97,11 @@
 </template>
 
 <script setup lang="ts">
+// #ifdef APP
+import { createPageClickSubscription } from './page-click'
+import type { PageClickSubscription } from './page-click'
+// #endif
+
 /**
  * Combox 组合框
  * @description 默认是单选选择框，通过 input 具名插槽切换为可输入、可选择的组合框。
@@ -641,19 +647,22 @@ function updatePositionThenOpen() {
 // #ifdef WEB
 let webInteractionListening = false
 
-function isWebTargetInside(target : EventTarget | null, element : UniElement | null) : boolean {
-	return element != null && target instanceof Node && element.contains(target)
+function isWebTargetInsideCombobox(target : EventTarget | null, popupOnly : boolean = false) : boolean {
+	if (!(target instanceof Node)) return false
+	const element = target instanceof Element ? target : target.parentElement
+	const selector = popupOnly ? '.uni-combobox__options' : '.uni-combobox__field, .uni-combobox__options'
+	return element != null && element.closest(selector) != null
 }
 
 function onWebOutsidePress(event : Event) {
-	if (isWebTargetInside(event.target, anchorRef.value) || isWebTargetInside(event.target, popupRef.value)) {
-		return
+	// 捕获阶段会先于模板的 click.stop 执行，任一组合框内部交互都不关闭其他实例。
+	if (!isWebTargetInsideCombobox(event.target)) {
+		closeOptions()
 	}
-	closeOptions()
 }
 
 function onWebOutsideScroll(event : Event) {
-	if (!isWebTargetInside(event.target, popupRef.value)) {
+	if (!isWebTargetInsideCombobox(event.target, true)) {
 		closeOptions()
 	}
 }
@@ -666,6 +675,8 @@ type PageInteractionListener = {
 	callback : UniCallbackWrapper
 }
 const pageInteractionListeners : PageInteractionListener[] = []
+const appInstance = getCurrentInstance()!
+let pageClickSubscription : PageClickSubscription | null = null
 
 let appAnchorRect : DOMRect | null = null
 let appInteractionActive = false
@@ -743,6 +754,8 @@ function onAppOutsideClick(event : UniPointerEvent) {
 // 只在组件卸载时注销原生监听，避免在原生事件分发过程中移除当前回调。
 function disposeAppInteractionListeners() {
 	appInteractionActive = false
+	pageClickSubscription?.dispose()
+	pageClickSubscription = null
 	pageInteractionListeners.forEach((listener : PageInteractionListener) => {
 		listener.element.removeEventListener(listener.type, listener.callback)
 	})
@@ -773,7 +786,8 @@ function startPageInteractionListeners() {
 	// #endif
 	// #ifdef APP
 	appInteractionActive = true
-	if (pageInteractionListeners.length > 0) {
+	if (pageClickSubscription != null) {
+		pageClickSubscription.activate()
 		return
 	}
 	const anchor = anchorRef.value
@@ -788,10 +802,9 @@ function startPageInteractionListeners() {
 		root = parent
 		parent = parent.parentElement
 	}
-	// App 只监听 click 和祖先滚动，不向页面根节点动态注册 touch 事件。
-	addPageInteractionListener(root, 'click', (event : UniEvent) => {
-		onAppOutsideClick(event as UniPointerEvent)
-	})
+	// 同页组合框共用一个原生 click 监听，避免多实例向 BODY 重复注册时丢失回调。
+	pageClickSubscription = createPageClickSubscription(appInstance.proxy!.$page, root, onAppOutsideClick)
+	pageClickSubscription.activate()
 	// #endif
 }
 
@@ -807,6 +820,7 @@ function stopPageInteractionListeners() {
 	}
 	// #endif
 	// #ifdef APP
+	pageClickSubscription?.deactivate()
 	appInteractionActive = false
 	appScrollCheckRequest = -1
 	appScrollCheckAgain = false
