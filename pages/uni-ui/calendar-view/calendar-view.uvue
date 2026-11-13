@@ -2,7 +2,9 @@
 	<!-- 基础用法 -->
 	<text class="uni-h4">基础用法</text>
 	<text class="uni-info">v-model 双向绑定选中日期，点击左右箭头、滑动日历或点击年月选择月份。</text>
-	<uni-calendar-view v-model="data.basicDate" @change="onBasicChange" @month-change="onBasicMonthChange" />
+	<view class="test-basic-calendar-wrap">
+		<uni-calendar-view v-model="data.basicDate" @change="onBasicChange" @month-change="onBasicMonthChange" />
+	</view>
 	<text class="uni-log">选中日期：{{ data.basicDate }}</text>
 	<text class="uni-log">最近事件：{{ data.lastEvent }}</text>
 
@@ -47,7 +49,9 @@
 			:class="item.value == data.weekStartMode ? 'option-item--active' : ''"
 			@click="onWeekStartSelect(item.value)">{{ item.label }}</text>
 	</view>
-	<uni-calendar-view v-model="data.weekStartDate" :week-start="data.weekStartMode" />
+	<view class="test-weekStart-calendar-wrap">
+		<uni-calendar-view v-model="data.weekStartDate" :week-start="data.weekStartMode" />
+	</view>
 	<text class="uni-log">选中日期：{{ data.weekStartDate }}</text>
 
 	<!-- 国际化 -->
