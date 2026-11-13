@@ -36,15 +36,15 @@
 			</view>
 			<view v-if="disabled" class="uni-combobox__disabled-mask"></view>
 		</view>
-        <!-- #ifdef WEB || (APP-ANDROID && !VUE3-VAPOR) -->
-        <teleport v-if="opened && popupReady" to="body">
+		<!-- #ifdef WEB || (APP-ANDROID && !VUE3-VAPOR) -->
+		<teleport v-if="opened && popupReady" to="body">
 		<!-- #endif -->
 		<!-- #ifndef WEB || (APP-ANDROID && !VUE3-VAPOR) -->
-        <teleport v-if="opened && popupReady" to="page">
+		<teleport v-if="opened && popupReady" to="page">
 		<!-- #endif -->
-			<!-- #ifdef MP -->
-			<view class="uni-combobox__mask" @click="closeOptions"></view>
-			<!-- #endif -->
+		<!-- #ifdef MP -->
+		<view class="uni-combobox__mask" @click="closeOptions"></view>
+		<!-- #endif -->
 			<view
 				:id="popupId"
 				class="uni-combobox__options"
@@ -385,7 +385,7 @@ const emit = defineEmits<{
 
 defineSlots<{
 	/**
-	 * @description 自定义输入框插槽，提供 value、input、focus 和 disabled，使用后启用可输入、可选择模式
+	 * @description 自定义输入框插槽，提供 value、input、focus 和 disabled，使用后启用可输入、可选择模式。
 	 * @uniPlatform {
 	 *   "app": {
 	 *     "android": {"unixVaporVer": "5.31"},
@@ -1084,7 +1084,7 @@ onBackPress(() : boolean => {
 	height: 40px;
 	border: 1px solid #d1d5db;
 	border-radius: 5px;
-	background-color: transparent;
+	background-color: #FFFFFF;
 	flex-direction: row;
 	align-items: center;
 }
@@ -1122,6 +1122,7 @@ onBackPress(() : boolean => {
 	font-size: 14px;
 	color: #1f2937;
 	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .uni-combobox__result--disabled {
@@ -1205,6 +1206,7 @@ onBackPress(() : boolean => {
 	font-size: 14px;
 	color: #18181b;
 	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .uni-combobox__option--empty {
@@ -1264,6 +1266,7 @@ onBackPress(() : boolean => {
 
 @media (prefers-color-scheme: dark) {
 	.uni-combobox__field {
+		background-color: #3b3b3b;
 		border-color: rgba(255, 255, 255, 0.18);
 	}
 
