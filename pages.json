@@ -303,6 +303,12 @@
 					"style": {
 						"navigationBarTitleText": "calendar-view"
 					}
+				},
+				{
+					"path": "calendar-picker/calendar-picker",
+					"style": {
+						"navigationBarTitleText": "calendar-picker"
+					}
 				}
 			]
 		}

@@ -1,7 +1,12 @@
 <template>
-	<!-- <input placeholder="123"/>
-	<input value="123"/> -->
+	<input placeholder="placeholder123disabled" disabled style="font-size: 30px;"/>
+	<input value="value123disabled" disabled style="font-size: 30px;"/>
+	<input placeholder="placeholder123" style="font-size: 30px;" />
+	<input value="value123" style="font-size: 30px;" />
+	<text style="font-size: 30px;">文字</text>
+	<button size="mini">123</button>
 	<navigator class="nav-item" url="/pages/uni-ui/calendar-view/calendar-view"><text class="nav-text">calendar-view</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/calendar-picker/calendar-picker"><text class="nav-text">calendar-picker</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/backarrow-circle/backarrow-circle"><text class="nav-text">backarrow-circle</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/badge-view/badge-view"><text class="nav-text">badge-view</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/collapse/collapse"><text class="nav-text">collapse</text></navigator>
@@ -36,10 +41,10 @@
 	<navigator class="nav-item" url="/pages/uni-ui/tab-bar/tab-bar-midbutton-notch"><text class="nav-text">tab-bar-midbutton-notch</text></navigator>
 <!-- 	<navigator class="nav-item" url="/pages/uni-ui/movable-view/movable-view"><text class="nav-text">movable-view</text></navigator> -->
 <!-- 	<navigator class="nav-item" url="/pages/uni-ui/pop-view/pop-view"><text class="nav-text">pop-view</text></navigator> -->
-	<!-- #ifndef MP-ALIPAY -->
-	<navigator class="nav-item" url="/pages/theme-change/theme-change"><text class="nav-text">theme-change</text></navigator>
-	<!-- #endif -->
 	<navigator class="nav-item" url="/pages/uni-ui/time-format/time-format"><text class="nav-text">time-format</text></navigator>
+	<!-- #ifndef MP-ALIPAY -->
+	<navigator url="/pages/theme-change/theme-change"><text class="nav-text">theme-change</text></navigator>
+	<!-- #endif -->
 	<!-- <text>--测试navigator和button嵌套text组件的表现--</text>
 	<navigator class="nav-item" url="/pages/uni-ui/refresh-box/refresh-box" hover-class="navigator-hover"><text style="color: green;">子text绿色</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/refresh-box/refresh-box" style="color: aqua;">navigator青色</navigator>
@@ -55,16 +60,10 @@
 	})
 </script>
 <style>
-page {
-	background-color: var(--background-color, #ffffff);
+page{
+	padding-bottom: 16px;
 }
 .nav-item {
 	padding-bottom: 20px;
-}
-.nav-text {
-	color: var(--text-color, #333333);
-}
-.navigator-hover {
-	background-color: yellow;
 }
 </style>
