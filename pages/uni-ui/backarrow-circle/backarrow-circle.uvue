@@ -71,6 +71,9 @@
 </script>
 
 <style>
+	page{
+		padding: 0px;
+	}
 	.hero {
 		height: calc(var(--status-bar-height, 0px) + 160px);
 		background-color: #007aff;
