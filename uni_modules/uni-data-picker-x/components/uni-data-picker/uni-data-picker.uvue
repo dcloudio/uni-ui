@@ -534,8 +534,6 @@
 </script>
 
 <style>
-  @import url("../uni-data-picker-view/uni-data-picker-view.css");
-
   .uni-data-tree {
     position: relative;
   }
