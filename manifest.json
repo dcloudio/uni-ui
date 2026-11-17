@@ -10,8 +10,6 @@
 		"vapor": true,
 		"vapor-render-target": "bytecode"
 	},
-	/* 快应用特有相关 */
-	"quickapp": {},
 	/* 小程序特有相关 */
 	"mp-weixin": {
 		"darkmode": true,
@@ -24,12 +22,6 @@
 	"mp-alipay": {
 		"usingComponents": true,
 		"darkmode": true
-	},
-	"mp-baidu": {
-		"usingComponents": true
-	},
-	"mp-toutiao": {
-		"usingComponents": true
 	},
 	"uniStatistics": {
 		"enable": false
@@ -78,10 +70,15 @@
 			"deviceArchs": [
 				"arm64-v8a"
 			],
-			"no-debug": true
+			"no-debug": true,
+			/* 页面脚本运行环境，可选值：arkts（默认）、jsvm（鸿蒙自带的 js 引擎，支持热更新，但原生能力需要通过uts插件调用） */
+			"runtime": "arkts"
 		}
 	},
 	"web": {
-		"darkmode": true
+		"darkmode": true,
+		"router": {
+			"mode": ""
+		}
 	}
 }
