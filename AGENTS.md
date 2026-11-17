@@ -20,7 +20,7 @@ uni_modules目录下有所有组件。pages目录下则为组件的示例页面�
 带有输入和选择功能的表单类组件，需要包含如下元素
 - field
 	表单显示在页面内的可点击区域。
-	默认样式的class名称为 组件英文名称-default-field。其中包括如下样式：
+	默认样式的class名称为 组件英文名称uni-field。其中包括如下样式：
 	边框圆角：border-radius:5px;
 	边框颜色
 		在light下为	border-color:#767676;
@@ -38,11 +38,66 @@ uni_modules目录下有所有组件。pages目录下则为组件的示例页面�
 - pop
 	弹出候选数据。
 	可通过pop-class弹出时需要动画效果。
-	注意弹层有2种方式，一种是popover或dropdown，即贴在触发器下面4px（空间不足时在上面），另一种是bottom sheet，从底部弹出的接近全屏高的弹层。
-	picker类组件，一般在web宽屏下（width大于700px），贴在触发器下面，宽度与触发器宽度一致；而其他场景则从底部弹出，底部弹出时宽度是全屏，高度为90%，顶部2层有圆角。
-	popover模式时，弹层的背景色与触发器背景色一致；bottom sheet模式时，light下与触发器背景色一致，dark模式下颜色为#232323。
+	注意弹层有2种方式，一种是dropdown，即贴在触发器下面4px（空间不足时在上面），另一种是bottom-sheet，从底部弹出的接近全屏高的弹层。
+	picker类组件（如uni-data-picker、uni-calendar-picker），在web宽屏下（width大于700px），贴在触发器下面，宽度与触发器宽度一致；而其他场景则从底部弹出，底部弹出时宽度是全屏，高度为85%，顶部2层有圆角。
+	* dropdown模式时，弹层的背景色与触发器背景色一致，并需要相同的边框颜色、粗线；
+	* bottom sheet模式时，背景色light下为#FFFFFF，dark模式下颜色为#232323，此时无边框，但背后需要同时弹出mask遮罩，对顶部剩余区域蒙灰。
 
-在有默认边框时，边框内的元素需遵循如下样式规范：
+弹层的z-index符合如下规范：
+- dropdown z-index: 100;
+- bottom-sheet z-index: 500;
+- bottom-sheet的mask遮罩 z-index: 499;
+- tooltip类 z-index: 1000;
+
+dropdown类的样式如下：
+```css
+.uni-dropdown {
+	background-color: #ffffff;
+	position: fixed;
+	border: 1px solid #e4e4e7;
+	border-radius: 8px;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+	z-index: 100;
+	box-sizing: border-box;
+	overflow: hidden;
+}
+@media (prefers-color-scheme: dark) {
+	.uni-dropdown {
+		background-color: #3b3b3b;
+		border-color: rgba(255, 255, 255, 0.12);
+		box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+	}
+}
+```
+
+bottom-sheet的样式规范：
+```css
+.uni-bottom-sheet{
+	background-color: #ffffff;
+	position: fixed;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 85%;
+	z-index: 500;
+	border-top-left-radius: 16px;
+	border-top-right-radius: 16px;
+	transition-property: transform;
+	transition-duration: 250ms;
+	transition-timing-function: ease-out;
+	box-sizing: border-box;
+	overflow: hidden;
+}
+@media (prefers-color-scheme: dark) {
+	.uni-bottom-sheet{
+		background-color: #232323;
+	}
+}
+```
+
+弹出bottom-sheet时，需同时弹出遮罩层，对顶部剩余区域蒙灰。
+
+在field有默认边框时，边框内的元素需遵循如下样式规范：
 - background-color 在light下为 #FFFFFF，dark下为 #3b3b3b。
 - color 文字前景色，没有默认颜色，uni-app x 框架text组件默认会适配暗黑。disable时，color颜色在light下为 #545454，dark下为 #aaaaaa。
 - placeholder颜色，不管light还是dark，都是固定色值：#757575。disable时也不变色。
