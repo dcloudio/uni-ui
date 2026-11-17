@@ -1339,12 +1339,6 @@ onBackPress(() : boolean => {
 }
 
 /* #ifdef WEB */
-.uni-combox-pop__item,
-.uni-combox-pop__empty {
-	display: block;
-	box-sizing: border-box;
-}
-
 @media (hover: hover) and (pointer: fine) {
 	.uni-combox-pop__item {
 		height: 32px;
