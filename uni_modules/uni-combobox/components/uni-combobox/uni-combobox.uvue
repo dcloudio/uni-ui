@@ -53,7 +53,7 @@
 	<!-- #endif -->
 		<scroll-view
 			ref="popupRef"
-			class="uni-combox-pop"
+			class="uni-dropdown"
 			:class="[optionsViewClass, optionsContentClass]"
 			:style="optionsStyle"
 			:scroll-into-view="scrollIntoViewId"
@@ -729,7 +729,7 @@ let webInteractionListening = false
 function isWebTargetInsideCombobox(target : EventTarget | null, popupOnly : boolean = false) : boolean {
 	if (!(target instanceof Node)) return false
 	const element = target instanceof Element ? target : target.parentElement
-	const selector = popupOnly ? '.uni-combox-pop' : '.uni-field-default, .uni-combox-pop'
+	const selector = popupOnly ? '.uni-dropdown' : '.uni-field-default, .uni-dropdown'
 	return element != null && element.closest(selector) != null
 }
 
@@ -1303,7 +1303,7 @@ onBackPress(() : boolean => {
 
 /* #endif */
 
-.uni-combox-pop {
+.uni-dropdown {
 	position: fixed;
 	box-sizing: border-box;
 	background-color: #ffffff;
@@ -1420,7 +1420,7 @@ onBackPress(() : boolean => {
 		border-bottom-color: #a1a1aa;
 	}
 
-	.uni-combox-pop {
+	.uni-dropdown {
 		background-color: #3b3b3b;
 		border-color: rgba(255, 255, 255, 0.12);
 		box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
