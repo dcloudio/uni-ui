@@ -52,7 +52,9 @@
 	<view class="uni-combobox__mask" @click="closeOptions"></view>
 	<!-- #endif -->
 		<scroll-view
+			<!-- #ifdef APP || WEB -->
 			ref="popupRef"
+			<!-- #endif -->
 			class="uni-dropdown"
 			:class="[optionsViewClass, optionsContentClass]"
 			:style="optionsStyle"
@@ -83,9 +85,10 @@
 </template>
 
 <script setup lang="ts">
+import { activatePopup, deactivatePopup } from './active-popup'
+import type { ComboboxPopup } from './active-popup'
 // #ifdef APP
-import { createPageClickSubscription } from './page-click'
-import type { PageClickSubscription } from './page-click'
+import { listenToPopupPage } from './active-popup'
 // #endif
 
 /**
@@ -432,11 +435,21 @@ function getEmptyText() : string {
 }
 
 const emptyText = getEmptyText()
+const instance = getCurrentInstance()!
+const popup : ComboboxPopup = {
+	close: closeOptions,
+	// #ifdef APP
+	onPageInteraction: onAppPageInteraction
+	// #endif
+}
+let popupPage : UniPage | null = null
 // #ifdef MP-ALIPAY
-const anchorId = `uni_combobox_${getCurrentInstance()!.uid}`
+const anchorId = `uni_combobox_${instance.uid}`
 // #endif
 const anchorRef = ref<UniElement | null>(null)
+// #ifdef APP || WEB
 const popupRef = ref<UniElement | null>(null)
+// #endif
 const optionIdPrefix = `uni_combobox_option_${Math.ceil(Math.random() * 10e8).toString(36)}_`
 const defaultOptionHeight = 36
 // #ifdef WEB
@@ -718,6 +731,10 @@ function updatePositionThenOpen() {
 		popupReady.value = true
 		opened.value = true
 		refreshScrollTarget()
+	}, (_error : any) => {
+		if (!isUnmounted && requestId == positionRequestId) {
+			closeOptions()
+		}
 	})
 }
 
@@ -726,39 +743,32 @@ function updatePositionThenOpen() {
 // #ifdef WEB
 let webInteractionListening = false
 
-function isWebTargetInsideCombobox(target : EventTarget | null, popupOnly : boolean = false) : boolean {
-	if (!(target instanceof Node)) return false
-	const element = target instanceof Element ? target : target.parentElement
-	const selector = popupOnly ? '.uni-dropdown' : '.uni-field-default, .uni-dropdown'
-	return element != null && element.closest(selector) != null
+function isWebEventInside(event : Event, element : UniElement | null) : boolean {
+	return element instanceof Node && event.target instanceof Node && element.contains(event.target)
 }
 
-function onWebOutsidePress(event : Event) {
-	// 捕获阶段会先于模板的 click.stop 执行，任一组合框内部交互都不关闭其他实例。
-	if (!isWebTargetInsideCombobox(event.target)) {
+function onWebOutsideInteraction(event : Event) {
+	if (!isWebEventInside(event, anchorRef.value) && !isWebEventInside(event, popupRef.value)) {
 		closeOptions()
 	}
 }
 
 function onWebOutsideScroll(event : Event) {
-	if (!isWebTargetInsideCombobox(event.target, true)) {
+	if (!isWebEventInside(event, popupRef.value)) {
 		closeOptions()
 	}
 }
 // #endif
 
 // #ifdef APP
-type PageInteractionListener = {
+type AppScrollListener = {
 	element : UniElement,
-	type : string,
 	callback : UniCallbackWrapper
 }
-const pageInteractionListeners : PageInteractionListener[] = []
-const appInstance = getCurrentInstance()!
-let pageClickSubscription : PageClickSubscription | null = null
+const appScrollListeners : AppScrollListener[] = []
+let appPageRoot : UniElement | null = null
 
 let appAnchorRect : DOMRect | null = null
-let appInteractionActive = false
 let appOpeningClickTime = -1
 let appScrollCheckRequest = -1
 let appScrollCheckAgain = false
@@ -815,28 +825,24 @@ function onAppAncestorScroll(_event : UniEvent) {
 	})
 }
 
-function onAppPageTouchMove(event : UniEvent) {
-	// 保留用户主动滚动页面时关闭的行为，不影响候选列表自身滚动。
-	if (!keyboardPositionTracking) return
+function isAppEventInside(event : UniEvent, includeAnchor : boolean) : boolean {
+	const popupElement = popupRef.value
+	const anchorElement = includeAnchor ? anchorRef.value : null
 	let target = event.target as UniElement | null
 	while (target != null) {
-		if (target == popupRef.value) return
+		if (target == popupElement || target == anchorElement) return true
 		target = target.parentElement
 	}
-	closeOptions()
+	return false
 }
 
 function isPointInside(x : number, y : number, left : number, top : number, width : number, height : number) : boolean {
 	return x >= left && x <= left + width && y >= top && y <= top + height
 }
 
-function onAppOutsideClick(event : UniPointerEvent) {
-	// 监听在打开菜单的 click 中注册，该事件仍会继续冒泡到页面根节点。
-	if (event.timeStamp == appOpeningClickTime) {
-		return
-	}
-	const x = event.clientX
-	const y = event.clientY
+function closeOnAppOutsidePress(event : UniEvent, x : number, y : number) {
+	if (isAppEventInside(event, true)) return
+	// 原生事件可能把候选列表内的点击重定向到页面容器。
 	const inOptions = popupReady.value && isPointInside(x, y, popupLeft.value, popupTop.value, popupWidth.value, popupHeight.value)
 	const rect = appAnchorRect
 	const inAnchor = rect != null && isPointInside(x, y, rect.left, rect.top, rect.width, rect.height)
@@ -845,69 +851,70 @@ function onAppOutsideClick(event : UniPointerEvent) {
 	}
 }
 
-// 只在组件卸载时注销原生监听，避免在原生事件分发过程中移除当前回调。
-function disposeAppInteractionListeners() {
-	appInteractionActive = false
-	pageClickSubscription?.dispose()
-	pageClickSubscription = null
-	pageInteractionListeners.forEach((listener : PageInteractionListener) => {
-		listener.element.removeEventListener(listener.type, listener.callback)
-	})
-	pageInteractionListeners.length = 0
+function onAppPageInteraction(event : UniEvent) {
+	// touchstart 先于 click，外部控件使用 click.stop 时也能收起浮层。
+	if (event.type == 'touchstart') {
+		const touches = (event as UniTouchEvent).changedTouches
+		if (touches.length > 0) {
+			const touch = touches[0]
+			closeOnAppOutsidePress(event, touch.clientX, touch.clientY)
+		}
+		return
+	}
+	if (event.type == 'touchmove') {
+		// 键盘定位期间仍允许滚动候选列表，手动滚动页面则关闭浮层。
+		if (keyboardPositionTracking && !isAppEventInside(event, false)) {
+			closeOptions()
+		}
+		return
+	}
+	// 保留非触摸点击的支持，并忽略触发本次展开的点击。
+	const click = event as UniPointerEvent
+	if (click.timeStamp != appOpeningClickTime) {
+		closeOnAppOutsidePress(event, click.clientX, click.clientY)
+	}
 }
 
-function addPageInteractionListener(element : UniElement, type : string, handler : (event : UniEvent) => void) {
-	const callback = element.addEventListener(type, (event : UniEvent) => {
-		if (!isUnmounted && appInteractionActive) {
-			handler(event)
-		}
-	})
-	pageInteractionListeners.push({ element, type, callback })
-}
 // #endif
 
-function startPageInteractionListeners() {
+function startPageInteractionListeners(page : UniPage) {
 	// #ifdef WEB
 	if (webInteractionListening) {
 		return
 	}
 	webInteractionListening = true
-	document.addEventListener('pointerdown', onWebOutsidePress, { capture: true, passive: true })
-	document.addEventListener('click', onWebOutsidePress, true)
+	document.addEventListener('pointerdown', onWebOutsideInteraction, { capture: true, passive: true })
+	document.addEventListener('click', onWebOutsideInteraction, true)
+	document.addEventListener('focusin', onWebOutsideInteraction, true)
 	document.addEventListener('touchmove', onWebOutsideScroll, { capture: true, passive: true })
 	document.addEventListener('wheel', onWebOutsideScroll, { capture: true, passive: true })
 	document.addEventListener('scroll', onWebOutsideScroll, { capture: true, passive: true })
 	// #endif
 	// #ifdef APP
-	appInteractionActive = true
-	if (pageClickSubscription != null) {
-		pageClickSubscription.activate()
-		return
+	let root = appPageRoot
+	if (root == null) {
+		root = anchorRef.value
+		if (root == null) return
+		let parent = root.parentElement
+		while (parent != null) {
+			// scroll 不冒泡，逐一监听祖先，兼容嵌套 scroll-view/list-view。
+			const callback = parent.addEventListener('scroll', onAppAncestorScroll)
+			appScrollListeners.push({ element: parent, callback })
+			root = parent
+			parent = parent.parentElement
+		}
+		appPageRoot = root
 	}
-	const anchor = anchorRef.value
-	if (anchor == null) {
-		return
-	}
-	let root = anchor
-	let parent = anchor.parentElement
-	while (parent != null) {
-		// scroll 不冒泡，逐一监听祖先，兼容嵌套 scroll-view/list-view。
-		addPageInteractionListener(parent, 'scroll', onAppAncestorScroll)
-		root = parent
-		parent = parent.parentElement
-	}
-	addPageInteractionListener(root, 'touchmove', onAppPageTouchMove)
-	// 同页组合框共用一个原生 click 监听，避免多实例向 BODY 重复注册时丢失回调。
-	pageClickSubscription = createPageClickSubscription(appInstance.proxy!.$page, root, onAppOutsideClick)
-	pageClickSubscription.activate()
+	listenToPopupPage(page, root)
 	// #endif
 }
 
 function stopPageInteractionListeners() {
 	// #ifdef WEB
 	if (webInteractionListening) {
-		document.removeEventListener('pointerdown', onWebOutsidePress, true)
-		document.removeEventListener('click', onWebOutsidePress, true)
+		document.removeEventListener('pointerdown', onWebOutsideInteraction, true)
+		document.removeEventListener('click', onWebOutsideInteraction, true)
+		document.removeEventListener('focusin', onWebOutsideInteraction, true)
 		document.removeEventListener('touchmove', onWebOutsideScroll, true)
 		document.removeEventListener('wheel', onWebOutsideScroll, true)
 		document.removeEventListener('scroll', onWebOutsideScroll, true)
@@ -915,17 +922,19 @@ function stopPageInteractionListeners() {
 	}
 	// #endif
 	// #ifdef APP
-	pageClickSubscription?.deactivate()
-	appInteractionActive = false
 	appScrollCheckRequest = -1
 	appScrollCheckAgain = false
 	// #endif
 }
 
 function openOptionsWithMode(filter : boolean) {
-	if (props.disabled) {
+	if (props.disabled || isUnmounted) {
 		return
 	}
+	// 在异步测量之前切换，旧实例即使还在定位也会取消展开。
+	const page = instance.proxy!.$page
+	popupPage = page
+	activatePopup(page, popup)
 	// 从 focus 开始跟踪，覆盖先发生自动上推、后收到键盘通知的情况。
 	// #ifdef APP
 	if (!opened.value && inputMode.value) {
@@ -935,7 +944,7 @@ function openOptionsWithMode(filter : boolean) {
 	filterEnabled.value = filter
 	syncHighlight()
 	popupReady.value = false
-	startPageInteractionListeners()
+	startPageInteractionListeners(page)
 	updatePositionThenOpen()
 }
 
@@ -944,6 +953,11 @@ function openOptions() {
 }
 
 function closeOptions() {
+	const page = popupPage
+	if (page != null) {
+		deactivatePopup(page, popup)
+		popupPage = null
+	}
 	// #ifdef APP
 	stopKeyboardPositionTracking()
 	// #endif
@@ -1012,7 +1026,10 @@ onBeforeUnmount(() => {
 	isUnmounted = true
 	closeOptions()
 	// #ifdef APP
-	disposeAppInteractionListeners()
+	appScrollListeners.forEach((listener : AppScrollListener) => {
+		listener.element.removeEventListener('scroll', listener.callback)
+	})
+	appScrollListeners.length = 0
 	// #endif
 })
 
@@ -1291,13 +1308,18 @@ onBackPress(() : boolean => {
 /* #endif */
 
 /* #ifdef MP */
+/* 触发器在遮罩上方，点击另一个组合框时直接切换。 */
+.uni-combobox__field:not(.uni-field-default--disabled) {
+	z-index: 99;
+}
+
 .uni-combobox__mask {
 	position: fixed;
 	left: 0;
 	top: 0;
 	right: 0;
 	bottom: 0;
-	z-index: 99;
+	z-index: 98;
 	background-color: rgba(0, 0, 0, 0);
 }
 
