@@ -1,12 +1,12 @@
 <template>
 	<view
 		ref="anchorRef"
-		class="uni-field-default uni-combobox__field"
+		class="uni-field-default"
 		style="position: relative;"
-		:class="[fieldClass, inputMode ? 'uni-combobox__field--input' : '', disabled ? 'uni-field-default--disabled' : '']"
+		:class="[fieldClass, disabled ? 'uni-field-default--disabled' : '']"
 		@click.stop="onFieldClick"
 		<!-- #ifdef WEB -->
-		:tabindex="disabled || inputMode ? '-1' : '0'"
+		:tabindex="disabled ? '-1' : '0'"
 		@keydown="onInputKeydown"
 		<!-- #endif -->
 		<!-- #ifdef MP-ALIPAY -->
@@ -1309,7 +1309,7 @@ onBackPress(() : boolean => {
 
 /* #ifdef MP */
 /* 触发器在遮罩上方，点击另一个组合框时直接切换。 */
-.uni-combobox__field:not(.uni-field-default--disabled) {
+.uni-field-default:not(.uni-field-default--disabled) {
 	z-index: 99;
 }
 
@@ -1368,7 +1368,7 @@ onBackPress(() : boolean => {
 	}
 }
 
-.uni-combobox__field {
+.uni-field-default {
 	outline: none;
 	cursor: pointer;
 	transition-property: border-color, box-shadow;
@@ -1379,15 +1379,15 @@ onBackPress(() : boolean => {
 	cursor: not-allowed;
 }
 
-.uni-combobox__field--input:not(.uni-field-default--disabled) {
-	cursor: text;
+.uni-field-default:focus,
+.uni-field-default:focus-within {
+	border-color: #496bec;
 }
 
-/* 单选在键盘置焦时提示；插槽输入框置焦时由整个外框显示焦点环。 */
-.uni-combobox__field:not(.uni-field-default--disabled):focus-visible,
-.uni-combobox__field--input:not(.uni-field-default--disabled):focus-within {
-	border-color: #a1a1a1;
-	box-shadow: 0 0 0 3px rgba(161, 161, 161, 0.5);
+.uni-field-default--disabled:focus,
+.uni-field-default--disabled:focus-within {
+	border-color: #d1d5db;
+	box-shadow: none;
 }
 
 .uni-combobox__arrow-wrap {
@@ -1453,10 +1453,15 @@ onBackPress(() : boolean => {
 	}
 
 	/* #ifdef WEB */
-	.uni-combobox__field:not(.uni-field-default--disabled):focus-visible,
-	.uni-combobox__field--input:not(.uni-field-default--disabled):focus-within {
-		border-color: #737373;
-		box-shadow: 0 0 0 3px rgba(115, 115, 115, 0.5);
+	.uni-field-default:focus,
+	.uni-field-default:focus-within {
+		border-color: #496bec
+	}
+
+	.uni-field-default--disabled:focus,
+	.uni-field-default--disabled:focus-within {
+		border-color: rgba(255, 255, 255, 0.18);
+		box-shadow: none;
 	}
 
 	.uni-combox-pop__item:hover {
