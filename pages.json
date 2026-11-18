@@ -122,6 +122,15 @@
 					}
 				},
 				{
+					"path": "nav-bar/nav-bar-adaptive-detail",
+					"style": {
+						"navigationBarTitleText": "二级自适应导航栏",
+						"navigationStyle": "custom",
+						"pageOrientation": "auto",
+						"disableScroll": true
+					}
+				},
+				{
 					"path": "nav-bar/nav-bar",
 					"style": {
 						"navigationBarTitleText": "uni-nav-bar",

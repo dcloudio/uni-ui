@@ -22,6 +22,8 @@
     <text class="description">折叠、展开、旋转或切换前后台，观察顶部标题和侧边按钮。普通设备和不支持区域数据的平台应保持顶部导航。</text>
     <text class="description">按钮之间的空白应可滑动下方内容；返回箭头应正常返回。右侧两个操作会随布局横排或竖排。</text>
     <text class="result">{{ result }}</text>
+    <button @click="openDetail">打开二级自适应导航栏页面</button>
+    <text class="description">当前页已显示 {{ showCount }} 次。进入二级页面后，使用导航返回按钮或正文返回按钮，检查本页导航栏及滚动位置是否正常。</text>
     <view class="setting"><text>强制顶部布局</text><switch :checked="forceTop" @change="forceTop = $event.detail.value" /></view>
     <view class="setting"><text>两个操作按钮</text><switch :checked="twoActions" @change="twoActions = $event.detail.value" /></view>
     <view class="setting"><text>长标题</text><switch :checked="longTitle" @change="longTitle = $event.detail.value" /></view>
@@ -64,6 +66,7 @@
   const windowWidth = ref(0)
   const windowHeight = ref(0)
   const resizeCount = ref(0)
+  const showCount = ref(0)
   const windowInfo = shallowRef<NavWindow | null>(null)
   let isIOS = false
   // #ifdef APP-IOS
@@ -109,8 +112,14 @@
     clicks++
     result.value = name + '：第 ' + clicks + ' 次点击'
   }
+  function openDetail() {
+    uni.navigateTo({
+      url: '/pages/uni-ui/nav-bar/nav-bar-adaptive-detail',
+      fail: (error) => { result.value = '页面跳转失败：' + error.errMsg }
+    })
+  }
   onReady(() => { ready = true; readWindow() })
-  onShow(() => { if (ready) readWindow() })
+  onShow(() => { showCount.value++; if (ready) readWindow() })
   onResize(() => { resizeCount.value++; if (ready) readWindow() })
   // #ifdef WEB
   function onActionKeydown(event: KeyboardEvent, name: string) {
