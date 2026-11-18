@@ -77,6 +77,7 @@ const value = ref('')
   option-text-highlight-class="demo-option-highlight"
   option-row-highlight-class="demo-option-row-highlight"
   result-text-class="demo-result-text"
+  placeholder-class="demo-placeholder-text"
 />
 ```
 
@@ -87,7 +88,8 @@ const value = ref('')
 - `option-text-class`：候选项文字。
 - `option-text-highlight-class`：高亮候选项文字。
 - `option-row-highlight-class`：高亮候选项整行。
-- `result-text-class`：单选模式结果文字。
+- `result-text-class`：单选模式的结果文字和占位文字。
+- `placeholder-class`：仅在单选模式未选中任何值时应用于占位文字。使用 `input` 插槽时，在插槽内的输入组件上设置 `placeholder-class`。
 
 浮层的定位、最大高度等布局由组件内部控制，外部样式类不应覆盖这些属性。
 

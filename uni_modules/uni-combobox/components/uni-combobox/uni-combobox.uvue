@@ -28,7 +28,8 @@
 			:class="[
 				resultTextClass,
 				currentValue == '' ? 'uni-field-result--placeholder' : '',
-				disabled ? 'uni-field-result--disabled' : ''
+				disabled ? 'uni-field-result--disabled' : '',
+				currentValue == '' ? placeholderClass : ''
 			]"
 			flatten
 		>{{ displayText }}</text>
@@ -112,6 +113,7 @@ defineOptions({
 	externalClasses: [
 		'arrow-class',
 		'field-class',
+		'placeholder-class',
 		'options-view-class',
 		'options-content-class',
 		'option-text-class',
@@ -173,6 +175,23 @@ type Props = {
 	 * }
 	 */
 	placeholder? : string,
+	/**
+	 * @description 单选模式下无选中值时，占位文字的自定义样式类
+	 * @default ""
+	 * @uniPlatform {
+	 *   "app": {
+	 *     "android": {"unixVaporVer": "5.31"},
+	 *     "ios": {"unixVaporVer": "5.31"},
+	 *     "harmony": {"unixVaporVer": "5.31"}
+	 *   },
+	 *   "mp": {
+	 *     "weixin": {"unixVer": "5.31"},
+	 *     "alipay": {"unixVer": "5.31"}
+	 *   },
+	 *   "web": {"unixVer": "5.31"}
+	 * }
+	 */
+	placeholderClass? : string.ClassString,
 	/**
 	 * @description 是否禁用
 	 * @default false
@@ -332,6 +351,7 @@ const props = withDefaults(defineProps<Props>(), {
 	options: () : string[] => [] as string[],
 	modelValue: '',
 	placeholder: '',
+	placeholderClass: '',
 	disabled: false,
 	arrowClass: '',
 	fieldClass: '',
