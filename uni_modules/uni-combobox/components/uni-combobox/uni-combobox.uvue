@@ -1268,7 +1268,7 @@ onBackPress(() : boolean => {
 	flex-direction: row;
 	width: 100%;
 	padding: 8px 12px;
-	border: 1px solid #d1d5db;
+	border: 1px solid #e5e5e5;
 	border-radius: 5px;
 	background-color: #FFFFFF;
 	align-items: center;
@@ -1349,7 +1349,7 @@ onBackPress(() : boolean => {
 	position: fixed;
 	box-sizing: border-box;
 	background-color: #ffffff;
-	border: 1px solid #e4e4e7;
+	border: 1px solid #e5e5e5;
 	border-radius: 8px;
 	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 	z-index: 100;
@@ -1406,7 +1406,7 @@ onBackPress(() : boolean => {
 
 .uni-field-default--disabled:focus,
 .uni-field-default--disabled:focus-within {
-	border-color: #d1d5db;
+	border-color: #e5e5e5;
 	box-shadow: none;
 }
 
@@ -1430,7 +1430,7 @@ onBackPress(() : boolean => {
 @media (prefers-color-scheme: dark) {
 	.uni-field-default {
 		background-color: #3b3b3b;
-		border-color: rgba(255, 255, 255, 0.18);
+		border-color: #373737;
 	}
 
 	.uni-field-default--disabled {
@@ -1464,7 +1464,7 @@ onBackPress(() : boolean => {
 
 	.uni-dropdown {
 		background-color: #3b3b3b;
-		border-color: rgba(255, 255, 255, 0.12);
+		border-color: #373737;
 		box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
 	}
 
@@ -1480,7 +1480,7 @@ onBackPress(() : boolean => {
 
 	.uni-field-default--disabled:focus,
 	.uni-field-default--disabled:focus-within {
-		border-color: rgba(255, 255, 255, 0.18);
+		border-color: #373737;
 		box-shadow: none;
 	}
 
