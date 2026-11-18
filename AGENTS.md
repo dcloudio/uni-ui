@@ -23,9 +23,10 @@ uni_modules目录下有所有组件。pages目录下则为组件的示例页面�
 	默认样式的class名称为 组件英文名称uni-field。其中包括如下样式：
 	边框圆角：border-radius:5px;
 	边框颜色
-		在light下为	border-color:#767676;
-		在dark下为 border-color:#858585;
+		在light下为	border-color: #e5e5e5; 
+		在dark下为 border-color: #373737;
 	使用者可以通过field-class属性来自定义这个区域的样式
+	plain 模式边框去掉，背景透明，没有 focus 样式
 - value
 	选择/输入结果或默认值的文本组件。
 	没有默认样式，可通过value-class属性自定义样式。
@@ -54,7 +55,7 @@ dropdown类的样式如下：
 .uni-dropdown {
 	background-color: #ffffff;
 	position: fixed;
-	border: 1px solid #e4e4e7;
+	border: 1px solid #e5e5e5;
 	border-radius: 8px;
 	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 	z-index: 100;
@@ -64,7 +65,7 @@ dropdown类的样式如下：
 @media (prefers-color-scheme: dark) {
 	.uni-dropdown {
 		background-color: #3b3b3b;
-		border-color: rgba(255, 255, 255, 0.12);
+		border-color: #373737;
 		box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
 	}
 }
