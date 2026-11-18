@@ -26,7 +26,7 @@ uni_modules目录下有所有组件。pages目录下则为组件的示例页面�
 		在light下为	border-color: #e5e5e5; 
 		在dark下为 border-color: #373737;
 	使用者可以通过field-class属性来自定义这个区域的样式
-	plain 模式边框去掉，背景透明，没有 focus 样式
+	plain 模式边框去掉，背景透明，没有 focus 样式；弹出层仍维持非 plain 效果
 - value
 	选择/输入结果或默认值的文本组件。
 	没有默认样式，可通过value-class属性自定义样式。
