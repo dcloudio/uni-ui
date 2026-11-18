@@ -113,6 +113,15 @@
 					}
 				},
 				{
+					"path": "nav-bar/nav-bar-adaptive",
+					"style": {
+						"navigationBarTitleText": "窗口自适应导航栏",
+						"navigationStyle": "custom",
+						"pageOrientation": "auto",
+						"disableScroll": true
+					}
+				},
+				{
 					"path": "nav-bar/nav-bar",
 					"style": {
 						"navigationBarTitleText": "uni-nav-bar",

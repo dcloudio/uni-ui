@@ -1,0 +1,40 @@
+<template>
+  <view :style="containerStyle + 'opacity:' + opacity + ';'">
+    <NavSurface v-if="bar" style="position: absolute;left: 0;right: 0;top: 0;bottom: 0;z-index: 0;border-radius: 0;pointer-events: none;" />
+    <!-- 标题使用独立前景层，避免拍平后落在玻璃视图后方被当作背景模糊。 -->
+    <view class="uni-mid-class-builtin" :class="midClass" style="position: absolute;z-index: 1;" :style="midStyle">
+      <NavSurface class="uni-nav-title" :plain="bar" :style="surfaceStyle">
+        <text v-if="!hasMidSlot" :style="titleStyle" class="uni-nav-title-text" flatten>{{ title }}</text>
+        <slot v-else></slot>
+      </NavSurface>
+    </view>
+  </view>
+</template>
+
+<script setup lang="ts">
+  import NavSurface from './nav-surface.uvue'
+  /** @description 独立处理标题区滚动渐隐，避免滚动时触发导航按钮尺寸测量。 */
+  defineOptions({ externalClasses: ['mid-class'] })
+  defineProps({
+    bar: { type: Boolean, default: false },
+    title: { type: String, default: '' },
+    hasMidSlot: { type: Boolean, default: false },
+    midClass: { type: String, default: '' },
+    midStyle: { type: String, default: '' },
+    surfaceStyle: { type: String, default: '' },
+    titleStyle: { type: String, default: '' },
+    containerStyle: { type: String, default: 'position:absolute;left:0;right:0;top:0;bottom:0;z-index:1;' }
+  })
+  const opacity = ref(1)
+  function setScrollTop(scrollTop: number) {
+    if (!Number.isFinite(scrollTop)) return
+    opacity.value = 1 - Math.min(1, Math.max(0, scrollTop) / 80)
+  }
+  defineExpose({ setScrollTop })
+</script>
+
+<style>
+  .uni-mid-class-builtin { height: 44px; align-items: center; justify-content: center; }
+  .uni-nav-title { flex-shrink: 1; min-width: 0; padding-left: 12px; padding-right: 12px; }
+  .uni-nav-title-text { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+</style>
