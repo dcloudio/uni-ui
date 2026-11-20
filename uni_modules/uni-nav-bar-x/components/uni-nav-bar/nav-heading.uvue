@@ -13,9 +13,9 @@
 
 <script setup lang="ts">
   import NavSurface from './nav-surface.uvue'
-  /** @description 独立处理标题区滚动渐隐，避免滚动时触发导航按钮尺寸测量。 */
+  /** @description 独立处理标题区的滚动透明度，避免滚动时触发导航按钮尺寸测量。 */
   defineOptions({ externalClasses: ['mid-class'] })
-  defineProps({
+  const props = defineProps({
     bar: { type: Boolean, default: false },
     title: { type: String, default: '' },
     hasMidSlot: { type: Boolean, default: false },
@@ -25,10 +25,15 @@
     titleStyle: { type: String, default: '' },
     containerStyle: { type: String, default: 'position:absolute;left:0;right:0;top:0;bottom:0;z-index:1;' }
   })
-  const opacity = ref(1)
+  const scrollProgress = ref<number | null>(null)
+  const opacity = computed(() => {
+    const progress = scrollProgress.value
+    if (progress == null) return 1
+    return props.bar ? progress : 1 - progress
+  })
   function setScrollTop(scrollTop: number) {
     if (!Number.isFinite(scrollTop)) return
-    opacity.value = 1 - Math.min(1, Math.max(0, scrollTop) / 80)
+    scrollProgress.value = Math.min(1, Math.max(0, scrollTop) / 80)
   }
   defineExpose({ setScrollTop })
 </script>

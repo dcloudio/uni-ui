@@ -21,7 +21,7 @@
     <text class="uni-h4">二级页面跳转与返回</text>
     <text class="description">本页使用独立的 uni-nav-bar 实例。观察页面打开动画、返回动画，以及前后两个页面的导航栏是否重叠或残留。</text>
     <text class="description">可在本页折叠、展开或旋转设备后再返回，检查上一级页面是否恢复正确的导航布局。</text>
-    <text class="description">向下滚动验证标题渐隐，返回按钮和操作按钮应保持显示。</text>
+    <text class="description">在 Duo 自适应布局下，标题在顶部透明，离开顶部时渐显。返回按钮和操作按钮应保持显示。</text>
     <text class="description">本页已显示 {{ showCount }} 次；onResize {{ resizeCount }} 次。</text>
     <text class="description">{{ result }}</text>
     <button @click="goBack">返回上一级自适应页面</button>
@@ -84,7 +84,11 @@
   function onScroll(event: UniScrollEvent) {
     navBar.value?.setScrollTop(event.detail.scrollTop)
   }
-  onReady(() => { ready = true; readWindow() })
+  onReady(() => {
+    navBar.value?.setScrollTop(0)
+    ready = true
+    readWindow()
+  })
   onShow(() => { showCount.value++; if (ready) readWindow() })
   onResize(() => { resizeCount.value++; if (ready) readWindow() })
   // #ifdef WEB

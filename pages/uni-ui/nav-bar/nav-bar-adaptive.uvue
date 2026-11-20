@@ -118,7 +118,11 @@
       fail: (error) => { result.value = '页面跳转失败：' + error.errMsg }
     })
   }
-  onReady(() => { ready = true; readWindow() })
+  onReady(() => {
+    navBar.value?.setScrollTop(0)
+    ready = true
+    readWindow()
+  })
   onShow(() => { showCount.value++; if (ready) readWindow() })
   onResize(() => { resizeCount.value++; if (ready) readWindow() })
   // #ifdef WEB

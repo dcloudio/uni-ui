@@ -180,7 +180,7 @@
   const slots = useSlots()
   const heading = ref<InstanceType<typeof NavHeading> | null>(null)
   /**
-   * @description 传入 scroll-view 的 scrollTop；前 80px 内标题区逐渐消失，返回顶部时恢复。侧边按钮保持显示。
+   * @description 传入 scroll-view 的 scrollTop。Duo 自适应标题区在顶部透明，离开顶部的前 80px 内渐显。侧边按钮保持显示。
    * @param {number} scrollTop 滚动距离，单位 px。
    * @uniPlatform {
    *   "app": {
