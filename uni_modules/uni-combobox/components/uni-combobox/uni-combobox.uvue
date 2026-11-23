@@ -1297,7 +1297,7 @@ onBackPress(() : boolean => {
 }
 
 .uni-field-default--disabled {
-	background-color: #f7f6f6;
+	background-color: rgba(0, 0, 0, 0.04);
 }
 
 .uni-combobox__disabled-mask {
@@ -1324,7 +1324,7 @@ onBackPress(() : boolean => {
 }
 
 .uni-field-result--disabled {
-	color: #d5d5d5;
+	color: rgba(60, 60, 67, 0.3);
 }
 
 .uni-field-result--placeholder {
@@ -1456,7 +1456,7 @@ onBackPress(() : boolean => {
 	}
 
 	.uni-field-default--disabled {
-		background-color: #3b3b3b;
+		background-color: rgba(255, 255, 255, 0.04);
 	}
 
 	.uni-field-result {
@@ -1464,7 +1464,7 @@ onBackPress(() : boolean => {
 	}
 
 	.uni-field-result--disabled {
-		color: #8f8f8f;
+		color: rgba(255, 255, 255, 0.40);
 	}
 
 	.uni-field-result--placeholder {
