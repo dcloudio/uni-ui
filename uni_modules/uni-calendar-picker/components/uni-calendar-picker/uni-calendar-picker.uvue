@@ -1,7 +1,7 @@
 <template>
 	<view style="position: relative;">
 		<!-- 触发区，默认插槽可替换 -->
-		<view class="cp-trigger" ref="anchorRef" @click="onTriggerClick"
+		<view class="cp-trigger" :class="props.disabled ? 'cp-trigger--disabled' : ''" ref="anchorRef" @click="onTriggerClick"
 			<!-- #ifdef WEB -->
 			:tabindex="props.disabled ? '-1' : '0'"
 			@keydown="onTriggerKeydown"
@@ -2141,11 +2141,11 @@ defineExpose({
 		outline: none;
 	}
 
-	.cp-trigger-disabled {
-		cursor: default;
+	.cp-trigger--disabled {
+		cursor: not-allowed;
 	}
 
-	.cp-trigger:focus .uni-field-default {
+	.cp-trigger:not(.cp-trigger--disabled):focus .uni-field-default {
 		border-color: #2979ff;
 		box-shadow: 0 0 0 3px rgba(41, 121, 255, 0.24);
 	}
