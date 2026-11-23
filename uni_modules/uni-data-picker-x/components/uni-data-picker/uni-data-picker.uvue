@@ -780,7 +780,7 @@
 
   @media (prefers-color-scheme: dark) {
     .input-value {
-      background-color: #2d2d2d;
+      background-color: #3b3b3b;
       border-color: rgba(255, 255, 255, 0.18);
     }
 
