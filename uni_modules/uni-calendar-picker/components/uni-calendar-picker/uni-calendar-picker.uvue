@@ -1918,7 +1918,11 @@ defineExpose({
 	}
 
 	.cp-trigger-disabled {
-		opacity: 0.5;
+		background-color: rgba(0, 0, 0, 0.04);
+	}
+
+	.cp-trigger-disabled .cp-trigger-value {
+		color: rgba(60, 60, 67, 0.3);
 	}
 
 	.uni-result-text {
@@ -1934,7 +1938,7 @@ defineExpose({
 	}
 
 	.cp-trigger-placeholder {
-		color: #999999;
+		color: rgba(60, 60, 67, 0.30);
 	}
 
 	/* .uni-arrow-wrap {
@@ -1962,7 +1966,7 @@ defineExpose({
 		top: 0;
 		right: 0;
 		bottom: 0;
-		background-color: rgba(0, 0, 0, 0.4);
+		background-color: rgba(0, 0, 0, 0.30);
 		flex-direction: column;
 		z-index: 100;
 		opacity: 0;
@@ -2219,8 +2223,16 @@ defineExpose({
 			color: #ffffff;
 		}
 
+		.cp-trigger-disabled {
+			background-color: rgba(255, 255, 255, 0.04);
+		}
+
+		.cp-trigger-disabled .cp-trigger-value {
+			color: rgba(255, 255, 255, 0.40);
+		}
+
 		.cp-trigger-placeholder {
-			color: rgba(255, 255, 255, 0.65);
+			color: rgba(255, 255, 255, 0.35);
 		}
 
 		/* .uni-arrow {
@@ -2228,12 +2240,16 @@ defineExpose({
 			border-bottom-color: #ffffff;
 		} */
 
+		.cp-mask {
+			background-color: rgba(0, 0, 0, 0.55);
+		}
+
 		.cp-popup {
-			background-color: #2d2d2d;
+			background-color: #2c2c2c;
 		}
 
 		.cp-header {
-			background-color: #2d2d2d;
+			background-color: #2c2c2c;
 			border-bottom-color: rgba(255, 255, 255, 0.12);
 		}
 
@@ -2254,7 +2270,7 @@ defineExpose({
 		}
 
 		.cp-footer {
-			background-color: #2d2d2d;
+			background-color: #2c2c2c;
 			border-top-color: rgba(255, 255, 255, 0.12);
 		}
 
@@ -2265,5 +2281,16 @@ defineExpose({
 		.cp-cal-wide-second {
 			border-left-color: rgba(255, 255, 255, 0.12);
 		}
+
 	}
+
+	/* #ifdef WEB */
+	@media all and (min-width: 700px) and (prefers-color-scheme: dark) {
+		.cp-popup,
+		.cp-header,
+		.cp-footer {
+			background-color: #3b3b3b;
+		}
+	}
+	/* #endif */
 </style>
