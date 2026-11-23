@@ -599,14 +599,14 @@
 
   .placeholder {
     font-size: 14px;
-    color: #657180;
+    color: rgba(60, 60, 67, 0.30);
   }
 
   .input-split-line {
     opacity: .5;
     margin-left: 1px;
     margin-right: 1px;
-    color: #657180;
+    color: rgba(60, 60, 67, 0.30);
   }
 
   .arrow-area {
@@ -790,11 +790,11 @@
     }
 
     .placeholder {
-      color: rgba(255, 255, 255, 0.65);
+      color: rgba(255, 255, 255, 0.35);
     }
 
     .input-split-line {
-      color: rgba(255, 255, 255, 0.65);
+      color: rgba(255, 255, 255, 0.35);
     }
 
     .input-arrow {
