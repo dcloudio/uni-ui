@@ -1913,7 +1913,7 @@ defineExpose({
 		background-color: #ffffff;
 		border-width: 1px;
 		border-style: solid;
-		border-color: var(--input-border-color, #dcdfe6);
+		border-color: #dcdfe6;
 		border-radius: 5px;
 	}
 
@@ -1925,16 +1925,16 @@ defineExpose({
 		flex: 1;
 		font-size: 14px;
 		/* #ifdef uniVersion <5.41 */
-		color: var(--text-color, #333333);
+		color: #333333;
 		/* #endif */
 	}
 
 	.cp-trigger-value {
-		color: var(--text-color, #333333);
+		color: #333333;
 	}
 
 	.cp-trigger-placeholder {
-		color: var(--secondary-text-color, #999999);
+		color: #999999;
 	}
 
 	/* .uni-arrow-wrap {
@@ -1950,10 +1950,10 @@ defineExpose({
 		height: 8px;
 		border-left-width: 2px;
 		border-left-style: solid;
-		border-left-color: var(--arrow-color, #999999);
+		border-left-color: #999999;
 		border-bottom-width: 2px;
 		border-bottom-style: solid;
-		border-bottom-color: var(--arrow-color, #999999);
+		border-bottom-color: #999999;
 	} */
 
 	.cp-mask {
@@ -1981,7 +1981,7 @@ defineExpose({
 		right: 0;
 		bottom: 0;
 		height: 80%;
-		background-color: var(--content-background-color, #ffffff);
+		background-color: #ffffff;
 		border-top-left-radius: 12px;
 		border-top-right-radius: 12px;
 		flex-direction: column;
@@ -2006,10 +2006,10 @@ defineExpose({
 		flex-direction: row;
 		align-items: center;
 		height: 44px;
-		background-color: var(--content-background-color, #ffffff);
+		background-color: #ffffff;
 		border-bottom-width: 1px;
 		border-bottom-style: solid;
-		border-bottom-color: var(--divider-color, #eeeeee);
+		border-bottom-color: #eeeeee;
 	}
 
 	.cp-close {
@@ -2027,7 +2027,7 @@ defineExpose({
 	.cp-close-line {
 		width: 16px;
 		height: 2px;
-		background-color: var(--secondary-text-color, #999999);
+		background-color: #999999;
 		border-radius: 2px;
 		transform: rotate(45deg);
 	}
@@ -2046,7 +2046,7 @@ defineExpose({
 
 	.cp-cancel-text {
 		font-size: 15px;
-		color: var(--tips-color, #2979ff);
+		color: #2979ff;
 	}
 
 	/* 确认模式：右上角确定按钮 */
@@ -2066,7 +2066,7 @@ defineExpose({
 	.cp-confirm-text {
 		font-size: 15px;
 		font-weight: 500;
-		color: var(--tips-color, #2979ff);
+		color: #2979ff;
 	}
 
 	.cp-title-wrap {
@@ -2085,7 +2085,7 @@ defineExpose({
 		font-size: 15px;
 		font-weight: 500;
 		text-align: center;
-		color: var(--text-color, #333333);
+		color: #333333;
 	}
 
 	.cp-title-wrap-confirm {
@@ -2109,10 +2109,10 @@ defineExpose({
 		height: 28px;
 		align-items: center;
 		padding: 10px 16px;
-		background-color: var(--content-background-color, #ffffff);
+		background-color: #ffffff;
 		border-top-width: 1px;
 		border-top-style: solid;
-		border-top-color: var(--divider-color, #eeeeee);
+		border-top-color: #eeeeee;
 	}
 
 	.cp-preview-text {
@@ -2142,7 +2142,7 @@ defineExpose({
 	}
 
 	.cp-trigger:focus .uni-field-default {
-		border-color: var(--tips-color, #2979ff);
+		border-color: #2979ff;
 		box-shadow: 0 0 0 3px rgba(41, 121, 255, 0.24);
 	}
 
@@ -2156,7 +2156,7 @@ defineExpose({
 	}
 
 	.cp-close:focus .cp-close-line {
-		background-color: var(--tips-color, #2979ff);
+		background-color: #2979ff;
 	}
 
 	.cp-close-cancel:focus .cp-cancel-text {
@@ -2202,7 +2202,7 @@ defineExpose({
 	.cp-cal-wide-second {
 		border-left-width: 1px;
 		border-left-style: solid;
-		border-left-color: var(--divider-color, #eeeeee);
+		border-left-color: #eeeeee;
 	}
 
 	@media (prefers-color-scheme: dark) {
