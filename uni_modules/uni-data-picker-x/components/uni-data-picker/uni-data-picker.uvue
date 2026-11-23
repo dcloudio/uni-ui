@@ -630,7 +630,9 @@
   }
 
   .uni-data-tree-mask {
+    /* #ifdef WEB */
     cursor: pointer;
+    /* #endif */
     position: fixed;
     left: 0;
     top: 0;
