@@ -668,3 +668,32 @@
 		} */
 	}
 </style>
+
+<!--
+示例页面，diasable未包含button
+
+value颜色暗黑下不对
+	easyinput
+	number-box
+	combobox
+	data-checkbox
+	data-picker
+	calendar-picker
+
+触发器背景色不对
+
+
+disable
+	color颜色不对
+		input
+		textarea
+		picker
+		number-box
+	cursor不对，还是竖光标
+		textarea
+		data-checkbox
+		data-picker
+	disable时不应该置焦
+		data-picker
+		calendar-picker
+-->
