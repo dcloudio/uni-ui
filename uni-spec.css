@@ -1,0 +1,287 @@
+/* light下的颜色css变量 */
+page {
+  /* ==========================================
+     1. 文本与标签层级 (Labels & Text Hierarchy)
+     ========================================== */
+  /* 主标题、正文等最核心、最高权重的文字内容 */
+  /* --uni-text: rgb(0, 0, 0); */
+  /* 次级标题、副标题、辅助信息等次要文字 */
+  --uni-secondary-text: rgba(60, 60, 67, 0.6);
+  /* 第三级文字（如列表项的备注、更弱的提示信息）、place-holder */
+  --uni-tertiary-text: rgba(60, 60, 67, 0.3);
+  /* 第四级文字（最低权重，用于极弱的辅助说明） */
+  --uni-quaternary-text: rgba(60, 60, 67, 0.18);
+  /* 页面中的超链接文字颜色 */
+  --uni-link: rgb(0, 122, 255);
+	/* Placeholder 颜色 */
+	--uni-placeholder-text: rgba(60, 60, 67, 0.30);
+	/* disable 颜色 同 --uni-tertiary-text*/
+	--uni-disabled-text: rgba(60, 60, 67, 0.3);
+
+  /* ==========================================
+     2. 控件填充色 (System Fills)
+     用于图形、开关底色、滑块轨道等非文本的UI控件表面
+     ========================================== */
+  /* 基础控件填充色（如 UISwitch 关闭时的底色、滑块未选中段） */
+  --uni-system-fill: rgba(120, 120, 128, 0.2);
+  /* 次级控件填充色（比基础稍浅，用于次要交互控件） */
+  --uni-secondary-system-fill: rgba(120, 120, 128, 0.16);
+  /* 第三级控件填充色 */
+  --uni-tertiary-system-fill: rgba(118, 118, 128, 0.12);
+  /* 第四级控件填充色（最低层级填充） */
+  --uni-quaternary-system-fill: rgba(116, 116, 128, 0.08);
+	/* disable的表单项的背景色 */
+	--uni-disable-bg: rgba(0, 0, 0, 0.04);
+
+  /* ==========================================
+     3. 页面与容器背景层级 (Standard Backgrounds)
+     用于普通、非分组式页面的背景层级
+     ========================================== */
+
+  /* 主页面背景 5.41+ 内置页面背景色已经是这个值了 */
+  /* --uni-page-bg: rgb(255, 255, 255); */
+
+  /* 位于主页面背景之上的次级内容区域 */
+  --uni-secondary-bg: rgb(242, 242, 247);
+
+  /* 位于次级内容区域内部的第三级内容区域 */
+  --uni-tertiary-bg: rgb(255, 255, 255);
+
+  /* ==========================================
+     Grouped Backgrounds
+     用于设置、分组列表、表单分区等分组式界面
+     ========================================== */
+
+  /* 分组页面大背景 */
+  --uni-page-include-card-group-bg: rgb(242, 242, 247);
+
+  /* card-group背景色 */
+  --uni-card-group-bg: rgb(255, 255, 255);
+
+  /* 次级card-group背景色 */
+  --uni-card-group-secondary-bg: rgb(242, 242, 247);
+
+  /* ==============================
+     4. 弹层与遮罩 (Modals & Overlays)
+     ============================== */
+
+  /* 弹层主背景：Dialog、Modal、Alert */
+  --uni-modal-bg: #FFFFFF;
+
+  /* Bottom Sheet 主背景 */
+  --uni-sheet-bg: #FFFFFF;
+
+  /* 弹层内部次级区域 */
+  --uni-modal-secondary-bg: #F2F2F7;
+
+	/* 鼠标hover时变亮 */
+	--uni-hover-bg: rgba(255, 255, 255, 0.04);
+
+  /* 弹层后面的页面遮罩 */
+  --uni-modal-overlay: rgba(0, 0, 0, 0.30);
+
+  /* Bottom Sheet 后面的页面遮罩 */
+  --uni-sheet-overlay: rgba(0, 0, 0, 0.30);
+
+  /* Popover 阴影 */
+  --uni-popover-shadow: rgba(0, 0, 0, 0.12);
+
+  /* Modal 阴影 */
+  --uni-modal-shadow: rgba(0, 0, 0, 0.16);
+
+  /* ==========================================
+     5. 分割线与边框 (Separators)
+     ========================================== */
+  /* 标准半透明分割线（用于 Cell 之间，能微弱透出底层颜色） */
+  --uni-separator: rgba(60, 60, 67, 0.29);
+  /* 不透明分割线（用于需要完全遮挡底层的硬分割线） */
+  --uni-opaque-separator: rgb(198, 198, 200);
+
+  /* ==========================================
+     6. 系统灰阶 (System Grays)
+     常用于不依赖语义、需要固定深浅灰度的图标、边框或占位图形
+     ========================================== */
+  --uni-system-gray: rgb(142, 142, 147);
+  --uni-system-gray-2: rgb(174, 174, 178);
+  --uni-system-gray-3: rgb(199, 199, 204);
+  --uni-system-gray-4: rgb(209, 209, 214);
+  --uni-system-gray-5: rgb(229, 229, 234);
+  --uni-system-gray-6: rgb(242, 242, 247);
+
+  /* ==========================================
+     7. 系统核心功能色 (System Semantic Colors)
+     用于表达状态、品牌核心交互或特定语义的系统标准色
+     ========================================== */
+  /* 系统主色调（蓝色，用于主要按钮、高亮、选中态） */
+  --uni-system-blue: rgb(0, 122, 255);
+  /* 成功状态色（绿色，用于完成、通过、成功提示） */
+  --uni-system-green: rgb(52, 199, 89);
+  /* 靛蓝色（多用于特殊分类、标签或次级强调） */
+  --uni-system-indigo: rgb(88, 86, 214);
+  /* 警示/次要强调色（橙色，用于警告、中等风险提示） */
+  --uni-system-orange: rgb(255, 149, 0);
+  /* 粉色（多用于多媒体、喜欢、特殊标记） */
+  /* --uni-system-pink: rgb(255, 45, 85); */
+  /* 紫色（多用于专属特性、高级功能、徽章） */
+  /* --uni-system-purple: rgb(175, 82, 222); */
+  /* 错误/危险色（红色，用于删除、报错、严重警告） */
+  --uni-system-red: rgb(255, 59, 48);
+  /* 青色（多用于特定数据可视化、标签或辅助高亮） */
+  /* --uni-system-teal: rgb(90, 200, 250); */
+  /* 黄色（多用于评分、待办、需注意提示） */
+  --uni-system-yellow: rgb(255, 204, 0);
+  /* --uni-system-mint: rgb(0, 199, 190); */
+  /* --uni-system-cyan: rgb(50, 173, 230); */
+  /* --uni-system-brown: rgb(162, 132, 94); */
+	}
+}
+
+/* soft dark*/
+@media (prefers-color-scheme: dark) {
+  page {
+    /* ==========================================
+       1. 文本与标签层级 (Labels & Text Hierarchy)
+       ========================================== */
+
+    /* 主标题、正文等最核心、最高权重的文字内容 */
+    /* --uni-text: rgba(255, 255, 255, 0.80); */
+    /* 次级标题、副标题、辅助信息等次要文字 */
+    --uni-secondary-text: rgba(255, 255, 255, 0.60);
+    /* 第三级文字 */
+    --uni-tertiary-text: rgba(255, 255, 255, 0.40);
+    /* 第四级文字 */
+    --uni-quaternary-text: rgba(255, 255, 255, 0.24);
+    /* 页面中的超链接文字颜色 */
+    --uni-link: rgb(64, 156, 255);
+    /* Placeholder 颜色 */
+    --uni-placeholder-text: rgba(255, 255, 255, 0.35);
+		/* disable 颜色 同 --uni-tertiary-text*/
+		--uni-disabled-text: rgba(255, 255, 255, 0.40);
+
+
+    /* ==========================================
+       2. 控件填充色 (System Fills)
+       ========================================== */
+
+    --uni-system-fill: rgba(255, 255, 255, 0.10);
+
+    --uni-secondary-system-fill: rgba(255, 255, 255, 0.07);
+
+    --uni-tertiary-system-fill: rgba(255, 255, 255, 0.05);
+
+    --uni-quaternary-system-fill: rgba(255, 255, 255, 0.03);
+		/* disable的表单项的背景色 */
+		--uni-disable-bg: rgba(255, 255, 255, 0.04);
+
+    /* ==========================================
+       3. 页面与容器背景层级 (Backgrounds)
+       ========================================== */
+
+    /* 标准基础页面底色 5.41+ 内置页面背景色已经是这个值了 */
+    /* --uni-page-bg: #191919; */
+
+    /* 次级标准背景 */
+    --uni-secondary-bg: #222222;
+
+    /* 第三级标准背景 */
+    --uni-tertiary-bg: #2b2b2b;
+
+    /* 弹层后面的半透明遮罩背景色 */
+    --uni-backdrop-color: rgba(0, 0, 0, 0.55);
+
+    /* 分组页面大背景 */
+    --uni-page-include-card-group-bg: #191919;
+
+    /* card-group背景色 */
+    --uni-card-group-bg: #222222;
+
+    /* 次级card-group背景色 */
+    --uni-card-group-secondary-bg: #2b2b2b;
+
+
+    /* ==========================================
+       4. 弹层与遮罩 (Modals & Overlays)
+       ========================================== */
+
+    /* 弹层主背景：Dialog、Modal、Alert */
+    --uni-modal-bg: #272727;
+
+    /* Bottom Sheet 主背景 */
+    --uni-sheet-bg: #2c2c2c;
+
+    /* 弹层内部次级区域 */
+    --uni-modal-secondary-bg: #333333;
+
+		/* 鼠标hover时变亮 */
+		--uni-hover-bg: rgba(255, 255, 255, 0.06);
+
+    /* 弹层后面的页面遮罩 */
+    --uni-modal-overlay: rgba(0, 0, 0, 0.55);
+
+    /* Bottom Sheet 后面的页面遮罩 */
+    --uni-sheet-overlay: rgba(0, 0, 0, 0.55);
+
+    /* Popover 阴影 */
+    --uni-popover-shadow: rgba(0, 0, 0, 0.28);
+
+    /* Modal 阴影 */
+    --uni-modal-shadow: rgba(0, 0, 0, 0.34);
+
+
+    /* ==========================================
+       5. 分割线与边框 (Separators)
+       ========================================== */
+
+    /* 标准半透明分割线 */
+    --uni-separator: rgba(255, 255, 255, 0.10);
+
+    /* 不透明分割线 */
+    --uni-opaque-separator: rgb(58, 58, 58);
+
+
+    /* ==========================================
+       6. 系统灰阶 (System Grays)
+       ========================================== */
+
+    --uni-system-gray: rgb(153, 153, 153);
+
+    --uni-system-gray-2: rgb(119, 119, 119);
+
+    --uni-system-gray-3: rgb(96, 96, 96);
+
+    --uni-system-gray-4: rgb(72, 72, 72);
+
+    --uni-system-gray-5: rgb(53, 53, 53);
+
+    --uni-system-gray-6: rgb(37, 37, 37);
+
+
+    /* ==========================================
+       7. 系统核心功能色 (System Semantic Colors)
+       ========================================== */
+
+    --uni-system-blue: rgb(64, 156, 255);
+
+    --uni-system-green: rgb(64, 216, 120);
+
+    --uni-system-indigo: rgb(129, 140, 255);
+
+    --uni-system-orange: rgb(255, 159, 69);
+
+    /* --uni-system-pink: rgb(255, 100, 133); */
+
+    /* --uni-system-purple: rgb(212, 119, 242); */
+
+    --uni-system-red: rgb(255, 91, 95);
+
+    /* --uni-system-teal: rgb(64, 213, 221); */
+
+    --uni-system-yellow: rgb(255, 214, 90);
+
+    /* --uni-system-mint: rgb(69, 220, 197); */
+
+    /* --uni-system-cyan: rgb(85, 214, 245); */
+
+    /* --uni-system-brown: rgb(196, 154, 120); */
+	}
+}

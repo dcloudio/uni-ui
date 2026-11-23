@@ -23,10 +23,10 @@ uni_modules目录下有所有组件。pages目录下则为组件的示例页面�
 	默认样式的class名称为 组件英文名称uni-field。其中包括如下样式：
 	边框圆角：border-radius:5px;
 	边框颜色
-		在light下为	border-color: #e5e5e5; 
+		在light下为	border-color: #e5e5e5;
 		在dark下为 border-color: #373737;
 	使用者可以通过field-class属性来自定义这个区域的样式
-	plain 模式边框去掉，背景透明，没有 focus 样式；弹出层仍维持非 plain 效果
+	属性 bare 为 true 时，触发器去掉边框，背景透明，没有 focus 样式；弹出层仍维持非 bare 效果
 - value
 	选择/输入结果或默认值的文本组件。
 	没有默认样式，可通过value-class属性自定义样式。
@@ -41,8 +41,8 @@ uni_modules目录下有所有组件。pages目录下则为组件的示例页面�
 	可通过pop-class弹出时需要动画效果。
 	注意弹层有2种方式，一种是dropdown，即贴在触发器下面4px（空间不足时在上面），另一种是bottom-sheet，从底部弹出的接近全屏高的弹层。
 	picker类组件（如uni-data-picker、uni-calendar-picker），在web宽屏下（width大于700px），贴在触发器下面，宽度与触发器宽度一致；而其他场景则从底部弹出，底部弹出时宽度是全屏，高度为85%，顶部2层有圆角。
-	* dropdown模式时，弹层的背景色与触发器背景色一致，并需要相同的边框颜色、粗线；
-	* bottom sheet模式时，背景色light下为#FFFFFF，dark模式下颜色为#232323，此时无边框，但背后需要同时弹出mask遮罩，对顶部剩余区域蒙灰。
+	* dropdown模式时，弹层的背景色与触发器背景色一致，并需要相同的边框颜色、粗细；
+	* bottom sheet模式时，背景色light下为#FFFFFF，dark模式下颜色为#2c2c2c，此时无边框，但背后需要同时弹出mask遮罩，对顶部剩余区域蒙灰。
 
 弹层的z-index符合如下规范：
 - dropdown z-index: 100;
@@ -64,7 +64,7 @@ dropdown类的样式如下：
 }
 @media (prefers-color-scheme: dark) {
 	.uni-dropdown {
-		background-color: #3b3b3b;
+		background-color: #2b2b2b;
 		border-color: #373737;
 		box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
 	}
@@ -91,7 +91,7 @@ bottom-sheet的样式规范：
 }
 @media (prefers-color-scheme: dark) {
 	.uni-bottom-sheet{
-		background-color: #232323;
+		background-color: #2c2c2c;
 	}
 }
 ```

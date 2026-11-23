@@ -315,18 +315,36 @@
 					"style": {
 						"navigationBarTitleText": "uni-file-picker"
 					}
+				},
+				{
+					"path": "forms/allform",
+					"style": {
+						"navigationBarTitleText": "allform"
+					}
+				},
+				{
+					"path": "card-group/card-group",
+					"style": {
+						"navigationBarTitleText": "card-group"
+					}
+				},
+				{
+					"path": "card-group/card-group-no-radius",
+					"style": {
+						"navigationBarTitleText": "card-group-no-radius"
+					}
 				}
 			]
 		}
 	],
 	"globalStyle": {
-		"navigationBarTextStyle": "white",
+		// "navigationBarTextStyle": "white",
 		// #ifndef MP-ALIPAY
-		"navigationBarTitleText": "uni-ui x",
+		"navigationBarTitleText": "uni-ui x"
 		// #endif
-		"navigationBarBackgroundColor": "#00aaff",
-		"backgroundColor": "@backgroundColor",
-		"backgroundColorContent": "@backgroundColorContent"
+		// "navigationBarBackgroundColor": "#00aaff"
+		// "backgroundColor": "@backgroundColor",
+		// "backgroundColorContent": "@backgroundColorContent"
 	},
 	"condition": {
 		"current": 0,
