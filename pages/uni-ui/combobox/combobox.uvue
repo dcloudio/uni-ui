@@ -17,7 +17,7 @@
 
 	<text class="uni-h4">input 插槽：可输入可选择</text>
 	<text class="uni-info">插槽提供 value、input、focus、disabled 四个参数，输入时按包含关系过滤候选。</text>
-	<uni-combobox :options="cityOptions" v-model="city" placeholder="选择或输入城市" @selectchange="onCityChange">
+	<uni-combobox :options="cityOptions" v-model="city" @selectchange="onCityChange">
 		<template #input="{ value, input, focus, disabled }">
 			<input class="custom-input" placeholder-class="custom-placeholder" :value="value" :disabled="disabled"
 				:confirm-hold="true" placeholder="选择或输入城市" @focus="focus" @input="input" />

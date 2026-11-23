@@ -163,7 +163,7 @@ type Props = {
 	 */
 	modelValue? : string,
 	/**
-	 * @description 占位文字
+	 * @description 单选模式下无选中值时的占位文字；使用 input 插槽时请在输入组件上设置
 	 * @default ""
 	 * @uniPlatform {
 	 *   "app": {
