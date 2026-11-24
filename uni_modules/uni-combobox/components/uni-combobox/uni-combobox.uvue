@@ -72,19 +72,21 @@
 				:class="optionTextClass"
 				flatten
 			>{{ emptyText }}</text>
-			<text
+			<view
 				v-for="(item, index) in visibleOptions"
 				:id="getOptionId(index)"
 				:key="item + '_' + index.toString()"
 				class="uni-combobox-pop__item"
 				:class="[
-					optionTextClass,
+					item == currentValue && currentValue != '' ? 'uni-combobox-pop__item--selected' : '',
 					index == highlightedIndex ? 'uni-combobox-pop__item--highlight' : '',
-					index == highlightedIndex ? optionTextHighlightClass : '',
 					index == highlightedIndex ? optionRowHighlightClass : ''
 				]"
 				@click.stop="selectOption(index)"
-			>{{ item }}</text>
+			>
+				<text class="uni-combobox-pop__item-text" :class="[optionTextClass, index == highlightedIndex ? optionTextHighlightClass : '']" flatten>{{ item }}</text>
+				<text v-if="item == currentValue && currentValue != ''" class="uni-combobox-pop__check" flatten>{{'\uEA08'}}</text>
+			</view>
 		</scroll-view>
 	</teleport>
 </template>
@@ -1382,12 +1384,27 @@ onBackPress(() : boolean => {
 	width: 100%;
 	height: 36px;
 	padding: 0px 12px; /* 内层设padding,而不是外层设padding,以便让hover效果左右通满*/
+	flex-direction: row;
+	align-items: center;
+	box-sizing: border-box;
+}
+
+.uni-combobox-pop__item-text {
+	flex: 1;
+	min-width: 0;
 	line-height: 36px;
 	font-size: 14px;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
+.uni-combobox-pop__check {
+	font-family: uni-icon;
+	font-size: 16px;
+	margin-left: 8px;
+}
+
+.uni-combobox-pop__item--selected,
 .uni-combobox-pop__item--highlight {
 	background-color: rgba(0, 0, 0, 0.04);
 }
@@ -1406,6 +1423,8 @@ onBackPress(() : boolean => {
 @media (hover: hover) and (pointer: fine) {
 	.uni-combobox-pop__item {
 		height: 32px;
+	}
+	.uni-combobox-pop__item-text {
 		line-height: 32px;
 	}
 }
@@ -1471,7 +1490,7 @@ onBackPress(() : boolean => {
 		color: rgba(255, 255, 255, 0.35);
 	}
 
-	.uni-combobox-pop__item {
+	.uni-combobox-pop__item-text, .uni-combobox-pop__check {
 		color: #fafafa;
 	}
 
@@ -1490,6 +1509,7 @@ onBackPress(() : boolean => {
 		box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
 	}
 
+	.uni-combobox-pop__item--selected,
 	.uni-combobox-pop__item--highlight {
 		background-color: rgba(255, 255, 255, 0.06);
 	}
