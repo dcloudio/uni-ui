@@ -685,7 +685,7 @@ function updatePosition(onComplete : (() => void) | null = null) {
 }
 
 // #endif
-// #ifndef APP
+// #ifndef APP || WEB
 function updatePosition() {
 	const element = anchorRef.value
 	if (element == null) {
@@ -791,6 +791,15 @@ function updatePositionThenOpen() {
 // 只观察外部交互，不阻止默认行为或事件传播。
 // #ifdef WEB
 let webInteractionListening = false
+let webPositionFrame : number | null = null
+
+function updatePosition() {
+	const element = anchorRef.value
+	if (isUnmounted || !opened.value || !popupReady.value || element == null) {
+		return
+	}
+	applyPopupRect(element.getBoundingClientRect())
+}
 
 function isWebEventInside(event : Event, element : UniElement | null) : boolean {
 	return element instanceof Node && event.target instanceof Node && element.contains(event.target)
@@ -802,11 +811,24 @@ function onWebOutsideInteraction(event : Event) {
 	}
 }
 
+function scheduleWebPositionUpdate() {
+	if (isUnmounted || !opened.value || !popupReady.value || webPositionFrame != null) {
+		return
+	}
+	// 同一帧内的页面和嵌套容器滚动只测量一次，使用滚动后的触发器坐标。
+	webPositionFrame = window.requestAnimationFrame(() => {
+		webPositionFrame = null
+		updatePosition()
+	})
+}
+
 function onWebOutsideScroll(event : Event) {
 	if (!isWebEventInside(event, popupRef.value)) {
-		closeOptions()
+		scheduleWebPositionUpdate()
 	}
 }
+
+onResize(scheduleWebPositionUpdate)
 // #endif
 
 // #ifdef APP
@@ -932,11 +954,9 @@ function startPageInteractionListeners(page : UniPage) {
 		return
 	}
 	webInteractionListening = true
-	document.addEventListener('pointerdown', onWebOutsideInteraction, { capture: true, passive: true })
+	// 点击后再关闭，避免触摸滚动或拖动滚动条时在按下阶段关闭浮层。
 	document.addEventListener('click', onWebOutsideInteraction, true)
 	document.addEventListener('focusin', onWebOutsideInteraction, true)
-	document.addEventListener('touchmove', onWebOutsideScroll, { capture: true, passive: true })
-	document.addEventListener('wheel', onWebOutsideScroll, { capture: true, passive: true })
 	document.addEventListener('scroll', onWebOutsideScroll, { capture: true, passive: true })
 	// #endif
 	// #ifdef APP
@@ -961,13 +981,14 @@ function startPageInteractionListeners(page : UniPage) {
 function stopPageInteractionListeners() {
 	// #ifdef WEB
 	if (webInteractionListening) {
-		document.removeEventListener('pointerdown', onWebOutsideInteraction, true)
 		document.removeEventListener('click', onWebOutsideInteraction, true)
 		document.removeEventListener('focusin', onWebOutsideInteraction, true)
-		document.removeEventListener('touchmove', onWebOutsideScroll, true)
-		document.removeEventListener('wheel', onWebOutsideScroll, true)
 		document.removeEventListener('scroll', onWebOutsideScroll, true)
 		webInteractionListening = false
+	}
+	if (webPositionFrame != null) {
+		window.cancelAnimationFrame(webPositionFrame)
+		webPositionFrame = null
 	}
 	// #endif
 	// #ifdef APP
