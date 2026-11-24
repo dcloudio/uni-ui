@@ -1,10 +1,9 @@
 <template>
   <!-- #ifdef APP-IOS -->
-  <glass-effect-view v-if="!plain" class="nav-surface" glass-style="regular" :interactive="interactive"
+  <glass-effect-view class="nav-surface" glass-style="regular" :interactive="interactive"
     :style="interactive ? 'overflow:visible;' : ''">
     <slot></slot>
   </glass-effect-view>
-  <view v-else class="nav-surface"><slot></slot></view>
   <!-- #endif -->
   <!-- #ifndef APP-IOS -->
   <view class="nav-surface"><slot></slot></view>
@@ -15,9 +14,7 @@
   /** @description 导航栏内部材质容器；非 iOS 使用普通容器。 */
   defineProps({
     /** @description 是否启用玻璃材质的按压交互。 */
-    interactive: { type: Boolean, default: false },
-    /** @description 仅承载内容，不绘制玻璃材质。 */
-    plain: { type: Boolean, default: false }
+    interactive: { type: Boolean, default: false }
   })
 </script>
 

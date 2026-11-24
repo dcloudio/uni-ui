@@ -92,7 +92,20 @@ test('普通 iPhone 的居中刘海继续保留顶部安全区', () => {
   const layout = resolveNavLayout(windowInfo(390, 844, { top: 59, bottom: 34 }, [region(135, 0, 120, 37)]), true, 44, 88)
   assert.equal(layout.placement, 'top')
   assert.equal(layout.sharedTopRow, false)
+  assert.equal(layout.hasDuoLayout, false)
   assert.equal(layout.headerTop, 59)
+})
+
+test('Duo 强制顶部布局时，按钮保留与系统区域之间的边距', () => {
+  const info = { ...folded, safeAreaInsets: { bottom: 34 } }
+  const adaptive = resolveNavLayout(info, true, 44, 88)
+  assert.equal(adaptive.hasDuoLayout, true)
+  const layout = resolveNavLayout(info, false, 44, 88)
+  assert.equal(layout.placement, 'top')
+  assert.equal(info.windowWidth - layout.rightInset, 382 - 6)
+  assert.ok(info.windowWidth - layout.titleRight <= 382 - 6 - 88 - 2)
+  const bottom = resolveNavLayout({ ...rotated, safeAreaInsets: { bottom: 34 } }, false, 44, 88)
+  assert.equal(bottom.rightInset, 6)
 })
 
 test('非 iOS 或强制顶部模式不进入 Duo 自适应分支', () => {

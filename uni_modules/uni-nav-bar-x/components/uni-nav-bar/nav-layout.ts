@@ -18,6 +18,7 @@ export type NavWindow = {
 }
 export type NavLayout = {
   placement: 'top' | 'left' | 'right'
+  hasDuoLayout: boolean
   sharedTopRow: boolean
   headerTop: number
   minHeaderHeight: number
@@ -83,15 +84,32 @@ export function resolveNavLayout(info: NavWindow, allowSide: boolean, leftWidth:
     Math.abs(positive(info.screenHeight) - height) < 1 && offsetY == 0
   const leftCorner = screenAligned ? corners?.topLeft : undefined
   const rightCorner = screenAligned ? corners?.topRight : undefined
-  const leftInset = Math.max(positive(insets.left), cornerInset(leftCorner, top)) + 6
-  const rightInset = Math.max(positive(insets.right), cornerInset(rightCorner, top)) + 6
-  const titleInset = Math.max(leftInset + positive(leftWidth), rightInset + positive(rightWidth)) + 2
   const regions = Array.isArray(info.reservedRegions) ? info.reservedRegions : []
+  let leftInset = Math.max(positive(insets.left), cornerInset(leftCorner, top)) + 6
+  let rightInset = Math.max(positive(insets.right), cornerInset(rightCorner, top)) + 6
+  if (!allowSide) {
+    // 固定顶部时，避开与按钮所在行相交的侧边系统区域。
+    for (const region of regions) {
+      const r = region?.rect
+      if (region?.type != 'occlusion' || !r || !validRect(r) ||
+          r.top - offsetY >= top + 44 || r.top + r.height - offsetY <= top) continue
+      if (r.left <= 1 && r.left + r.width < width / 2) {
+        leftInset = Math.max(leftInset, r.left + r.width + 6)
+      }
+      if (Math.abs(r.left + r.width - width) <= 1 && r.left > width / 2) {
+        rightInset = Math.max(rightInset, width - r.left + 6)
+      }
+    }
+  }
+  const leftTitleInset = leftInset + positive(leftWidth) + 2
+  const rightTitleInset = rightInset + positive(rightWidth) + 2
+  const titleInset = Math.max(leftTitleInset, rightTitleInset)
+  const canCenterTitle = width - 2 * titleInset >= 44
   const layout: NavLayout = {
-    placement: 'top', sharedTopRow: false, headerTop: top, minHeaderHeight: top,
+    placement: 'top', hasDuoLayout: false, sharedTopRow: false, headerTop: top, minHeaderHeight: top,
     leftInset, rightInset,
-    titleLeft: titleInset,
-    titleRight: titleInset,
+    titleLeft: canCenterTitle ? titleInset : leftTitleInset,
+    titleRight: canCenterTitle ? titleInset : rightTitleInset,
     railLeft: 0, railTop: 0, railBottom: height, railWidth: 0
   }
   if (!allowSide || width <= 0 || height <= 0) return fitTitle(layout, regions, width, offsetY)
@@ -107,6 +125,7 @@ export function resolveNavLayout(info: NavWindow, allowSide: boolean, leftWidth:
       if (Math.abs(r.left + r.width - width) <= 1 && r.left > width / 2) availableRight = Math.min(availableRight, r.left)
     }
     if (availableLeft > 0 || availableRight < width) {
+      layout.hasDuoLayout = true
       // 与原生共用行一致，44px 控件在安全区内居中并保留 8px 视觉对齐偏移。
       const rowTop = Math.min(top - 44, (top - 44) / 2 + 8)
       const rowLeft = Math.max(availableLeft + 8, cornerInset(leftCorner, rowTop) + 6)
@@ -142,6 +161,7 @@ export function resolveNavLayout(info: NavWindow, allowSide: boolean, leftWidth:
       (r.top <= 12 || Math.abs(r.top + r.height - offsetY - height) <= 12) && r.left + r.width <= width + 1 &&
       (r.left <= 1 || Math.abs(r.left + r.width - width) <= 1)
   })
+  if (candidates.length > 0) layout.hasDuoLayout = true
   for (const region of candidates) {
     const r = region.rect
     const isLeft = r.left <= 1

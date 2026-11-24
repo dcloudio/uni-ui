@@ -1,24 +1,36 @@
 <template>
-  <view :id="rootId" style="position: relative;z-index: 10;overflow: visible;box-sizing: content-box;flex-direction: row;align-items: center;" :style="rootStyle">
-    <view v-if="!hideDefaultBack || slots['left'] != null" :id="leftId" class="uni-left-class-builtin" :class="leftClass" :style="leftStyle">
-      <NavSurface v-if="!hideDefaultBack && slots['left'] == null" class="uni-nav-back" :interactive="true" @click="back"
-        <!-- #ifdef WEB -->
-        :tabindex="0" @keydown="onBackKeydown"
-        <!-- #endif -->
-      >
-        <view flatten class="uni-nav-back-icon" :style="backIconStyle"></view>
-      </NavSurface>
-      <slot v-else name="left" :placement="actualPlacement" :direction="direction"></slot>
+  <view :id="rootId" style="position: relative;box-sizing: content-box;flex-direction: row;align-items: center;" :style="rootStyle">
+    <view :id="leftId" class="uni-left-class-builtin"
+      :class="[leftClass, usesAdaptiveLayout ? 'uni-nav-adaptive-left' : 'uni-nav-top-left']" :style="leftStyle">
+      <slot v-if="slots['left'] != null" name="left" :placement="actualPlacement" :direction="direction"></slot>
+      <template v-else-if="!hideDefaultBack">
+        <NavSurface v-if="usesAdaptiveLayout" class="uni-nav-back" :interactive="true" @click="back">
+          <view flatten class="uni-nav-back-icon" :style="backIconStyle"></view>
+        </NavSurface>
+        <view v-else class="uni-nav-back" style="justify-content: center;align-items: center;" @click="back"
+          <!-- #ifdef WEB -->
+          :tabindex="'0'" @keydown="onBackKeydown"
+          <!-- #endif -->
+        >
+          <view flatten style="width: 12px;height: 12px;transform: rotate(45deg);border-left: 2px solid;border-bottom: 2px solid;" :style="backIconStyle"></view>
+        </view>
+      </template>
     </view>
-    <NavHeading v-if="title != '' || slots['mid'] != null" ref="heading" :bar="actualPlacement != 'top' || layout?.sharedTopRow == true"
+    <NavHeading :adaptive="usesAdaptiveLayout"
       :title="title" :has-mid-slot="slots['mid'] != null" :mid-class="midClass" :mid-style="midStyle"
-      :surface-style="titleSurfaceStyle" :title-style="titleStyle" :container-style="headingContainerStyle">
+      :title-style="titleStyle" :backdrop-style="headingBackdropStyle">
       <slot name="mid" :placement="actualPlacement" :direction="direction"></slot>
     </NavHeading>
-    <view v-if="slots['right'] != null" :id="rightId" class="uni-right-class-builtin" :class="rightClass" :style="rightStyle">
-      <NavSurface class="uni-nav-actions" :style="actionsStyle" :interactive="true">
-        <slot name="right" :placement="actualPlacement" :direction="direction"></slot>
-      </NavSurface>
+    <view v-if="slots['right'] != null || !usesAdaptiveLayout" :id="rightId" class="uni-right-class-builtin"
+      :class="[rightClass, usesAdaptiveLayout ? 'uni-nav-adaptive-right' : 'uni-nav-top-right']" :style="rightStyle">
+      <view v-if="slots['right'] != null" :class="usesAdaptiveLayout ? 'uni-nav-glass-actions' : 'uni-nav-top-actions'"
+        :hover-class="usesAdaptiveLayout ? 'uni-nav-actions-pressed' : 'none'"
+        :hover-start-time="0" :hover-stay-time="0">
+        <NavSurface v-if="usesAdaptiveLayout" style="position: absolute;left: 0;right: 0;top: 0;bottom: 0;z-index: 0;pointer-events: none;" />
+        <view :class="usesAdaptiveLayout ? 'uni-nav-actions-content' : 'uni-nav-top-actions'" :style="actionsStyle">
+          <slot name="right" :placement="actualPlacement" :direction="direction"></slot>
+        </view>
+      </view>
     </view>
   </view>
 </template>
@@ -178,27 +190,6 @@
     placement: { type: String as PropType<'auto' | 'top'>, default: 'auto' }
   })
   const slots = useSlots()
-  const heading = ref<InstanceType<typeof NavHeading> | null>(null)
-  /**
-   * @description 传入 scroll-view 的 scrollTop。Duo 自适应标题区在顶部透明，离开顶部的前 80px 内渐显。侧边按钮保持显示。
-   * @param {number} scrollTop 滚动距离，单位 px。
-   * @uniPlatform {
-   *   "app": {
-   *     "android": {"unixVaporVer": "5.21"},
-   *     "ios": {"unixVaporVer": "5.25"},
-   *     "harmony": {"unixVaporVer": "5.07"}
-   *   },
-   *   "mp": {
-   *     "weixin": {"unixVer": "5.07"},
-   *     "alipay": {"unixVer": "5.31"}
-   *   },
-   *   "web": {"unixVer": "5.07"}
-   * }
-   */
-  function setScrollTop(scrollTop: number) {
-    heading.value?.setScrollTop(scrollTop)
-  }
-  defineExpose({ setScrollTop })
   const uid = getCurrentInstance()!.uid
   const rootId = 'uni-nav-' + uid
   const leftId = rootId + '-left'
@@ -209,62 +200,86 @@
   const sideTooSmall = ref(false)
   const leftHeight = ref(44)
   const rightHeight = ref(44)
-  const isIOS = ref(false)
+  let isIOS = false
   // #ifdef APP-IOS
-  isIOS.value = true
+  isIOS = true
   // #endif
-  const layout = computed<NavLayout | null>(() => {
-    if (windowState.value == null) return null
-    return resolveNavLayout(windowState.value, isIOS.value && props.placement == 'auto' && !sideTooSmall.value,
-      props.hideDefaultBack && slots['left'] == null ? 0 : leftWidth.value,
-      slots['right'] == null ? 0 : rightWidth.value)
+  const hasLeftControl = computed(() => !props.hideDefaultBack || slots['left'] != null)
+  const leftControlWidth = computed(() => hasLeftControl.value ? leftWidth.value : 0)
+  const rightControlWidth = computed(() => slots['right'] == null ? 0 : rightWidth.value)
+  const windowLayout = computed<NavLayout | null>(() => {
+    const info = windowState.value
+    return info == null ? null : resolveNavLayout(info, true, leftControlWidth.value, rightControlWidth.value)
   })
-  const actualPlacement = computed(() => layout.value?.placement ?? 'top')
+  const adaptiveLayout = computed<NavLayout | null>(() => {
+    const l = windowLayout.value
+    if (l == null || props.placement != 'auto' || sideTooSmall.value) return null
+    return l.placement != 'top' || l.sharedTopRow ? l : null
+  })
+  const topLayout = computed<NavLayout | null>(() => {
+    const info = windowState.value
+    if (info == null || windowLayout.value?.hasDuoLayout != true || adaptiveLayout.value != null) return null
+    return resolveNavLayout(info, false, leftControlWidth.value, rightControlWidth.value)
+  })
+  const usesAdaptiveLayout = computed(() => adaptiveLayout.value != null)
+  const actualPlacement = computed(() => adaptiveLayout.value?.placement ?? 'top')
   const direction = computed(() => actualPlacement.value == 'top' ? 'row' : 'column')
   const contentTop = computed(() => {
-    if (layout.value == null) return 'var(--status-bar-height, 0px)'
-    return (layout.value.headerTop + (isIOS.value && !layout.value.sharedTopRow ? 8 : 0)) + 'px'
+    const l = adaptiveLayout.value
+    return l == null ? '' : (l.headerTop + (l.sharedTopRow ? 0 : 8)) + 'px'
   })
   const rootStyle = computed(() => {
-    const padding = isIOS.value ? 8 : 0
-    const l = layout.value
-    if (l?.sharedTopRow) return 'height:' + l.minHeaderHeight + 'px;padding-top:0;padding-bottom:0;'
-    const height = Math.max(44, (l?.minHeaderHeight ?? 0) - (l?.headerTop ?? 0) - padding * 2)
-    return 'height:' + height + 'px;padding-top:' + contentTop.value + ';padding-bottom:' + padding + 'px;'
+    const l = adaptiveLayout.value
+    if (l == null) {
+      const top = topLayout.value
+      return top == null ? 'padding-top:var(--status-bar-height);' : 'padding-top:' + top.headerTop + 'px;'
+    }
+    const layer = 'z-index:10;overflow:visible;'
+    if (l.sharedTopRow) return layer + 'height:' + l.minHeaderHeight + 'px;padding-top:0;padding-bottom:0;'
+    const height = Math.max(44, l.minHeaderHeight - l.headerTop - 16)
+    return layer + 'height:' + height + 'px;padding-top:' + contentTop.value + ';padding-bottom:8px;'
   })
-  const headingContainerStyle = computed(() => {
-    const l = layout.value
-    if (l == null || (l.placement == 'top' && !l.sharedTopRow)) return 'position:absolute;left:0;right:0;top:0;bottom:0;z-index:1;'
-    // fixed 按钮挂到页面 Body；标题区也使用同一挂载层，避免被全屏滚动层覆盖。
-    const height = l.sharedTopRow ? l.minHeaderHeight : Math.max(l.minHeaderHeight, l.headerTop + 44 + (isIOS.value ? 16 : 0))
+  const headingBackdropStyle = computed(() => {
+    const l = adaptiveLayout.value
+    if (l == null) return ''
+    const height = l.sharedTopRow ? l.minHeaderHeight : Math.max(l.minHeaderHeight, l.headerTop + 44 + 16)
     return 'position:fixed;left:0;right:0;top:0;height:' + height + 'px;z-index:10;'
   })
   const leftStyle = computed(() => {
-    const l = layout.value
-    if (l?.sharedTopRow) return 'position:fixed;z-index:11;top:' + contentTop.value + ';left:' + l.leftInset + 'px;margin-left:0;'
-    if (l == null || l.placement == 'top') return 'position:relative;left:' + ((l?.leftInset ?? 6) - 6) + 'px;'
+    const l = adaptiveLayout.value
+    if (l == null) {
+      const top = topLayout.value
+      return top == null ? '' : 'margin-left:' + top.leftInset + 'px;'
+    }
+    if (!hasLeftControl.value) return 'display:none;'
+    if (l.sharedTopRow) return 'position:fixed;z-index:11;top:' + contentTop.value + ';left:' + l.leftInset + 'px;margin-left:0;'
     return 'position:fixed;z-index:10;left:' + l.railLeft + 'px;top:' + l.railTop + 'px;width:' + l.railWidth + 'px;margin-left:0;'
   })
   const rightStyle = computed(() => {
-    const l = layout.value
-    if (l?.sharedTopRow) return 'position:fixed;z-index:11;top:' + contentTop.value + ';right:' + l.rightInset + 'px;margin-right:0;'
-    if (l == null || l.placement == 'top') return 'position:absolute;top:' + contentTop.value + ';right:' + ((l?.rightInset ?? 6) - 6) + 'px;'
-    const gap = props.hideDefaultBack && slots['left'] == null ? 0 : leftHeight.value + 12
+    const l = adaptiveLayout.value
+    if (l == null) {
+      const top = topLayout.value
+      return top == null ? '' : 'top:' + top.headerTop + 'px;margin-right:' + top.rightInset + 'px;'
+    }
+    if (l.sharedTopRow) return 'position:fixed;z-index:11;top:' + contentTop.value + ';right:' + l.rightInset + 'px;margin-right:0;'
+    const gap = hasLeftControl.value ? leftHeight.value + 12 : 0
     return 'position:fixed;z-index:10;left:' + l.railLeft + 'px;top:' + (l.railTop + gap) + 'px;width:' + l.railWidth + 'px;margin-right:0;'
   })
   const midStyle = computed(() => {
-    const l = layout.value
-    if (l != null && windowState.value != null && l.titleLeft + l.titleRight >= windowState.value.windowWidth) return 'display:none;'
-    return 'top:' + contentTop.value + ';left:' + (l?.titleLeft ?? 52) + 'px;right:' + (l?.titleRight ?? 52) + 'px;'
-  })
-  const titleSurfaceStyle = computed(() => {
-    const l = layout.value
-    if (l == null || windowState.value == null) return ''
-    return 'max-width:' + Math.max(0, windowState.value.windowWidth - l.titleLeft - l.titleRight) + 'px;'
+    const l = adaptiveLayout.value
+    if (l == null) {
+      const top = topLayout.value
+      if (top == null) return 'position:absolute;'
+      if (windowState.value != null && top.titleLeft + top.titleRight >= windowState.value.windowWidth) return 'display:none;'
+      return 'position:absolute;top:' + top.headerTop + 'px;left:' + top.titleLeft + 'px;right:' + top.titleRight + 'px;'
+    }
+    if (windowState.value != null && l.titleLeft + l.titleRight >= windowState.value.windowWidth) return 'display:none;'
+    return 'position:fixed;z-index:10;top:' + contentTop.value + ';left:' + l.titleLeft + 'px;right:' + l.titleRight + 'px;'
   })
   const actionsStyle = computed(() => {
-    const l = layout.value
-    const width = l != null && l.placement != 'top' ? l.railWidth : windowState.value?.windowWidth
+    const l = adaptiveLayout.value
+    if (l == null) return ''
+    const width = l.placement != 'top' ? l.railWidth : windowState.value?.windowWidth
     return 'flex-direction:' + direction.value + ';' + (width == null ? '' : 'max-width:' + width + 'px;')
   })
   const backIconStyle = computed(() => props.navigationBarTextStyle == '' ? '' :
@@ -274,14 +289,20 @@
   let mounted = false
   let measurementPending = false
   let lastWindow = ''
+  let isPhone: boolean | null = null
   function readWindow() {
-    if (!mounted) return
+    if (!mounted || !isIOS || isPhone == false) return
     try {
       // 新字段通过结构性读取兼容旧 Runtime 和不支持保留区域的平台。
       const info = uni.getWindowInfo() as unknown as NavWindow
       if (info == null || !Number.isFinite(info.windowWidth) || !Number.isFinite(info.windowHeight) ||
           info.windowWidth <= 0 || info.windowHeight <= 0) {
         return
+      }
+      if (isPhone == null) {
+        if (!Array.isArray(info.reservedRegions) || info.reservedRegions.length == 0) return
+        isPhone = uni.getDeviceInfo({ filter: ['deviceType'] }).deviceType == 'phone'
+        if (!isPhone) return
       }
       const key = JSON.stringify(info)
       if (windowState.value == null || key != lastWindow) {
@@ -295,23 +316,25 @@
     }
   }
   function measureControls() {
-    if (!mounted || measurementPending) return
+    if (!mounted || windowLayout.value?.hasDuoLayout != true || measurementPending) return
     measurementPending = true
     nextTick(() => {
       measurementPending = false
-      if (!mounted) return
+      const l = adaptiveLayout.value
+      if (!mounted || windowLayout.value?.hasDuoLayout != true) return
       const left = uni.getElementById(leftId)?.getBoundingClientRect()
       const right = uni.getElementById(rightId)?.getBoundingClientRect()
+      // 自动回退后保留共用行的实测宽度，避免在窄窗口反复切换。
+      const measureTopWidths = l?.sharedTopRow == true || props.placement == 'top'
       if (left != null) {
         leftHeight.value = Math.max(44, left.height)
-        if (actualPlacement.value == 'top') leftWidth.value = Math.max(44, left.width)
+        if (measureTopWidths) leftWidth.value = Math.max(44, left.width)
       }
       if (right != null) {
         rightHeight.value = Math.max(44, right.height)
-        if (actualPlacement.value == 'top') rightWidth.value = Math.max(44, right.width)
+        if (measureTopWidths) rightWidth.value = Math.max(44, right.width)
       }
-      const l = layout.value
-      const needed = (props.hideDefaultBack && slots['left'] == null ? 0 : leftHeight.value + 12) +
+      const needed = (hasLeftControl.value ? leftHeight.value + 12 : 0) +
         (slots['right'] == null ? 0 : rightHeight.value)
       if (l != null && l.placement != 'top' && needed > l.railBottom - l.railTop) sideTooSmall.value = true
     })
@@ -339,7 +362,10 @@
 </script>
 
 <style>
-  .uni-left-class-builtin {
+  .uni-nav-top-left { width: 44px; height: 44px; margin-left: 6px; align-items: center; justify-content: center; }
+  .uni-nav-top-right { position: absolute; right: 0; width: 44px; height: 44px; margin-right: 6px; flex-direction: row; align-items: center; }
+  .uni-nav-top-actions { flex-grow: 1; min-width: 0; flex-direction: row; align-items: center; }
+  .uni-nav-adaptive-left {
     overflow: visible;
     min-width: 44px;
     min-height: 44px;
@@ -347,7 +373,7 @@
     align-items: center;
     justify-content: center;
   }
-  .uni-right-class-builtin {
+  .uni-nav-adaptive-right {
     overflow: visible;
     min-width: 44px;
     min-height: 44px;
@@ -355,6 +381,16 @@
     align-items: center;
     justify-content: center;
   }
+  .uni-nav-glass-actions {
+    min-height: 44px;
+    position: relative;
+    overflow: visible;
+    justify-content: center;
+    align-items: center;
+    transition: transform 120ms ease-out;
+  }
+  .uni-nav-actions-content { position: relative; z-index: 1; align-items: center; justify-content: center; }
+  .uni-nav-actions-pressed { transform: scale(1.08); }
   .uni-nav-back {
     width: 44px;
     height: 44px;
@@ -376,10 +412,6 @@
   /* #ifdef WEB */
   .uni-nav-back {
     cursor: pointer;
-  }
-  .uni-nav-back:focus-visible {
-    outline: 2px solid #007aff;
-    outline-offset: 2px;
   }
   /* #endif */
 </style>

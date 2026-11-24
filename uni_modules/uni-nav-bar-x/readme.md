@@ -6,7 +6,7 @@
 
 ## 使用方式（职责分工）
 
-- 组件内部负责：渲染导航条并适配安全区；根据窗口的系统保留区域决定操作区位于顶部还是侧边，标题始终保留在顶部。导航内容高度为 44px，iOS 玻璃模式另有上下间距。布局 left、mid、right 3 个区域。
+- 组件内部负责：默认在顶部渲染 44px 高的导航内容并适配顶部安全区，布局分为 left、mid、right 三个区域。iPhone Duo 自适应布局根据系统保留区域放置按钮，标题保留在顶部。
   - left 区域默认显示一个返回箭头，大小为 44*44px，可通过属性 `hideDefaultBack` 隐藏，也可以传入 `slot name="left"` 替代，可通过 `left-class` 修饰样式；返回箭头在 web 端支持鼠标点击与键盘 Enter/Space 触发返回。
   - mid 区域默认显示 `title` 属性设置的标题，也可以传入 `slot name="mid"` 替代，其默认宽度为屏幕宽度减去两边默认边距与 left、right 区域默认宽度，可通过 `mid-class` 修饰样式。
   - right 区域默认不显示内容，可以传入 `slot name="right"` 显示自定义内容，默认宽度也是 44px，可通过 `right-class` 修饰样式。
@@ -48,7 +48,7 @@
 ## 注意事项
 
 - 需在 `pages.json` 中配置页面 `disableScroll: true` 禁止页面滚动，此时只有 uni-nav-bar 组件的下方才可以滚动；否则页面的回弹 bounce 效果会把自定义导航栏也拉下来。
-- 导航栏根容器默认透明，可通过组件 class 设置背景色；iOS 的返回按钮、标题和操作区另有玻璃材质背景。
+- 导航栏根容器默认透明，可通过组件 class 设置背景色。
 - 如果遇到顶部安全区避让失效的问题，可升级到 HBuilderX 5.25 版本。
 - 在小程序端，如果需要规避右上角胶囊按钮，可以通过 `right-class` 设置 margin-right 让出胶囊按钮的宽度和右侧间距：
 
@@ -95,19 +95,20 @@
 
 默认使用 `placement="auto"`。组件根据 `uni.getWindowInfo()` 的窗口尺寸、`safeAreaInsets`、`reservedRegions` 和 `screenCornerMetrics` 布局，不判断设备型号，也不单凭横屏或窗口宽度切换侧栏。
 
-- 普通 iPhone、Android、Harmony、Web，以及没有返回新窗口字段的 Runtime，保持顶部布局。
+- 普通 iPhone、iPad、Android、Harmony、Web，以及没有返回新窗口字段的 Runtime，使用常规顶部布局和按钮样式。
 - iOS 上，当系统返回纵向侧边遮挡，并且下方有足够空间时，将返回区和操作区移到该侧；标题位于顶部的完整可用区域，不跨越系统保留区域。右上角的横向状态区域不触发侧栏。Android、Harmony 和 Web 保持顶部布局。
 - 组件只移动导航操作，不移动系统状态栏；`safeAreaInsets` 的原始含义不变。
-- iOS 使用 `glass-effect-view` 承载返回按钮、标题和操作区，旧系统使用该组件的毛玻璃降级。其他平台使用普通透明容器。
+- iPhone Duo 的侧栏和顶部共用行布局使用 `glass-effect-view` 绘制返回按钮、标题背景和操作区。
 - 页面显示和 resize 时重新读取窗口信息，节点移除后停止处理。窗口宽高未变化但系统区域变化时，依赖 Runtime 派发 resize 通知。
 
 页面顶部的导航栏应放在 template 根部，使用 `navigationStyle: custom` 和 `disableScroll: true`，可滚动内容放在它后面的 `scroll-view`。侧边操作区只覆盖自身控件范围，不创建全屏透明遮罩。
 
 滚动区域中的演示导航条、局部导航或必须固定顶部的页面，使用 `placement="top"`，避免多个实例各自生成悬浮侧栏。
+Duo 使用顶部布局时，按钮仍会避开与导航行相交的侧边系统区域。
 
 ### 多按钮插槽
 
-组件将整个插槽区域迁移，不解析、拆分插槽内部的按钮。三个插槽均提供 `placement`（`top` / `left` / `right`）和 `direction`（`row` / `column`），多个按钮可按方向排列：
+布局切换时，三个插槽保持挂载并更新 `placement`（`top` / `left` / `right`）和 `direction`（`row` / `column`）。多个按钮可按方向排列：
 
 ```vue
 <uni-nav-bar title="详情">
@@ -134,7 +135,7 @@
 
 独立摄像头区域由 Runtime 统一提供：系统数据优先；确认是折叠设备的纵向系统栏、且缺少独立区域时，原生在现有保留区域内部补充默认小区域（中心距对应屏幕侧边及顶边各 48px，尺寸 37px × 37px）。系统已有的区域保持原样，页面安全区不变。JS 不设置设备默认坐标，也不依赖先折叠再展开的历史数据。
 
-Duo 自适应布局的标题区使用整条透明材质背景。需要滚动渐显时，先通过组件 ref 调用 `setScrollTop(0)` 初始化，再在滚动回调中调用 `setScrollTop(event.detail.scrollTop)`。标题及背景在顶部完全透明，离开顶部的前 80px 内逐渐显示，回到顶部时淡出。返回和操作按钮保持显示。未接入滚动时标题默认显示。示例将正文滚动区域铺到标题区后方，以显示透明材质效果。
+Duo 自适应布局的标题、玻璃背景和按钮始终显示。示例将正文滚动区域铺到标题区后方，可以看到正文从玻璃背景后方经过。
 
 示例页面：`/pages/uni-ui/nav-bar/nav-bar-adaptive`，覆盖自动／强制顶部、长标题、隐藏返回、多按钮、区域标记、正文滚动和点击。
 
