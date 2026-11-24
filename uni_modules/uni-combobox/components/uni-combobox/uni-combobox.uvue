@@ -6,7 +6,7 @@
 		:class="[
 			fieldClass,
 			disabled ? 'uni-field-default--disabled' : '',
-			plain ? 'uni-combobox__field--plain' : ''
+			bare ? 'uni-combobox__field--bare' : ''
 		]"
 		@click.stop="onFieldClick"
 		<!-- #ifdef WEB -->
@@ -229,7 +229,7 @@ type Props = {
 	 *   "web": {"unixVer": "5.31"}
 	 * }
 	 */
-	plain? : boolean,
+	bare? : boolean,
 	/**
 	 * @description 非弹出区域自定义样式类
 	 * @default ""
@@ -374,7 +374,7 @@ const props = withDefaults(defineProps<Props>(), {
 	placeholder: '',
 	placeholderClass: '',
 	disabled: false,
-	plain: false,
+	bare: false,
 	arrowClass: '',
 	fieldClass: '',
 	optionsViewClass: '',
@@ -1421,13 +1421,13 @@ onBackPress(() : boolean => {
 	cursor: not-allowed;
 }
 
-.uni-field-default:not(:where(.uni-combobox__field--plain)):focus,
-.uni-field-default:not(:where(.uni-combobox__field--plain)):focus-within {
+.uni-field-default:not(:where(.uni-combobox__field--bare)):focus,
+.uni-field-default:not(:where(.uni-combobox__field--bare)):focus-within {
 	border-color: #496bec;
 }
 
-.uni-field-default--disabled:not(:where(.uni-combobox__field--plain)):focus,
-.uni-field-default--disabled:not(:where(.uni-combobox__field--plain)):focus-within {
+.uni-field-default--disabled:not(:where(.uni-combobox__field--bare)):focus,
+.uni-field-default--disabled:not(:where(.uni-combobox__field--bare)):focus-within {
 	border-color: #e5e5e5;
 	box-shadow: none;
 }
@@ -1495,13 +1495,13 @@ onBackPress(() : boolean => {
 	}
 
 	/* #ifdef WEB */
-	.uni-field-default:not(:where(.uni-combobox__field--plain)):focus,
-	.uni-field-default:not(:where(.uni-combobox__field--plain)):focus-within {
+	.uni-field-default:not(:where(.uni-combobox__field--bare)):focus,
+	.uni-field-default:not(:where(.uni-combobox__field--bare)):focus-within {
 		border-color: #496bec
 	}
 
-	.uni-field-default--disabled:not(:where(.uni-combobox__field--plain)):focus,
-	.uni-field-default--disabled:not(:where(.uni-combobox__field--plain)):focus-within {
+	.uni-field-default--disabled:not(:where(.uni-combobox__field--bare)):focus,
+	.uni-field-default--disabled:not(:where(.uni-combobox__field--bare)):focus-within {
 		border-color: #373737;
 		box-shadow: none;
 	}
@@ -1511,7 +1511,7 @@ onBackPress(() : boolean => {
 	}
 	/* #endif */
 }
-.uni-combobox__field--plain {
+.uni-combobox__field--bare {
 	border-width: 0;
 	background-color: transparent;
 }
