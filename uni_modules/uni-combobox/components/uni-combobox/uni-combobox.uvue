@@ -1389,7 +1389,7 @@ onBackPress(() : boolean => {
 }
 
 .uni-combobox-pop__item--highlight {
-	background-color: #f4f4f5;
+	background-color: rgba(0, 0, 0, 0.04);
 }
 
 .uni-combobox-pop__empty {
@@ -1445,7 +1445,7 @@ onBackPress(() : boolean => {
 }
 
 .uni-combobox-pop__item:hover {
-	background-color: #f4f4f5;
+	background-color: rgba(0, 0, 0, 0.04);
 }
 /* #endif */
 
@@ -1491,7 +1491,7 @@ onBackPress(() : boolean => {
 	}
 
 	.uni-combobox-pop__item--highlight {
-		background-color: #27272a;
+		background-color: rgba(255, 255, 255, 0.06);
 	}
 
 	/* #ifdef WEB */
@@ -1507,7 +1507,7 @@ onBackPress(() : boolean => {
 	}
 
 	.uni-combobox-pop__item:hover {
-		background-color: #454545;
+		background-color: rgba(255, 255, 255, 0.06);
 	}
 	/* #endif */
 }
