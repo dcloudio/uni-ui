@@ -118,6 +118,7 @@
 						"navigationBarTitleText": "窗口自适应导航栏",
 						"navigationStyle": "custom",
 						"pageOrientation": "auto",
+						"iosDisableVerticalBar": false,
 						"disableScroll": true
 					}
 				},
@@ -127,6 +128,7 @@
 						"navigationBarTitleText": "二级自适应导航栏",
 						"navigationStyle": "custom",
 						"pageOrientation": "auto",
+						"iosDisableVerticalBar": false,
 						"disableScroll": true
 					}
 				},
