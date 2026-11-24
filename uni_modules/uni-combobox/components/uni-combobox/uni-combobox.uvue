@@ -86,10 +86,10 @@
 			>
 				<text class="uni-combobox-pop__item-text" :class="[optionTextClass, index == highlightedIndex ? optionTextHighlightClass : '']" flatten>{{ item }}</text>
 				<!-- #ifdef uniVersion>=5.36 -->
-				<text v-if="item == currentValue && currentValue != ''" class="uni-combobox-pop__check" flatten>{{'\uEA08'}}</text>
+				<text v-if="item == currentValue && currentValue != ''" class="uni-combobox-pop__check" :class="index == highlightedIndex ? 'uni-combobox-pop__check--highlight' : ''" flatten>{{'\uEA08'}}</text>
 				<!-- #endif -->
 				<!-- #ifdef uniVersion<5.36 -->
-				<text v-if="item == currentValue && currentValue != ''" class="uni-combobox-pop__check" flatten></text>
+				<text v-if="item == currentValue && currentValue != ''" class="uni-combobox-pop__check" :class="index == highlightedIndex ? 'uni-combobox-pop__check--highlight' : ''" flatten></text>
 				<!-- #endif -->
 			</view>
 		</scroll-view>
@@ -1451,7 +1451,7 @@ onBackPress(() : boolean => {
 	/* #endif */
 }
 
-.uni-combobox-pop__item--highlight .uni-combobox-pop__check {
+.uni-combobox-pop__check--highlight {
 	color: #171717;
 	/* #ifdef uniVersion<5.36 */
 	border-right-color: #171717;
@@ -1554,13 +1554,13 @@ onBackPress(() : boolean => {
 	}
 
 	.uni-combobox-pop__check,
-	.uni-combobox-pop__item--highlight .uni-combobox-pop__check {
+	.uni-combobox-pop__check--highlight {
 		color: #fafafa;
 	}
 
 	/* #ifdef uniVersion<5.36 */
 	.uni-combobox-pop__check,
-	.uni-combobox-pop__item--highlight .uni-combobox-pop__check {
+	.uni-combobox-pop__check--highlight {
 		border-right-color: #fafafa;
 		border-bottom-color: #fafafa;
 	}
