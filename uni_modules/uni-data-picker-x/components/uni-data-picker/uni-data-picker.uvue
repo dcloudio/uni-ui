@@ -658,8 +658,8 @@
     bottom: 0;
     height: 85%;
     background-color: #ffffff;
-    border-top-left-radius: 12px;
-    border-top-right-radius: 12px;
+    border-top-left-radius: 16px;
+    border-top-right-radius: 16px;
     z-index: 500;
     overflow: hidden;
     transform: translateY(100%);
