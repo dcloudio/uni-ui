@@ -163,8 +163,8 @@
   }
 
   .selected-node-item-active {
-    color: #91caff;
-    border-bottom-color: #91caff;
+    color: rgb(0, 122, 255);
+    border-bottom-color: rgb(0, 122, 255);
   }
 
   .list-item {
@@ -176,7 +176,7 @@
   }
 
   .item-text-active {
-    color: #91caff;
+    color: rgb(0, 122, 255);
   }
 
   .list-item--highlight {
@@ -184,16 +184,16 @@
   }
 
   .check {
-    color: #91caff;
+    color: rgb(0, 122, 255);
     /* #ifdef uniVersion<5.36 */
-    border-right-color: #91caff;
-    border-bottom-color: #91caff;
+    border-right-color: rgb(0, 122, 255);
+    border-bottom-color: rgb(0, 122, 255);
     /* #endif */
   }
 
   /* #ifdef WEB */
   .selected-node-item:focus {
-    border-bottom-color: #91caff;
+    border-bottom-color: rgb(0, 122, 255);
   }
 
   .list-item:hover {
