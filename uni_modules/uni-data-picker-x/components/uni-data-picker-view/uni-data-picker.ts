@@ -368,20 +368,22 @@ export function useDataPicker(props : DataPickerPropsType) : DataPickerInstance 
     return false
   }
 
-  // 层级 tab 未选中时的占位节点，文字由外部 tabPlaceholder 属性传入
-  function createDefaultSelectedNode() : UTSJSONObject {
-    return {
-      text: props.tabPlaceholder,
-      value: ''
-    } as UTSJSONObject
-  }
-
   const mappingTextName = computed<string>(() : string => {
     return (props.defaultProps != null) ? ((props.defaultProps!['text'] as string) || 'text') : 'text'
   })
   const mappingValueName = computed<string>(() : string => {
     return (props.defaultProps != null) ? ((props.defaultProps!['value'] as string) || 'value') : 'value'
   })
+
+  // 层级 tab 未选中时的占位节点，文字由外部 tabPlaceholder 属性传入。
+  // 字段名需要与 default-props 的映射保持一致，否则层级 tab 会读取不到文字。
+  function createDefaultSelectedNode() : UTSJSONObject {
+    const node : UTSJSONObject = {}
+    node[mappingTextName.value] = props.tabPlaceholder
+    node[mappingValueName.value] = ''
+    return node
+  }
+
   const currentDataList = computed<Array<UTSJSONObject>>(() : Array<UTSJSONObject> => {
     if (selectedIndex.value > selectedPages.value.length - 1) {
       return [] as Array<UTSJSONObject>
