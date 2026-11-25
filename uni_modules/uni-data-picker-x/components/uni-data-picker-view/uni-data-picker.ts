@@ -311,35 +311,35 @@ export type DataPickerInstance = {
 
 // dataPicker props 参数类型
 export type DataPickerPropsType = {
-  localdata : Array<UTSJSONObject>
-  collection : any
-  field : string
-  orderby : string
-  where : any
-  pageData : string
-  pageCurrent : number
-  pageSize : number
-  getcount : boolean
-  gettree : any
-  gettreepath : any
-  startwith : string
-  limitlevel : number
-  groupby : string
-  groupField : string
-  distinct : boolean
-  pageIndistinct : boolean
-  foreignKey : string
-  loadtime : string
-  manual : boolean
-  preload : boolean
-  stepSearh : boolean
-  selfField : string
-  parentField : string
-  multiple : boolean
-  value : any
-  modelValue : any
-  defaultProps : UTSJSONObject | null
-  tabPlaceholder : string
+  localdata ?: Array<UTSJSONObject>
+  collection ?: any
+  field ?: string
+  orderby ?: string
+  where ?: any
+  pageData ?: string
+  pageCurrent ?: number
+  pageSize ?: number
+  getcount ?: boolean
+  gettree ?: any
+  gettreepath ?: any
+  startwith ?: string
+  limitlevel ?: number
+  groupby ?: string
+  groupField ?: string
+  distinct ?: boolean
+  pageIndistinct ?: boolean
+  foreignKey ?: string
+  loadtime ?: string
+  manual ?: boolean
+  preload ?: boolean
+  stepSearh ?: boolean
+  selfField ?: string
+  parentField ?: string
+  multiple ?: boolean
+  value ?: any
+  modelValue ?: any
+  defaultProps ?: UTSJSONObject | null
+  tabPlaceholder ?: string
 }
 
 // dataPicker 组合式逻辑，替换原 dataPicker mixin
