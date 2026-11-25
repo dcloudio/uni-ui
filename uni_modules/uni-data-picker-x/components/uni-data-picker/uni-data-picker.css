@@ -214,15 +214,27 @@
 /* #endif */
 
 /* #ifdef WEB */
+/* Web 宽屏：picker 按下拉浮层展示，位置与宽度由组件内联样式锚定触发区 */
 @media all and (min-width: 768px) {
   .uni-data-tree-dialog {
-    position: relative;
-    border-radius: 6px;
-    height: auto;
+    position: fixed;
+    left: 0;
+    top: 0;
+    right: auto;
+    bottom: auto;
     width: 100%;
+    height: auto;
     min-height: 150px;
     max-height: 50vh;
-    margin-top: 4px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: #e5e5e5;
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+    border-bottom-left-radius: 6px;
+    border-bottom-right-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    box-sizing: border-box;
     /* 宽屏下不使用滑入/滑出动画，直接显示 */
     transform: none;
     transition-duration: 0ms;
@@ -297,3 +309,14 @@
   }
   /* #endif */
 }
+
+/* #ifdef WEB */
+/* Web 宽屏下拉浮层的暗黑配色 */
+@media all and (min-width: 768px) and (prefers-color-scheme: dark) {
+  .uni-data-tree-dialog {
+    background-color: #2b2b2b;
+    border-color: #373737;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+  }
+}
+/* #endif */
