@@ -61,6 +61,9 @@ page {
   /* 次级card-group背景色 */
   --uni-card-group-secondary-bg: rgb(242, 242, 247);
 
+  /* 鼠标hover时变亮 */
+  --uni-hover-bg: rgba(255, 255, 255, 0.04);
+
   /* ==============================
      4. 弹层与遮罩 (Modals & Overlays)
      ============================== */
@@ -73,9 +76,6 @@ page {
 
   /* 弹层内部次级区域 */
   --uni-modal-secondary-bg: #F2F2F7;
-
-	/* 鼠标hover时变亮 */
-	--uni-hover-bg: rgba(255, 255, 255, 0.04);
 
   /* 弹层后面的页面遮罩 */
   --uni-modal-overlay: rgba(0, 0, 0, 0.30);
@@ -114,6 +114,10 @@ page {
      ========================================== */
   /* 系统主色调（蓝色，用于主要按钮、高亮、选中态） */
   --uni-system-blue: rgb(0, 122, 255);
+	/* 按下深蓝 */
+	--uni-blue-pressed: rgb(0, 95, 204);
+	/* 置焦边框半透明蓝 */
+	--uni-blue-focus: rgba(0, 122, 255, 0.35);
   /* 成功状态色（绿色，用于完成、通过、成功提示） */
   --uni-system-green: rgb(52, 199, 89);
   /* 靛蓝色（多用于特殊分类、标签或次级强调） */
@@ -170,8 +174,8 @@ page {
     --uni-tertiary-system-fill: rgba(255, 255, 255, 0.05);
 
     --uni-quaternary-system-fill: rgba(255, 255, 255, 0.03);
-		/* disable的表单项的背景色 */
-		--uni-disable-bg: rgba(255, 255, 255, 0.04);
+    /* disable的表单项的背景色 */
+    --uni-disable-bg: rgba(255, 255, 255, 0.04);
 
     /* ==========================================
        3. 页面与容器背景层级 (Backgrounds)
@@ -198,6 +202,8 @@ page {
     /* 次级card-group背景色 */
     --uni-card-group-secondary-bg: #2b2b2b;
 
+    /* 鼠标hover时变亮 */
+    --uni-hover-bg: rgba(255, 255, 255, 0.06);
 
     /* ==========================================
        4. 弹层与遮罩 (Modals & Overlays)
@@ -211,9 +217,6 @@ page {
 
     /* 弹层内部次级区域 */
     --uni-modal-secondary-bg: #333333;
-
-		/* 鼠标hover时变亮 */
-		--uni-hover-bg: rgba(255, 255, 255, 0.06);
 
     /* 弹层后面的页面遮罩 */
     --uni-modal-overlay: rgba(0, 0, 0, 0.55);
@@ -261,6 +264,8 @@ page {
        ========================================== */
 
     --uni-system-blue: rgb(64, 156, 255);
+		--uni-blue-pressed: rgb(49, 136, 232);
+		--uni-blue-focus: rgba(64, 156, 255, 0.45);
 
     --uni-system-green: rgb(64, 216, 120);
 
