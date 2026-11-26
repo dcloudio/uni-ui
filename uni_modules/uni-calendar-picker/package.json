@@ -44,7 +44,9 @@
     "npmurl": ""
   },
   "uni_modules": {
-    "dependencies": [],
+    "dependencies": [
+      "uni-calendar-view"
+    ],
     "encrypt": [],
     "platforms": {
       "client": {
