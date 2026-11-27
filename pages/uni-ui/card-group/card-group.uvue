@@ -33,7 +33,7 @@
 			<uni-easyinput placeholder="带清楚按钮" class="bare" input-class="text-right" placeholder-class="text-right" clearable></uni-easyinput>
 		</uni-forms-item>
 		<uni-forms-item label="combobox" label-class="label-class" class="forms-item forms-item-split" >
-			<uni-combobox placeholder="仅选择，不可输入" 	field-class="bare" placeholder-class="text-right" result-text-class="text-right" :options="refOptions"></uni-combobox>
+			<uni-combobox placeholder="仅选择，不可输入" 	field-class="bare" placeholder-class="text-right" value-class="text-right" :options="refOptions"></uni-combobox>
 		</uni-forms-item>
 		<uni-forms-item class="forms-item" >
 			<view class="uni-row row" style="height: 32px;">
