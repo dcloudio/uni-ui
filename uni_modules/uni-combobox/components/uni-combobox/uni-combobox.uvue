@@ -31,7 +31,7 @@
 			v-else
 			class="uni-field-result"
 			:class="[
-				resultTextClass,
+				valueClass,
 				currentValue == '' ? 'uni-field-result--placeholder' : '',
 				disabled ? 'uni-field-result--disabled' : '',
 				currentValue == '' ? placeholderClass : ''
@@ -57,7 +57,7 @@
 			ref="popupRef"
 			<!-- #endif -->
 			class="uni-dropdown"
-			:class="[optionsViewClass, optionsContentClass]"
+			:class="dropdownClass"
 			:style="optionsStyle"
 			:scroll-into-view="scrollIntoViewId"
 			@click.stop
@@ -76,11 +76,11 @@
 				:class="[
 					item == currentValue && currentValue != '' ? 'uni-combobox-pop__item--selected' : '',
 					index == highlightedIndex ? 'uni-combobox-pop__item--highlight' : '',
-					index == highlightedIndex ? optionRowHighlightClass : ''
+					index == highlightedIndex ? optionTextHighlightClass : ''
 				]"
 				@click.stop="selectOption(index)"
 			>
-				<text class="uni-combobox-pop__item-text" :class="[optionTextClass, index == highlightedIndex ? optionTextHighlightClass : '']" flatten>{{ item }}</text>
+				<text class="uni-combobox-pop__item-text" :class="[optionTextClass, index == highlightedIndex ? optionTextHighlightClass : '']" style="background-color: transparent;" flatten>{{ item }}</text>
 				<text v-if="item == currentValue && currentValue != ''" class="uni-combobox-pop__check" :class="index == highlightedIndex ? 'uni-combobox-pop__check--highlight' : ''" flatten>{{'\uEA08'}}</text>
 			</view>
 		</scroll-view>
@@ -116,12 +116,10 @@ defineOptions({
 		'arrow-class',
 		'field-class',
 		'placeholder-class',
-		'options-view-class',
-		'options-content-class',
+		'dropdown-class',
 		'option-text-class',
 		'option-text-highlight-class',
-		'option-row-highlight-class',
-		'result-text-class'
+		'value-class'
 	]
 })
 
@@ -263,7 +261,7 @@ type Props = {
 	 */
 	arrowClass? : string.ClassString,
 	/**
-	 * @description 候选浮层外层自定义样式类
+	 * @description 下拉浮层自定义样式类
 	 * @default ""
 	 * @uniPlatform {
 	 *   "app": {
@@ -278,24 +276,7 @@ type Props = {
 	 *   "web": {"unixVer": "5.31"}
 	 * }
 	 */
-	optionsViewClass? : string.ClassString,
-	/**
-	 * @description 候选浮层内容自定义样式类
-	 * @default ""
-	 * @uniPlatform {
-	 *   "app": {
-	 *     "android": {"unixVaporVer": "5.31"},
-	 *     "ios": {"unixVaporVer": "5.31"},
-	 *     "harmony": {"unixVaporVer": "5.31"}
-	 *   },
-	 *   "mp": {
-	 *     "weixin": {"unixVer": "5.31"},
-	 *     "alipay": {"unixVer": "5.31"}
-	 *   },
-	 *   "web": {"unixVer": "5.31"}
-	 * }
-	 */
-	optionsContentClass? : string.ClassString,
+	dropdownClass? : string.ClassString,
 	/**
 	 * @description 候选项文字自定义样式类
 	 * @default ""
@@ -314,7 +295,7 @@ type Props = {
 	 */
 	optionTextClass? : string.ClassString,
 	/**
-	 * @description 候选项高亮自定义样式类
+	 * @description 候选项高亮自定义样式类，同时作用于选项行和文字，可设置整行背景和文字样式
 	 * @default ""
 	 * @uniPlatform {
 	 *   "app": {
@@ -331,23 +312,6 @@ type Props = {
 	 */
 	optionTextHighlightClass? : string.ClassString,
 	/**
-	 * @description 候选项高亮行自定义样式类
-	 * @default ""
-	 * @uniPlatform {
-	 *   "app": {
-	 *     "android": {"unixVaporVer": "5.31"},
-	 *     "ios": {"unixVaporVer": "5.31"},
-	 *     "harmony": {"unixVaporVer": "5.31"}
-	 *   },
-	 *   "mp": {
-	 *     "weixin": {"unixVer": "5.31"},
-	 *     "alipay": {"unixVer": "5.31"}
-	 *   },
-	 *   "web": {"unixVer": "5.31"}
-	 * }
-	 */
-	optionRowHighlightClass? : string.ClassString,
-	/**
 	 * @description 单选模式结果文字自定义样式类
 	 * @default ""
 	 * @uniPlatform {
@@ -363,7 +327,7 @@ type Props = {
 	 *   "web": {"unixVer": "5.31"}
 	 * }
 	 */
-	resultTextClass? : string.ClassString
+	valueClass? : string.ClassString
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -375,12 +339,10 @@ const props = withDefaults(defineProps<Props>(), {
 	bare: false,
 	arrowClass: '',
 	fieldClass: '',
-	optionsViewClass: '',
-	optionsContentClass: '',
+	dropdownClass: '',
 	optionTextClass: '',
 	optionTextHighlightClass: '',
-	optionRowHighlightClass: '',
-	resultTextClass: ''
+	valueClass: ''
 })
 
 const emit = defineEmits<{
@@ -1413,7 +1375,7 @@ onBackPress(() : boolean => {
 	display: flex;
 	width: 100%;
 	height: 36px;
-	padding: 0px 12px; /* 内层设padding,而不是外层设padding,以便让hover效果左右通满*/
+	padding: 0px 12px;
 	flex-direction: row;
 	align-items: center;
 	box-sizing: border-box;
@@ -1424,11 +1386,13 @@ onBackPress(() : boolean => {
 	min-width: 0;
 	line-height: 36px;
 	font-size: 14px;
+	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
 .uni-combobox-pop__check {
+	flex-shrink: 0;
 	color: #0a0a0a;
 	margin-left: 8px;
 	font-family: uni-icon;
