@@ -1474,7 +1474,7 @@ onBackPress(() : boolean => {
 
 @media (prefers-color-scheme: dark) {
 	.uni-field-default {
-		background-color: #3b3b3b;
+		background-color: #2C2C2C;
 		border-color: #373737;
 	}
 
