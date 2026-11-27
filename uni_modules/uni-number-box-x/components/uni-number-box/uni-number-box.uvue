@@ -2,7 +2,7 @@
 	<view class="uni-numbox">
 		<view
 			class="uni-numbox__btn uni-numbox__minus"
-			:class="btnClass"
+			:class="[btnClass, minusDisabled ? 'uni-numbox__btn--disabled' : '']"
 		<!-- #ifdef WEB -->
 			:tabindex="minusDisabled ? '-1' : '0'"
 			@pointerdown="onMinus"
@@ -26,7 +26,7 @@
 		/>
 		<view
 			class="uni-numbox__btn uni-numbox__plus"
-			:class="btnClass"
+			:class="[btnClass, plusDisabled ? 'uni-numbox__btn--disabled' : '']"
 			<!-- #ifdef WEB -->
 				:tabindex="plusDisabled ? '-1' : '0'"
 				@pointerdown="onPlus"
@@ -501,7 +501,15 @@ initValue()
 	cursor: pointer;
 	/* #endif */
 }
+/* #ifdef WEB */
+.uni-numbox__btn--disabled {
+	cursor: not-allowed;
+}
 
+.uni-numbox__btn:not(.uni-numbox__btn--disabled):hover {
+	box-shadow: inset 0 0 0 100vmax rgba(0, 0, 0, 0.04);
+}
+/* #endif */
 .uni-numbox__minus {
 	border-top-left-radius: 5px;
 	border-bottom-left-radius: 5px;
