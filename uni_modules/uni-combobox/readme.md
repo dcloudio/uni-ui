@@ -94,10 +94,10 @@ const value = ref('')
 
 ## 事件与组件方法
 
-`update:modelValue` 在值更新时触发，`selectchange` 仅在从候选项中选中时触发。
+`update:modelValue` 在值更新时触发，`selectChange` 仅在从候选项中选中时触发。
 
 ```html
-<uni-combobox ref="comboboxRef" :options="options" v-model="value" @selectchange="onSelectChange" />
+<uni-combobox ref="comboboxRef" :options="options" v-model="value" @selectChange="onSelectChange" />
 <button @click="open">打开候选</button>
 <button @click="close">关闭候选</button>
 <button @click="setValue">设置值并过滤</button>

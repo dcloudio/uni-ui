@@ -379,6 +379,10 @@ const emit = defineEmits<{
 	 *   "web": {"unixVer": "5.31"}
 	 * }
 	 */
+	selectChange: [value : string],
+	/**
+	 * @internal
+	 */
 	selectchange: [value : string]
 }>()
 
@@ -1180,6 +1184,7 @@ function selectOption(index : number) {
 	const value = visibleOptions.value[index]
 	emitValue(value)
 	emit('selectchange', value)
+	emit('selectChange', value)
 	closeOptions()
 }
 

@@ -17,7 +17,7 @@
 
 	<text class="uni-h4">input 插槽：可输入可选择</text>
 	<text class="uni-info">插槽提供 value、input、focus、disabled 四个参数，输入时按包含关系过滤候选。</text>
-	<uni-combobox :options="cityOptions" v-model="city" @selectchange="onCityChange">
+	<uni-combobox :options="cityOptions" v-model="city" @selectChange="onCityChange">
 		<template #input="{ value, input, focus, disabled }">
 			<input class="custom-input" placeholder-class="custom-placeholder" :value="value" :disabled="disabled"
 				:confirm-hold="true" placeholder="选择或输入城市" @focus="focus" @input="input" />
@@ -85,9 +85,9 @@
 		@update:modelValue="onUpdateModelValue" />
 	<text class="uni-log">事件值：{{ updateEventText }}</text>
 
-	<text class="uni-h4">selectchange：从候选项选中时触发</text>
+	<text class="uni-h4">selectChange：从候选项选中时触发</text>
 	<uni-combobox :options="statusOptions" v-model="selectEventValue" placeholder="请选择状态"
-		@selectchange="onSelectChange" />
+		@selectChange="onSelectChange" />
 	<text class="uni-log">事件值：{{ selectEventText }}</text>
 
 	<text class="uni-h4">组件方法：setInputValue / openOptions / closeOptions</text>
@@ -175,11 +175,11 @@
 
 	function onSelectChange(value : string) {
 		selectEventText.value = value
-		console.log('combobox selectchange:', value)
+		console.log('combobox selectChange:', value)
 	}
 
 	function onCityChange(value : string) {
-		console.log('city selectchange:', value)
+		console.log('city selectChange:', value)
 	}
 
 	function callOpenOptions() {
