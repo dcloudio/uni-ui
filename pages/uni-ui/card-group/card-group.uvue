@@ -15,7 +15,7 @@
 		</uni-forms-item>
 		<uni-forms-item label="出生日期" label-class="label-class" class="forms-item forms-item-split">
 			<view style="flex: 1;flex-direction: row;justify-content: flex-end;">
-				<uni-calendar-picker placeholder="选择日期"  input-class="bare"></uni-calendar-picker>
+				<uni-calendar-picker placeholder="选择日期"  field-class="bare"></uni-calendar-picker>
 			</view>
 		</uni-forms-item>
 		<uni-forms-item label="籍贯" label-class="label-class" class="forms-item">
