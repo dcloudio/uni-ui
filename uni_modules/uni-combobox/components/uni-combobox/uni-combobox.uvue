@@ -86,12 +86,7 @@
 				@click.stop="selectOption(index)"
 			>
 				<text class="uni-combobox-pop__item-text" :class="[optionTextClass, index == highlightedIndex ? optionTextHighlightClass : '']" flatten>{{ item }}</text>
-				<!-- #ifdef uniVersion>=5.36 -->
 				<text v-if="item == currentValue && currentValue != ''" class="uni-combobox-pop__check" :class="index == highlightedIndex ? 'uni-combobox-pop__check--highlight' : ''" flatten>{{'\uEA08'}}</text>
-				<!-- #endif -->
-				<!-- #ifdef uniVersion<5.36 -->
-				<text v-if="item == currentValue && currentValue != ''" class="uni-combobox-pop__check" :class="index == highlightedIndex ? 'uni-combobox-pop__check--highlight' : ''" flatten></text>
-				<!-- #endif -->
 			</view>
 		</scroll-view>
 	</teleport>
@@ -1465,31 +1460,12 @@ onBackPress(() : boolean => {
 .uni-combobox-pop__check {
 	color: #0a0a0a;
 	margin-left: 8px;
-	/* #ifdef uniVersion>=5.36 */
 	font-family: uni-icon;
 	font-size: 16px;
-	/* #endif */
-	/* #ifdef uniVersion<5.36 */
-	margin-right: 5px;
-	border-right-width: 2px;
-	border-right-style: solid;
-	border-right-color: #0a0a0a;
-	border-bottom-width: 2px;
-	border-bottom-style: solid;
-	border-bottom-color: #0a0a0a;
-	height: 12px;
-	width: 6px;
-	transform-origin: center;
-	transform: rotate(45deg);
-	/* #endif */
 }
 
 .uni-combobox-pop__check--highlight {
 	color: #171717;
-	/* #ifdef uniVersion<5.36 */
-	border-right-color: #171717;
-	border-bottom-color: #171717;
-	/* #endif */
 }
 
 .uni-combobox-pop__item--selected,
@@ -1590,14 +1566,6 @@ onBackPress(() : boolean => {
 	.uni-combobox-pop__check--highlight {
 		color: #fafafa;
 	}
-
-	/* #ifdef uniVersion<5.36 */
-	.uni-combobox-pop__check,
-	.uni-combobox-pop__check--highlight {
-		border-right-color: #fafafa;
-		border-bottom-color: #fafafa;
-	}
-	/* #endif */
 
 	.uni-combobox-pop__empty {
 		color: #a1a1aa;
