@@ -321,15 +321,14 @@
 					"style": {
 						"navigationBarTitleText": "allform"
 					}
+				},
+				{
+					"path": "card-group/card-group",
+					"style": {
+						"navigationBarTitleText": "card-group"
+					}
 				}
-				// ,
-				// {
-				// 	"path": "card-group/card-group",
-				// 	"style": {
-				// 		"navigationBarTitleText": "card-group"
-				// 	}
-				// },
-				// {
+				// ,{
 				// 	"path": "card-group/card-group-no-radius",
 				// 	"style": {
 				// 		"navigationBarTitleText": "card-group-no-radius"

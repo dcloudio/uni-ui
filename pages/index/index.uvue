@@ -7,7 +7,7 @@
 	<!-- <text style="font-size: 30px;">文字</text> -->
 	<!-- <button size="mini">123</button> -->
 	<navigator class="nav-item" url="/pages/uni-ui/forms/allform"><text class="nav-text">allform</text></navigator>
-	<!-- <navigator class="nav-item" url="/pages/uni-ui/card-group/card-group"><text class="nav-text">card-group</text></navigator> -->
+	<navigator class="nav-item" url="/pages/uni-ui/card-group/card-group"><text class="nav-text">card-group</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/calendar-view/calendar-view"><text class="nav-text">calendar-view</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/calendar-picker/calendar-picker"><text class="nav-text">calendar-picker</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/backarrow-circle/backarrow-circle"><text class="nav-text">backarrow-circle</text></navigator>
