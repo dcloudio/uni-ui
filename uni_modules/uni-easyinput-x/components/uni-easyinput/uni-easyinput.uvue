@@ -646,7 +646,6 @@
 		/* #ifdef uniVersion >=5.41 */
 		color: var(--uni-secondary-text);
 		/* #endif */
-		background-color: transparent;
 		font-size: 22px;
 	}
 
