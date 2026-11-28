@@ -22,10 +22,9 @@ uni_modules目录下有所有组件。pages目录下则为组件的示例页面�
 	表单显示在页面内的可点击区域。
 	默认样式的class名称为 组件英文名称uni-field。其中包括如下样式：
 	边框圆角：border-radius:5px;
-	边框颜色
-		在light下为	border-color: #e5e5e5;
-		在dark下为 border-color: #373737;
+	边框颜色：--uni-border
 	使用者可以通过field-class属性来自定义这个区域的样式
+	带边框时height默认值为32px。包括Switch目前已经是32px了。不包括checkbox、radio，它们属于同行文字并列组件，此时默认高度为24px。
 	属性 bare 为 true 时，触发器去掉边框，背景透明，没有 focus 样式；弹出层仍维持非 bare 效果
 - value
 	选择/输入结果或默认值的文本组件。
