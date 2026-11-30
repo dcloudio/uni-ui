@@ -11,20 +11,25 @@
       <!-- #endif -->
     >
       <slot :data="dataPicker.selectedPaths" :error="dataPicker.error">
-        <view class="input-value" :class="inputClass">
+        <view class="uni-field-default" :class="inputClass">
           <text flatten v-if="dataPicker.error!=null" class="error-text" :class="errorClass">{{dataPicker.error!.errMsg}}</text>
           <scroll-view v-if="dataPicker.selectedPaths.length" class="selected-path" direction="horizontal"
             :show-scrollbar="false">
             <view class="selected-list" flatten>
               <template v-for="(item, index) in dataPicker.selectedPaths" :key="index">
-                <text flatten class="text-color">{{item[dataPicker.mappingTextName]}}</text>
+                <text flatten class="uni-value-default">{{item[dataPicker.mappingTextName]}}</text>
                 <text flatten v-if="index<dataPicker.selectedPaths.length-1" class="input-split-line">{{split}}</text>
               </template>
             </view>
           </scroll-view>
-          <text flatten v-else-if="dataPicker.error==null&&!dataPicker.loading" class="placeholder">{{placeholder}}</text>
+          <text flatten v-else-if="dataPicker.error==null&&!dataPicker.loading" class="uni-palceholder">{{placeholder}}</text>
           <view v-if="!readonly" class="arrow-area">
+            <!-- #ifdef uniVersion >=5.36 -->
+						<text flatten class="uni-down-arrow-iconfont" :class="props.arrowClass">{{`\uE601`}}</text>
+            <!-- #endif -->
+						<!-- #ifdef uniVersion <5.36 -->
             <view class="input-arrow" flatten></view>
+            <!-- #endif -->
           </view>
         </view>
       </slot>
@@ -144,7 +149,7 @@
      */
     split: {
       type: String,
-      default: '/'
+      default: '-'
     },
     /**
      * @description 已选文字是否省略
@@ -155,13 +160,21 @@
       default: true
     },
     /**
-     * @description 输入框容器的 external class
+     * @description value值的 external class
      * @default ""
      */
     inputClass: {
       type: String,
       default: ''
     },
+		/**
+		 * @description 右侧向下箭头的 external class
+		 * @default ""
+		 */
+		arrowClass: {
+		  type: String,
+		  default: ''
+		},
     /**
      * @description 错误提示文字的 external class
      * @default ""
@@ -205,7 +218,7 @@
     }
   })
   defineOptions({
-    externalClasses: ['input-class', 'error-class', 'popup-class', 'mask-class', 'cover-class']
+    externalClasses: ['input-class','arrow-class', 'error-class', 'popup-class', 'mask-class', 'cover-class']
   })
 
   const dataPicker = useDataPicker(props)

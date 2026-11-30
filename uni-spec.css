@@ -1,5 +1,5 @@
-/* light下的颜色css变量 */
 page {
+	/* light下的颜色css变量 */
   /* ==========================================
      文本与标签 (Labels & Text)
      ========================================== */
@@ -124,6 +124,12 @@ page {
   /* --uni-system-mint: rgb(0, 199, 190); */
   /* --uni-system-cyan: rgb(50, 173, 230); */
   /* --uni-system-brown: rgb(162, 132, 94); */
+
+	/* 尺寸相关css变量 */
+	--uni-field-min-height: 32px;
+	--uni-field-padding-left: 8px;
+	--uni-field-border-radius: 5px;
+	--uni-field-icon-size: 30px;
 }
 
 /* soft dark*/
@@ -234,3 +240,10 @@ page {
     /* --uni-system-brown: rgb(196, 154, 120); */
 	}
 }
+
+.uni-bare{
+	background-color: transparent;
+	border: none;
+}
+
+

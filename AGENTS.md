@@ -21,11 +21,14 @@ uni_modules目录下有所有组件。pages目录下则为组件的示例页面�
 - field
 	表单显示在页面内的可点击区域。
 	默认样式的class名称为 组件英文名称uni-field。其中包括如下样式：
-	边框圆角：border-radius:5px;
+	边框圆角：border-radius:var(--uni-field-border-radius,5px);
 	边框颜色：--uni-border
+	左右默认padding为8px，--uni-field-padding-left。
+		在右边有可点击的图标时，包括但不限于向下箭头、清除图标，这些图标的大小默认为30px*30px。此时value区域仅padding-left为8px，padding-right为0px。
+		对于右侧不可点击的向下箭头，比如data-picker、calendar-picker的向下箭头，是拍平且不独立接受事件的，它们使用font-size，此时field padding-right为 --uni-field-padding-left。
 	使用者可以通过field-class属性来自定义这个区域的样式
-	带边框时height默认值为32px。包括Switch目前已经是32px了。不包括checkbox、radio，它们属于同行文字并列组件，此时默认高度为24px。
-	属性 bare 为 true 时，触发器去掉边框，背景透明，没有 focus 样式；弹出层仍维持非 bare 效果
+	带边框时min-height默认值为32px，--uni-field-icon-size。包括Switch。不包括checkbox、radio，它们属于同行文字并排组件，此时默认高度为24px。
+	设置class为 uni-bare 时，触发器去掉边框，背景透明，没有 focus 样式
 - value
 	选择/输入结果或默认值的文本组件。
 	没有默认样式，可通过value-class属性自定义样式。
@@ -34,20 +37,22 @@ uni_modules目录下有所有组件。pages目录下则为组件的示例页面�
 对于有弹层选择内容的组件，还需要包括如下元素：
 
 - arrow
-	位于field右侧的向下箭头。可通过arrow-class属性自定义样式。
+	位于field右侧的向下箭头。由一个2侧边框的view旋转而成，且背景色与为--uni-text。可通过arrow-class属性自定义样式。
 - pop
 	弹出候选数据。
-	可通过pop-class弹出时需要动画效果。
-	注意弹层有2种方式，一种是dropdown，即贴在触发器下面4px（空间不足时在上面），另一种是bottom-sheet，从底部弹出的接近全屏高的弹层。
+	弹出时有默认动画，并可通过class设置动画效果。
+	注意弹层有2种方式，一种是dropdown，即贴在触发器下面4px（空间不足时在上面），另一种是bottom-sheet，从底部弹出的85%全屏高的弹层。
+	可通过dropdown-class和bottom-sheet-class设置弹出时需要动画效果。
 	picker类组件（如uni-data-picker、uni-calendar-picker），在web宽屏下（width大于700px），贴在触发器下面，宽度与触发器宽度一致；而其他场景则从底部弹出，底部弹出时宽度是全屏，高度为85%，顶部2层有圆角。
 	* dropdown模式时，弹层的背景色与触发器背景色一致，并需要相同的边框颜色、粗细；
 	* bottom sheet模式时，背景色light下为#FFFFFF，dark模式下颜色为#2c2c2c，此时无边框，但背后需要同时弹出mask遮罩，对顶部剩余区域蒙灰。
 
 弹层的z-index符合如下规范：
-- dropdown z-index: 100;
-- bottom-sheet z-index: 500;
-- bottom-sheet的mask遮罩 z-index: 499;
-- tooltip类 z-index: 1000;
+已知page-container的z-index是100、dialogPage是999。
+- dropdown z-index: 150;
+- bottom-sheet z-index: 200;
+- bottom-sheet的mask遮罩 z-index: 199;
+- tooltip类 z-index: 300;
 
 dropdown类的样式如下：
 ```css
