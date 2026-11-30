@@ -6,11 +6,11 @@ page {
   /* 主标题、正文、常规文字、边框箭头 */
   --uni-text: rgb(0, 0, 0);
   /* 次级标题、副标题、辅助信息等次要文字 */
-  --uni-secondary-text: rgba(60, 60, 67, 0.6);
+  --uni-secondary-text: rgba(60, 60, 67, 0.8);
   /* 第三级文字（如列表项的备注、更弱的提示信息） */
-  --uni-tertiary-text: rgba(60, 60, 67, 0.3);
+  --uni-tertiary-text: rgba(60, 60, 67, 0.6);
   /* 第四级文字（最低权重，用于极弱的辅助说明） */
-  --uni-quaternary-text: rgba(60, 60, 67, 0.18);
+  --uni-quaternary-text: rgba(60, 60, 67, 0.3);
   /* 页面中的超链接文字颜色 */
   --uni-link: rgb(0, 122, 255);
 	/* Placeholder 颜色 */
