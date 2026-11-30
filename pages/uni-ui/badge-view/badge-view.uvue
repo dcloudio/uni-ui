@@ -1,11 +1,14 @@
 <template>
-	<uni-badge-view text="99+">
-		<view style="width: 50px; height: 20px; background-color: green;"></view>
-	</uni-badge-view>
+	<text class="uni-h4">设置margin-top和margin-right避免被父裁剪</text>
+	<view>
+		<uni-badge-view text="99+" style="margin-top: 8px;margin-right: 8px;">
+			<view style="width: 50px; height: 20px; background-color: green;"></view>
+		</uni-badge-view>
+	</view>
 	<text class="uni-h4">badge动态设置text属性：</text>
 	<text class="uni-info">输入0不显示badge，空字符串显示红点，输入其他显示文字</text>
 	<input v-model="data.dynamicBadgeText" placeholder="输入badge text属性" class="demo-input" />
-	<uni-badge-view :text="data.dynamicBadgeText">
+	<uni-badge-view :text="data.dynamicBadgeText" style="margin-top: 8px;margin-right: 8px;">
 		<view style="width: 20px;height: 20px;background-color: green;"></view>
 	</uni-badge-view>
 
