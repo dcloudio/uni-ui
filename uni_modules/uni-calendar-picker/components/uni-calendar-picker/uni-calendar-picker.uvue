@@ -2367,7 +2367,7 @@ defineExpose({
 
 	.cp-confirm-text {
 		font-size: 15px;
-		color: var(--uni-system-blue); /* TODO 为何不生效*/
+		color: var(--uni-primary-color); /* TODO 为何不生效*/
 	}
 
 	.cp-title-wrap {
@@ -2441,7 +2441,7 @@ defineExpose({
 	}
 
 	.cp-trigger:not(.uni-field-disabled):focus .uni-field-default {
-		border-color: var(--uni-system-blue);
+		border-color: var(--uni-primary-color);
 		/* box-shadow: 0 0 0 3px rgba(41, 121, 255, 0.24); */
 	}
 
@@ -2451,7 +2451,7 @@ defineExpose({
 	}
 
 	/* .cp-close:focus .cp-close-line {
-		background-color: var(--uni-system-blue);
+		background-color: var(--uni-primary-color);
 	} */
 
 	.cp-close-cancel:focus .cp-cancel-text {

@@ -1442,7 +1442,7 @@ onBackPress(() : boolean => {
 
 .uni-field-default:not(:where(.uni-combobox__field--bare)):focus,
 .uni-field-default:not(:where(.uni-combobox__field--bare)):focus-within {
-	border-color: var(--uni-system-blue,#496bec);
+	border-color: var(--uni-primary-color,#496bec);
 }
 
 .uni-downarrow-wrap {
@@ -1517,7 +1517,7 @@ onBackPress(() : boolean => {
 	/* #ifdef WEB */
 	.uni-field-default:not(:where(.uni-combobox__field--bare)):focus,
 	.uni-field-default:not(:where(.uni-combobox__field--bare)):focus-within {
-		border-color: var(--uni-system-blue,#496bec);
+		border-color: var(--uni-primary-color,#496bec);
 	}
 
 	/* .uni-field-disabled:not(:where(.uni-combobox__field--bare)):focus,
