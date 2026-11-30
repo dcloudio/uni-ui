@@ -53,6 +53,7 @@
       :class="[popupClass, active ? 'uni-data-tree-dialog-active' : '', dragTransitionOff ? 'uni-data-tree-dialog-drag' : '']"
       :style="dialogStyle" v-if="isOpened"
       <!-- #ifdef WEB -->
+      tabindex="-1"
       @keydown="onDialogKeydown"
       <!-- #endif -->
     >
@@ -408,12 +409,23 @@
     }
   }
 
+  // 弹层打开后自动聚焦，确保键盘（Esc/Tab）操作落在弹层内
+  function focusDialog() {
+    // #ifdef WEB
+    const element = dialogRef.value
+    if (element != null) {
+      ;(element as HTMLElement).focus({ preventScroll: true })
+    }
+    // #endif
+  }
+
   // 宽屏下拉浮层：直接显示，无过渡动画
   function openPopupNow() {
     buildDialogStyle()
     isOpened.value = true
     nextTick(() => {
       openPickerView()
+      focusDialog()
       active.value = true
       // #ifdef WEB
       startResizeWatch()
@@ -639,6 +651,7 @@
     isOpened.value = true
     nextTick(() => {
       openPickerView()
+      focusDialog()
       animating = true
       // 等首帧渲染完成后再切换 active，触发 CSS 过渡
       setTimeout(() => {
