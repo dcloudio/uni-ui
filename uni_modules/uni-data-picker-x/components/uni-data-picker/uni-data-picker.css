@@ -211,7 +211,11 @@
   outline: none;
 }
 
-.uni-data-tree-input:focus .uni-field-default {
+.uni-field-disabled {
+  pointer-events: none;
+}
+
+.uni-data-tree-input:not(.uni-field-disabled):focus .uni-field-default {
   border-color: var(--uni-system-blue);
   /* box-shadow: 0 0 0 3px rgba(41, 121, 255, 0.24); */
 }
