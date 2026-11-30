@@ -100,27 +100,31 @@ page {
      系统核心功能色 (System Semantic Colors)，用于表达状态、品牌核心交互或特定语义的系统标准色
      ========================================== */
   /* 系统主色调（蓝色，用于主要按钮、高亮、选中态） */
-  --uni-system-blue: #007AFF;
+  --uni-primary-color: #007AFF;
 	/* 按下深蓝 */
-	--uni-blue-pressed: rgb(0, 95, 204);
+	--uni-primary-pressed: rgb(0, 95, 204);
 	/* 置焦边框半透明蓝 */
-	--uni-blue-focus: rgba(0, 122, 255, 0.35);
+	--uni-primary-focus: rgba(0, 122, 255, 0.35);
+	/* 系统蓝 */
+	--uni-system-blue: #007AFF;
   /* 成功状态色（绿色，用于完成、通过、成功提示） */
   --uni-system-green: rgb(52, 199, 89);
   /* 靛蓝色（多用于特殊分类、标签或次级强调） */
   --uni-system-indigo: rgb(88, 86, 214);
   /* 警示/次要强调色（橙色，用于警告、中等风险提示） */
   --uni-system-orange: rgb(255, 149, 0);
-  /* 粉色（多用于多媒体、喜欢、特殊标记） */
-  /* --uni-system-pink: rgb(255, 45, 85); */
-  /* 紫色（多用于专属特性、高级功能、徽章） */
-  /* --uni-system-purple: rgb(175, 82, 222); */
   /* 错误/危险色（红色，用于删除、报错、严重警告） */
   --uni-system-red: rgb(255, 59, 48);
-  /* 青色（多用于特定数据可视化、标签或辅助高亮） */
-  /* --uni-system-teal: rgb(90, 200, 250); */
+	/* 浅红 */
+	--uni-system-red-light: #FA5151;
   /* 黄色（多用于评分、待办、需注意提示） */
   --uni-system-yellow: rgb(255, 204, 0);
+	/* 青色（多用于特定数据可视化、标签或辅助高亮） */
+	/* --uni-system-teal: rgb(90, 200, 250); */
+	/* 粉色（多用于多媒体、喜欢、特殊标记） */
+	/* --uni-system-pink: rgb(255, 45, 85); */
+	/* 紫色（多用于专属特性、高级功能、徽章） */
+	/* --uni-system-purple: rgb(175, 82, 222); */
   /* --uni-system-mint: rgb(0, 199, 190); */
   /* --uni-system-cyan: rgb(50, 173, 230); */
   /* --uni-system-brown: rgb(162, 132, 94); */
@@ -223,18 +227,19 @@ page {
     --uni-system-gray-5: rgb(53, 53, 53);
     --uni-system-gray-6: rgb(37, 37, 37);
 
-		--uni-system-blue: rgb(64, 156, 255);
-		--uni-blue-pressed: rgb(49, 136, 232);
-		--uni-blue-focus: rgba(64, 156, 255, 0.45);
+		--uni-primary-color: rgb(64, 156, 255);
+		--uni-primary-pressed: rgb(49, 136, 232);
+		--uni-primary-focus: rgba(64, 156, 255, 0.45);
 
+		--uni-system-blue: rgb(64, 156, 255);
     --uni-system-green: rgb(64, 216, 120);
     --uni-system-indigo: rgb(129, 140, 255);
     --uni-system-orange: rgb(255, 159, 69);
+    --uni-system-red: rgb(255, 91, 95);
+    --uni-system-yellow: rgb(255, 214, 90);
     /* --uni-system-pink: rgb(255, 100, 133); */
     /* --uni-system-purple: rgb(212, 119, 242); */
-    --uni-system-red: rgb(255, 91, 95);
     /* --uni-system-teal: rgb(64, 213, 221); */
-    --uni-system-yellow: rgb(255, 214, 90);
     /* --uni-system-mint: rgb(69, 220, 197); */
     /* --uni-system-cyan: rgb(85, 214, 245); */
     /* --uni-system-brown: rgb(196, 154, 120); */
