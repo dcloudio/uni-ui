@@ -232,7 +232,7 @@
 
 /* #ifdef WEB */
 /* Web 宽屏：picker 按下拉浮层展示，位置与宽度由组件内联样式锚定触发区 */
-@media all and (min-width: 768px) {
+@media all and (min-width: 700px) {
   .uni-data-tree-dialog {
     position: fixed;
     left: 0;
@@ -327,7 +327,7 @@
 
 /* #ifdef WEB */
 /* Web 宽屏下拉浮层的暗黑配色 */
-@media all and (min-width: 768px) and (prefers-color-scheme: dark) {
+@media all and (min-width: 700px) and (prefers-color-scheme: dark) {
   .uni-data-tree-dialog {
     background-color: #2b2b2b;
     border-color: #373737;
