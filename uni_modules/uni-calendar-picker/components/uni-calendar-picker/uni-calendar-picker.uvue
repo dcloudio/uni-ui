@@ -2473,6 +2473,7 @@ defineExpose({
 	@media all and (min-width: 700px) {
 		.cp-popup {
 			border-radius: 12px;
+			box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 			transition-duration: 0ms;
 		}
 
@@ -2584,6 +2585,10 @@ defineExpose({
 		.cp-header,
 		.cp-footer {
 			background-color: #3b3b3b;
+		}
+
+		.cp-popup {
+			box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
 		}
 	}
 	/* #endif */
