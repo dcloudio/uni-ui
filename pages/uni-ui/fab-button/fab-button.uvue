@@ -8,7 +8,9 @@
 	<text class="uni-h4">自定义fab和plus样式，变成一个16px的纯+</text>
 	<uni-fab-button class="transparent" plus-class="black-plus"></uni-fab-button> -->
 	<text class="uni-h4">右下角uni-fab-button是否可移动</text>
-	<switch :checked="moveable" @change="changeMoveable"></switch>
+	<view class="uni-row">
+		<switch :checked="moveable" @change="changeMoveable"></switch>
+	</view>
 	<text style="padding-top: 400px;">占位以触发页面滚动</text>
 	<view
 		id="move-fab"
