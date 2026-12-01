@@ -9,7 +9,7 @@
 	<uni-fab-button class="transparent" plus-class="black-plus"></uni-fab-button> -->
 	<text class="uni-h4">右下角uni-fab-button是否可移动</text>
 	<view class="uni-row">
-		<switch :checked="moveable" @change="changeMoveable"></switch>
+		<switch :checked="data.moveable" @change="changeMoveable"></switch>
 	</view>
 	<text style="padding-top: 400px;">占位以触发页面滚动</text>
 	<view
@@ -26,14 +26,14 @@
 		<!-- #endif -->
 	>
 		<!-- Transform位置的时候容易和组件内置的hover-class中Transform缩放产生冲突，所以外面挂了一层父容器专门处理位移 -->
-		<uni-fab-button @click="handleClick"></uni-fab-button>
+		<uni-fab-button id="floating-button" @click="handleClick"></uni-fab-button>
 	</view>
 </template>
 
 <script setup lang="ts">
-	let moveable = ref(false)
+	const data = reactive({ moveable: false, clickCount: 0 })
 	let changeMoveable = () => {
-		moveable.value = !moveable.value
+		data.moveable = !data.moveable
 	}
 	let dragging = false
 	let dragElement : UniElement | null = null
@@ -49,15 +49,19 @@
 		dragging = true
 	}
 
+	function moveFabBy(delta : { x : number, y : number }) {
+		if (!data.moveable) return
+		const element = dragElement ?? uni.getElementById('move-fab')
+		if (element == null) return
+		moveX += delta.x
+		moveY += delta.y
+		element.style.setProperty('transform', 'translate(' + moveX + 'px, ' + moveY + 'px)')
+	}
+
 	function moveTo(clientX : number, clientY : number) {
-		moveX = moveX + (clientX - startX)
-		moveY = moveY + (clientY - startY)
+		moveFabBy({ x: clientX - startX, y: clientY - startY })
 		startX = clientX
 		startY = clientY
-		const element = dragElement
-		if (element != null) {
-			element.style.setProperty('transform', 'translate(' + moveX + 'px, ' + moveY + 'px)')
-		}
 	}
 
 	function endDrag() {
@@ -67,7 +71,7 @@
 
 	// #ifdef WEB
 	function onPointerDown(event : PointerEvent) {
-		if (moveable.value != true) {
+		if (data.moveable != true) {
 			return
 		}
 		if (event.isPrimary != true || event.button != 0) {
@@ -98,7 +102,7 @@
 	}
 
 	function onPointerUp(_event : PointerEvent) {
-		if (moveable.value != true) {
+		if (data.moveable != true) {
 			return
 		}
 		document.removeEventListener('pointermove', onPointerMove)
@@ -110,7 +114,7 @@
 
 	// #ifndef WEB
 	function onTouchStart(event : UniTouchEvent) {
-		if (moveable.value != true) {
+		if (data.moveable != true) {
 			return
 		}
 		const touch = event.touches[0]
@@ -127,7 +131,7 @@
 	}
 
 	function onTouchEnd(_event : UniTouchEvent) {
-		if (moveable.value != true) {
+		if (data.moveable != true) {
 			return
 		}
 		endDrag()
@@ -135,11 +139,13 @@
 	// #endif
 
 	function handleClick() {
+		data.clickCount++
 		uni.showToast({
 			title: '点击了右下角的fab',
 			icon: 'none'
 		})
 	}
+	defineExpose({ data, changeMoveable, moveFabBy })
 </script>
 
 <style>
