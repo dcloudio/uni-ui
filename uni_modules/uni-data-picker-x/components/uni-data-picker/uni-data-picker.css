@@ -277,8 +277,8 @@
 }
 /* #endif */
 
+/* #ifdef uniVersion <5.41 */
 @media (prefers-color-scheme: dark) {
-  /* #ifdef uniVersion <5.41 */
   .input-value {
     background-color: #2c2c2c;
     border-color: rgba(255, 255, 255, 0.18);
@@ -317,9 +317,11 @@
   .dialog-close-plus {
     background-color: #cccccc;
   }
-  /* #endif */
+}
+/* #endif */
 
-  /* #ifdef WEB */
+/* #ifdef WEB */
+@media (prefers-color-scheme: dark) {
   .uni-data-tree-input:focus .input-value {
     border-color: #91caff;
   }
@@ -327,8 +329,8 @@
   .dialog-close:focus .dialog-close-plus {
     background-color: #91caff;
   }
-  /* #endif */
 }
+/* #endif */
 
 /* #ifdef WEB */
 /* Web 宽屏下拉浮层的暗黑配色 */

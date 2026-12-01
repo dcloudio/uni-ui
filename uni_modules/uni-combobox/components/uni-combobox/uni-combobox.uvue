@@ -1449,8 +1449,8 @@ onBackPress(() : boolean => {
 }
 /* #endif */
 
+/* #ifdef uniVersion <5.41 */
 @media (prefers-color-scheme: dark) {
-	/* #ifdef uniVersion <5.41 */
 	.uni-field-default {
 		background-color: #2C2C2C;
 		border-color: #373737;
@@ -1500,8 +1500,11 @@ onBackPress(() : boolean => {
 	.uni-combobox-pop__item--highlight {
 		background-color: rgba(255, 255, 255, 0.06);
 	}
-	/* #endif */
-	/* #ifdef WEB */
+}
+/* #endif */
+
+/* #ifdef WEB */
+@media (prefers-color-scheme: dark) {
 	.uni-field-default:not(:where(.uni-combobox__field--bare)):focus,
 	.uni-field-default:not(:where(.uni-combobox__field--bare)):focus-within {
 		border-color: var(--uni-primary-color,#496bec);
@@ -1516,8 +1519,8 @@ onBackPress(() : boolean => {
 	.uni-combobox-pop__item:hover {
 		background-color: rgba(255, 255, 255, 0.06);
 	}
-	/* #endif */
 }
+/* #endif */
 .uni-combobox__field--bare {
 	border-width: 0;
 	background-color: transparent;
