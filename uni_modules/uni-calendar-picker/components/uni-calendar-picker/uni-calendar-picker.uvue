@@ -2362,7 +2362,7 @@ defineExpose({
 
 	.cp-confirm-text {
 		font-size: 15px;
-		color: var(--uni-primary-color); /* TODO 为何不生效*/
+		color: var(--uni-primary-color);
 	}
 
 	.cp-title-wrap {
