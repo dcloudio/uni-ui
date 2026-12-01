@@ -28,12 +28,7 @@
 		</view>
 
 		<!-- 弹层挂到页面根节点，避免祖先 overflow/transform/层叠上下文裁剪或破坏 fixed 与锚定定位 -->
-		<!-- #ifdef WEB -->
-		<teleport v-if="isOpened" to="body">
-		<!-- #endif -->
-		<!-- #ifndef WEB -->
 		<teleport v-if="isOpened" to="page">
-		<!-- #endif -->
 		<!-- 遮罩，宽屏下无过渡动画 -->
 		<view v-if="isOpened" class="cp-mask" :class="[props.maskClass, active ? 'cp-mask-active' : '']"
 			@click="close" />
