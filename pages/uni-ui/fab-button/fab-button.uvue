@@ -80,8 +80,16 @@
 	}
 
 	function onPointerMove(event : PointerEvent) {
-		if (dragging != true) {
+		if (dragging != true || !event.isPrimary || event.buttons != 1) {
 			return
+		}
+		const container = dragElement as HTMLElement
+		if (!container.hasPointerCapture(event.pointerId)) {
+			if (Math.hypot(event.clientX - startX, event.clientY - startY) < 5) {
+				return
+			}
+			// 拖动后让外层接收松手事件，避免触发按钮点击。
+			container.setPointerCapture(event.pointerId)
 		}
 		event.preventDefault()
 		moveTo(event.clientX, event.clientY)
