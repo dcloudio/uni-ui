@@ -101,7 +101,7 @@
 		transform: rotate(45deg);
 		/* rotate: 45deg; */
 		color: #fff;
-		/* #ifdef APP || MP-ALIPAY */
+		/* #ifdef APP */
 		line-height: 44px;
 		/* #endif */
 		align-content: center;
