@@ -1,6 +1,9 @@
 <template>
 	<!-- #ifdef uniVersion>=5.36 -->
 	<text class="uni-fab-text fab" hover-class="uni-fab-button-press" hover-stay-time="100"
+	<!-- #ifdef MP -->
+	@click="handleClick"
+	<!-- #endif -->
 	<!-- #ifdef WEB -->
 	:tabindex="'0'"
 	@keydown="onKeydown"
@@ -72,6 +75,13 @@
 	})
 	// #endif
 
+	// #ifdef MP
+	const emit = defineEmits<{ click: [event: UniPointerEvent] }>()
+	function handleClick(event : UniPointerEvent) {
+		emit('click', event)
+	}
+	// #endif
+
 	// #ifdef WEB
 	const onKeydown = (event : KeyboardEvent) : void => {
 		const key = event.key as string
@@ -91,7 +101,7 @@
 		transform: rotate(45deg);
 		/* rotate: 45deg; */
 		color: #fff;
-		/* #ifdef APP */
+		/* #ifdef APP || MP-ALIPAY */
 		line-height: 44px;
 		/* #endif */
 		align-content: center;
