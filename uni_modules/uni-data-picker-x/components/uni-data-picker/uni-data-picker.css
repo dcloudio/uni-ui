@@ -4,6 +4,7 @@
 
 .uni-data-tree-input {
   position: relative;
+  min-width: 60px;
 }
 
 .uni-down-arrow-iconfont{
@@ -41,7 +42,7 @@
 	color: var(--uni-disabled-text,rgba(60, 60, 67, 0.3));
 }
 
-.selected-loading {
+.uni-field-loading {
   display: flex;
   justify-content: center;
   position: absolute;
@@ -49,6 +50,7 @@
   top: 0;
   right: 0;
   bottom: 0;
+  padding-left: 4px;
 }
 
 .error-text {
@@ -85,11 +87,14 @@
 	font-size: 14px;
 }
 
+.arrow-area {
+  margin-left: auto;
+}
+
 /* #ifdef uniVersion<5.36 */
 .arrow-area {
   position: relative;
   padding: 0 12px;
-  margin-left: auto;
   justify-content: center;
   transform: rotate(-45deg);
   transform-origin: center;

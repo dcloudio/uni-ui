@@ -34,7 +34,7 @@
           </view>
         </view>
       </slot>
-      <view v-if="dataPicker.loading && !isOpened" class="selected-loading">
+      <view v-if="dataPicker.loading && !isOpened" class="uni-field-loading">
         <slot name="picker-loading" :loading="dataPicker.loading">
           <loading></loading>
         </slot>
