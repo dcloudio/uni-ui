@@ -1,5 +1,5 @@
 <template>
-	<view class="uni-tab-bar-root"> <!-- 如果 tab 是一个非全屏的组件，需要套一层。如果是全屏场景，这一层可以省略 -->
+	<view ref="tabRoot" class="uni-tab-bar-root" :style="sideContentStyle"> <!-- 如果 tab 是一个非全屏的组件，需要套一层。如果是全屏场景，这一层可以省略 -->
 		<slot></slot>
 	</view>
 </template>
@@ -120,6 +120,16 @@ function registerContent() : number {
 }
 
 // 通过 provide 向子组件提供数据和方法
+const tabRoot = ref<UniElement | null>(null)
+const sideContentStyle = ref('')
+function reserveTabSide(edge: 'left' | 'right', width: number): void {
+	sideContentStyle.value = width > 0 && !tabContentHeightFull.value
+		? 'box-sizing:border-box;padding-' + edge + ':' + width + 'px;'
+		: ''
+}
+
+provide('uniTabRoot', tabRoot)
+provide('uniTabReserveSide', reserveTabSide)
 provide('uniTabBarCurrentIndex', currentIndex)
 provide('uniTabBarChangeTab', changeTab)
 provide('uniTabBarRegisterContent', registerContent)

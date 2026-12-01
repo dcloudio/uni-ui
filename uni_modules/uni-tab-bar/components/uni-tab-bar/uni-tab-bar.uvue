@@ -1,13 +1,22 @@
 <template>
-	<view class="uni-tab-list-root" :class="tabBarRootClass">
+	<view class="uni-tab-list-root" :class="tabBarRootClass" :style="sideStyle">
+		<!-- #ifdef APP-IOS -->
+		<glass-effect-view v-if="sideLayout != null" class="uni-tab-side-glass" glass-style="regular" />
+		<glass-effect-view v-if="sideLayout != null && activeIndex >= 0 && activeIndex < itemCount"
+			class="uni-tab-side-selection" :style="selectionStyle" glass-style="clear" />
+		<!-- #endif -->
 		<slot></slot>
 	</view>
 </template>
 
 <script setup lang="ts">
+import { resolveTabSide, tabItemHeight } from './tab-layout'
+import type { TabWindow, TabSide, TabRect } from './tab-layout'
+
   /**
    * 底部选项卡栏
    * @description 底部选项卡栏组件
+   * @property {String} placement auto 根据窗口自动布局，bottom 固定底部
    * @uniPlatform {
    *   "app": {
    *     "android": {"unixVaporVer": "5.21"},
@@ -21,13 +30,27 @@
    *   "web": {"unixVer": "5.07"}
    * }
    */
+const props = defineProps({
+	placement: { type: String as PropType<'auto' | 'bottom'>, default: 'auto' }
+})
+const tabRoot = inject<Ref<UniElement | null>>('uniTabRoot', ref(null))
+const reserveSide = inject<(edge: 'left' | 'right', width: number) => void>('uniTabReserveSide', () => {})
+const activeIndex = inject<Ref<number>>('uniTabBarCurrentIndex', ref(0))
+const sideLayout = shallowRef<TabSide | null>(null)
+const sideStyle = computed(() => {
+	const side = sideLayout.value
+	return side == null ? '' : 'left:' + side.left + 'px;top:' + side.top + 'px;width:' + side.width + 'px;height:' + side.height + 'px;'
+})
+const selectionStyle = computed(() => 'top:' + (4 + activeIndex.value * tabItemHeight) + 'px;')
 const tabContentHeightFull = inject<Ref<boolean>>('uniTabContentHeightFull', ref(false))
 const changeTab = inject<(index: number) => void>('uniTabBarChangeTab', (index: number) => {})
 
 const itemCount = ref<number>(0)
-const hasMidButtonItem = ref<boolean>(false)
+const midButtonCount = ref(0)
+const hasMidButtonItem = computed(() => midButtonCount.value > 0)
 
 const tabBarRootClass = computed(() : string => {
+	if (sideLayout.value != null) return 'uni-tab-list-root-side'
 	return tabContentHeightFull.value ? 'uni-tab-list-root-full' : 'uni-tab-list-root-normal'
 })
 
@@ -43,7 +66,7 @@ function registerItem() : number {
 
 
 function registerMidButton(width : number, height : number) : void {
-	hasMidButtonItem.value = true
+	midButtonCount.value++
 	if (width <= 0) {
 		console.warn('uni-tab-midbutton: width 必须大于 0')
 	}
@@ -70,9 +93,66 @@ watch(() : boolean => hasMidButtonItem.value, () => {
 	syncOccupiedHeight()
 })
 
+provide('uniTabListSideLayout', computed(() => sideLayout.value != null))
 provide('uniTabListRegisterItem', registerItem)
 provide('uniTabListRegisterMidButton', registerMidButton)
+provide('uniTabListUnregisterMidButton', () => { midButtonCount.value = Math.max(0, midButtonCount.value - 1) })
 provide('uniTabListChangeTab', changeTab)
+
+// #ifdef APP-IOS
+let mounted = false
+let updatePending = false
+let isDuo: boolean | null = null
+let layoutKey = ''
+
+function updateSideLayout(): void {
+	if (!mounted || updatePending || isDuo == false) return
+	updatePending = true
+	nextTick(() => {
+		updatePending = false
+		if (!mounted) return
+		let layout: TabSide | null = null
+		if (props.placement == 'auto' && !hasMidButtonItem.value && tabRoot.value != null) {
+			try {
+				if (isDuo == null) {
+					const model = uni.getDeviceInfo({ filter: ['model'] }).model
+					isDuo = model == 'iPhone Duo'
+				}
+				if (isDuo) {
+					const root = tabRoot.value!
+					let pageRoot = root
+					while (pageRoot.parentElement != null) pageRoot = pageRoot.parentElement!
+					const navigation: TabRect[] = []
+					for (const selector of ['.uni-nav-adaptive-left', '.uni-nav-adaptive-right']) {
+						for (const control of pageRoot.querySelectorAll(selector)) {
+							const frame = control.getBoundingClientRect()
+							if (frame.width > 0 && frame.height > 0) navigation.push(frame)
+						}
+					}
+					const info = uni.getWindowInfo() as unknown as TabWindow
+					layout = resolveTabSide(info, root.getBoundingClientRect(), itemCount.value, navigation)
+				}
+			} catch (_) {
+				// 过渡中的窗口快照暂不可用时，保留最后一次有效布局。
+				return
+			}
+		}
+		const key = JSON.stringify(layout)
+		if (key != layoutKey) {
+			layoutKey = key
+			sideLayout.value = layout
+		}
+		reserveSide(layout?.edge ?? 'right', layout?.occupied ?? 0)
+	})
+}
+
+onMounted(() => { mounted = true; updateSideLayout() })
+onReady(updateSideLayout)
+onShow(updateSideLayout)
+onResize(updateSideLayout)
+watch(() => [props.placement, hasMidButtonItem.value, itemCount.value, tabContentHeightFull.value], updateSideLayout)
+onUnmounted(() => { mounted = false; reserveSide('right', 0) })
+// #endif
 </script>
 
 <style>
@@ -115,4 +195,33 @@ provide('uniTabListChangeTab', changeTab)
 		z-index: 10;
 		background-color: #ffffff;
 	}
+
+	/* #ifdef APP-IOS */
+	.uni-tab-list-root-side {
+		position: absolute;
+		flex-direction: column;
+		align-items: stretch;
+		box-sizing: border-box;
+		padding: 4px 3px;
+		border-top-width: 0;
+		z-index: 10;
+	}
+	.uni-tab-side-glass, .uni-tab-side-selection {
+		position: absolute;
+		pointer-events: none;
+	}
+	.uni-tab-side-glass {
+		top: 0;
+		bottom: 0;
+		left: 0;
+		right: 0;
+		border-radius: 25px;
+	}
+	.uni-tab-side-selection {
+		left: 3px;
+		right: 3px;
+		height: 50px;
+		border-radius: 22px;
+	}
+	/* #endif */
 </style>

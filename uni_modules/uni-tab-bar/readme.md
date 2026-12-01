@@ -68,6 +68,14 @@
 
 各个 `uni-tab-content` 的子组件在显示和隐藏时没有生命周期。如需监听显示/隐藏，需要通过 provide/inject 方式从外层传入响应式变量 `activeIndex`，然后在子组件中 watch 这个 `activeIndex`。
 
+## iPhone Duo 自适应
+
+页面级 `uni-tab` 会随窗口变化更新选项卡的摆放。系统栏位于侧边且空间足够时，选项卡在同侧靠下竖排。系统栏在顶部、使用 `uni-tab-midbutton`、选择 `placement="bottom"` 或无法获得可用侧边空间时，使用常规底栏。其他设备和平台沿用常规底栏。
+
+将图标放进 `uni-tab-item` 的 `#icon` 插槽，文字放进默认插槽。Duo 侧栏显示图标和角标，切回底栏后同时显示图标和文字。只提供默认插槽的选项卡继续显示其自定义内容。
+
+请让页面级 `uni-tab` 横向铺满窗口，正文的边距放到内容容器里。页面希望由系统选择顶部或侧边布局时，可在页面样式配置 `iosDisableVerticalBar: false`。常规内容会为侧栏留出空间，开启 `tab-content-height-full` 后正文可延伸到玻璃后方。折叠、展开和旋转时保留当前选中的选项卡及内容状态。
+
 ## 注意事项
 
 1. `uni-tab` 所在的页面不应该滚动，应该在 `pages.json` 中配置页面 style 为 `disableScroll:true`。

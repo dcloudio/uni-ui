@@ -150,6 +150,16 @@
 					}
 				},
 				{
+					"path": "tab-bar/tab-bar-adaptive",
+					"style": {
+						"navigationBarTitleText": "TabBar 窗口自适应",
+						"navigationStyle": "custom",
+						"pageOrientation": "auto",
+						"iosDisableVerticalBar": false,
+						"disableScroll": true
+					}
+				},
+				{
 					"path": "tab-bar/tab-bar-dark",
 					"style": {
 						"navigationBarTitleText": "uni-tab-bar-dark",

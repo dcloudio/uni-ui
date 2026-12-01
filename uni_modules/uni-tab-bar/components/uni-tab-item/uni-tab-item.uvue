@@ -1,13 +1,14 @@
 <template>
 	<view
-		class="uni-tab-list-item-root"
+		class="uni-tab-list-item-root" :class="{ 'uni-tab-list-item-side': sideLayout }"
 		@click.stop="handleClick"
 		<!-- #ifdef WEB -->
 		:tabindex="'0'"
 		@keydown="onKeydown"
 		<!-- #endif -->
 	>
-		<slot></slot>
+		<slot name="icon"></slot>
+		<slot v-if="!sideLayout || slots['icon'] == null"></slot>
 		<text v-if="props.badgeText != null && props.badgeText != '0' && props.badgeText != ''" class="uni-tab-list-item-badge-position uni-tab-list-item-badge-text" :class="props.badgeClass" flatten>{{ props.badgeText }}</text>
 		<view v-else-if="props.badgeText != null && props.badgeText != '0'" class="uni-tab-list-item-badge-position uni-tab-list-item-badge-dot" :class="props.badgeClass" flatten></view>
 	</view>
@@ -76,6 +77,8 @@ const props = withDefaults(defineProps<Props>(), {
 	badgeClass: ''
 })
 
+const slots = useSlots()
+const sideLayout = inject<Readonly<Ref<boolean>>>('uniTabListSideLayout', ref(false))
 const registerItem = inject<() => number>('uniTabListRegisterItem', () => 0)
 const changeTab = inject<(index: number) => void>('uniTabListChangeTab', (index: number) => {})
 const itemIndex = ref<number>(-1)
@@ -116,6 +119,13 @@ function onKeydown(event : KeyboardEvent) : void {
 	/* #ifdef WEB */
 	cursor: pointer;
 	/* #endif */
+}
+
+.uni-tab-list-item-side {
+	flex: 0 0 auto;
+	height: 50px;
+	width: 100%;
+	z-index: 1;
 }
 
 .uni-tab-list-item-badge-position {
