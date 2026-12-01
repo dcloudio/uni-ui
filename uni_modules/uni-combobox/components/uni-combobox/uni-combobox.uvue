@@ -48,12 +48,7 @@
 		</view>
 		<!-- <view v-if="disabled" class="uni-combobox__disabled-mask"></view> -->
 	</view>
-	<!-- #ifdef WEB || (APP-ANDROID && !VUE3-VAPOR) -->
-	<teleport v-if="opened && popupReady" to="body">
-	<!-- #endif -->
-	<!-- #ifndef WEB || (APP-ANDROID && !VUE3-VAPOR) -->
 	<teleport v-if="opened && popupReady" to="page">
-	<!-- #endif -->
 	<!-- #ifdef MP -->
 	<view class="uni-combobox__mask" @click="closeOptions"></view>
 	<!-- #endif -->
