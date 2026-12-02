@@ -56,7 +56,7 @@ page {
   /* 次级card-group背景色 */
   --uni-card-group-secondary-bg: #f2f2f7;
   /* 鼠标hover时变亮 */
-  --uni-hover-bg: rgba(255, 255, 255, 0.04);
+  --uni-hover-bg: rgba(0, 0, 0, 0.04);
 
   /* ==============================
      弹层与遮罩 (Modals & Overlays)
@@ -82,7 +82,7 @@ page {
      分割线与边框 (Separators)
      ========================================== */
   /* 不透明分割线 */
-  --uni-separator: #c6c6c8;
+  --uni-separator: #e7e7e8;
 	/* 半透明分割线。常用于玻璃材质 */
   --uni-separator-glass: rgba(60, 60, 67, 0.29);
 	/* 组件边框 */
@@ -220,7 +220,7 @@ page {
     /* ==========================================
 			分割线与边框 (Separators)
        ========================================== */
-    --uni-separator: #3a3a3a;
+    --uni-separator: #38383b;
     --uni-separator-glass: rgba(255, 255, 255, 0.1);
 		--uni-border: #383838;
 
