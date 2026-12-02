@@ -15,6 +15,7 @@
 		"icons:normalize": "node tools/uni-icons/scripts/normalize.mjs",
 		"icons:studio": "node tools/uni-icons/scripts/studio.mjs",
 		"icons:test": "node --test tools/uni-icons/tests/*.test.mjs",
+		"nav-bar:test": "node --experimental-strip-types --test tools/uni-nav-bar/tests/*.test.mjs",
 		"update:version": "node scripts/update-sync-version.js"
 	},
 	"engines": {

@@ -29,6 +29,7 @@
 	<navigator class="nav-item" url="/pages/uni-ui/index-bar/index-bar"><text class="nav-text">index-bar</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/link/link"><text class="nav-text">link</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/nav-bar/nav-bar"><text class="nav-text">nav-bar</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/nav-bar/nav-bar-adaptive"><text class="nav-text">nav-bar 窗口自适应</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/number-box/number-box"><text class="nav-text">number-box</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/rate/rate"><text class="nav-text">rate</text></navigator>
 	<!-- #ifndef MP-ALIPAY -->
@@ -36,6 +37,7 @@
 	<!-- #endif -->
 	<navigator class="nav-item" url="/pages/uni-ui/sidebar/sidebar"><text class="nav-text">sidebar</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/tab-bar/tab-bar"><text class="nav-text">tab-bar</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/tab-bar/tab-bar-adaptive"><text class="nav-text">tab-bar 窗口自适应</text></navigator>
 	<!-- #ifndef APP && !VUE3-VAPOR -->
 	<navigator class="nav-item" url="/pages/uni-ui/tab-bar/tab-bar-blur"><text class="nav-text">tab-bar-blur</text></navigator>
 	<!-- #endif -->
