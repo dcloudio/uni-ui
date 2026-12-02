@@ -24,14 +24,14 @@
             </view>
           </scroll-view>
           <text flatten v-else-if="dataPicker.error==null&&!dataPicker.loading" class="uni-palceholder">{{placeholder}}</text>
-          <view class="arrow-area">
-            <!-- #ifdef uniVersion >=5.36 -->
-						<text flatten class="uni-down-arrow-iconfont" :class="props.arrowClass">{{`\uE601`}}</text>
-            <!-- #endif -->
-						<!-- #ifdef uniVersion <5.36 -->
+          <!-- #ifdef uniVersion >=5.36 -->
+          <text flatten class="uni-down-arrow-iconfont" :class="props.arrowClass">{{`\uE601`}}</text>
+          <!-- #endif -->
+					<!-- #ifdef uniVersion <5.36 -->
+					<view class="arrow-area">
             <view class="input-arrow" flatten></view>
-            <!-- #endif -->
           </view>
+          <!-- #endif -->
         </view>
       </slot>
       <view v-if="dataPicker.loading && !isOpened" class="uni-field-loading">
