@@ -12,7 +12,7 @@
 - 包装原生 `input` / `textarea`，提供边框、聚焦态、禁用态样式
 - 按 `type` 切换单行、多行、密码输入
 - 提供清空、密码显隐图标及左右插槽
-- 通过 `input-class`、`placeholder-class`、`icon-class` 外部样式类暴露内部节点样式定制
+- 通过 `field-class`、`value-class`、`placeholder-class`、`icon-class` 外部样式类暴露内部节点样式定制
 - 通过 `focusInput()`、`blurInput()` 方法暴露焦点控制
 
 使用者负责：
@@ -75,7 +75,7 @@
 <uni-easyinput
 	class="custom-easyinput"
 	v-model="value"
-	input-class="custom-input"
+	value-class="custom-input"
 	placeholder-class="custom-placeholder"
 	icon-class="custom-icon"
 />
@@ -103,7 +103,11 @@
 
 VDOM 模式需要在 `manifest.json` 中启用样式隔离策略 2.0。定义在全局 `App.uvue` 中的 external class 覆盖组件默认样式时，部分属性可能需要使用 `!important`。
 
-组件默认不设置 placeholder 的颜色和字号，保留原生 `input` / `textarea` 的表现；需要定制时使用 `placeholder-class`。
+组件默认使用 uni-spec 的颜色变量，包括 placeholder 和禁用文字；未提供变量时使用对应的浅色、暗色默认值。`placeholder-class` 可覆盖占位文字样式。
+
+`field-class` 作用于根容器，`value-class` 作用于内部 input / textarea。旧 `input-class` 保留兼容。将 `uni-bare` 设置到组件根节点或 `field-class` 时，背景透明、无边框，也不显示输入聚焦装饰。
+
+输入聚焦引起的边框与图标变色仅在 Web 生效，通过 CSS 伪类实现；App 和小程序不增加这一视觉效果。
 
 ## 配合 uni-forms 使用
 

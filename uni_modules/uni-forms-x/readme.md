@@ -305,7 +305,7 @@ function onBlur(value : string) {
 
 ## 自定义样式
 
-`uni-forms`、`uni-forms-item` 的 `class` 和 `style` 作用在组件根节点上。`uni-forms-item` 还提供 external class，用于调整标签、说明、必填标记、控件区域和错误状态的样式。
+`uni-forms`、`uni-forms-item` 的 `class` 和 `style` 作用在组件根节点上。`uni-forms-item` 还提供 external class，用于调整标签、说明、必填标记、控件区域和错误状态的样式。开启 `show-arrow` 后可通过 `arrow-class` 定制箭头，默认使用两侧边框旋转，边框颜色为 `--uni-text`。
 
 ```vue
 <uni-forms class="form-card" v-model="formData">
