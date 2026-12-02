@@ -61,7 +61,9 @@ page {
   /* ==============================
      弹层与遮罩 (Modals & Overlays)
      ============================== */
-  /* 弹层主背景：Dialog、Modal、Alert */
+  /* dropdown背景 */
+	--uni-dropdown-bg: #FFFFFF;
+	/* 弹层主背景：Dialog、Modal、Alert */
   --uni-modal-bg: #FFFFFF;
   /* Bottom Sheet 主背景 */
   --uni-sheet-bg: #FFFFFF;
@@ -134,6 +136,8 @@ page {
 	--uni-field-padding-left: 8px;
 	--uni-field-border-radius: 5px;
 	--uni-field-icon-size: 30px;
+	--uni-dropdown-border-radius: 6px;
+	--uni-sheet-border-radius: 16px;
 }
 
 /* soft dark*/
@@ -160,7 +164,8 @@ page {
     /* ==========================================
 			组件背景色 (Fills)
        ========================================== */
-    --uni-field-fill: #2C2C2C;
+    /* --uni-field-fill: #2C2C2C; */
+    --uni-field-fill: #232323; /* 考虑到弹层颜色需要与小程序一致为272727，页面内的元素填充色应该低于弹层颜色、dropdown颜色*/
 		--uni-button-fill: #343434;
 		--uni-noborder-click-fill: #343434;
     /* --uni-secondary-system-fill: #343434; */
@@ -195,10 +200,12 @@ page {
     /* ==========================================
 			弹层与遮罩 (Modals & Overlays)
        ========================================== */
-    /* 弹层主背景：Dialog、Modal、Alert */
-    --uni-modal-bg: #272727;
+    /* dropdown背景 */
+		--uni-dropdown-bg: #252525;
+		/* 弹层主背景：Dialog、Modal、Alert */
+    --uni-modal-bg: #272727; /* 微信现状是272727*/
     /* Bottom Sheet 主背景 */
-    --uni-sheet-bg: #2c2c2c;
+    --uni-sheet-bg: #2C2C2C; /* 微信现状是2C2C2C*/
     /* 弹层内部次级区域 */
     --uni-modal-secondary-bg: #333333;
     /* 弹层后面的页面遮罩 */
@@ -245,10 +252,3 @@ page {
     /* --uni-system-brown: rgb(196, 154, 120); */
 	}
 }
-
-.uni-bare{
-	background-color: transparent;
-	border: none;
-}
-
-
