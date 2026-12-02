@@ -1355,11 +1355,11 @@ onBackPress(() : boolean => {
 .uni-dropdown {
 	position: fixed;
 	box-sizing: border-box;
-	background-color: #ffffff;
-	border: 1px solid #e5e5e5;
-	border-radius: 8px;
+	background-color: var(--uni-dropdown-bg);
+	border: 1px solid var(--uni-border,#e5e5e5);
+	border-radius: var(--uni-dropdown-border-radius,6px);
 	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-	z-index: 100;
+	z-index: 150;
 	overflow: hidden;
 }
 
@@ -1385,14 +1385,14 @@ onBackPress(() : boolean => {
 
 .uni-combobox-pop__check {
 	flex-shrink: 0;
-	color: #0a0a0a;
+	color: var(--uni-primary-color,#007AFF);
 	margin-left: 8px;
 	font-family: uni-icon;
 	font-size: 16px;
 }
 
 .uni-combobox-pop__check--highlight {
-	color: #171717;
+	color: var(--uni-primary-color,#007AFF)
 }
 
 .uni-combobox-pop__item--selected,
