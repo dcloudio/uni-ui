@@ -91,20 +91,31 @@
 
 - 示例页面路径：`/pages/uni-ui/nav-bar/nav-bar.uvue`。
 
-## 窗口自适应与玻璃材质
+## iPhone Duo 窗口自适应与玻璃材质
 
-默认使用 `placement="auto"`。组件根据 `uni.getWindowInfo()` 的窗口尺寸、`safeAreaInsets`、`reservedRegions` 和 `screenCornerMetrics` 布局，不判断设备型号，也不单凭横屏或窗口宽度切换侧栏。
+各平台可以共用同一套 `uni-nav-bar` 模板、插槽和事件处理。默认使用 `placement="auto"`，组件在 App iOS 手机上根据 `uni.getWindowInfo()` 的窗口尺寸、安全区、系统保留区域和圆角数据选择布局。页面无需判断机型或监听铰链状态。
 
-- 普通 iPhone、iPad、Android、Harmony、Web，以及没有返回新窗口字段的 Runtime，使用常规顶部布局和按钮样式。
-- iOS 上，当系统返回纵向侧边遮挡，并且下方有足够空间时，将返回区和操作区移到该侧；标题位于顶部的完整可用区域，不跨越系统保留区域。右上角的横向状态区域不触发侧栏。Android、Harmony 和 Web 保持顶部布局。
+- 普通 iPhone、iPad、Android、Harmony、Web，以及未返回可用保留区域的 Runtime，沿用常规顶部布局和按钮样式。
+- iPhone Duo 的系统栏位于侧边且有足够空间时，返回区和操作区移到同侧，标题留在顶部。符合顶部共用行条件时，返回、标题和操作区与系统图标共用顶部一行。
 - 组件只移动导航操作，不移动系统状态栏；`safeAreaInsets` 的原始含义不变。
 - iPhone Duo 的侧栏和顶部共用行布局使用 `glass-effect-view` 绘制返回按钮、标题背景和操作区。
 - 页面显示和 resize 时重新读取窗口信息，节点移除后停止处理。窗口宽高未变化但系统区域变化时，依赖 Runtime 派发 resize 通知。
 
+### 页面配置
+
 页面顶部的导航栏应放在 template 根部，使用 `navigationStyle: custom` 和 `disableScroll: true`，可滚动内容放在它后面的 `scroll-view`。侧边操作区只覆盖自身控件范围，不创建全屏透明遮罩。
 
-滚动区域中的演示导航条、局部导航或必须固定顶部的页面，使用 `placement="top"`，避免多个实例各自生成悬浮侧栏。
-Duo 使用顶部布局时，按钮仍会避开与导航行相交的侧边系统区域。
+App iOS 在 iOS 27.1 及以上支持页面级 `iosDisableVerticalBar`。省略该配置或设为 `true` 时，Duo 的系统栏保持横向。希望系统根据当前窗口选择顶部或侧边布局时，在 `pages.json` 的页面 `style` 中配置以下内容，并保留组件默认的 `placement="auto"`。同一份页面配置可供各平台使用。
+
+```json
+{
+  "navigationStyle": "custom",
+  "disableScroll": true,
+  "iosDisableVerticalBar": false
+}
+```
+
+页面需要跟随设备旋转时，可加上 `pageOrientation: "auto"`。内嵌导航条或需要固定顶部的导航栏使用 `placement="top"`，此时 Duo 的按钮仍会避开与导航行相交的侧边系统区域。
 
 ### 多按钮插槽
 
@@ -137,6 +148,6 @@ Duo 使用顶部布局时，按钮仍会避开与导航行相交的侧边系统�
 
 Duo 自适应布局的标题、玻璃背景和按钮始终显示。示例将正文滚动区域铺到标题区后方，可以看到正文从玻璃背景后方经过。
 
-示例页面：`/pages/uni-ui/nav-bar/nav-bar-adaptive`，覆盖自动／强制顶部、长标题、隐藏返回、多按钮、区域标记、正文滚动和点击。
+[窗口自适应导航栏示例](../../pages/uni-ui/nav-bar/nav-bar-adaptive.uvue)覆盖自动／强制顶部、长标题、隐藏返回、多按钮、区域标记、正文滚动和点击。
 
 布局计算的自动化回归可在项目根目录执行 `npm run nav-bar:test`，覆盖折叠、展开、旋转到下角、顶部共用行、普通设备和无效区域数据。原生玻璃材质、点击及滚动效果仍需运行示例验证。
