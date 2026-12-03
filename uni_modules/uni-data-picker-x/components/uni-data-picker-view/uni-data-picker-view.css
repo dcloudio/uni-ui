@@ -2,7 +2,6 @@
   position: relative;
   flex-direction: column;
   overflow: hidden;
-  /* background-color: #ffffff; */
 }
 
 .loading-cover {
@@ -150,10 +149,6 @@
 
 /* #ifdef uniVersion <5.41 */
 @media (prefers-color-scheme: dark) {
-  .uni-data-picker-view {
-    background-color: #2d2d2d;
-  }
-
   .error-text {
     background-color: #2d2d2d;
     color: rgb(255, 91, 95);
