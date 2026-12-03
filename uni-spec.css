@@ -45,6 +45,8 @@ page {
   --uni-secondary-bg: #f2f2f7;
   /* 位于次级内容区域内部的第三级内容区域 */
   --uni-tertiary-bg: #ffffff;
+  /* 弹层后面的半透明遮罩背景色 */
+  --uni-backdrop-color: rgba(0, 0, 0, 0.3);
 
   /* ==========================================
      分组相关背景色 card group
