@@ -57,7 +57,7 @@ page {
   --uni-card-group-bg: #ffffff;
   /* 次级card-group背景色 */
   --uni-card-group-secondary-bg: #f2f2f7;
-  /* 鼠标hover时变亮 */
+  /* 鼠标 hover 时的背景色 */
   --uni-hover-bg: rgba(0, 0, 0, 0.04);
 
   /* ==============================
@@ -160,13 +160,12 @@ page {
     --uni-link: #409cff;
     /* Placeholder 颜色 */
     --uni-placeholder-text: rgba(255, 255, 255, 0.35);
-		/* disable 颜色 同 --uni-tertiary-text*/
+		/* 禁用文字颜色，与三级文字一致 */
 		--uni-disabled-text: rgba(255, 255, 255, 0.4);
 
     /* ==========================================
 			组件背景色 (Fills)
        ========================================== */
-    /* --uni-field-fill: #2c2c2c; */
     --uni-field-fill: #232323; /* 考虑到弹层颜色需要与小程序一致为272727，页面内的元素填充色应该低于弹层颜色、dropdown颜色*/
 		--uni-button-fill: #343434;
 		--uni-noborder-click-fill: #343434;
@@ -196,7 +195,7 @@ page {
     --uni-card-group-bg: #222222;
     /* 次级card-group背景色 */
     --uni-card-group-secondary-bg: #2b2b2b;
-    /* 鼠标hover时变亮 */
+    /* 鼠标 hover 时的背景色 */
     --uni-hover-bg: rgba(255, 255, 255, 0.06);
 
     /* ==========================================
