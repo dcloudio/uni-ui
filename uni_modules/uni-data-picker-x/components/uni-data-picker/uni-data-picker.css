@@ -165,18 +165,19 @@
 .dialog-caption {
   position: relative;
   flex-direction: row;
+  align-items: center;
+  height: 44px;
   border-bottom-width: 1px;
   border-bottom-style: solid;
   border-bottom-color: var(--uni-border, #e5e5e5);
 }
 
-.dialog-title-view {
-  flex: 1;
-}
-
 .dialog-title {
-  align-self: center;
-  padding: 0 10px;
+  flex: 1;
+  height: 44px;
+  padding-left: 44px;
+  padding-right: 44px;
+  text-align: center;
   font-size: 15px;
   font-weight: 500;
   /* color: #333333; */
@@ -185,18 +186,26 @@
 
 .dialog-close {
   position: absolute;
+  left: 0;
   top: 0;
-  right: 0;
   bottom: 0;
+  width: 44px;
   flex-direction: row;
   align-items: center;
-  padding: 0 15px;
+  justify-content: center;
+  z-index: 2;
 }
 
+.uni-close {
+  font-family: uni-icon;
+  font-size: 20px;
+}
+
+/* #ifdef uniVersion < 5.36 */
 .dialog-close-plus {
   width: 16px;
-  height: 1px;
-  background-color: var(--uni-text);
+  height: 2px;
+  background-color: #999999;
   border-radius: 2px;
   transform: rotate(45deg);
 }
@@ -205,6 +214,7 @@
   position: absolute;
   transform: rotate(-45deg);
 }
+/* #endif */
 
 /* #ifdef WEB */
 .uni-data-tree-input {
