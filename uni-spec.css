@@ -15,7 +15,7 @@ page {
   --uni-link: #007aff;
 	/* Placeholder 颜色 */
 	--uni-placeholder-text: rgba(60, 60, 67, 0.3);
-	/* disable 颜色 同 --uni-tertiary-text*/
+	/* 禁用文字颜色 */
 	--uni-disabled-text: rgba(60, 60, 67, 0.3);
 
   /* ==========================================
