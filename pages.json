@@ -118,7 +118,7 @@
 						"navigationBarTitleText": "窗口自适应导航栏",
 						"navigationStyle": "custom",
 						"pageOrientation": "auto",
-						"iosDisableVerticalBar": false,
+						"iosVerticalBarBehavior": "automatic",
 						"disableScroll": true
 					}
 				},
@@ -128,7 +128,7 @@
 						"navigationBarTitleText": "二级自适应导航栏",
 						"navigationStyle": "custom",
 						"pageOrientation": "auto",
-						"iosDisableVerticalBar": false,
+						"iosVerticalBarBehavior": "automatic",
 						"disableScroll": true
 					}
 				},
@@ -155,7 +155,7 @@
 						"navigationBarTitleText": "TabBar 窗口自适应",
 						"navigationStyle": "custom",
 						"pageOrientation": "auto",
-						"iosDisableVerticalBar": false,
+						"iosVerticalBarBehavior": "automatic",
 						"disableScroll": true
 					}
 				},
