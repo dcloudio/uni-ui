@@ -107,6 +107,9 @@ page {
 	--uni-primary-pressed: #005fcc;
 	/* 置焦边框半透明蓝 */
 	--uni-primary-focus: rgba(0, 122, 255, 0.35);
+	/* 禁用时的主色 如主按钮的禁用时背景色和前景色 */
+	--uni-primary-disabled-bg : rgba(0, 122, 255, 0.6);
+	--uni-primary-disabled-color: rgba(255,255,255,0.6);
 	/* 系统蓝 */
 	--uni-system-blue: #007aff;
   /* 成功状态色（绿色，用于完成、通过、成功提示） */
