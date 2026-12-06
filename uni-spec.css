@@ -35,6 +35,8 @@ page {
   /* --uni-quaternary-system-fill: rgba(116, 116, 128, 0.08); */
 	/* 禁用表单项的背景色 */
 	--uni-disabled-bg: rgba(0, 0, 0, 0.04);
+	/* tabbar背景色 */
+	--uni-tabbar-bg: #f7f7f7;
 
   /* ==========================================
      页面与容器背景层级 (Standard Backgrounds)
@@ -173,8 +175,8 @@ page {
     /* --uni-secondary-system-fill: #343434; */
     /* --uni-tertiary-system-fill: rgba(255, 255, 255, 0.05); */
     /* --uni-quaternary-system-fill: rgba(255, 255, 255, 0.03); */
-    /* 禁用表单项的背景色 */
     --uni-disabled-bg: rgba(255, 255, 255, 0.04);
+		--uni-tabbar-bg: #222222;
 
     /* ==========================================
 			页面与容器背景层级 (Standard Backgrounds)

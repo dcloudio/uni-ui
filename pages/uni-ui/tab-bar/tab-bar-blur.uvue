@@ -208,6 +208,7 @@
 	<style>
 		page {
 			background-color: #f4f8ff;
+			padding: 0px;
 		}
 
 	.blur-scroll {
