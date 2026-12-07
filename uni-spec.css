@@ -1,4 +1,4 @@
-page {
+:root {
 	/* light下的颜色css变量 */
   /* ==========================================
      系统核心功能色 (System Semantic Colors)，用于表达状态、品牌核心交互或特定语义的系统标准色
@@ -148,7 +148,7 @@ page {
 
 /* soft dark*/
 @media (prefers-color-scheme: dark) {
-  page {
+  :root {
     /* ==========================================
        系统核心功能色 (System Semantic Colors)
        ========================================== */
