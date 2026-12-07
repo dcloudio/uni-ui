@@ -2,16 +2,20 @@
   <!-- 圆形背景承载点击区域，箭头使用内置字体图标。 -->
   <!-- #ifdef APP-IOS -->
   <glass-effect-view v-if="props.iosGlass" class="back-circle back-circle-glass" glass-style="clear" tint-color="transparent" :interactive="true" @click="handleClick">
-    <text class="back-arrow" flatten>{{ '\uE601' }}</text>
+    <text class="back-arrow" :class="props.arrowClass" flatten>{{ '\uE601' }}</text>
   </glass-effect-view>
   <!-- #endif -->
   <view
     <!-- #ifdef APP-IOS -->
     v-else
     <!-- #endif -->
-    class="back-circle" hover-class="back-circle-hover" @click="handleClick">
+    class="back-circle"
+    <!-- #ifdef WEB || MP -->
+    :class="props.arrowClass"
+    <!-- #endif -->
+    hover-class="back-circle-hover" @click="handleClick">
     <!-- #ifdef APP -->
-    <text class="back-arrow" flatten>{{ '\uE601' }}</text>
+    <text class="back-arrow" :class="props.arrowClass" flatten>{{ '\uE601' }}</text>
     <!-- #endif -->
   </view>
 </template>
@@ -37,7 +41,26 @@
    * @event {Function} click 点击时触发，无参数；当 autoBack 为 true 时随后返回上一页
    */
 
+  defineOptions({ externalClasses: ['arrow-class'] })
+
   const props = withDefaults(defineProps<{
+    /**
+     * @description 箭头颜色的外部样式类，通过 color 自定义；默认白色
+     * @default ""
+     * @uniPlatform {
+     *   "app": {
+     *     "android": {"unixVaporVer": "5.33"},
+     *     "ios": {"unixVaporVer": "5.33"},
+     *     "harmony": {"unixVaporVer": "5.33"}
+     *   },
+     *   "mp": {
+     *     "weixin": {"unixVer": "5.33"},
+     *     "alipay": {"unixVer": "5.33"}
+     *   },
+     *   "web": {"unixVer": "5.33"}
+     * }
+     */
+    arrowClass?: string.ClassString
     /**
      * @description 点击后是否自动调用 uni.navigateBack({}) 返回上一页
      * @default false
@@ -73,6 +96,7 @@
      */
     iosGlass?: boolean
   }>(), {
+    arrowClass: '',
     autoBack: false,
     iosGlass: false
   })
@@ -153,12 +177,20 @@
     text-align: center;
     /* back 字形右侧笔画较重，向左微调以实现视觉居中。 */
     transform: translateX(-1px);
+    /* #ifdef APP */
     color: #ffffff;
+    /* #endif */
   }
 
   /* #ifdef WEB || MP */
+  /* 外部样式类的颜色由伪元素继承，不增加子节点。 */
+  .back-circle {
+    color: #ffffff;
+  }
+
   .back-circle::after {
     content: '\e601';
+    color: inherit;
   }
   /* #endif */
 

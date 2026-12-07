@@ -3,7 +3,7 @@
 		<view class="navigation-bar" :class="{ 'navigation-bar--scrolled': scrolled }">
 			<!-- 支付宝小程序导航栏左上角返回按钮始终存在，无法隐藏，会导致重叠，保留原生返回按钮，仅由页面绘制标题。 -->
 			<!-- #ifndef MP-ALIPAY -->
-			<uni-backarrow-circle id="default-back" class="navigation-back" ios-glass auto-back @click="onBackClick" />
+			<uni-backarrow-circle id="default-back" class="navigation-back" :arrow-class="scrolled ? 'navigation-arrow-scrolled' : ''" ios-glass auto-back @click="onBackClick" />
 			<!-- #endif -->
 			<text class="navigation-title" :class="{ 'navigation-title--show': scrolled }" :style="{ marginRight: titleRightSpace + 'px' }">uni-backarrow-circle</text>
 		</view>
@@ -151,6 +151,10 @@
 		flex-shrink: 0;
 	}
 
+	.navigation-arrow-scrolled {
+		color: #000000;
+	}
+
 	.navigation-title {
 		flex: 1;
 		white-space: nowrap;
@@ -170,5 +174,15 @@
 	.navigation-bar--scrolled {
 		background-color: #ffffff;
 		border-bottom: 1px solid #ececec;
+	}
+	@media (prefers-color-scheme: dark) {
+		.navigation-arrow-scrolled,
+		.navigation-title {
+			color: #ffffff;
+		}
+		.navigation-bar--scrolled {
+			background-color: #1a1a1a;
+			border-bottom-color: #373737;
+		}
 	}
 </style>
