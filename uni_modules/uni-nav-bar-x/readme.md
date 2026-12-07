@@ -63,46 +63,9 @@ pages.json中的导航栏仅支持有限配置，灵活的设置需通过自定�
 </style>
 ```
 
-## 小程序平台右侧插槽躲避胶囊按钮
+## 微信小程序右侧插槽
 
-在小程序端，如使用right插槽，需要注意规避右上角胶囊按钮，可以通过 `right-class` 设置 margin-right 让出胶囊按钮的宽度和右侧间距：
-
-```html
-<template>
-	<uni-nav-bar title="标题" right-class="nav-right">
-		<template #right>
-			<view :style="{ transform: 'translateX(-' + rightMargin + 'px)' }">
-				<text class="txt-button">right</text>
-			</view>
-		</template>
-	</uni-nav-bar>
-</template>
-
-<script setup lang="ts">
-	const rightMargin = ref(0)
-	onMounted(() => {
-		// #ifdef MP-WEIXIN
-		const menuButtonInfo = uni.getMenuButtonBoundingClientRect()
-		const windowInfo = uni.getWindowInfo()
-		// 预留胶囊按钮宽度和右侧间距，让右侧插槽显示在胶囊按钮左边
-		rightMargin.value = windowInfo.windowWidth - menuButtonInfo.right + menuButtonInfo.width
-		// #endif
-	})
-</script>
-
-<style>
-	.nav-right {
-		overflow: visible;
-	}
-
-	.txt-button {
-		width: 44px;
-		height: 44px;
-		line-height: 44px;
-		text-align: center;
-	}
-</style>
-```
+顶部导航栏与微信胶囊处在同一行时，组件会把右插槽放在胶囊左侧，默认留出 6px 间距。标题使用左右操作区之间的空间。页面直接使用上面的 `#right` 示例即可。之前自行给插槽添加过胶囊偏移的页面，请移除该偏移，以免重复留白。
 
 ## iPhone Duo 窗口自适应与玻璃材质@duo
 

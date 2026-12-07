@@ -192,6 +192,18 @@
   const slots = useSlots()
   const leftRef = ref<UniElement | null>(null)
   const rightRef = ref<UniElement | null>(null)
+  // #ifdef MP-WEIXIN
+  const capsuleInset = ref(0)
+  async function updateCapsuleInset() {
+    const rect = await rightRef.value?.getBoundingClientRectAsync()
+    const menu = uni.getMenuButtonBoundingClientRect()
+    capsuleInset.value = rect != null && menu.width > 0 && menu.height > 0 &&
+      rect.top < menu.bottom && rect.bottom > menu.top && rect.left < menu.right
+      ? Math.max(0, rect.right - menu.left + 6) : 0
+  }
+  onMounted(updateCapsuleInset)
+  onResize(updateCapsuleInset)
+  // #endif
   const windowState = shallowRef<NavWindow | null>(null)
   const leftWidth = ref(44)
   const rightWidth = ref(44)
@@ -254,6 +266,11 @@
     return 'position:fixed;z-index:10;left:' + l.railLeft + 'px;top:' + l.railTop + 'px;width:' + l.railWidth + 'px;margin-left:0;'
   })
   const rightStyle = computed(() => {
+    // #ifdef MP-WEIXIN
+    if (capsuleInset.value > 0 && slots['right'] != null) {
+      return 'position:static;flex-shrink:0;box-sizing:content-box;min-width:max-content;padding-right:' + capsuleInset.value + 'px;'
+    }
+    // #endif
     const l = adaptiveLayout.value
     if (l == null) {
       const top = topLayout.value
@@ -264,6 +281,9 @@
     return 'position:fixed;z-index:10;left:' + l.railLeft + 'px;top:' + (l.railTop + gap) + 'px;width:' + l.railWidth + 'px;margin-right:0;'
   })
   const midStyle = computed(() => {
+    // #ifdef MP-WEIXIN
+    if (capsuleInset.value > 0 && slots['right'] != null) return 'position:static;flex:1;min-width:0;overflow:hidden;margin:0 2px;'
+    // #endif
     const l = adaptiveLayout.value
     if (l == null) {
       const top = topLayout.value
