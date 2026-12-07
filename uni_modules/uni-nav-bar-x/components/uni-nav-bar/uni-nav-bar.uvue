@@ -1,6 +1,6 @@
 <template>
-  <view :id="rootId" style="position: relative;box-sizing: content-box;flex-direction: row;align-items: center;" :style="rootStyle">
-    <view :id="leftId" class="uni-left-class-builtin"
+  <view style="position: relative;box-sizing: content-box;flex-direction: row;align-items: center;" :style="rootStyle">
+    <view ref="leftRef" class="uni-left-class-builtin"
       :class="[leftClass, usesAdaptiveLayout ? 'uni-nav-adaptive-left' : 'uni-nav-top-left']" :style="leftStyle">
       <slot v-if="slots['left'] != null" name="left" :placement="actualPlacement" :direction="direction"></slot>
       <template v-else-if="!hideDefaultBack">
@@ -21,7 +21,7 @@
       :title-style="foregroundStyle" :backdrop-style="headingBackdropStyle">
       <slot name="mid" :placement="actualPlacement" :direction="direction"></slot>
     </NavHeading>
-    <view v-if="slots['right'] != null || !usesAdaptiveLayout" :id="rightId" class="uni-right-class-builtin"
+    <view v-if="slots['right'] != null || !usesAdaptiveLayout" ref="rightRef" class="uni-right-class-builtin"
       :class="[rightClass, usesAdaptiveLayout ? 'uni-nav-adaptive-right' : 'uni-nav-top-right']" :style="rightStyle">
       <view v-if="slots['right'] != null" :class="usesAdaptiveLayout ? 'uni-nav-glass-actions' : 'uni-nav-top-actions'"
         :hover-class="usesAdaptiveLayout ? 'uni-nav-actions-pressed' : 'none'"
@@ -190,10 +190,8 @@
     placement: { type: String as PropType<'auto' | 'top'>, default: 'auto' }
   })
   const slots = useSlots()
-  const uid = getCurrentInstance()!.uid
-  const rootId = 'uni-nav-' + uid
-  const leftId = rootId + '-left'
-  const rightId = rootId + '-right'
+  const leftRef = ref<UniElement | null>(null)
+  const rightRef = ref<UniElement | null>(null)
   const windowState = shallowRef<NavWindow | null>(null)
   const leftWidth = ref(44)
   const rightWidth = ref(44)
@@ -320,8 +318,8 @@
       measurementPending = false
       const l = adaptiveLayout.value
       if (!mounted || windowLayout.value?.hasDuoLayout != true) return
-      const left = uni.getElementById(leftId)?.getBoundingClientRect()
-      const right = uni.getElementById(rightId)?.getBoundingClientRect()
+      const left = leftRef.value?.getBoundingClientRect()
+      const right = rightRef.value?.getBoundingClientRect()
       // 自动回退后保留共用行的实测宽度，避免在窄窗口反复切换。
       const measureTopWidths = l?.sharedTopRow == true || props.placement == 'top'
       if (left != null) {
