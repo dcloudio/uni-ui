@@ -559,7 +559,7 @@ defineExpose({
 	padding-right: 8px;
 	border-top-width: 0;
 	border-top-style: solid;
-	border-top-color: var(--uni-separator, #c6c6c8);
+	border-top-color: var(--uni-separator, #e7e7e8);
 }
 /* .uni-data-checkbox__label--border { border-top-width: 1px; } */
 .uni-data-checkbox__group--button {
@@ -690,7 +690,7 @@ defineExpose({
 	justify-content: center;
 	align-items: center;
 	height: 36px;
-	color: var(--uni-secondary-text, rgba(60, 60, 67, 0.6));
+	color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
 }
 
 /* #ifdef WEB */
@@ -708,7 +708,7 @@ defineExpose({
 }
 
 .uni-data-checkbox__label--list:hover {
-	background-color: var(--uni-hover-bg, rgba(255, 255, 255, 0.04));
+	background-color: var(--uni-hover-bg, rgba(0, 0, 0, 0.04));
 }
 
 .uni-data-checkbox__label--tag:hover,
@@ -724,7 +724,7 @@ defineExpose({
 
 @media (prefers-color-scheme: dark) {
 	.uni-data-checkbox__label--list {
-		border-top-color: var(--uni-separator, #3a3a3a);
+		border-top-color: var(--uni-separator, #38383b);
 	}
 	.uni-data-checkbox__group--button {
 		border-color: var(--uni-border, #383838);
@@ -742,7 +742,7 @@ defineExpose({
 		border-left-color: var(--uni-border, #383838);
 	}
 	.uni-data-checkbox__label--tag {
-		background-color: var(--uni-field-fill, #2c2c2c);
+		background-color: var(--uni-field-fill, #232323);
 	}
 	.uni-data-checkbox__label--selected {
 		border-color: var(--uni-primary-color, #409cff);

@@ -370,6 +370,7 @@
 	// 清空可能先于原生 blur 到达，不能让随后携带旧值的 blur 撤销清空。
 	let clearPendingBlur = false
 	// #ifdef APP
+	let keyboardHidden = false
 	const clearTouchActive = ref(false)
 	function releaseClearTouch() {
 		// 页面触摸结束的默认失焦处理完成后，再恢复点击外部收键盘。
@@ -433,6 +434,9 @@
 	function onFocus(event : UniInputFocusEvent | UniTextareaFocusEvent) {
 		clearPendingBlur = false
 		isFocused.value = true
+		// #ifdef APP
+		keyboardHidden = false
+		// #endif
 		lastChangeValue.value = null
 		emit('focus', event)
 	}
@@ -466,7 +470,11 @@
 		applyInput('')
 		lastChangeValue.value = ''
 		emit('clear')
-		if (!isFocused.value) {
+		if (!isFocused.value
+			// #ifdef APP
+			|| keyboardHidden
+			// #endif
+		) {
 			focusInput()
 		}
 	}
@@ -498,6 +506,10 @@
 	// #endif
 
 	function onKeyboardHeightChange(event : UniInputKeyboardHeightChangeEvent) {
+		// #ifdef APP
+		// 返回键收起键盘时输入框仍可能保留焦点。
+		keyboardHidden = event.detail.height == 0
+		// #endif
 		emit('keyboardheightchange', event)
 	}
 
@@ -655,7 +667,7 @@
 		line-height: var(--uni-field-icon-size, 30px);
 		text-align: center;
 		flex-shrink: 0;
-		color: var(--uni-secondary-text, rgba(60, 60, 67, 0.6));
+		color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
 		font-size: 20px;
 	}
 
@@ -691,7 +703,7 @@
 
 	@media (prefers-color-scheme: dark) {
 		.uni-field-default {
-			background-color: var(--uni-field-fill, #2c2c2c);
+			background-color: var(--uni-field-fill, #232323);
 			border-color: var(--uni-border, #383838);
 		}
 		.uni-easyinput--disabled {
