@@ -7,10 +7,8 @@
   "extUrl": "https://ext.dcloud.net.cn/plugin?id=30536",
   "keywords": [
     "uni-ui",
-    "uni-app-x",
-    "返回",
-    "箭头",
-    "自定义返回按钮"
+    "返回图标",
+    "沉浸式返回"
 ],
   "repository": "https://gitcode.com/dcloud/uni-ui-x",
   "engines": {
