@@ -8,7 +8,7 @@
 
 箭头由旋转 45° 的边框绘制，保留 28px × 28px 的圆形点击区域，支持系统暗黑模式，无字体或图片依赖。组件内置按下降低不透明度与 Web 端悬浮阴影效果。
 
-App 端使用一个 `flatten` 子 view 绘制箭头并拍平到圆形背景上；Web、小程序端使用根节点的 `::after` 伪元素绘制箭头，不额外创建内部节点。
+App 端使用一个 `flatten` 子 text 显示内置字体箭头并拍平到圆形背景上；Web、小程序端使用根节点的 `::after` 伪元素绘制箭头，不额外创建内部节点。
 
 ### 基本用法
 
@@ -50,13 +50,7 @@ App 端使用一个 `flatten` 子 view 绘制箭头并拍平到圆形背景上�
 
 通过根节点的 class 或 style 可定制圆形区域样式，包括背景、位置等。
 
-箭头子元素，为了性能通过边框和伪类实现，如使用externalClasses来自定义，需开发者理解组件内部实现。
-所以本组件改为通过 css变量 自定义箭头样式，提供了如下2个css变量。
-
-| CSS 变量 | 默认值 | 说明 |
-| --- | --- | --- |
-| --uni-backarrow-circle-color | #ffffff | 箭头颜色；深浅色模式默认均为白色，显式设置后覆盖默认值 |
-| --uni-backarrow-circle-width | 2px | 箭头边框线宽 |
+箭头使用内置字体图标 `back`，颜色和字形由组件固定，组件不暴露箭头 CSS 变量。
 
 ```vue
 <uni-backarrow-circle class="back" />
@@ -64,8 +58,6 @@ App 端使用一个 `flatten` 子 view 绘制箭头并拍平到圆形背景上�
 
 ```css
 .back {
-  --uni-backarrow-circle-color: #ffffff;
-  --uni-backarrow-circle-width: 1px;
   background-color: rgba(0, 0, 0, 0.3);
 }
 ```
@@ -74,4 +66,4 @@ App 端使用一个 `flatten` 子 view 绘制箭头并拍平到圆形背景上�
 
 ### 暗黑模式
 
-组件默认跟随系统暗黑模式：圆形背景色自动加深，箭头颜色默认统一为 `#ffffff`。未显式设置 `--uni-backarrow-circle-color` 时生效。
+组件默认跟随系统暗黑模式：圆形背景色自动加深，箭头颜色保持为 `#ffffff`。
