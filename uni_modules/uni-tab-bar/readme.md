@@ -56,10 +56,10 @@
 </template>
 ```
 
-底栏主体高度默认为 `50px`。如果需要自定义，请在 `uni-tab` 上设置 `--uni-tab-bar-height` CSS 变量：
+底栏主体高度默认为 `50px`。如果需要自定义，请在 `uni-tab` 上设置 `--uni-tabbar-height` CSS 变量：
 
 ```vue
-<uni-tab style="flex: 1; --uni-tab-bar-height: 40px" :active-index="activeIndex" @change="handleChange">
+<uni-tab style="flex: 1; --uni-tabbar-height: 40px" :active-index="activeIndex" @change="handleChange">
 	...
 </uni-tab>
 ```
@@ -101,7 +101,7 @@
 2. 屏幕变化适配，Android 需 HBuilderX 5.09+ 支持。之前版本组件里无法监听页面的 `onResize`。
 3. `uni-tab-content` 与 `uni-tab-item` 的数量必须一致，顺序也必须一一对应，否则切换后的内容会错位。
 4. `uni-tab` 默认占满页面的宽度和高度，即 `style="flex: 1"`。
-5. 自定义底栏高度时，请在 `uni-tab` 上设置带长度单位的 `--uni-tab-bar-height` CSS 变量，例如 `--uni-tab-bar-height: 40px`。底栏和需要显式计算高度的内容区会共用该变量。
+5. 自定义底栏高度时，请在 `uni-tab` 上设置带长度单位的 `--uni-tabbar-height` CSS 变量，例如 `--uni-tabbar-height: 40px`。底栏和需要显式计算高度的内容区会共用该变量。
 6. 如果底栏存在镂空、下凹或透明边缘，需要让底部内容透出来，请在 `uni-tab` 上开启 `tab-content-height-full`，此时内容区会延伸到 `uni-tab-bar` 下方。
 7. `uni-tab-content` 采用"首次激活再渲染"的策略；第一次切入前不会创建实例，切走后只隐藏不销毁，适合保留 tab 内部状态。
 8. `uni-tab-item` 只负责普通 tab 项注册与展示，不提供单独点击事件；请统一监听 `uni-tab` 的 `change`。
