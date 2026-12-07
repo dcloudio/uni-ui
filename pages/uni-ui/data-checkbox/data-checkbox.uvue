@@ -19,7 +19,7 @@
 		:localdata="hobby"
 		multiple
 		label-class="demo-inline-label"
-		option-text-class="test-dynamic-text"
+		text-class="test-dynamic-text"
 		@update:modelValue="onMultiUpdate"
 		@change="onMultiChange"
 	/>
@@ -53,7 +53,7 @@
 		:min="1"
 		:max="3"
 		label-class="demo-tag-label"
-		option-text-class="demo-tag-text test-map-text"
+		text-class="demo-tag-text test-map-text"
 	/>
 	<text class="uni-log">当前值：{{ JSON.stringify(tagValue) }}</text>
 
@@ -86,7 +86,7 @@
 			icon="right"
 			:localdata="hobby"
 			label-class="demo-list-label"
-			option-text-class="demo-list-text"
+			text-class="demo-list-text"
 			label-selected-class="demo-list-selected"
 			icon-class="demo-right-icon"
 		/>
@@ -99,7 +99,7 @@
 			mode="list"
 			:localdata="alignOptions"
 			label-class="demo-list-label demo-list-align"
-			option-text-class="demo-list-text-align"
+			text-class="demo-list-text-align"
 			label-selected-class="demo-list-selected"
 			text-selected-class="demo-list-text-selected"
 		/>

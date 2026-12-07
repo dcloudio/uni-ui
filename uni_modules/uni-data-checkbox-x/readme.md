@@ -305,7 +305,7 @@ function onChange(event : any) {
   :localdata="options"
   multiple
   label-class="choice-label"
-  option-text-class="choice-text"
+  text-class="choice-text"
   checkbox-class="choice-control"
   label-selected-class="choice-label-selected"
   text-selected-class="choice-text-selected"

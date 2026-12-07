@@ -1,7 +1,7 @@
 <template>
 	<view v-if="(mode === 'button' || mode === 'tag') && hasData" class="uni-data-checkbox__group" :class="groupClass">
 		<text v-for="(item, index) in dataList" :key="item._v" @click="optionClick(item)"
-		class="uni-data-checkbox__text" :class="[item._labelClass, item._textClass, labelClass, textClass, optionTextClass, item.selected ? labelSelectedClass : '', item.selected ? textSelectedClass : '']"
+		class="uni-data-checkbox__text" :class="[item._labelClass, item._textClass, labelClass, textClass, item.selected ? labelSelectedClass : '', item.selected ? textSelectedClass : '']"
 			<!-- #ifdef WEB -->
 			:tabindex="disabled || item.disabled ? '-1' : '0'"
 			@keydown="onOptionKeydown($event, item)"
@@ -18,7 +18,7 @@
 			<!-- #endif -->
 		>
 			<checkbox v-if="icon !== 'right'" class="uni-data-checkbox__control" :class="[item._controlClass, checkboxClass, item.selected ? checkboxSelectedClass : '']" :value="item._v" :checked="item.selected" :disabled="disabled || item.disabled" />
-			<text flatten class="uni-data-checkbox__text" :class="[item._textClass, textClass, optionTextClass, item.selected ? textSelectedClass : '']">{{ item._text }}</text>
+			<text flatten class="uni-data-checkbox__text" :class="[item._textClass, textClass, item.selected ? textSelectedClass : '']">{{ item._text }}</text>
 			<!-- <view flatten v-if="icon === 'right'" class="uni-data-checkbox__icon" :class="[item._iconClass, iconClass]"></view> -->
 			<text flatten v-if="icon === 'right' && item.selected" class="uni-data-checkbox__right-icon" :class="[item._iconClass, iconClass]">{{'\uEA08'}}</text>
 		</label>
@@ -31,7 +31,7 @@
 			<!-- #endif -->
 		>
 			<radio v-if="icon !== 'right'" class="uni-data-checkbox__control" :class="[item._controlClass, checkboxClass, item.selected ? checkboxSelectedClass : '']" :value="item._v" :checked="item.selected" :disabled="disabled || item.disabled" />
-			<text flatten class="uni-data-checkbox__text" :class="[item._textClass, textClass, optionTextClass, item.selected ? textSelectedClass : '']">{{ item._text }}</text>
+			<text flatten class="uni-data-checkbox__text" :class="[item._textClass, textClass, item.selected ? textSelectedClass : '']">{{ item._text }}</text>
 			<!-- <view flatten v-if="icon === 'right'" class="uni-data-checkbox__icon" :class="[item._iconClass, iconClass]"></view> -->
 			<text flatten v-if="icon === 'right' && item.selected" class="uni-data-checkbox__right-icon" :class="[item._iconClass, iconClass]">{{'\uEA08'}}</text>
 		</label>
@@ -77,8 +77,7 @@
  * @property {Object} map 自定义文字字段和值字段，默认值 { text: 'text', value: 'value' }
  * @property {Boolean} disabled 是否禁用全部选项，默认值 false
  * @property {String} labelClass 选项外层容器的 external class，默认值为空字符串
- * @property {String} optionTextClass 选项文字的 external class，默认值为空字符串
- * @property {String} textClass optionTextClass 的兼容样式类，推荐使用 optionTextClass
+ * @property {String} textClass 选项文字的 external class，默认值为空字符串
  * @property {String} checkboxClass 左侧单选或复选控件的 external class，默认值为空字符串
  * @property {String} labelSelectedClass 已选项外层容器的 external class，默认值为空字符串
  * @property {String} textSelectedClass 已选项文字的 external class，默认值为空字符串
@@ -111,7 +110,7 @@
 defineOptions({
 	name: 'UniDataCheckbox',
 	externalClasses: [
-		'label-class', 'option-text-class', 'text-class', 'checkbox-class',
+		'label-class', 'text-class', 'checkbox-class',
 		'label-selected-class', 'text-selected-class', 'checkbox-selected-class',
 		'icon-class', 'empty-text-class'
 	]
@@ -188,11 +187,6 @@ const props = defineProps({
 	labelClass: { type: String, default: '' },
 	/**
 	 * @description 每个选项文字的自定义样式类
-	 * @default ""
-	 */
-	optionTextClass: { type: String, default: '' },
-	/**
-	 * @description optionTextClass 的兼容样式类
 	 * @default ""
 	 */
 	textClass: { type: String, default: '' },
