@@ -297,13 +297,15 @@ function onChange(event : any) {
 
 组件通过 external class 开放选项样式。样式类写在使用组件的页面中。
 
+`icon="right"` 的选中标记使用内置 `uni-icon` 字体，不加载扩展字体，也不再使用边框绘制对勾；Web / 小程序需使用支持内置字体的 HBuilderX 5.36+。
+
 ```vue
 <uni-data-checkbox
   v-model="values"
   :localdata="options"
   multiple
   label-class="choice-label"
-  text-class="choice-text"
+  option-text-class="choice-text"
   checkbox-class="choice-control"
   label-selected-class="choice-label-selected"
   text-selected-class="choice-text-selected"
@@ -321,12 +323,12 @@ function onChange(event : any) {
 }
 
 .choice-text-selected {
-  color: #007aff;
+  color: var(--uni-primary-color, #007aff);
 }
 
 @media (prefers-color-scheme: dark) {
   .choice-text-selected {
-    color: #91caff;
+    color: var(--uni-primary-color, #409cff);
   }
 }
 ```

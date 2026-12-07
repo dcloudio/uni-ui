@@ -16,7 +16,7 @@
 - 包装原生 `input` / `textarea`，提供边框、聚焦态、禁用态样式
 - 按 `type` 切换单行、多行、密码输入
 - 提供清空、密码显隐图标及左右插槽
-- 通过 `input-class`、`placeholder-class`、`icon-class` 外部样式类暴露内部节点样式定制
+- 通过 `field-class`、`value-class`、`placeholder-class`、`icon-class` 外部样式类暴露内部节点样式定制
 - 通过 `focusInput()`、`blurInput()` 方法暴露焦点控制
 
 使用者负责：
@@ -79,7 +79,7 @@
 <uni-easyinput
 	class="custom-easyinput"
 	v-model="value"
-	input-class="custom-input"
+	value-class="custom-input"
 	placeholder-class="custom-placeholder"
 	icon-class="custom-icon"
 />
@@ -107,11 +107,15 @@
 
 VDOM 模式需要在 `manifest.json` 中启用样式隔离策略 2.0。定义在全局 `App.uvue` 中的 external class 覆盖组件默认样式时，部分属性可能需要使用 `!important`。
 
-组件默认不设置 placeholder 的颜色和字号，保留原生 `input` / `textarea` 的表现；需要定制时使用 `placeholder-class`。
+组件默认使用 uni-spec 的颜色变量，包括 placeholder 和禁用文字；未提供变量时使用对应的浅色、暗色默认值。`placeholder-class` 可覆盖占位文字样式。
+
+`field-class` 作用于根容器，`value-class` 作用于内部 input / textarea。旧 `input-class` 保留兼容。将 `uni-bare` 设置到组件根节点或 `field-class` 时，背景透明、无边框，也不显示输入聚焦装饰。
+
+输入聚焦引起的边框与图标变色仅在 Web 生效，通过 CSS 伪类实现；App 和小程序不增加这一视觉效果。
 
 ## 配合 uni-forms 使用
 
-输入校验和错误信息由 `uni-forms-item` 负责，`uni-easyinput` 不提供错误态属性。表单项的 `name` 需要与绑定数据及校验规则的字段名一致：
+输入校验和错误信息由 `uni-forms-item` 负责，`uni-easyinput` 不提供 `error-message` 和 `error-class`。需要自定义错误样式时，在 `uni-forms-item` 上使用 external class：`error-message-class` 调整错误文字，校验信息使用 `undertext` 模式展示；`error-class` 调整 `toast` 模式下失败项的边框、背景等样式。表单项的 `name` 需要与绑定数据及校验规则的字段名一致：
 
 ```vue
 <uni-forms v-model="formData" :rules="rules">
@@ -178,4 +182,4 @@ export type MyInputProps = UniEasyinputProps & {
 - 移除 `prefix-icon`、`suffix-icon`、`prefix-icon-class`、`suffix-icon-class` 及 `iconClick` 事件；清空和密码显隐图标统一用 `icon-class` 设置样式。
 - `action-icon-class` 重命名为 `icon-class`。
 - 移除 `trim` 属性，输入内容处理改用 Vue trim 修饰符。[详见](https://doc.dcloud.net.cn/uni-app-x/vue/modifier.html#trim)
-- 移除 `error-message` 和 `error-class`，输入校验和错误反馈改由 `uni-forms-item` 负责。
+- 移除 `uni-easyinput` 的 `error-message` 和 `error-class`，输入校验和错误反馈改由 `uni-forms-item` 负责；错误样式仍可通过 `uni-forms-item` 的 `error-message-class`、`error-class` 自定义。

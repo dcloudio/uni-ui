@@ -308,7 +308,16 @@ function onBlur(value : string) {
 
 ## 自定义样式
 
-`uni-forms`、`uni-forms-item` 的 `class` 和 `style` 作用在组件根节点上。`uni-forms-item` 还提供 external class，用于调整标签、说明、必填标记、控件区域和错误状态的样式。
+`uni-forms`、`uni-forms-item` 的 `class` 和 `style` 作用在组件根节点上。`uni-forms-item` 通过 `label-class`、`description-class`、`required-class`、`content-class` 和 `arrow-class` 自定义标签、说明、必填标记、左侧布局的控件区域和箭头。默认文字、分割线和错误颜色使用 uni-spec 的 `--uni-text`、`--uni-secondary-text`、`--uni-separator`、`--uni-system-red` 等变量。
+
+开启 `show-arrow` 后显示箭头，默认由两侧边框旋转绘制，边框颜色使用 `--uni-text`，可通过 `arrow-class` 定制。
+
+错误样式也通过 `uni-forms-item` 的 external class 自定义：
+
+- `error-message-class`：作用于错误文字，包括 `undertext` 模式的校验信息和通过 `error-message` 显式指定的文字。
+- `error-class`：仅在 `toast` 模式校验失败时作用于表单项根节点，可调整错误边框、背景、圆角等。
+
+这些样式类应写在 `uni-forms-item` 上。嵌套的 `uni-easyinput` 使用自身的 `class`、`field-class`、`value-class` 等定制输入框样式。
 
 ```vue
 <uni-forms class="form-card" v-model="formData">
@@ -321,7 +330,7 @@ function onBlur(value : string) {
 ```css
 .form-card {
  padding: 12px;
- background-color: #ffffff;
+ background-color: var(--uni-card-group-bg, #ffffff);
 }
 
 .name-label {
