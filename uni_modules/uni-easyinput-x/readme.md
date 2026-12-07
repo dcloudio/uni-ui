@@ -1,6 +1,10 @@
 # uni-easyinput 增强输入框
 
-适用于 uni-app x 的增强输入框。组件包装原生 `input` 和 `textarea`，补充边框、清空、密码显隐和左右插槽等常用输入场景。
+增强输入框组件。相比内置的输入框组件，本组件有如下价值和特点：
+1. 统一封装了原生 `input` 和 `textarea`，可通过 type 属性切换
+2. 原生输入框组件是无样式的，无边框、背景色透明。本组件补充了边框、背景色等样式，并根据背景色适配调整了place-holder的颜色，保证在light/dark下均能看清
+3. 补充右侧的清空、密码显隐图标
+4. 补充左右插槽
 
 - 通过 `type` 指定输入类型，`textarea` 渲染多行输入框、`password` 渲染密码输入框，其余透传给原生单行输入。
 - 所有布尔属性默认值均为 `false`。
@@ -166,3 +170,12 @@ export type MyInputProps = UniEasyinputProps & {
 	label? : string
 }
 ```
+
+## 更新说明（不兼容调整）
+
+- `clearable`、`password-icon` 默认值由 `true` 调整为 `false`。
+- 移除 `input-border` 属性，默认始终显示边框，使用组件 `class` 覆盖即可。
+- 移除 `prefix-icon`、`suffix-icon`、`prefix-icon-class`、`suffix-icon-class` 及 `iconClick` 事件；清空和密码显隐图标统一用 `icon-class` 设置样式。
+- `action-icon-class` 重命名为 `icon-class`。
+- 移除 `trim` 属性，输入内容处理改用 Vue trim 修饰符。[详见](https://doc.dcloud.net.cn/uni-app-x/vue/modifier.html#trim)
+- 移除 `error-message` 和 `error-class`，输入校验和错误反馈改由 `uni-forms-item` 负责。

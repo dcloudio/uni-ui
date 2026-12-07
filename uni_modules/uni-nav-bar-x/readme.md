@@ -1,8 +1,26 @@
 # uni-nav-bar 自定义导航栏组件
 
-## 用途和场景
+pages.json中的导航栏仅支持有限配置，灵活的设置需通过自定义导航栏实现。
 
-在页面 `pages.json` 中关闭原生导航栏后（即 `"style": {"navigationStyle": "custom"}`），使用本组件实现自定义导航栏。
+在 iPhone Duo上，自定义导航栏可实现把按钮放置到手机右侧，状态栏下方。[见下](#duo)
+
+## 使用前提
+
+在页面pages.json中关闭原生导航栏后，即使用`"style": {"navigationStyle": "custom"}`，可以使用本组件实现自定义导航栏。
+
+同时注意在pages.json中配置页面style增加属性`disableScroll:true`，即禁止页面滚动。此时只有uni-nav-bar组件的下方才可以滚动。否则页面的回弹bounce效果会把自定义导航栏也拉下来。
+
+## 组件说明
+
+本组件自动适配顶部安全区。用padding-top让出顶部状态栏的高度。除去状态栏高度后，本组件的高度为44px。
+
+本组件左右两边默认各让出了6px的边距。也可以在left-class和right-class中自定义边距。
+
+本组件分为left、mid、right 3个区域。
+
+- left区域默认显示一个返回箭头
+- mid区域默认显示title属性设置的标题。也可以传入一个slot name='mid'来替代。
+- right区域默认不显示内容，可以传入一个slot name='right'来显示自定义内容。
 
 ## 使用方式（职责分工）
 
@@ -45,12 +63,9 @@
 </style>
 ```
 
-## 注意事项
+## 小程序平台右侧插槽躲避胶囊按钮
 
-- 需在 `pages.json` 中配置页面 `disableScroll: true` 禁止页面滚动，此时只有 uni-nav-bar 组件的下方才可以滚动；否则页面的回弹 bounce 效果会把自定义导航栏也拉下来。
-- 导航栏根容器默认透明，可通过组件 class 设置背景色。
-- 如果遇到顶部安全区避让失效的问题，可升级到 HBuilderX 5.25 版本。
-- 在小程序端，如果需要规避右上角胶囊按钮，可以通过 `right-class` 设置 margin-right 让出胶囊按钮的宽度和右侧间距：
+在小程序端，如使用right插槽，需要注意规避右上角胶囊按钮，可以通过 `right-class` 设置 margin-right 让出胶囊按钮的宽度和右侧间距：
 
 ```html
 <template>
@@ -89,9 +104,7 @@
 </style>
 ```
 
-- 示例页面路径：`/pages/uni-ui/nav-bar/nav-bar.uvue`。
-
-## iPhone Duo 窗口自适应与玻璃材质
+## iPhone Duo 窗口自适应与玻璃材质@duo
 
 各平台可以共用同一套 `uni-nav-bar` 模板、插槽和事件处理。默认使用 `placement="auto"`，组件在 App iOS 手机上根据 `uni.getWindowInfo()` 的窗口尺寸、安全区、系统保留区域和圆角数据选择布局。页面无需判断机型或监听铰链状态。
 
@@ -151,3 +164,7 @@ Duo 自适应布局的标题、玻璃背景和按钮始终显示。示例将正�
 [窗口自适应导航栏示例](../../pages/uni-ui/nav-bar/nav-bar-adaptive.uvue)覆盖自动／强制顶部、长标题、隐藏返回、多按钮、区域标记、正文滚动和点击。
 
 布局计算的自动化回归可在项目根目录执行 `npm run nav-bar:test`，覆盖折叠、展开、旋转到下角、顶部共用行、普通设备和无效区域数据。原生玻璃材质、点击及滚动效果仍需运行示例验证。
+
+## 注意事项
+
+- 如果遇到顶部安全区避让失效的问题，可升级到 HBuilderX 5.25 版本。
