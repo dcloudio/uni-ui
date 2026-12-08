@@ -27,7 +27,8 @@ uni_modules目录下有所有组件。pages目录下则为组件的示例页面�
 		在右边有可点击的图标时，包括但不限于向下箭头、清除图标，这些图标的大小默认为30px*30px。此时value区域仅padding-left为8px，padding-right为0px。
 		对于右侧不可点击的向下箭头，比如data-picker、calendar-picker的向下箭头，是拍平且不独立接受事件的，它们使用font-size，此时field padding-right为 --uni-field-padding-left。
 	使用者可以通过field-class属性来自定义这个区域的样式
-	带边框时min-height默认值为32px，--uni-field-icon-size。包括Switch。不包括checkbox、radio，它们属于同行文字并排组件，此时默认高度为24px。
+	带边框时min-height默认值为32px，--uni-field-icon-size。包括Switch也是这么高。
+	checkbox、radio，它们属于同行文字并排组件，此时默认高度为24px。
 	设置class为 uni-bare 时，触发器去掉边框，背景透明，没有 focus 样式
 - value
 	选择/输入结果或默认值的文本组件。
@@ -37,15 +38,15 @@ uni_modules目录下有所有组件。pages目录下则为组件的示例页面�
 对于有弹层选择内容的组件，还需要包括如下元素：
 
 - arrow
-	位于field右侧的向下箭头。由一个2侧边框的view旋转而成，且背景色与为--uni-text。可通过arrow-class属性自定义样式。
+	位于field右侧的向下箭头。使用向下箭头图标，从内置字体图标中获取，旋转向下。可通过arrow-class属性自定义样式。
 - pop
 	弹出候选数据。
 	弹出时有默认动画，并可通过class设置动画效果。
 	注意弹层有2种方式，一种是dropdown，即贴在触发器下面4px（空间不足时在上面），另一种是bottom-sheet，从底部弹出的85%全屏高的弹层。
 	可通过dropdown-class和bottom-sheet-class设置弹出时需要动画效果。
 	picker类组件（如uni-data-picker、uni-calendar-picker），在web宽屏下（width大于700px），贴在触发器下面，宽度与触发器宽度一致；而其他场景则从底部弹出，底部弹出时宽度是全屏，高度为85%，顶部2层有圆角。
-	* dropdown模式时，弹层的背景色与触发器背景色一致，并需要相同的边框颜色、粗细；
-	* bottom sheet模式时，背景色light下为#FFFFFF，dark模式下颜色为#2c2c2c，此时无边框，但背后需要同时弹出mask遮罩，对顶部剩余区域蒙灰。
+	* dropdown模式时，并需要和触发器相同的边框
+	* bottom sheet模式时，此时无边框，但背后需要同时弹出mask遮罩，对顶部剩余区域蒙灰
 
 弹层的z-index符合如下规范：
 已知page-container的z-index是100、dialogPage是999。
@@ -53,68 +54,24 @@ uni_modules目录下有所有组件。pages目录下则为组件的示例页面�
 - bottom-sheet z-index: 200;
 - bottom-sheet的mask遮罩 z-index: 199;
 - tooltip类 z-index: 300;
-
-dropdown类的样式如下：
-```css
-.uni-dropdown {
-	background-color: #ffffff;
-	position: fixed;
-	border: 1px solid #e5e5e5;
-	border-radius: 8px;
-	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-	z-index: 100;
-	box-sizing: border-box;
-	overflow: hidden;
-}
-@media (prefers-color-scheme: dark) {
-	.uni-dropdown {
-		background-color: #2b2b2b;
-		border-color: #373737;
-		box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
-	}
-}
-```
-
-bottom-sheet的样式规范：
-```css
-.uni-bottom-sheet{
-	background-color: #ffffff;
-	position: fixed;
-	left: 0;
-	right: 0;
-	bottom: 0;
-	height: 85%;
-	z-index: 500;
-	border-top-left-radius: 16px;
-	border-top-right-radius: 16px;
-	transition-property: transform;
-	transition-duration: 250ms;
-	transition-timing-function: ease-out;
-	box-sizing: border-box;
-	overflow: hidden;
-}
-@media (prefers-color-scheme: dark) {
-	.uni-bottom-sheet{
-		background-color: #2c2c2c;
-	}
-}
-```
+- index-bar z-index: 90;
 
 弹出bottom-sheet时，需同时弹出遮罩层，对顶部剩余区域蒙灰。
 
 在field有默认边框时，边框内的元素需遵循如下样式规范：
 - background-color 在light下为 #FFFFFF，dark下为 #3b3b3b。
-- color 文字前景色，没有默认颜色，uni-app x 框架text组件默认会适配暗黑。disable时，color颜色在light下为 #545454，dark下为 #aaaaaa。
-- placeholder颜色，不管light还是dark，都是固定色值：#757575。disable时也不变色。
+- color 文字前景色，没有默认颜色，uni-app x 框架text组件默认会适配暗黑。
+- 禁用时一般不设置组件的整体遮罩，而是设置前景的禁用色。文字disable的颜色需从--uni-开头的css变量中取。
+- placeholder颜色，需从--uni-开头的css变量中取。
 - font-size默认为14px
 
 组件代码中不能使用 uni-ui-x/common/uni.css 中的样式和css变量。
 
 ### 暗黑适配
-- 组件和示例页面均需支持暗黑适配，但需考虑到页面背景、text等内置组件已经支持了暗黑模式。无需重复适配暗黑。一般仅对组件内通过css额外设置的颜色，考虑该颜色的暗黑下适配性，如果在暗黑下存在该颜色无法看清的情况，则通过@media来处理该颜色。
+- 组件和示例页面均需支持暗黑适配，但需考虑到页面背景、text等内置组件已经支持了暗黑模式。无需重复适配暗黑。一般仅对组件内通过css额外设置的颜色，考虑该颜色的暗黑下适配性
 
 ### 宽屏和鼠标键盘适配
-- 鼠标适配：所有可点击区域，都需要配置css `cursor: pointer`，必要时可增加:hover伪类。表单组件在禁用时不能设置`cursor: pointer`。
+- 鼠标适配：所有可点击区域（不含拖动），都需要配置css `cursor: pointer`，必要时可增加:hover伪类。表单组件在禁用时不能设置`cursor: pointer`。
 - 键盘适配：可置焦元素需要tab-index；弹出内容需要支持esc按键关闭；在需要响应space、enter、上下左右等按键时，可正确响应。
 上述这些适配代码写在web平台的条件编译中。
 
@@ -124,29 +81,6 @@ bottom-sheet的样式规范：
 
 ## jsdoc和文档
 每个组件都需要jsdoc，对组件自身、属性、事件、事件参数、方法、方法参数，都要提供jsdoc。
-
-jsdoc样例如下：
-
-```javascript
-/**
- * @description 描述
- * @uniPlatform {
- *   "app": {
- *     "android": {"unixVaporVer": "5.21"},
- *     "ios": {"unixVaporVer": "5.11"},
- *     "harmony": {"unixVaporVer": "5.07"}
- *   },
- *   "mp": {
- *     "weixin": {"unixVer": "5.07"},
- *     "alipay": {"unixVer": "5.31"}
- *   },
- *   "web": {
- *     "unixVer": "5.07"
- *   }
- * }
- */
-```
-
 - `unixVer` 指 uni-app x 的最低支持版本
 - `unixVaporVer` 指 uni-app x 蒸汽模式的最低支持版本。App平台仅需考虑蒸汽模式，不再兼容vdom模式
 
@@ -157,8 +91,7 @@ jsdoc样例如下：
 该文件不包含组件的兼容性、属性、事件、方法清单，这部分内容有额外的构建工具，根据jsdoc生成。
 
 ## 质量
-- 组件开发完成后，提醒人工初验各个平台，初验通过后需要补充自动化测试脚本
-- 发现DCloud引擎的bug时，要制作复现项目验证、提交到issues系统中
+- 需确保自动化测试脚本对组件的每个功能都进行了测试覆盖。如遇到自动化测试无法完成的、必须人工测试的，在uni_modules下新建 人工测试注意.md，补充相关内容
 
 ## 错误规范
 
