@@ -492,20 +492,27 @@
 </script>
 
 <style>
-	@media (prefers-color-scheme: dark) {
-		.uni-expandable-text-default-trigger-class {
-			color: #a2b2e2;
-		}
-	}
-	@media (prefers-color-scheme: light) {
-		.uni-expandable-text-default-trigger-class {
-			color: #586b95; 		/* 取自微信朋友圈全文颜色*/
-		}
-	}
 	.uni-expandable-text-default-trigger-class {
+		color: var(--uni-link, #007aff);
 		padding: 4px 4px 4px 1px;
 		/* 适当扩大点击区域。左边扩的少，因为扩了左边，会导致左边换行对不齐*/
 	}
+
+	@media (prefers-color-scheme: dark) {
+		.uni-expandable-text-default-trigger-class {
+			color: var(--uni-link, #409cff);
+		}
+	}
+
+	/* #ifdef WEB */
+	.uni-expandable-text-default-trigger-class {
+		cursor: pointer;
+	}
+
+	.uni-expandable-text-default-trigger-class:hover {
+		text-decoration: underline;
+	}
+	/* #endif */
 
 	/* inline = true 时的行尾内联样式 */
 	/* .uni-expandable-text-inline-trigger {

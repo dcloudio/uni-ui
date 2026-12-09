@@ -1,6 +1,6 @@
 <template>
 	<text class="uni-h4">示例 1：标签拖拽排序</text>
-	<text class="uni-info">长按标签后可拖拽排序，点击标签可拿到 item 和 index</text>
+	<text class="uni-info">主色标签为业务插槽定制；长按排序，点击可拿到 item 和 index</text>
 	<uni-drag-cell v-model="data.tagList" @change="onTagChange">
 		<template #default="{ item, index }">
 			<view class="tag-slot">
@@ -10,10 +10,10 @@
 			</view>
 		</template>
 	</uni-drag-cell>
-	<text class="uni-log">当前顺序：{{ data.tagList.join(', ') }}</text>
+	<text class="uni-log demo-section-end">当前顺序：{{ data.tagList.join(', ') }}</text>
 
 	<text class="uni-h4">示例 2：宫格拖拽排序（3 列）</text>
-	<text class="uni-info">长按宫格项后可拖拽排序</text>
+	<text class="uni-info">默认结构展示：长按宫格项后可拖拽排序</text>
 	<uni-drag-cell v-model="data.gridList3" :column="3" @change="onGridChange">
 		<template #default="{ item }">
 			<view class="grid-slot">
@@ -23,10 +23,10 @@
 			</view>
 		</template>
 	</uni-drag-cell>
-	<text class="uni-log">当前顺序：{{ getGridNames(data.gridList3) }}</text>
+	<text class="uni-log demo-section-end">当前顺序：{{ getGridNames(data.gridList3) }}</text>
 
 	<text class="uni-h4">示例 3：列表拖拽排序（1 列）</text>
-	<text class="uni-info">长按列表项后可拖拽排序</text>
+	<text class="uni-info">默认结构展示：长按列表项后可拖拽排序</text>
 	<uni-drag-cell v-model="data.gridList4" :column="1" @change="onGridChange">
 		<template #default="{ item }">
 			<view class="grid-slot-small">
@@ -36,10 +36,10 @@
 			</view>
 		</template>
 	</uni-drag-cell>
-	<text class="uni-log">当前顺序：{{ getGridNames(data.gridList4) }}</text>
+	<text class="uni-log demo-section-end">当前顺序：{{ getGridNames(data.gridList4) }}</text>
 
 	<text class="uni-h4">示例 4：可新增并删除的标签</text>
-	<text class="uni-info">长按标签可排序，拖到底部可删除，点击 + 可输入并新增标签</text>
+	<text class="uni-info">主色标签为业务插槽定制；长按排序，拖到底部删除，点击 + 新增</text>
 	<uni-drag-cell v-model="data.deleteList" :show-close="true" :show-append="true" @change="onDeleteChange">
 		<template #default="{ item }">
 			<view class="tag-slot">
@@ -57,10 +57,10 @@
 		</template>
 	</uni-drag-cell>
 	<text class="uni-log">当前顺序：{{ data.deleteList.join(', ') }}</text>
-	<text class="uni-log">剩余：{{ data.deleteList.length }} 项</text>
+	<text class="uni-log demo-section-end">剩余：{{ data.deleteList.length }} 项</text>
 
 	<text class="uni-h4">示例 5：带删除功能的图标宫格</text>
-	<text class="uni-info">长按后可拖动图标宫格项，并支持拖到底部删除</text>
+	<text class="uni-info">图标与圆形底为业务插槽定制；长按排序，拖到底部删除</text>
 	<uni-drag-cell v-model="data.iconGridList" :column="3" :show-close="true" @change="onIconGridChange">
 		<template #default="{ item }">
 			<view class="icon-grid-slot">
@@ -73,10 +73,10 @@
 			</view>
 		</template>
 	</uni-drag-cell>
-	<text class="uni-log">当前顺序：{{ getIconNames(data.iconGridList) }}</text>
+	<text class="uni-log demo-section-end">当前顺序：{{ getIconNames(data.iconGridList) }}</text>
 
 	<text class="uni-h4">示例 6：九宫格图片选择</text>
-	<text class="uni-info">点击 + 选择图片，支持拖拽排序，也支持拖到底部删除</text>
+	<text class="uni-info">图片格为业务插槽定制；点击 + 选择图片，长按排序，拖到底部删除</text>
 	<uni-drag-cell v-model="data.imageList" :column="3" :show-close="true"
 		:show-append="data.imageList.length < maxImageCount" @change="onImageChange">
 		<template #default="{ item, index }">
@@ -94,7 +94,7 @@
 			</view>
 		</template>
 	</uni-drag-cell>
-	<text class="uni-log">已选择：{{ data.imageList.length }}/{{ maxImageCount }}</text>
+	<text class="uni-log demo-section-end">已选择：{{ data.imageList.length }}/{{ maxImageCount }}</text>
 
 	<text class="uni-h4">示例 7：手柄拖拽排序</text>
 	<text class="uni-info">开启手柄模式后，不需要长按，只能拖动右侧手柄进行排序</text>
@@ -113,7 +113,7 @@
 			</view>
 		</template>
 	</uni-drag-cell>
-	<text class="uni-log">当前顺序：{{ data.handleList.join(', ') }}</text>
+	<text class="uni-log demo-section-end">当前顺序：{{ data.handleList.join(', ') }}</text>
 
 	<text class="uni-h4">示例 8：update:modelValue 事件</text>
 	<text class="uni-info">排序或删除后除 change 外也会触发 update:modelValue</text>
@@ -126,7 +126,7 @@
 			</view>
 		</template>
 	</uni-drag-cell>
-	<text class="uni-log">update:modelValue 次数：{{ data.updateModelCount }}</text>
+	<text class="uni-log demo-section-end">update:modelValue 次数：{{ data.updateModelCount }}</text>
 
 	<view style="height: 50px;"></view>
 </template>
@@ -337,6 +337,32 @@
 </script>
 
 <style>
+	page {
+		padding: 12px 16px 24px;
+		box-sizing: border-box;
+		background-color: var(--uni-page-bg, #ffffff);
+	}
+
+	.uni-h4 {
+		margin: 0px 0px 8px;
+	}
+
+	.uni-info {
+		line-height: 20px;
+	}
+
+	.uni-log {
+		width: 100%;
+		box-sizing: border-box;
+		line-height: 18px;
+		white-space: pre-wrap;
+		word-break: break-all;
+	}
+
+	.demo-section-end {
+		margin-bottom: 20px;
+	}
+
 	.tag-slot {
 		padding-right: 10px;
 		padding-bottom: 10px;
@@ -345,7 +371,7 @@
 	.tag-item {
 		display: flex;
 		flex-direction: column;
-		background-color: #007aff;
+		background-color: var(--uni-primary-color, #007aff);
 		border-radius: 4px;
 		padding: 8px 16px;
 	}
@@ -358,7 +384,7 @@
 	.tag-item-delete {
 		display: flex;
 		flex-direction: column;
-		background-color: #ff6b6b;
+		background-color: var(--uni-primary-color, #007aff);
 		border-radius: 4px;
 		padding: 4px 16px;
 		height: 32px;
@@ -369,19 +395,19 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		background-color: #fff5f5;
+		background-color: var(--uni-secondary-bg, #f2f2f7);
 		border-width: 1px;
 		border-style: dashed;
-		border-color: #ff6b6b;
+		border-color: var(--uni-primary-color, #007aff);
 		border-radius: 4px;
 		padding: 4px 16px;
 		height: 32px;
 	}
 
 	.tag-plus-text {
-		color: #ff6b6b;
+		color: var(--uni-primary-color, #007aff);
 		font-size: 16px;
-		font-weight: bold;
+		font-weight: normal;
 	}
 
 	.grid-slot {
@@ -395,15 +421,14 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		background-color: #28a745;
+		background-color: var(--uni-secondary-bg, #f2f2f7);
 		border-radius: 8px;
 		height: 80px;
 	}
 
 	.grid-text {
-		color: #ffffff;
+		color: var(--uni-text, #000000);
 		font-size: 14px;
-		font-weight: bold;
 	}
 
 	.grid-slot-small {
@@ -419,13 +444,14 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		background-color: #ffc107;
+		background-color: var(--uni-secondary-bg, #f2f2f7);
 		border-radius: 8px;
 		height: 60px;
 	}
 
 	.grid-text-small {
-		font-weight: bold;
+		color: var(--uni-text, #000000);
+		font-size: 14px;
 	}
 
 	.icon-grid-slot {
@@ -439,7 +465,7 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		background-color: var(--active-background-color, #f8f9fa);
+		background-color: var(--uni-secondary-bg, #f2f2f7);
 		border-radius: 8px;
 		padding: 10px;
 	}
@@ -451,17 +477,19 @@
 		justify-content: center;
 		width: 50px;
 		height: 50px;
-		background-color: var(--list-background-color, #e9ecef);
+		background-color: var(--uni-tertiary-bg, #ffffff);
 		border-radius: 25px;
 		margin-bottom: 5px;
 	}
 
 	.icon-emoji {
+		color: var(--uni-primary-color, #007aff);
 		font-size: 24px;
 		font-weight: bold;
 	}
 
 	.icon-label {
+		color: var(--uni-text, #000000);
 		font-size: 12px;
 	}
 
@@ -477,7 +505,7 @@
 		align-items: center;
 		justify-content: center;
 		height: 104px;
-		background-color: var(--active-background-color, #f5f5f5);
+		background-color: var(--uni-secondary-bg, #f2f2f7);
 		border-radius: 12px;
 		overflow: hidden;
 	}
@@ -495,17 +523,17 @@
 		align-items: center;
 		justify-content: center;
 		height: 104px;
-		background-color: var(--active-background-color, #fafafa);
+		background-color: var(--uni-secondary-bg, #f2f2f7);
 		border-width: 1px;
 		border-style: dashed;
-		border-color: var(--border-color, #d9d9d9);
+		border-color: var(--uni-border, #e5e5e5);
 		border-radius: 12px;
 	}
 
 	.image-grid-plus-icon {
 		font-size: 36px;
-		font-weight: bold;
-		color: var(--arrow-color, #999999);
+		font-weight: normal;
+		color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
 	}
 
 	.handle-demo-slot {
@@ -517,10 +545,10 @@
 		display: flex;
 		flex-direction: row;
 		align-items: center;
-		background-color: var(--active-background-color, #f7f8fa);
+		background-color: var(--uni-secondary-bg, #f2f2f7);
 		border-width: 1px;
 		border-style: solid;
-		border-color: var(--border-color, #e5e6eb);
+		border-color: var(--uni-border, #e5e5e5);
 		border-radius: 10px;
 		padding: 16px 52px 16px 14px;
 	}
@@ -528,13 +556,14 @@
 	.handle-demo-index {
 		width: 24px;
 		margin-right: 12px;
-		color: #007aff;
+		color: var(--uni-primary-color, #007aff);
 		font-size: 15px;
 		font-weight: bold;
 		text-align: center;
 	}
 
 	.handle-demo-text {
+		color: var(--uni-text, #000000);
 		font-size: 14px;
 	}
 
@@ -548,8 +577,61 @@
 	}
 
 	.handle-demo-grip-text {
+		color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
 		font-size: 24px;
 		font-weight: bold;
+	}
+
+	@media (prefers-color-scheme: dark) {
+		page {
+			background-color: var(--uni-page-bg, #191919);
+		}
+
+		.tag-item,
+		.tag-item-delete {
+			background-color: var(--uni-primary-color, #409cff);
+		}
+
+		.tag-item-add {
+			border-color: var(--uni-primary-color, #409cff);
+		}
+
+		.tag-plus-text,
+		.icon-emoji,
+		.handle-demo-index {
+			color: var(--uni-primary-color, #409cff);
+		}
+
+		.tag-item-add,
+		.grid-item,
+		.grid-item-small,
+		.icon-grid-item,
+		.image-grid-item,
+		.image-grid-plus,
+		.handle-demo-item {
+			background-color: var(--uni-secondary-bg, #222222);
+		}
+
+		.icon-box {
+			background-color: var(--uni-tertiary-bg, #2c2c2c);
+		}
+
+		.grid-text,
+		.grid-text-small,
+		.icon-label,
+		.handle-demo-text {
+			color: var(--uni-text, #d1d1d1);
+		}
+
+		.image-grid-plus,
+		.handle-demo-item {
+			border-color: var(--uni-border, #383838);
+		}
+
+		.image-grid-plus-icon,
+		.handle-demo-grip-text {
+			color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6));
+		}
 	}
 
 	/* #ifdef WEB */

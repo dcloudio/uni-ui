@@ -1090,7 +1090,7 @@
 		bottom: 0;
 		height: 56px;
 		border-radius: 0px;
-		background-color: rgba(255, 59, 48, 0.92);
+		background-color: var(--uni-system-red, #ff3b30);
 		display: flex;
 		flex-direction: row;
 		align-items: center;
@@ -1100,7 +1100,6 @@
 	}
 
 	.drag-cell-delete-bar-active {
-		background-color: rgba(209, 33, 23, 0.96);
 		transform: scale(1.02);
 	}
 
@@ -1132,6 +1131,12 @@
 		bottom: 0;
 		background-color: rgba(0, 0, 0, 0);
 		z-index: 25;
+	}
+
+	@media (prefers-color-scheme: dark) {
+		.drag-cell-delete-bar {
+			background-color: var(--uni-system-red, #ff5b5f);
+		}
 	}
 </style>
 

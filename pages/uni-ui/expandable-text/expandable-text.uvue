@@ -10,38 +10,73 @@
 		trigger-class="custom-trigger"
 		style="width:100px;margin-bottom: 8px"
 	/> -->
-	<text class="uni-h4">空字符串</text>
-	<uni-expandable-text />
-	<text class="uni-h4">默认模式</text>
-	<uni-expandable-text ref="expandabeltext1" :text="data.articleText" :style="data.dynamicStyle" text-class="test-default-text" trigger-class="test-default-trigger" />
-	<text class="uni-h4">lines=1模式。监听change事件</text>
-		<uni-expandable-text :text="data.articleText" :lines="1" @change="triggerEvent" trigger-class="test-single-line-trigger" style="wrefth:100px;" />
-	<text class="uni-h4">lines=2模式。展开后不显示trigger</text>
-		<uni-expandable-text :text="data.articleText" :lines="2" :show-collapse="false" trigger-class="test-no-collapse-trigger" style="width:100px;" />
-	<text class="uni-h4">lines=2，自定义正文和trigger文字和样式</text>
-	<uni-expandable-text
-		ref="expandabeltext4"
-		:text="data.articleText"
-		:lines="2"
-		text-class="custom-text"
-		expand-text="展开"
-		collapse-text="自定义收起文字"
-		trigger-class="custom-trigger-bold"
-		:style="'width:'+ data.dynamicWidth2 +'px'"
-	/>
-	<text class="uni-h4">测试动态调整文字内容、组件宽度，trigger是否正常的出现和消失</text>
-	<button @click="changeArticleText" style="margin-top: 10px;">缩短显示文字内容，line行可以显示完整时不再出现trigger</button>
-	<button @click="changeDynamicStyle" style="margin-top: 4px;">缩短默认模式的正文width，1行显示不全时自动出现trigger</button>
-	<button @click="changeDynamicWidth" style="margin-top: 4px;">加宽最后一个组件的正文width，2行可以显示完整时不再出现trigger</button>
-	<button @click="resetChange" style="margin-top: 4px;">reset上述3个修改</button>
-	<text class="uni-h4">测试组件方法</text>
-	<button @click="toggle" style="margin-top: 10px;">最后一个组件的toggle()</button>
-	<button @click="expand" style="margin-top: 4px;">最后一个组件的expand()</button>
-	<button @click="collapse" style="margin-top: 4px;">最后一个组件的collapse()</button>
-	<!-- #ifdef MP -->
-	<button @click="checkOverflow()" style="margin-top: 4px;">小程序无resize监听，手动检查是否溢出checkOverflow</button>
-	<!-- #endif -->
+	<text class="uni-info">按行数折叠正文；只有内容溢出时才显示展开动作。下面区分默认显示、样式定制，以及内容和宽度变化后的测量效果。</text>
 
+	<view class="demo-section">
+		<text class="uni-h4">空字符串</text>
+		<text class="uni-info">未传入正文时，不显示展开动作。</text>
+		<uni-expandable-text />
+	</view>
+
+	<view class="demo-section">
+		<text class="uni-h4">默认模式</text>
+		<text class="uni-info">默认折叠为一行，正文沿用框架文字颜色，展开 / 收起使用链接色。</text>
+		<uni-expandable-text ref="expandabeltext1" :text="data.articleText" :style="data.dynamicStyle" text-class="test-default-text" trigger-class="test-default-trigger" />
+	</view>
+
+	<view class="demo-section">
+		<text class="uni-h4">单行折叠与 change 事件</text>
+		<text class="uni-info">固定 100px 宽度观察单行截断，展开 / 收起的 change 参数输出到控制台。</text>
+		<uni-expandable-text :text="data.articleText" :lines="1" @change="triggerEvent" trigger-class="test-single-line-trigger" style="width:100px;" />
+	</view>
+
+	<view class="demo-section">
+		<text class="uni-h4">两行折叠：展开后隐藏动作</text>
+		<text class="uni-info">保留 100px 窄容器，show-collapse=false 时展开后不再显示收起动作。</text>
+		<uni-expandable-text :text="data.articleText" :lines="2" :show-collapse="false" trigger-class="test-no-collapse-trigger" style="width:100px;" />
+	</view>
+
+	<view class="demo-section">
+		<text class="uni-h4">样式定制：正文与动作</text>
+		<text class="uni-info">通过 text-class 和 trigger-class 设置辅助文字色、15px 字号、两倍行高和加粗主色动作，并定制展开 / 收起文案。</text>
+		<uni-expandable-text
+			ref="expandabeltext4"
+			:text="data.articleText"
+			:lines="2"
+			text-class="custom-text"
+			expand-text="展开"
+			collapse-text="自定义收起文字"
+			trigger-class="custom-trigger-bold"
+			:style="'width:'+ data.dynamicWidth2 +'px'"
+		/>
+	</view>
+
+	<view class="demo-section">
+		<text class="uni-h4">动态内容与宽度</text>
+		<text class="uni-info">依次缩短正文、把默认例缩到 100px、把定制例从 100px 加宽到 180px，观察展开动作何时出现或隐藏；重置可恢复原始内容和宽度。</text>
+		<view class="button-row">
+			<button class="demo-button" @click="changeArticleText">缩短文字</button>
+			<button class="demo-button" @click="changeDynamicStyle">缩小默认宽度</button>
+			<button class="demo-button" @click="changeDynamicWidth">加宽定制宽度</button>
+			<button class="demo-button" @click="resetChange">重置</button>
+		</view>
+	</view>
+
+	<view class="demo-section">
+		<text class="uni-h4">组件方法</text>
+		<text class="uni-info">以下方法作用于上方的样式定制例。</text>
+		<view class="button-row">
+			<button class="demo-button" @click="toggle">toggle()</button>
+			<button class="demo-button" @click="expand">expand()</button>
+			<button class="demo-button" @click="collapse">collapse()</button>
+			<!-- #ifdef MP -->
+			<button class="demo-button" @click="checkOverflow()">checkOverflow()</button>
+			<!-- #endif -->
+		</view>
+		<!-- #ifdef MP -->
+		<text class="uni-info">小程序未监听容器尺寸变化；修改宽度后，沿用 checkOverflow() 主动检查溢出。</text>
+		<!-- #endif -->
+	</view>
 </template>
 
 <script setup lang="ts">
@@ -99,21 +134,72 @@ defineExpose({
 </script>
 
 <style>
-/* 外部控制正文样式 */
-.custom-text {
-  font-size: 15px;
-  color: #00aa00;
-  line-height: 2em;
+page {
+	padding: 12px 16px 24px;
+	box-sizing: border-box;
+	background-color: var(--uni-page-bg, #ffffff);
 }
 
-/* 外部控制展开/收起按钮样式 */
-.custom-trigger {
-  color: #ff5500;
-  font-size: 14px;
+.demo-section {
+	width: 100%;
+	min-width: 0;
+	margin-bottom: 20px;
+	box-sizing: border-box;
+}
+
+.uni-info {
+	line-height: 20px;
+}
+
+.button-row {
+	flex-direction: row;
+	flex-wrap: wrap;
+}
+
+.demo-button {
+	margin: 0px 8px 8px 0px;
+	font-size: 14px;
+}
+
+.custom-text {
+	font-size: 15px;
+	color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
+	line-height: 2em;
 }
 
 .custom-trigger-bold {
-  color: #007aff;
-  font-weight: bold;
+	color: var(--uni-primary-color, #007aff);
+	font-weight: bold;
+}
+
+/* #ifdef WEB */
+.demo-button {
+	cursor: pointer;
+}
+
+.demo-button:focus-visible {
+	outline: 2px solid var(--uni-primary-focus, rgba(0, 122, 255, 0.35));
+	outline-offset: -2px;
+}
+/* #endif */
+
+@media (prefers-color-scheme: dark) {
+	page {
+		background-color: var(--uni-page-bg, #191919);
+	}
+
+	.custom-text {
+		color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6));
+	}
+
+	.custom-trigger-bold {
+		color: var(--uni-primary-color, #409cff);
+	}
+
+	/* #ifdef WEB */
+	.demo-button:focus-visible {
+		outline-color: var(--uni-primary-focus, rgba(64, 156, 255, 0.45));
+	}
+	/* #endif */
 }
 </style>
