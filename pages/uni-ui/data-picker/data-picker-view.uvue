@@ -34,6 +34,26 @@
     @change="onMappedChange">
   </uni-data-picker-view>
 
+  <text class="uni-h4">候选状态：普通、禁用与选中禁用</text>
+  <text class="uni-info">初始选中“禁用项”，禁用文字和标记均使用禁用色。点击禁用项不改变结果；Web 可用 Tab 和上下键跳过禁用项，再按 Enter/空格选择。</text>
+  <button class="test-state-toggle" size="mini" @click="toggleStateDisabled">切换“可选 A”的禁用状态</button>
+  <uni-data-picker-view class="data-picker-view" :localdata="stateOptions" v-model="stateValue"
+    tab-placeholder="请选择" list-item-class="test-state-item" list-item-text-class="test-state-text"
+    list-item-check-class="test-state-check" @change="onStateChange" @nodeclick="onStateNodeClick" />
+  <text class="uni-log">{{ stateResult }}；change：{{ stateChangeCount }}；nodeclick：{{ stateNodeCount }}</text>
+
+  <text class="uni-h4">长候选：单行省略与完整换行</text>
+  <text class="uni-info">相同候选、相同宽度；上方可切换 ellipsis，下方固定 false。选中结果始终包含完整文字。</text>
+  <button class="test-list-ellipsis-toggle" size="mini" @click="longEllipsis = !longEllipsis">{{ longEllipsis ? '切换为完整换行' : '切换为单行省略' }}</button>
+  <uni-data-picker-view class="data-picker-view" :localdata="longOptions" :ellipsis="longEllipsis"
+    :model-value="longSelected" list-class="test-list-ellipsis" list-item-class="test-list-ellipsis-item"
+    list-item-text-class="test-list-ellipsis-text" list-item-check-class="test-list-ellipsis-check"
+    tab-placeholder="请选择" @change="onLongChange" />
+  <uni-data-picker-view class="data-picker-view" :localdata="longOptions" :ellipsis="false"
+    :model-value="longSelected" list-class="test-list-wrap" list-item-class="test-list-wrap-item"
+    list-item-text-class="test-list-wrap-text" tab-placeholder="请选择" @change="onLongChange" />
+  <text class="uni-log">{{ longResult }}</text>
+
   <text class="uni-h4">云端数据（树形）</text>
   <text class="section-desc">配置 collection、field、self-field、parent-field、orderby、page-size 等参数查询云端数据。</text>
   <view class="result-row">
@@ -92,6 +112,41 @@
     lastEvent : string,
     changeValue : string,
     nodeClick : string
+  }
+
+  const stateOptions = ref<Array<Record<string, any>>>([
+    { text: '禁用项（初始选中）', value: 'disabled-selected', disable: true },
+    { text: '可选 A', value: 'enabled-a', disable: false },
+    { text: '禁用项', value: 'disabled-item', disable: true },
+    { text: '可选 B', value: 'enabled-b', disable: false }
+  ])
+  const stateValue = ref<any>([stateOptions.value[0]])
+  const stateResult = ref('初始：disabled-selected')
+  const stateChangeCount = ref(0)
+  const stateNodeCount = ref(0)
+
+  function toggleStateDisabled() {
+    stateOptions.value[1]['disable'] = !(stateOptions.value[1]['disable'] as boolean)
+  }
+
+  function onStateChange(event : any) {
+    stateChangeCount.value++
+    stateResult.value = JSON.stringify(event.detail.value)
+  }
+
+  function onStateNodeClick(_node : any) {
+    stateNodeCount.value++
+  }
+
+  const longText = '超长候选：跨平台组件规范、交互一致性与质量保障协作小组。'.repeat(8)
+  const longOptions : Array<Record<string, any>> = [{ text: longText, value: 'long-item' }]
+  const longSelected : Array<Record<string, any>> = [longOptions[0]]
+  const longEllipsis = ref(true)
+  const longResult = ref('未选择')
+
+  function onLongChange(event : any) {
+    const nodes = event.detail.value as Array<Record<string, any>>
+    longResult.value = nodes.length > 0 ? nodes[0]['text'] as string : '未选择'
   }
 
   const address = ref('110101')

@@ -5,10 +5,10 @@
       <view class="selected-node-list">
         <template v-for="(item, index) in dataPicker.selectedNodes">
           <text class="selected-node-item"
-            :class="[tabItemClass, index==dataPicker.selectedIndex ? 'selected-node-item-active' : '']"
-            @click="dataPicker.onTabSelect(index)"
+            :class="[tabItemClass, isInteractionBlocked() ? 'selected-node-item--disabled' : '', index==dataPicker.selectedIndex ? 'selected-node-item-active' : '']"
+            @click="onTabClick(index)"
             <!-- #ifdef WEB -->
-            tabindex="0"
+            :tabindex="isInteractionBlocked() ? '-1' : '0'"
             @keydown="onTabKeydown($event, index)"
             <!-- #endif -->
           >
@@ -18,24 +18,28 @@
       </view>
     </scroll-view>
     <scroll-view ref="listView" class="list-view" :class="listClass" @scroll="onListScroll">
-      <view class="list-item" :class="[listItemClass, index==highlightIndex ? 'list-item--highlight' : '']" v-for="(item, index) in dataPicker.currentDataList" :key="index"
-        @click="dataPicker.onNodeClick(item)"
+      <view class="list-item" v-for="(item, index) in dataPicker.currentDataList" :key="index"
+        :class="[listItemClass, !isNodeSelectable(item) ? 'list-item--disabled' : '',
+          isNodeSelectable(item) && index==highlightIndex ? 'list-item--highlight' : '']"
+        @click="onNodeClick(item)"
         <!-- #ifdef WEB -->
-        tabindex="0"
+        :tabindex="isNodeSelectable(item) ? '0' : '-1'"
+        @focus="onItemFocus(item, index)"
+        @blur="highlightIndex = -1"
         @keydown="onItemKeydown($event, item, index)"
         <!-- #endif -->
       >
-        <text class="item-text" :class="[listItemTextClass,
+        <text class="item-text" :class="[listItemTextClass, props.ellipsis ? 'item-text-overflow' : 'item-text-wrap',
           (item['disable'] as boolean) ? 'item-text-disabled' : '',
           item[dataPicker.mappingValueName] == dataPicker.selectedNodes[dataPicker.selectedIndex][dataPicker.mappingValueName] ? 'item-text-active' : '']"
           flatten>{{item[dataPicker.mappingTextName]}}</text>
         <!-- #ifdef uniVersion>=5.36 -->
-        <text class="check" :class="listItemCheckClass"
+        <text class="check" :class="[listItemCheckClass, (item['disable'] as boolean) ? 'check--disabled' : '']"
           v-if="item[dataPicker.mappingValueName] == dataPicker.selectedNodes[dataPicker.selectedIndex][dataPicker.mappingValueName]"
           flatten>{{'\uEA08'}}</text>
         <!-- #endif -->
         <!-- #ifdef uniVersion<5.36 -->
-        <text class="check" :class="listItemCheckClass"
+        <text class="check" :class="[listItemCheckClass, (item['disable'] as boolean) ? 'check--disabled' : '']"
           v-if="item[dataPicker.mappingValueName] == dataPicker.selectedNodes[dataPicker.selectedIndex][dataPicker.mappingValueName]"
           flatten></text>
         <!-- #endif -->
@@ -81,7 +85,7 @@
    * @property {String|DBFieldString} field 查询字段，多个字段用 `,` 分割
    * @property {String} orderby 排序字段及正序倒叙设置
    * @property {String|JQLString} where 查询条件
-   * @property {Boolean} ellipsis 列表文字是否省略，默认值 true
+   * @property {Boolean} ellipsis 候选文字是否单行省略；false 时完整换行，默认值 true
    * @property {String} tab-item-class 顶部层级 tab 的 external class，默认值为空字符串
    * @property {String} list-class 列表容器的 external class，默认值为空字符串
    * @property {String} list-item-class 列表项的 external class，默认值为空字符串
@@ -105,7 +109,7 @@
       default: false
     },
     /**
-     * @description 列表文字是否省略
+     * @description 候选文字是否单行省略；false 时完整换行，不改变候选值
      * @default true
      */
     ellipsis: {
@@ -201,22 +205,34 @@
     highlightIndex.value = -1
   })
 
-  function findCurrentIndex() : number {
-    const list = dataPicker.currentDataList
-    const selected = dataPicker.selectedNodes[dataPicker.selectedIndex]
-    if (selected == null) {
-      return -1
+  function isInteractionBlocked() : boolean {
+    return dataPicker.loading || dataPicker.error != null
+  }
+
+  function isNodeSelectable(item : Record<string, any>) : boolean {
+    if (isInteractionBlocked() || (item['disable'] as boolean)) {
+      return false
     }
-    for (let i = 0; i < list.length; i++) {
-      if (list[i][dataPicker.mappingValueName] == selected[dataPicker.mappingValueName]) {
-        return i
-      }
+    return true
+  }
+
+  function onTabClick(index : number) {
+    if (!isInteractionBlocked()) {
+      dataPicker.onTabSelect(index)
     }
-    return -1
   }
 
   // #ifdef WEB
+  function focusSibling(event : KeyboardEvent, selector : string, index : number) {
+    const current = event.currentTarget as HTMLElement
+    const target = current.parentElement?.querySelectorAll(selector).item(index) as HTMLElement | null
+    target?.focus()
+  }
+
   function onTabKeydown(event : KeyboardEvent, index : number) {
+    if (isInteractionBlocked()) {
+      return
+    }
     const key = event.key as string
     if (key == 'Enter' || key == ' ') {
       event.preventDefault()
@@ -226,29 +242,45 @@
     const total = dataPicker.selectedNodes.length
     if (key == 'ArrowRight') {
       event.preventDefault()
-      dataPicker.onTabSelect(Math.min(total - 1, index + 1))
+      const next = Math.min(total - 1, index + 1)
+      dataPicker.onTabSelect(next)
+      focusSibling(event, '.selected-node-item', next)
     } else if (key == 'ArrowLeft') {
       event.preventDefault()
-      dataPicker.onTabSelect(Math.max(0, index - 1))
+      const next = Math.max(0, index - 1)
+      dataPicker.onTabSelect(next)
+      focusSibling(event, '.selected-node-item', next)
     }
   }
 
+  function onItemFocus(item : Record<string, any>, index : number) {
+    highlightIndex.value = isNodeSelectable(item) ? index : -1
+  }
+
   function onItemKeydown(event : KeyboardEvent, item : Record<string, any>, index : number) {
-    const key = event.key as string
-    const total = dataPicker.currentDataList.length
-    if (key == 'Enter' || key == ' ') {
-      event.preventDefault()
-      dataPicker.onNodeClick(item)
+    if (isInteractionBlocked()) {
       return
     }
-    if (key == 'ArrowDown') {
+    const key = event.key as string
+    if (key == 'Enter' || key == ' ') {
       event.preventDefault()
-      const base = highlightIndex.value < 0 ? findCurrentIndex() : highlightIndex.value
-      highlightIndex.value = Math.min(total - 1, Math.max(0, base + 1))
-    } else if (key == 'ArrowUp') {
+      onNodeClick(item)
+      return
+    }
+    if (key == 'ArrowDown' || key == 'ArrowUp') {
       event.preventDefault()
-      const base = highlightIndex.value < 0 ? findCurrentIndex() : highlightIndex.value
-      highlightIndex.value = Math.max(0, (base < 0 ? index : base) - 1)
+      const step = key == 'ArrowDown' ? 1 : -1
+      const list = dataPicker.currentDataList
+      let next = index + step
+      while (next >= 0 && next < list.length) {
+        if (isNodeSelectable(list[next])) {
+          highlightIndex.value = next
+          // 焦点与高亮移动到同一候选，随后 Enter/Space 选择当前候选。
+          focusSibling(event, '.list-item', next)
+          return
+        }
+        next += step
+      }
     }
   }
   // #endif
@@ -274,7 +306,9 @@
   }
 
   const onNodeClick = function (nodeData : Record<string, any>) {
-    dataPicker.onNodeClick(nodeData)
+    if (isNodeSelectable(nodeData)) {
+      dataPicker.onNodeClick(nodeData)
+    }
   }
 
   if (!props.inDataPicker) {

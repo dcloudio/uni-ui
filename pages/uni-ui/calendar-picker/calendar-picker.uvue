@@ -8,10 +8,10 @@
 
 	<!-- 自定义样式（单选） -->
 	<text class="uni-h4">自定义样式（单选）</text>
-	<text class="uni-info">通过 externalClass 定制单选外观：field-class 触发区、result-text-class 结果文字、placeholder-class 占位文字、arrow-class
+	<text class="uni-info">通过 externalClass 定制单选外观：field-class 触发区、value-class 已选日期文字、placeholder-class 占位文字、arrow-class
 		右侧箭头、pop-class 弹层、mask-class 遮罩、cancel-class 关闭按钮、day-class 日期、day-selected-class 选中态。</text>
 	<uni-calendar-picker v-model="data.styleDate" placeholder="自定义样式" title="自定义样式"
-		field-class="custom-field" result-text-class="custom-result-text" placeholder-class="custom-placeholder"
+		field-class="custom-field" value-class="custom-result-text" placeholder-class="custom-placeholder"
 		arrow-class="custom-picker-arrow" pop-class="custom-pop" mask-class="custom-mask" cancel-class="custom-cancel"
 		day-class="custom-day" day-selected-class="custom-selected" @change="onSingleChange" />
 	<text class="uni-log">单选值：{{ data.styleDate.length > 0 ? data.styleDate : '未选择' }}</text>
@@ -121,8 +121,27 @@
 	<!-- 禁用 -->
 	<text class="uni-h4">禁用</text>
 	<text class="uni-info">disabled 禁用触发区，点击不会打开弹层。</text>
-	<uni-calendar-picker v-model="data.disabledDate" placeholder="禁用状态" title="禁用状态" disabled />
+	<uni-calendar-picker v-model="data.disabledDate" placeholder="禁用状态" title="禁用状态"
+		field-class="test-calendar-disabled-empty" placeholder-class="test-calendar-disabled-placeholder" disabled />
 	<text class="uni-log">禁用值：{{ data.disabledDate.length > 0 ? data.disabledDate : '未选择' }}</text>
+
+	<!-- 触发区状态与样式兼容 -->
+	<text class="uni-h4">触发区状态与样式兼容</text>
+	<text class="uni-info">value-class 只控制已选日期文字；result-text-class 保留原有兼容行为。切换禁用后，日期、分隔符和箭头使用禁用前景色。</text>
+	<button class="test-calendar-toggle-disabled" size="mini" @click="triggerDisabled = !triggerDisabled">{{ triggerDisabled ? '恢复可选择' : '切换为禁用' }}</button>
+	<uni-calendar-picker v-model="triggerDate" placeholder="请选择日期" :disabled="triggerDisabled"
+		field-class="test-calendar-field" value-class="test-calendar-value" result-text-class="test-calendar-legacy"
+		placeholder-class="test-calendar-placeholder" arrow-class="test-calendar-arrow" />
+	<uni-calendar-picker range :range-start="todayText" :range-end="todayText" :disabled="triggerDisabled"
+		field-class="test-calendar-range-field" value-class="test-calendar-range-value"
+		result-text-class="test-calendar-range-legacy" range-separator-class="test-calendar-separator" range-separator="至" />
+
+	<text class="uni-h4">裸框（uni-bare）</text>
+	<text class="uni-info">field-class 和根节点 class 均支持 uni-bare；浅暗下透明、无边框，Web 置焦后仍保持裸框。</text>
+	<uni-calendar-picker v-model="triggerDate" placeholder="field-class 裸框"
+		field-class="uni-bare test-calendar-field-bare" />
+	<uni-calendar-picker v-model="triggerDate" placeholder="根节点 class 裸框"
+		class="uni-bare" field-class="test-calendar-root-bare" />
 
 	<!-- 默认触发区插槽 -->
 	<text class="uni-h4">默认触发区插槽</text>
@@ -214,6 +233,8 @@
 
 	const today = new Date()
 	const todayText = formatDate(today)
+	const triggerDate = ref(todayText)
+	const triggerDisabled = ref(false)
 	const minDate = todayText
 	const maxDate = formatDate(addDays(today, 60))
 

@@ -207,6 +207,30 @@ function onChange(value : any) {
 </uni-calendar-picker>
 ```
 
+## 默认触发区样式
+
+默认触发区通过 `field-class` 定制整框，通过 `value-class` 定制已选日期，通过 `placeholder-class` 定制空值文字。范围模式下，`value-class` 分别作用于开始和结束日期，分隔文字仍由 `range-separator-class` 定制。
+
+```html
+<uni-calendar-picker
+  v-model="selectedDate"
+  placeholder="请选择日期"
+  field-class="my-field"
+  value-class="my-value"
+  placeholder-class="my-placeholder"
+/>
+```
+
+`result-text-class` 保留兼容：它继续作用于原来的文字节点，包含空值时的占位文字。新接口 `value-class` 仅作用于有值文字；两者同时传入时，已选日期同时应用两种类，冲突样式遵循 CSS 级联。
+
+使用 `field-class="uni-bare"` 或根节点 `class="uni-bare"` 可得到透明、无边框的触发区，Web 置焦时也不显示焦点边框。无需页面另外定义 `.uni-bare`。边框、填充、最小高度、内边距和圆角均使用公共规范变量。
+
+```html
+<uni-calendar-picker v-model="selectedDate" placeholder="请选择日期" field-class="uni-bare" />
+```
+
+`disabled` 禁止点击和键盘打开选择层；已选日期、范围分隔符和箭头使用禁用前景色，空值保持占位文字色。默认插槽替换触发区内容后，插槽内部外观由使用者负责。
+
 ## 自动关闭与关闭方式
 
 - 默认情况下，单日选择后、范围首尾都选好后自动关闭弹层。
@@ -219,7 +243,7 @@ function onChange(value : any) {
 | 区域 | 外部样式类 |
 | --- | --- |
 | 触发区（含触发文字与箭头容器） | `field-class` |
-| 触发区结果文字 | `result-text-class` |
+| 触发区已选日期文字 | `value-class`（兼容 `result-text-class` 的原有行为） |
 | 触发区占位文字 | `placeholder-class` |
 | 触发区右侧箭头 | `arrow-class` |
 | 范围首尾日期分隔文字 | `range-separator-class` |

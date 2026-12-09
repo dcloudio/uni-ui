@@ -1,6 +1,8 @@
 <template>
 	<text class="uni-h4">仅选择 options：候选字符串数组</text>
-	<uni-combobox :options="gradeOptions" placeholder="请选择年级" v-model="optionsValue" />
+	<uni-combobox :options="gradeOptions" placeholder="请选择年级" v-model="optionsValue"
+		field-class="test-combo-field" arrow-class="test-combo-arrow" value-class="test-combo-value"
+		placeholder-class="test-combo-placeholder" />
 	<text class="uni-log">当前选择：{{ optionsValue }}</text>
 
 	<text class="uni-h4">仅选择 placeholder演示</text>
@@ -12,7 +14,8 @@
 	<text class="uni-log">当前选择：{{ modelValue }}</text>
 
 	<text class="uni-h4">disabled：禁用状态</text>
-	<uni-combobox :options="gradeOptions" v-model="disabledValue" disabled />
+	<uni-combobox :options="gradeOptions" v-model="disabledValue" field-class="test-combo-disabled-field"
+		arrow-class="test-combo-disabled-arrow" disabled />
 	<text class="uni-log">禁用时不可展开或修改：{{ disabledValue }}</text>
 
 	<text class="uni-h4">input 插槽：可输入可选择</text>
@@ -30,6 +33,7 @@
 		<uni-forms-item class="bare-form-item" name="city" label="城市" label-class="bare-form-label">
 			<uni-combobox
 				bare
+				field-class="test-combo-legacy-bare"
 				:options="cityOptions"
 				v-model="bareForm.city"
 				placeholder="请选择城市"
@@ -40,13 +44,25 @@
 	<text class="uni-log">当前选择：{{ bareForm.city }}</text>
 
 	<text class="uni-h4">bare + input 插槽：透明无边框，可输入可选择</text>
-	<uni-combobox bare :options="cityOptions" v-model="bareInputValue">
+	<uni-combobox bare :options="cityOptions" v-model="bareInputValue" field-class="test-combo-input-field" arrow-class="test-combo-input-arrow">
 		<template #input="{ value, input, focus, disabled }">
-			<input class="custom-input" placeholder-class="custom-placeholder" :value="value" :disabled="disabled"
+			<input class="custom-input test-combo-input" placeholder-class="custom-placeholder" :value="value" :disabled="disabled"
 				:confirm-hold="true" placeholder="选择或输入城市" @focus="focus" @input="input" />
 		</template>
 	</uni-combobox>
 	<text class="uni-log">当前输入：{{ bareInputValue }}</text>
+
+	<text class="uni-h4">uni-bare：通过 class 设置裸框</text>
+	<text class="uni-info">field-class 与根节点 class 均支持 uni-bare，无需页面补样式；上方 bare 属性继续兼容。</text>
+	<uni-combobox :options="cityOptions" v-model="bareInputValue" placeholder="field-class 裸框"
+		field-class="uni-bare test-combo-field-bare" />
+	<uni-combobox :options="cityOptions" v-model="bareInputValue" placeholder="根节点 class 裸框"
+		class="uni-bare" field-class="test-combo-root-bare" />
+
+	<text class="uni-h4">触发区禁用切换</text>
+	<button class="test-combo-toggle-disabled" size="mini" @click="triggerDisabled = !triggerDisabled">{{ triggerDisabled ? '恢复可选择' : '切换为禁用' }}</button>
+	<uni-combobox :options="cityOptions" v-model="triggerValue" :disabled="triggerDisabled" placeholder="请选择城市"
+		field-class="test-combo-state-field" value-class="test-combo-state-value" arrow-class="test-combo-state-arrow" />
 
 	<text class="uni-h4">field-class：选择框样式</text>
 	<uni-combobox field-class="borderless-combobox" :options="cityOptions" v-model="borderlessValue"
@@ -106,6 +122,8 @@
 	const placeholderValue = ref<string>('')
 	const modelValue = ref<string>('')
 	const disabledValue = ref<string>('三年级')
+	const triggerDisabled = ref(false)
+	const triggerValue = ref('杭州')
 	const bareForm = ref({ city: '' })
 	const bareInputValue = ref<string>('')
 	const borderlessValue = ref<string>('')
@@ -225,10 +243,11 @@
 	}
 
 	.demo-arrow {
+		color: var(--tips-color, #16a34a);
+		/* #ifdef uniVersion <5.36 */
 		border-right-color: var(--tips-color, #16a34a);
 		border-bottom-color: var(--tips-color, #16a34a);
-		border-right-width: 2px;
-		border-bottom-width: 2px;
+		/* #endif */
 	}
 
 	.demo-dropdown {

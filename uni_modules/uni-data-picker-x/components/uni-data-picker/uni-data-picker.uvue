@@ -12,24 +12,20 @@
       <!-- #endif -->
     >
       <slot :data="dataPicker.selectedPaths" :error="dataPicker.error">
-        <view class="uni-field-default" :class="inputClass">
+        <view class="uni-field-default" :class="[inputClass, props.fieldClass]">
           <text flatten v-if="dataPicker.error!=null" class="error-text" :class="errorClass">{{dataPicker.error!.errMsg}}</text>
-          <scroll-view v-if="dataPicker.selectedPaths.length" class="selected-path" direction="horizontal"
-            :show-scrollbar="false">
-            <view class="selected-list" flatten>
-              <template v-for="(item, index) in dataPicker.selectedPaths" :key="index">
-                <text flatten class="uni-value-default" :class="props.disabled ? 'uni-value-disabled' : ''">{{item[dataPicker.mappingTextName]}}</text>
-                <text flatten v-if="index<dataPicker.selectedPaths.length-1" class="input-split-line" :class="props.disabled ? 'uni-value-disabled' : ''">{{split}}</text>
-              </template>
-            </view>
-          </scroll-view>
-          <text flatten v-else-if="dataPicker.error==null&&!dataPicker.loading" class="uni-palceholder">{{placeholder}}</text>
+          <text v-if="dataPicker.selectedPaths.length" class="selected-path"
+            :class="props.ellipsis ? 'selected-path--ellipsis' : 'selected-path--wrap'" flatten><template
+              v-for="(item, index) in dataPicker.selectedPaths" :key="index"><text flatten class="uni-value-default"
+                :class="[props.valueClass, props.disabled ? 'uni-value-disabled' : '']">{{item[dataPicker.mappingTextName]}}</text><text flatten
+                v-if="index<dataPicker.selectedPaths.length-1" class="input-split-line" :class="props.disabled ? 'uni-value-disabled' : ''">{{ ' ' + split + ' ' }}</text></template></text>
+          <text flatten v-else-if="dataPicker.error==null&&!dataPicker.loading" class="uni-palceholder" :class="props.placeholderClass">{{placeholder}}</text>
           <!-- #ifdef uniVersion >=5.36 -->
-          <text flatten class="uni-down-arrow-iconfont" :class="props.arrowClass">{{`\uE601`}}</text>
+          <text flatten class="uni-down-arrow-iconfont" :class="[props.arrowClass, props.disabled ? 'uni-value-disabled' : '']">{{`\uE601`}}</text>
           <!-- #endif -->
 					<!-- #ifdef uniVersion <5.36 -->
 					<view class="arrow-area">
-            <view class="input-arrow" flatten></view>
+            <view class="input-arrow" :class="[props.arrowClass, props.disabled ? 'uni-value-disabled' : '']" flatten></view>
           </view>
           <!-- #endif -->
         </view>
@@ -152,7 +148,7 @@
       default: '-'
     },
     /**
-     * @description 已选文字是否省略
+     * @description 已选路径和弹层候选文字是否单行省略；false 时完整换行，不改变选中值
      * @default true
      */
     ellipsis: {
@@ -160,7 +156,31 @@
       default: true
     },
     /**
-     * @description value值的 external class
+     * @description 触发区容器的 external class
+     * @default ""
+     */
+    fieldClass: {
+      type: String,
+      default: ''
+    },
+    /**
+     * @description 已选路径文字的 external class，不包含层级分隔符
+     * @default ""
+     */
+    valueClass: {
+      type: String,
+      default: ''
+    },
+    /**
+     * @description 占位文字的 external class
+     * @default ""
+     */
+    placeholderClass: {
+      type: String,
+      default: ''
+    },
+    /**
+     * @description 触发区容器的兼容 external class，与 fieldClass 绑定同一节点，推荐使用 fieldClass
      * @default ""
      */
     inputClass: {
@@ -234,7 +254,10 @@
     }
   })
   defineOptions({
-    externalClasses: ['input-class','arrow-class', 'error-class', 'title-class', 'close-class', 'popup-class', 'mask-class', 'cover-class']
+    externalClasses: [
+      'field-class', 'value-class', 'placeholder-class', 'input-class', 'arrow-class',
+      'error-class', 'title-class', 'close-class', 'popup-class', 'mask-class', 'cover-class'
+    ]
   })
 
   const dataPicker = useDataPicker(props)

@@ -94,6 +94,14 @@
 />
 ```
 
+### 候选状态与交互
+
+数据项的 `disable: true` 表示该候选不可选择。禁用文字与已选禁用标记使用规范中的禁用前景色，不叠加透明度；保留显示与选中路径，不派发该项的 `nodeclick`、`change` 或绑定值更新。
+
+Web 上禁用候选不进入 Tab 顺序，也没有可点击光标和悬停高亮。上下键移动焦点并跳过禁用项，Enter/Space 选择当前焦点所在候选；到首尾后停止移动。动态禁用当前焦点项后仍可用方向键移到可选项。
+
+加载中或查询出错时，面板暂停候选和层级 tab 的点击/键盘操作；查询完成或重新加载成功后恢复。加载层和错误文字保持透明背景，沿用面板所在容器的表面。错误文字取 `--uni-system-red`，可继续通过 `error-class` 定制；悬停与键盘高亮取已有 `--uni-hover-bg`。
+
 ### 云端数据
 
 同时不传 `self-field` 和 `parent-field` 时为单列模式：
@@ -125,6 +133,19 @@
 ```
 
 云端数据通过 `uniCloud.databaseForJQL()` 查询，使用前需要先关联 uniCloud 服务空间。`field` 中必须把查询字段映射为 `value` 和 `text`，例如 `code as value, name as text`。
+
+### 长文字与省略
+
+`ellipsis` 默认 `true`：默认触发区的已选路径和选择面板的候选文字单行显示，超出可用宽度时省略。设置为 `false` 时完整换行，触发区和候选行随内容增高，箭头及选中标记保留自己的空间。
+
+```html
+<uni-data-picker :localdata="tree" v-model="value" :ellipsis="false" />
+<uni-data-picker-view :localdata="tree" v-model="value" :ellipsis="false" />
+```
+
+单独使用 `uni-data-picker-view` 时，该属性只控制候选文字，不改变顶部路径tab的横向滚动。`uni-data-picker` 会将它透传到内部面板。省略只影响展示，节点文字、`v-model`、`change`、`nodeclick` 的数据保持完整；默认插槽自行绘制的触发区由使用者处理。
+
+触发区将整条路径作为连续文本排版，路径节点仍分别应用 `value-class`，分隔符保持辅助文字色并用空格分隔。此处不再使用横向滚动容器，避免 `ellipsis=true` 时只滚动而不省略。
 
 ### 自定义插槽
 
@@ -158,14 +179,20 @@
 
 ### 自定义样式
 
-`uni-data-picker` 可通过 `input-class`、`error-class` 自定义输入框和错误提示，通过 `popup-class`、`mask-class` 自定义弹出框和遮罩层。
+`uni-data-picker` 通过 `field-class` 自定义默认触发区容器，通过 `value-class` 自定义已选路径文字，通过 `placeholder-class` 自定义占位文字，通过 `arrow-class` 自定义箭头。`value-class` 不影响层级分隔符。
+
+`input-class` 保留原有行为，与 `field-class` 绑定同一个触发区容器；新用法推荐 `field-class`。两者同时传入时都生效，冲突样式遵循 CSS 级联。
+
+错误提示使用 `error-class`，弹出框和遮罩层分别使用 `popup-class`、`mask-class`。
 `uni-data-picker-view` 可通过 `tab-item-class`、`list-class`、`list-item-class`、`list-item-text-class`、`list-item-check-class`、`loading-class`、`error-class` 自定义选择面板。
 
 ```html
 <uni-data-picker
   :localdata="classDataTree"
   v-model="classValue"
-  input-class="demo-picker-input"
+  field-class="demo-picker-input"
+  value-class="demo-picker-value"
+  placeholder-class="demo-picker-placeholder"
   error-class="demo-picker-error"
   popup-class="demo-picker-popup"
   mask-class="demo-picker-mask"
@@ -184,6 +211,21 @@
   error-class="demo-error"
 />
 ```
+
+### 裸框与禁用
+
+默认触发区的边框、填充、最小高度、内边距和圆角使用公共规范变量。设置 `field-class="uni-bare"` 后，触发区透明、无边框，键盘置焦不显示焦点边框。根节点 `class="uni-bare"` 和兼容用法 `input-class="uni-bare"` 也支持同样的裸框效果，无需页面另写 `.uni-bare` 样式。
+
+```html
+<uni-data-picker
+  :localdata="cityList"
+  v-model="cityValue"
+  placeholder="请选择城市"
+  field-class="uni-bare"
+/>
+```
+
+`disabled` 禁止鼠标、触摸和键盘打开选择层；已选文字、分隔符和箭头使用禁用前景色，空值仍使用占位文字色。默认插槽完全替换触发区内容时，插槽内部外观由使用者负责。
 
 ### 事件回显
 

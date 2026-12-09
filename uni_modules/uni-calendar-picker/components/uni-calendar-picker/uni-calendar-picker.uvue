@@ -1,5 +1,5 @@
 <template>
-	<view style="position: relative;">
+	<view class="uni-calendar-picker" style="position: relative;">
 		<!-- 触发区，默认插槽可替换 -->
 		<view class="cp-trigger" :class="props.disabled ? 'uni-field-disabled' : ''" :style="webAnchorStyle" ref="anchorRef" @click="onTriggerClick"
 			<!-- #ifdef WEB -->
@@ -11,15 +11,15 @@
 				<view class="uni-field-default" :class="props.fieldClass">
 					<view v-if="hasBothRangeValues" class="cp-result-range" flatten>
 						<text flatten class="uni-value-default"
-							:class="[props.resultTextClass, props.disabled ? 'uni-value-disabled' : '']">{{ committedStart }}</text>
+							:class="[props.resultTextClass, props.valueClass, props.disabled ? 'uni-value-disabled' : '']">{{ committedStart }}</text>
 						<text flatten class="cp-range-separator"
 							:class="[props.rangeSeparatorClass, props.disabled ? 'uni-value-disabled' : '']">{{ rangeSeparatorText }}</text>
 						<text flatten class="uni-value-default"
-							:class="[props.resultTextClass, props.disabled ? 'uni-value-disabled' : '']">{{ committedEnd }}</text>
+							:class="[props.resultTextClass, props.valueClass, props.disabled ? 'uni-value-disabled' : '']">{{ committedEnd }}</text>
 					</view>
 					<text v-else flatten class="uni-value-default"
-						:class="[props.resultTextClass, hasDisplayValue ? (props.disabled ? 'uni-value-disabled' : '') : 'uni-palceholder', hasDisplayValue ? '' : props.placeholderClass]">{{ displayText }}</text>
-					<text class="uni-down-arrow-iconfont" :class="props.arrowClass" flatten>{{'\uE601'}}</text>
+						:class="[props.resultTextClass, hasDisplayValue ? props.valueClass : '', hasDisplayValue ? (props.disabled ? 'uni-value-disabled' : '') : 'uni-palceholder', hasDisplayValue ? '' : props.placeholderClass]">{{ displayText }}</text>
+					<text class="uni-down-arrow-iconfont" :class="[props.arrowClass, props.disabled ? 'uni-value-disabled' : '']" flatten>{{'\uE601'}}</text>
 					<!-- <view class="uni-arrow-wrap" flatten>
 						<view class="uni-arrow" flatten></view>
 					</view> -->
@@ -627,7 +627,24 @@ type Props = {
 	 */
 	fieldClass ?: string.ClassString
 	/**
-	 * @description 触发区结果文字的自定义样式类，仅在使用默认触发区时生效
+	 * @description 默认触发区已选日期文字的样式类；范围模式作用于首尾日期，不影响占位文字和分隔符
+	 * @default ""
+	 * @uniPlatform {
+	 *   "app": {
+	 *     "android": {"unixVaporVer": "5.35"},
+	 *     "ios": {"unixVaporVer": "5.35"},
+	 *     "harmony": {"unixVaporVer": "5.35"}
+	 *   },
+	 *   "mp": {
+	 *     "weixin": {"unixVer": "5.35"},
+	 *     "alipay": {"unixVer": "5.35"}
+	 *   },
+	 *   "web": {"unixVer": "5.35"}
+	 * }
+	 */
+	valueClass ?: string.ClassString
+	/**
+	 * @description 触发区结果文字的兼容样式类，保留同时作用于占位文字的原有行为；已选日期文字推荐使用 valueClass
 	 * @default ""
 	 * @uniPlatform {
 	 *   "app": {
@@ -889,6 +906,7 @@ const props = withDefaults(defineProps<Props>(), {
 	popClass: '',
 	maskClass: '',
 	fieldClass: '',
+	valueClass: '',
 	resultTextClass: '',
 	arrowClass: '',
 	rangeSeparatorClass: '',
@@ -1042,6 +1060,7 @@ defineOptions({
 		'pop-class',
 		'mask-class',
 		'field-class',
+		'value-class',
 		'result-text-class',
 		'placeholder-class',
 		'arrow-class',
@@ -2211,7 +2230,7 @@ defineExpose({
 		transform: rotate(-90deg);
 		font-weight: bold;
 		font-size: 18px;
-		color: var(--uni-text)
+		color: var(--uni-text, #000000);
 	}
 	.cp-trigger {
 		position: relative;
@@ -2221,11 +2240,11 @@ defineExpose({
 		position: relative;
 		flex-direction: row;
 		align-items: center;
-		min-height: 32px;
+		min-height: var(--uni-field-min-height, 32px);
 		padding: 0px var(--uni-field-padding-left, 8px);
 		border-radius: var(--uni-field-border-radius, 5px);
 		border: 1px solid var(--uni-border,#e5e5e5);
-		background-color: var(--uni-field-fill);
+		background-color: var(--uni-field-fill, #ffffff);
 		/* #ifdef WEB */
 		transition-property: border-color;
 		transition-duration: 0.2s;
@@ -2238,7 +2257,7 @@ defineExpose({
 		white-space: nowrap;
 	}
 	.uni-palceholder {
-		color:var(--uni-placeholder-text)
+		color: var(--uni-placeholder-text, rgba(60, 60, 67, 0.3));
 	}
 	.uni-value-disabled {
 		color: var(--uni-disabled-text,rgba(60, 60, 67, 0.3));
@@ -2436,17 +2455,20 @@ defineExpose({
 
 	/* #ifdef WEB */
 	.cp-trigger {
-		cursor: pointer;
 		outline: none;
 	}
 
+	.cp-trigger:not(.uni-field-disabled) {
+		cursor: pointer;
+	}
+
 	.uni-field-disabled {
+		cursor: default;
 		pointer-events: none;
 	}
 
-	.cp-trigger:not(.uni-field-disabled):focus .uni-field-default {
-		border-color: var(--uni-primary-color);
-		/* box-shadow: 0 0 0 3px rgba(41, 121, 255, 0.24); */
+	.uni-calendar-picker:not(.uni-bare) .cp-trigger:not(.uni-field-disabled):focus .uni-field-default:not(.uni-bare) {
+		border-color: var(--uni-primary-focus, rgba(0, 122, 255, 0.35));
 	}
 
 	.cp-close {
@@ -2506,33 +2528,37 @@ defineExpose({
 		border-left-color: var(--uni-separator, #e7e7e8);
 	}
 
+	.uni-calendar-picker.uni-bare .uni-field-default,
+	.uni-field-default.uni-bare {
+		background-color: transparent;
+		border-width: 0;
+	}
+
 	@media (prefers-color-scheme: dark) {
-		/* #ifdef uniVersion <5.41 */
 		.uni-field-default {
-			background-color: #2c2c2c;
-			border-color: rgba(255, 255, 255, 0.18);
+			background-color: var(--uni-field-fill, #232323);
+			border-color: var(--uni-border, #383838);
 		}
 
-		.uni-result-text {
-			color: #ffffff;
+		.uni-down-arrow-iconfont {
+			color: var(--uni-text, #d1d1d1);
 		}
 
-		.cp-trigger-value {
-			color: #ffffff;
+		.uni-palceholder {
+			color: var(--uni-placeholder-text, rgba(255, 255, 255, 0.35));
 		}
 
-		/* .cp-trigger-disabled {
-			background-color: rgba(255, 255, 255, 0.04);
-		} */
-
-		.cp-trigger-value-disabled {
-			color: rgba(255, 255, 255, 0.40);
+		.uni-value-disabled {
+			color: var(--uni-disabled-text, rgba(255, 255, 255, 0.4));
 		}
 
-		.cp-trigger-placeholder {
-			color: rgba(255, 255, 255, 0.35);
+		/* #ifdef WEB */
+		.uni-calendar-picker:not(.uni-bare) .cp-trigger:not(.uni-field-disabled):focus .uni-field-default:not(.uni-bare) {
+			border-color: var(--uni-primary-focus, rgba(64, 156, 255, 0.45));
 		}
+		/* #endif */
 
+		/* #ifdef uniVersion <5.41 */
 		.cp-close-line {
 			background-color: #cccccc;
 		}

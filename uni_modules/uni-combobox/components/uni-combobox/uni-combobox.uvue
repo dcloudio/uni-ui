@@ -1,6 +1,7 @@
 <template>
 	<view
 		ref="anchorRef"
+		v-bind="$attrs"
 		class="uni-field-default"
 		style="position: relative;"
 		:class="[
@@ -40,7 +41,12 @@
 			flatten
 		>{{ displayText }}</text>
 		<view class="uni-downarrow-wrap" @click.stop="toggleOptions">
-			<view class="uni-down-arrow" :class="[arrowClass,disabled ? 'uni-field-arrow-disabled' : '',]"></view>
+			<!-- #ifdef uniVersion >=5.36 -->
+			<text class="uni-down-arrow" :class="[arrowClass, disabled ? 'uni-field-arrow-disabled' : '']" flatten>{{ '\uE601' }}</text>
+			<!-- #endif -->
+			<!-- #ifdef uniVersion <5.36 -->
+			<view class="uni-down-arrow" :class="[arrowClass, disabled ? 'uni-field-arrow-disabled' : '']" flatten></view>
+			<!-- #endif -->
 		</view>
 		<!-- <view v-if="disabled" class="uni-combobox__disabled-mask"></view> -->
 	</view>
@@ -108,6 +114,7 @@ import { listenToPopupPage } from './active-popup'
  */
 
 defineOptions({
+	inheritAttrs: false,
 	externalClasses: [
 		'arrow-class',
 		'field-class',
@@ -240,7 +247,7 @@ type Props = {
 	 */
 	fieldClass? : string.ClassString,
 	/**
-	 * @description 右侧箭头自定义样式类
+	 * @description 右侧箭头自定义样式类；5.36+ 为内置字体图标，可通过 color、font-size 等定制
 	 * @default ""
 	 * @uniPlatform {
 	 *   "app": {
@@ -1285,21 +1292,24 @@ onBackPress(() : boolean => {
 	position: relative;
 	flex-direction: row;
 	align-items: center;
-	min-height: 32px;
+	min-height: var(--uni-field-min-height, 32px);
 	padding-left: var(--uni-field-padding-left, 8px);
+	padding-right: 0;
 	border-radius: var(--uni-field-border-radius, 5px);
 	border: 1px solid var(--uni-border,#e5e5e5);
-	background-color: var(--uni-field-fill);
+	background-color: var(--uni-field-fill, #ffffff);
 }
 
 .uni-combobox__input-slot {
 	flex: 1;
+	min-width: 0;
 	flex-direction: row;
 	align-items: center;
 }
 
 .uni-value-default {
 	flex: 1;
+	min-width: 0;
 	font-size: 14px;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -1308,31 +1318,46 @@ onBackPress(() : boolean => {
 .uni-value-disabled {
 	color: var(--uni-disabled-text,rgba(60, 60, 67, 0.3));
 }
-/* 还是用字体图标更干净 */
-.uni-field-arrow-disabled {
-	border-bottom-color: var(--uni-disabled-text,rgba(60, 60, 67, 0.3)) !important;
-	border-right-color: var(--uni-disabled-text,rgba(60, 60, 67, 0.3)) !important;
-}
-
 .uni-placeholder {
 	color: var(--uni-placeholder-text, rgba(60, 60, 67, 0.30));
 }
 .uni-downarrow-wrap {
-	width: 30px;
-	height: 30px;
+	width: var(--uni-field-icon-size, 30px);
+	height: var(--uni-field-icon-size, 30px);
+	flex-shrink: 0;
 	align-items: center;
 	justify-content: center;
 }
 
 .uni-down-arrow {
+	color: var(--uni-text, #000000);
+	/* #ifdef uniVersion >=5.36 */
+	font-family: uni-icon;
+	font-size: 18px;
+	font-weight: bold;
+	transform: rotate(-90deg);
+	/* #endif */
+	/* #ifdef uniVersion <5.36 */
 	width: 8px;
 	height: 8px;
-	border-right: 2px solid var(--uni-text);
-	border-bottom: 2px solid var(--uni-text);
+	border-right: 2px solid var(--uni-text, #000000);
+	border-bottom: 2px solid var(--uni-text, #000000);
 	transform: rotate(45deg);
+	/* #endif */
 	transition-property: transform;
 	transition-duration: 150ms;
 }
+
+.uni-field-arrow-disabled {
+	color: var(--uni-disabled-text, rgba(60, 60, 67, 0.3));
+}
+
+/* #ifdef uniVersion <5.36 */
+.uni-down-arrow.uni-field-arrow-disabled {
+	border-right-color: var(--uni-disabled-text, rgba(60, 60, 67, 0.3));
+	border-bottom-color: var(--uni-disabled-text, rgba(60, 60, 67, 0.3));
+}
+/* #endif */
 
 /* #ifdef MP */
 /* 触发器在遮罩上方，点击另一个组合框时直接切换。 */
@@ -1425,22 +1450,22 @@ onBackPress(() : boolean => {
 
 .uni-field-default {
 	outline: none;
-	cursor: pointer;
 	transition-property: border-color;
 	transition-duration: 200ms;
 }
 
+.uni-field-default:not(.uni-field-disabled) {
+	cursor: pointer;
+}
+
 .uni-field-disabled {
+	cursor: default;
 	pointer-events: none;
 }
 
-.uni-field-default:not(:where(.uni-combobox__field--bare)):focus,
-.uni-field-default:not(:where(.uni-combobox__field--bare)):focus-within {
-	border-color: var(--uni-primary-color,#496bec);
-}
-
-.uni-downarrow-wrap {
-	cursor: pointer;
+.uni-field-default:not(.uni-field-disabled):not(.uni-bare):not(.uni-combobox__field--bare):focus,
+.uni-field-default:not(.uni-field-disabled):not(.uni-bare):not(.uni-combobox__field--bare):focus-within {
+	border-color: var(--uni-primary-focus, rgba(0, 122, 255, 0.35));
 }
 
 .uni-combobox-pop__item {
@@ -1448,29 +1473,48 @@ onBackPress(() : boolean => {
 }
 /* #endif */
 
-/* #ifdef uniVersion <5.41 */
 @media (prefers-color-scheme: dark) {
 	.uni-field-default {
-		background-color: #2C2C2C;
-		border-color: #373737;
+		background-color: var(--uni-field-fill, #232323);
+		border-color: var(--uni-border, #383838);
 	}
 
-	.uni-field-disabled {
-		background-color: rgba(255, 255, 255, 0.04);
-	}
-
+	/* #ifdef uniVersion <5.41 */
 	.uni-value-default {
-		color: #ffffff;
+		color: var(--uni-text, #d1d1d1);
 	}
+	/* #endif */
 
 	.uni-value-disabled {
-		color: rgba(255, 255, 255, 0.40);
+		color: var(--uni-disabled-text, rgba(255, 255, 255, 0.4));
 	}
 
 	.uni-placeholder {
-		color: rgba(255, 255, 255, 0.35);
+		color: var(--uni-placeholder-text, rgba(255, 255, 255, 0.35));
 	}
 
+	.uni-down-arrow {
+		color: var(--uni-text, #d1d1d1);
+		/* #ifdef uniVersion <5.36 */
+		border-right-color: var(--uni-text, #d1d1d1);
+		border-bottom-color: var(--uni-text, #d1d1d1);
+		/* #endif */
+	}
+
+	.uni-field-arrow-disabled {
+		color: var(--uni-disabled-text, rgba(255, 255, 255, 0.4));
+	}
+
+	/* #ifdef uniVersion <5.36 */
+	.uni-down-arrow.uni-field-arrow-disabled {
+		border-right-color: var(--uni-disabled-text, rgba(255, 255, 255, 0.4));
+		border-bottom-color: var(--uni-disabled-text, rgba(255, 255, 255, 0.4));
+	}
+	/* #endif */
+}
+
+/* #ifdef uniVersion <5.41 */
+@media (prefers-color-scheme: dark) {
 	.uni-combobox-pop__item-text {
 		color: #fafafa;
 	}
@@ -1482,11 +1526,6 @@ onBackPress(() : boolean => {
 
 	.uni-combobox-pop__empty {
 		color: #a1a1aa;
-	}
-
-	.uni-down-arrow {
-		border-right-color: rgba(255, 255, 255, 0.80);
-		border-bottom-color: rgba(255, 255, 255, 0.80);
 	}
 
 	.uni-dropdown {
@@ -1509,18 +1548,13 @@ onBackPress(() : boolean => {
 
 /* #ifdef WEB */
 @media (prefers-color-scheme: dark) {
-	.uni-field-default:not(:where(.uni-combobox__field--bare)):focus,
-	.uni-field-default:not(:where(.uni-combobox__field--bare)):focus-within {
-		border-color: var(--uni-primary-color,#496bec);
+	.uni-field-default:not(.uni-field-disabled):not(.uni-bare):not(.uni-combobox__field--bare):focus,
+	.uni-field-default:not(.uni-field-disabled):not(.uni-bare):not(.uni-combobox__field--bare):focus-within {
+		border-color: var(--uni-primary-focus, rgba(64, 156, 255, 0.45));
 	}
-
-	/* .uni-field-disabled:not(:where(.uni-combobox__field--bare)):focus,
-	.uni-field-disabled:not(:where(.uni-combobox__field--bare)):focus-within {
-		border-color: #373737;
-		box-shadow: none;
-	} */
 }
 /* #endif */
+.uni-field-default.uni-bare,
 .uni-combobox__field--bare {
 	border-width: 0;
 	background-color: transparent;
