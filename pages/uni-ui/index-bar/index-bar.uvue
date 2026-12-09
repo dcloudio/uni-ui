@@ -1,5 +1,7 @@
 <template>
-	<view style="flex: 1; flex-direction: column; position: relative;">
+	<view class="index-demo" style="flex: 1; flex-direction: column; position: relative;">
+		<text class="uni-h4">索引列表</text>
+		<text class="uni-info">点击或沿右侧索引滑动可定位城市分组；触摸时显示当前字母。可切换默认 / 主色定制，以及数据索引 / 自定义索引。</text>
 		<!-- 控制条 -->
 			<view class="control-bar">
 				<button class="control-btn" @click="toggleStyle">{{ data.useCustomStyle ? '默认样式' : '自定义样式' }}</button>
@@ -24,7 +26,7 @@
 				:indexs="currentIndexs"
 				:indicator-view-class="data.useCustomStyle ? 'custom-indicator' : ''"
 				:indicator-text-class="data.useCustomStyle ? 'custom-indicator-text' : ''"
-				:style="data.useCustomStyle ? 'color: aqua;' : ''"
+				:class="data.useCustomStyle ? 'custom-index' : ''"
 				@select="onSelect">
 			</uni-index-bar>
 	</view>
@@ -86,39 +88,58 @@
 </script>
 
 <style>
-	page{
+	page {
 		padding: 0px 0px var(--uni-safe-area-inset-bottom) 0px;
 	}
+
+	.index-demo,
+	.city-list {
+		min-height: 0;
+	}
+
+	.uni-h4 {
+		margin: 12px 16px 8px;
+	}
+
+	.uni-info {
+		margin: 0px 16px 12px;
+		line-height: 20px;
+	}
+
 	.control-bar {
 		flex-direction: row;
-		padding: 10px;
+		flex-wrap: wrap;
+		padding: 0px 28px 4px 16px;
 	}
 
 	.control-btn {
 		flex: 1;
-		margin: 0 5px;
+		min-width: 120px;
+		margin: 0px 8px 8px 0px;
 		font-size: 14px;
 	}
 
 	.group-header {
-		background-color: var(--uni-secondary-bg, #f5f5f5);
+		background-color: var(--uni-secondary-bg, #f2f2f7);
 		padding-left: 16px;
+		padding-right: 36px;
 		padding-top: 8px;
 		padding-bottom: 8px;
 	}
 
 	.group-header-text {
 		font-size: 14px;
-		color: var(--uni-tertiary-text, #999999);
+		color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
 		font-weight: bold;
 	}
 
 	.city-item {
 		padding-left: 16px;
+		padding-right: 36px;
 		padding-top: 14px;
 		padding-bottom: 14px;
 		border-bottom-width: 1px;
-		border-bottom-color: var(--uni-border, #e5e5e5);
+		border-bottom-color: var(--uni-separator, #e7e7e8);
 		border-bottom-style: solid;
 	}
 
@@ -126,11 +147,53 @@
 		font-size: 16px;
 	}
 
-	.custom-indicator {
-		background-color: #007aff;
+	.custom-index,
+	.custom-indicator-text {
+		color: var(--uni-primary-color, #007aff);
 	}
 
-	.custom-indicator-text {
-		color: #ffff00;
+	.custom-indicator {
+		background-color: var(--uni-system-gray-5, #e5e5ea);
+	}
+
+	/* #ifdef WEB */
+	.control-btn {
+		cursor: pointer;
+	}
+
+	.control-btn:focus-visible {
+		outline: 2px solid rgba(0, 122, 255, 0.35);
+		outline-color: var(--uni-primary-focus, rgba(0, 122, 255, 0.35));
+		outline-offset: -2px;
+	}
+	/* #endif */
+
+	@media (prefers-color-scheme: dark) {
+		.group-header {
+			background-color: var(--uni-secondary-bg, #222222);
+		}
+
+		.group-header-text {
+			color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6));
+		}
+
+		.city-item {
+			border-bottom-color: var(--uni-separator, #38383b);
+		}
+
+		.custom-index,
+		.custom-indicator-text {
+			color: var(--uni-primary-color, #409cff);
+		}
+
+		.custom-indicator {
+			background-color: var(--uni-system-gray-5, #353535);
+		}
+
+		/* #ifdef WEB */
+		.control-btn:focus-visible {
+			outline-color: var(--uni-primary-focus, rgba(64, 156, 255, 0.45));
+		}
+		/* #endif */
 	}
 </style>

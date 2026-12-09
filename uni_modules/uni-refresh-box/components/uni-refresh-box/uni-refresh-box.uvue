@@ -359,12 +359,22 @@ defineExpose({
 .uni-loading-class-buildin {
   width: 14px;
   height: 14px;
-  border-color: #888;
+  border-color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
 }
 
 .uni-text-class-buildin {
-  color: #888;
+  color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
   font-size: 14px;
   margin-left: 4px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .uni-loading-class-buildin {
+    border-color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6));
+  }
+
+  .uni-text-class-buildin {
+    color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6));
+  }
 }
 </style>

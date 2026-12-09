@@ -20,11 +20,14 @@
 }
 
 .selected-node-list {
+  overflow: visible;
   flex-direction: row;
   flex-wrap: nowrap;
 }
 
 .selected-node-item {
+  flex-shrink: 0;
+  white-space: nowrap;
   height: 44px;
   line-height: 42px;
   box-sizing: border-box;
@@ -46,6 +49,8 @@
 }
 
 .list-item {
+  width: 100%;
+  min-height: 44px;
   max-width: 100%;
   box-sizing: border-box;
   flex-direction: row;
@@ -61,7 +66,12 @@
   min-width: 0;
   flex-shrink: 1;
   font-size: 14px;
+  line-height: 20px;
   /* color: #333333; */
+}
+
+.item-text-active {
+  color: var(--uni-primary-color, #007aff);
 }
 
 .item-text-disabled {
@@ -137,31 +147,14 @@
   background-color: var(--uni-hover-bg, rgba(0, 0, 0, 0.04));
 }
 
+.selected-node-item:not(.selected-node-item--disabled):focus-visible,
+.list-item:not(.list-item--disabled):focus-visible {
+  outline: 2px solid var(--uni-primary-focus, rgba(0, 122, 255, 0.35));
+  outline-offset: -2px;
+}
+
 .loading-cover {
   cursor: wait;
-}
-/* #endif */
-
-/* #ifdef WEB */
-@media all and (min-width: 768px) {
-  .list-view {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    align-content: flex-start;
-  }
-
-  .list-item {
-    border-bottom-width: 0px;
-  }
-
-  .item-text-active:not(.item-text-disabled) {
-    color: var(--uni-primary-color, #007aff);
-  }
-
-  .check {
-    display: none;
-  }
 }
 /* #endif */
 
@@ -177,6 +170,10 @@
 
   .list-item {
     border-bottom-color: var(--uni-separator, #38383b);
+  }
+
+  .item-text-active {
+    color: var(--uni-primary-color, #409cff);
   }
 
   .item-text-disabled {
@@ -200,6 +197,11 @@
   }
 
   /* #ifdef WEB */
+  .selected-node-item:not(.selected-node-item--disabled):focus-visible,
+  .list-item:not(.list-item--disabled):focus-visible {
+    outline-color: var(--uni-primary-focus, rgba(64, 156, 255, 0.45));
+  }
+
   .selected-node-item:not(.selected-node-item--disabled):focus {
     border-bottom-color: var(--uni-primary-color, #409cff);
   }
@@ -210,11 +212,3 @@
   }
   /* #endif */
 }
-
-/* #ifdef WEB */
-@media all and (min-width: 768px) and (prefers-color-scheme: dark) {
-  .item-text-active:not(.item-text-disabled) {
-    color: var(--uni-primary-color, #409cff);
-  }
-}
-/* #endif */
