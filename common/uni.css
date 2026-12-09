@@ -176,12 +176,20 @@ page{
 
 .uni-log{
 	font-size: 12px;
-  border: 1px solid var(--border-color, rgba(0, 0, 0, .06));
+  border: 1px solid var(--uni-border, #e5e5e5);
 	border-radius: 4px;
-	background-color: #191a1b;
-	color: #e5e5e5;
+	background-color: var(--uni-secondary-bg, #f2f2f7);
+	color: var(--uni-text, #000000);
 	padding: 8px;
   margin: 8px 0px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .uni-log {
+    border-color: var(--uni-border, #383838);
+    background-color: var(--uni-secondary-bg, #222222);
+    color: var(--uni-text, #d1d1d1);
+  }
 }
 
 .uni-common-mb {
