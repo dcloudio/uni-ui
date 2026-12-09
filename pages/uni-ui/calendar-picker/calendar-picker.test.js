@@ -66,3 +66,36 @@ describe('calendar-picker trigger', () => {
     }
   })
 })
+
+describe('calendar-picker popup lifecycle', () => {
+  let page
+  beforeEach(async () => {
+    page = await program.reLaunch(PAGE_PATH)
+    await page.waitFor('.test-calendar-confirm-field')
+  })
+
+  it('applies shared/mode/action classes and cancels without submitting', async () => {
+    const initial = await page.data('data.confirmDate')
+    await (await page.$('.test-calendar-confirm-field')).tap()
+    await page.waitFor('.test-calendar-pop.cp-popup-active')
+    const dropdown = await page.$('.test-calendar-pop.test-calendar-dropdown')
+    const sheet = await page.$('.test-calendar-pop.test-calendar-sheet')
+    expect(Boolean(dropdown) !== Boolean(sheet)).toBe(true)
+    expect(Boolean(await page.$('.cp-mask'))).toBe(Boolean(sheet))
+    expect(await page.$('.test-calendar-cancel .test-calendar-cancel-text')).not.toBeNull()
+    expect(await page.$('.test-calendar-confirm .test-calendar-confirm-text')).not.toBeNull()
+    await (await page.$('.test-calendar-cancel')).tap()
+    await page.waitFor(async () => await page.$('.cp-popup') === null)
+    expect(await page.data('data.confirmDate')).toBe(initial)
+  })
+
+  it('can close and reopen without leaving a stale popup', async () => {
+    for (let i = 0; i < 2; i++) {
+      await (await page.$('.test-calendar-confirm-field')).tap()
+      await page.waitFor('.test-calendar-pop.cp-popup-active')
+      await (await page.$('.test-calendar-cancel')).tap()
+      await page.waitFor(async () => await page.$('.cp-popup') === null)
+    }
+    expect(await page.data('data.confirmDate')).toBe('')
+  })
+})

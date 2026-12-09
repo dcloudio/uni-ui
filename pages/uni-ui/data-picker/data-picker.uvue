@@ -118,6 +118,15 @@
   </view>
 
   <view class="demo-section">
+    <text class="uni-h4">弹层模式与边缘定位</text>
+    <text class="uni-info">Web 大于 700px 是下拉，其余是底部弹层。打开后滚动页面或调整窗口，观察位置和限高；靠近底部时下拉向上展开。模式类与兼容 popup-class 同时应用。</text>
+    <uni-data-picker :localdata="classDataTree" v-model="placementValue" popup-title="请选择班级" tab-placeholder="请选择"
+      field-class="test-placement-field" popup-class="test-popup-legacy"
+      dropdown-class="test-popup-dropdown" bottom-sheet-class="test-popup-sheet"
+      mask-class="test-popup-mask" @change="onchange" @popupopened="onpopupopened" @popupclosed="onpopupclosed" />
+  </view>
+
+  <view class="demo-section">
     <text class="uni-h4">事件结果</text>
     <text class="uni-log">{{ '最近事件：' + eventState.lastEvent + '\n弹窗状态：' + eventState.popupState + '\nchange：' + eventState.changeValue + '\nnodeclick：' + eventState.nodeClick }}</text>
   </view>
@@ -153,6 +162,7 @@
   const mappedTree = ref(buildMappedTree())
   const cityValue = ref('')
   const cityList = ref(buildCityList())
+  const placementValue = ref('')
   const mappedFields = { text: 'name', value: 'id' }
 
   const eventState = reactive<EventState>({

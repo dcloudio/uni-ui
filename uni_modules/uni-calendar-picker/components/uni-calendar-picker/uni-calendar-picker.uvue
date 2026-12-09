@@ -30,23 +30,27 @@
 		<!-- 弹层挂到页面根节点，避免祖先 overflow/transform/层叠上下文裁剪或破坏 fixed 与锚定定位 -->
 		<teleport v-if="isOpened" to="page">
 		<!-- 遮罩，宽屏下无过渡动画 -->
-		<view v-if="isOpened" class="cp-mask" :class="[props.maskClass, active ? 'cp-mask-active' : '']"
+		<view v-if="isOpened && !anchoredMode" class="cp-mask" style="position: fixed; z-index: 199;" :class="[props.maskClass, active ? 'cp-mask-active' : '']"
 			@click="close" />
 
 		<!-- 弹层 -->
 		<view v-if="isOpened" class="cp-popup"
-			:class="[props.popClass, active ? 'cp-popup-active' : '', dragTransitionOff ? 'cp-popup-dragging' : '']"
-			:style="popupStyle">
+			:class="[props.popClass, anchoredMode ? props.dropdownClass : props.bottomSheetClass, anchoredMode ? 'cp-popup-dropdown' : 'cp-popup-sheet', active ? 'cp-popup-active' : '', dragTransitionOff ? 'cp-popup-dragging' : '']"
+			:style="popupStyle" ref="popupRef"
+			<!-- #ifdef WEB -->
+			tabindex="-1"
+			<!-- #endif -->
+		>
 			<view class="cp-header" @touchstart="onHeaderTouchStart" @touchmove="onHeaderTouchMove"
 				@touchend="onTouchEnd" @touchcancel="onTouchEnd">
-				<view class="cp-close" :class="[props.cancelClass, props.confirm ? 'cp-close-cancel' : '']" @click="close"
+				<view class="cp-close" style="position: absolute; left: 0; top: 0; bottom: 0; z-index: 2;" :class="[props.cancelClass, props.confirm ? 'cp-close-cancel' : '']" @click="close"
 					<!-- #ifdef WEB -->
 					tabindex="0"
 					@keydown="onCloseKeydown"
 					<!-- #endif -->
 				>
 					<template v-if="props.confirm">
-						<text flatten class="cp-cancel-text">{{ cancelText }}</text>
+						<text flatten class="cp-cancel-text" :class="props.cancelTextClass">{{ cancelText }}</text>
 					</template>
 					<template v-else>
 						<!-- #ifdef uniVersion >= 5.36  -->
@@ -63,13 +67,13 @@
 						<text flatten class="cp-title">{{ props.title }}</text>
 					</slot>
 				</view>
-				<view v-if="props.confirm" class="cp-confirm-action" @click="onConfirmClick"
+				<view v-if="props.confirm" class="cp-confirm-action" style="position: absolute; right: 0; top: 0; bottom: 0; z-index: 2;" :class="props.confirmClass" @click="onConfirmClick"
 					<!-- #ifdef WEB -->
 					tabindex="0"
 					@keydown="onConfirmKeydown"
 					<!-- #endif -->
 				>
-					<text flatten class="cp-confirm-text">{{ confirmText }}</text>
+					<text flatten class="cp-confirm-text" :class="props.confirmTextClass">{{ confirmText }}</text>
 				</view>
 			</view>
 
@@ -195,7 +199,7 @@
 <script setup lang="ts">
 /**
  * 日历选择器
- * @description 点击触发区弹出日历弹层，支持单日选择与首尾日期范围选择；手机端（含宽屏与 Pad）统一为底部弹层，Web 宽屏（宽度不小于 700px）为锚定触发区的弹层，支持返回键与下拉关闭
+ * @description 点击触发区弹出日历弹层，支持单日选择与首尾日期范围选择；手机端（含宽屏与 Pad）统一为底部弹层，Web 宽屏（宽度大于 700px）为锚定触发区的弹层，支持返回键与下拉关闭
  * @uniPlatform {
  *   "app": {
  *     "android": {"unixVaporVer": "5.35"},
@@ -593,6 +597,56 @@ type Props = {
 	 */
 	popClass ?: string.ClassString
 	/**
+	 * @description Web 宽屏下拉面板的 external class，与 pop-class 同时应用
+	 * @default ""
+	 * @uniPlatform {
+	 *   "app": {"android": {"unixVaporVer": "5.35"}, "ios": {"unixVaporVer": "5.35"}, "harmony": {"unixVaporVer": "5.35"}},
+	 *   "mp": {"weixin": {"unixVer": "5.35"}, "alipay": {"unixVer": "5.35"}},
+	 *   "web": {"unixVer": "5.35"}
+	 * }
+	 */
+	dropdownClass ?: string.ClassString
+	/**
+	 * @description 底部弹层面板的 external class，与 pop-class 同时应用
+	 * @default ""
+	 * @uniPlatform {
+	 *   "app": {"android": {"unixVaporVer": "5.35"}, "ios": {"unixVaporVer": "5.35"}, "harmony": {"unixVaporVer": "5.35"}},
+	 *   "mp": {"weixin": {"unixVer": "5.35"}, "alipay": {"unixVer": "5.35"}},
+	 *   "web": {"unixVer": "5.35"}
+	 * }
+	 */
+	bottomSheetClass ?: string.ClassString
+	/**
+	 * @description 确认操作容器的 external class，仅 confirm 模式生效
+	 * @default ""
+	 * @uniPlatform {
+	 *   "app": {"android": {"unixVaporVer": "5.35"}, "ios": {"unixVaporVer": "5.35"}, "harmony": {"unixVaporVer": "5.35"}},
+	 *   "mp": {"weixin": {"unixVer": "5.35"}, "alipay": {"unixVer": "5.35"}},
+	 *   "web": {"unixVer": "5.35"}
+	 * }
+	 */
+	confirmClass ?: string.ClassString
+	/**
+	 * @description 取消文字的 external class，仅 confirm 模式生效
+	 * @default ""
+	 * @uniPlatform {
+	 *   "app": {"android": {"unixVaporVer": "5.35"}, "ios": {"unixVaporVer": "5.35"}, "harmony": {"unixVaporVer": "5.35"}},
+	 *   "mp": {"weixin": {"unixVer": "5.35"}, "alipay": {"unixVer": "5.35"}},
+	 *   "web": {"unixVer": "5.35"}
+	 * }
+	 */
+	cancelTextClass ?: string.ClassString
+	/**
+	 * @description 确定文字的 external class，仅 confirm 模式生效
+	 * @default ""
+	 * @uniPlatform {
+	 *   "app": {"android": {"unixVaporVer": "5.35"}, "ios": {"unixVaporVer": "5.35"}, "harmony": {"unixVaporVer": "5.35"}},
+	 *   "mp": {"weixin": {"unixVer": "5.35"}, "alipay": {"unixVer": "5.35"}},
+	 *   "web": {"unixVer": "5.35"}
+	 * }
+	 */
+	confirmTextClass ?: string.ClassString
+	/**
 	 * @description 遮罩层的样式类
 	 * @default ""
 	 * @uniPlatform {
@@ -904,6 +958,11 @@ const props = withDefaults(defineProps<Props>(), {
 	confirm: false,
 	disabled: false,
 	popClass: '',
+	dropdownClass: '',
+	bottomSheetClass: '',
+	confirmClass: '',
+	cancelTextClass: '',
+	confirmTextClass: '',
 	maskClass: '',
 	fieldClass: '',
 	valueClass: '',
@@ -1058,6 +1117,11 @@ defineOptions({
 	name: 'uni-calendar-picker',
 	externalClasses: [
 		'pop-class',
+		'dropdown-class',
+		'bottom-sheet-class',
+		'confirm-class',
+		'cancel-text-class',
+		'confirm-text-class',
 		'mask-class',
 		'field-class',
 		'value-class',
@@ -1387,6 +1451,23 @@ const displayText = computed<string>(() : string => {
 
 const isOpened = ref(false)
 const active = ref(false)
+const anchoredMode = ref(false)
+const popupRef = ref<UniElement | null>(null)
+let opening = false
+let closing = false
+let openedEventSent = false
+let activationTimer : ReturnType<typeof setTimeout> | null = null
+let animationTimer : ReturnType<typeof setTimeout> | null = null
+let closeTimer : ReturnType<typeof setTimeout> | null = null
+
+function clearPopupTimers() {
+	if (activationTimer != null) clearTimeout(activationTimer)
+	if (animationTimer != null) clearTimeout(animationTimer)
+	if (closeTimer != null) clearTimeout(closeTimer)
+	activationTimer = null
+	animationTimer = null
+	closeTimer = null
+}
 const popupStyle = ref('')
 const dragTransitionOff = ref(false)
 
@@ -1450,19 +1531,19 @@ function isWideScreenLayout() : boolean {
 // 是否使用锚定触发区的弹层：仅 Web 宽屏使用；App 与小程序（含宽屏、Pad）统一从底部弹出
 function isAnchoredPopup() : boolean {
 	// #ifdef WEB
-	return isWideScreenLayout()
+	return uni.getWindowInfo().windowWidth > 700
 	// #endif
 	// #ifndef WEB
 	return false
 	// #endif
 }
 
-// 紧凑模式下弹层高度，百分比
-const COMPACT_POPUP_HEIGHT = 98
+// 底部弹层固定高度，百分比；紧凑计算与实际布局共用
+const SHEET_POPUP_HEIGHT = 85
 // 弹层头部高度（px），与 .cp-header 保持一致
 const POPUP_HEADER_HEIGHT = 44
 // 确认模式底部预览区高度估算（px）
-const POPUP_FOOTER_HEIGHT = 60
+const POPUP_FOOTER_HEIGHT = 48
 // 纯文本紧凑模式单个日历高度估算：年月标题行 64 + 星期标题行 35 + 6 行单元格（36px）
 const COMPACT_CALENDAR_HEIGHT = 64 + 35 + 6 * 36
 // 三段式紧凑模式单个日历高度估算：单元格 44px
@@ -1479,7 +1560,7 @@ function computeCompactMode() : number {
 		return 0
 	}
 	const windowInfo = uni.getWindowInfo()
-	const popupHeight = windowInfo.windowHeight * COMPACT_POPUP_HEIGHT / 100
+	const popupHeight = windowInfo.windowHeight * SHEET_POPUP_HEIGHT / 100
 	let available = popupHeight - POPUP_HEADER_HEIGHT
 	if (props.confirm) {
 		available -= POPUP_FOOTER_HEIGHT
@@ -1521,7 +1602,7 @@ function buildMeasuredPopupStyle() : string {
 	const right = windowInfo.windowWidth - widePopupLeft - widePopupWidth
 	let style = 'position: fixed; left: ' + widePopupLeft.toFixed(2) + 'px; width: ' +
 		widePopupWidth.toFixed(2) + 'px; right: ' + right.toFixed(2) + 'px; max-height: ' +
-		widePopupMaxHeight.toFixed(2) + 'px; transform: translateY(0);'
+		widePopupMaxHeight.toFixed(2) + 'px; height: auto; transform: translateY(0);'
 	// 高度由内容决定，向上展示时以底边对齐触发区顶部，避免按预估高度预留造成整体上移
 	if (widePopupAbove) {
 		const bottom = windowInfo.windowHeight - (wideTriggerTop - WIDE_POPUP_GAP)
@@ -1534,7 +1615,7 @@ function buildMeasuredPopupStyle() : string {
 
 function buildPopupStyle() {
 	let style = ''
-	if (isAnchoredPopup() && widePopupReady) {
+	if (anchoredMode.value && widePopupReady) {
 		// #ifdef WEB
 		if (webUseAnchorPositioning) {
 			// 优先使用 CSS 锚点定位：滚动位移由浏览器原生处理，无需 JS 逐帧更新
@@ -1556,9 +1637,10 @@ function buildPopupStyle() {
 		// #ifndef WEB
 		style += buildMeasuredPopupStyle()
 		// #endif
-	} else if (compactMode.value > 0) {
-		// 紧凑模式按内容高度展示两个日历，空间不足时最多 98% 并内部滚动
-		style += 'height: auto; max-height: ' + COMPACT_POPUP_HEIGHT.toString() + '%;'
+		style += 'z-index: 150;'
+	} else {
+		// 紧凑模式只调整日期单元格，不改变规范规定的底部弹层高度。
+		style = 'position: fixed; left: 0; right: 0; top: auto; bottom: 0; height: ' + SHEET_POPUP_HEIGHT.toString() + '%; z-index: 200; border-width: 0;'
 	}
 	if (curOffset > 0) {
 		style += 'transform: translateY(' + curOffset.toFixed(2) + 'px);'
@@ -1636,12 +1718,26 @@ function applyWidePopupRect(rect : DOMRect | null) {
 }
 
 function openPopupNow() {
+	opening = false
 	buildPopupStyle()
 	isOpened.value = true
 	nextTick(() => {
-		if (isOpened.value) {
+		if (!isOpened.value || closing) return
+		// 先挂载初始状态，再激活动画；打开/关闭使用相同的 250ms 时长。
+		activationTimer = setTimeout(() => {
+			activationTimer = null
+			if (!isOpened.value || closing) return
 			active.value = true
-		}
+			animating = !anchoredMode.value
+			if (animating) {
+				animationTimer = setTimeout(() => { animating = false; animationTimer = null }, POPUP_DURATION)
+			}
+			// #ifdef WEB
+			;(popupRef.value as HTMLElement | null)?.focus({ preventScroll: true })
+			// #endif
+		}, anchoredMode.value ? 0 : 20)
+		openedEventSent = true
+		emit('popupopened')
 	})
 }
 
@@ -1654,10 +1750,14 @@ function openWide() {
 		const rectPromise = element.getBoundingClientRectAsync()
 		if (rectPromise != null) {
 			rectPromise.then((rect : DOMRect) => {
-				if (requestId != positionRequestId || isOpened.value) {
+				if (requestId != positionRequestId || !opening || props.disabled || !anchoredMode.value) {
 					return
 				}
 				applyWidePopupRect(rect)
+				openPopupNow()
+			}).catch(() => {
+				if (requestId != positionRequestId || !opening || props.disabled) return
+				applyWidePopupRect(null)
 				openPopupNow()
 			})
 			return
@@ -1681,6 +1781,10 @@ function repositionWide() {
 				}
 				applyWidePopupRect(rect)
 				buildPopupStyle()
+			}).catch(() => {
+				if (requestId != positionRequestId || !isOpened.value || closing) return
+				applyWidePopupRect(null)
+				buildPopupStyle()
 			})
 			return
 		}
@@ -1694,16 +1798,19 @@ let resizeWatchActive = false
 
 // 打开期间监听窗口尺寸：跨过宽屏阈值时在锚定浮层与底部弹层之间切换
 function onWindowResize() {
-	if (!isOpened.value || !active.value) {
+	if ((!isOpened.value && !opening) || closing) {
 		return
 	}
+	anchoredMode.value = isAnchoredPopup()
+	syncWebScrollLock()
 	// 形态切换时结束进行中的拖拽位移，避免残留偏移覆盖新的定位样式
 	resetDrag()
 	curOffset = 0
 	dragTransitionOff.value = false
 	isWideLayout.value = isWideScreenLayout()
 	compactMode.value = computeCompactMode()
-	if (isAnchoredPopup()) {
+	if (anchoredMode.value) {
+		if (opening) { openWide(); return }
 		// 宽屏：重新测量触发区，更新锚定定位与弹层高度
 		repositionWide()
 		return
@@ -1711,7 +1818,15 @@ function onWindowResize() {
 	// 窄屏：作废挂起的宽屏测量，清除锚定状态并交回底部弹层默认样式
 	positionRequestId++
 	widePopupReady = false
+	if (opening) { openPopupNow(); return }
 	buildPopupStyle()
+}
+
+function onViewportScroll(event : Event) {
+	if (!anchoredMode.value || !isOpened.value || closing) return
+	const target = event.target
+	if (target instanceof Node && (popupRef.value as HTMLElement | null)?.contains(target)) return
+	repositionWide()
 }
 
 function startResizeWatch() {
@@ -1720,6 +1835,7 @@ function startResizeWatch() {
 	}
 	resizeWatchActive = true
 	window.addEventListener('resize', onWindowResize)
+	window.addEventListener('scroll', onViewportScroll, true)
 }
 
 function stopResizeWatch() {
@@ -1728,6 +1844,7 @@ function stopResizeWatch() {
 	}
 	resizeWatchActive = false
 	window.removeEventListener('resize', onWindowResize)
+	window.removeEventListener('scroll', onViewportScroll, true)
 }
 // #endif
 
@@ -1743,12 +1860,17 @@ function clearDragStyle() {
 }
 
 function open() {
-	if (isOpened.value) {
-		return
-	}
+	if (isOpened.value || opening || props.disabled) return
+	clearPopupTimers()
+	opening = true
+	closing = false
+	openedEventSent = false
+	anchoredMode.value = isAnchoredPopup()
 	// #ifdef WEB
-	startWebScrollLock()
+	const focused = document.activeElement as HTMLElement | null
+	focusBeforeOpen = focused != null && focused != document.body ? focused : anchorRef.value as HTMLElement | null
 	startResizeWatch()
+	syncWebScrollLock()
 	// #endif
 	resetDrag()
 	resetCalendarMonths()
@@ -1756,53 +1878,42 @@ function open() {
 	committed = false
 	isWideLayout.value = isWideScreenLayout()
 	compactMode.value = computeCompactMode()
-	if (isAnchoredPopup()) {
-		// 宽屏：锚定触发区展示，无过渡动画
-		openWide()
-		emit('popupopened')
-		return
-	}
-	buildPopupStyle()
-	isOpened.value = true
-	nextTick(() => {
-		animating = true
-		setTimeout(() => {
-			if (!isOpened.value) {
-				animating = false
-				return
-			}
-			active.value = true
-			setTimeout(() => {
-				animating = false
-			}, POPUP_DURATION)
-		}, 20)
-	})
-	emit('popupopened')
+	if (anchoredMode.value) { openWide(); return }
+	openPopupNow()
 }
 
 function close() {
-	if (!isOpened.value || !active.value) {
-		return
-	}
+	requestClose(true)
+}
+
+function requestClose(restoreFocus : boolean) {
+	if (closing || (!isOpened.value && !opening)) return
 	positionRequestId++
-	animating = true
+	opening = false
+	clearPopupTimers()
+	closing = true
+	const wasNotified = openedEventSent
+	const delay = !anchoredMode.value && active.value ? POPUP_DURATION : 0
+	animating = delay > 0
 	clearDragStyle()
 	active.value = false
-	const delay = isAnchoredPopup() ? 0 : POPUP_DURATION + 50
-	setTimeout(() => {
+	closeTimer = setTimeout(() => {
+		closeTimer = null
 		animating = false
 		resetDrag()
-		if (props.confirm && !committed) {
-			restoreCommittedValues()
-		}
+		if (props.confirm && !committed) restoreCommittedValues()
 		committed = false
 		isOpened.value = false
 		widePopupReady = false
+		closing = false
 		// #ifdef WEB
 		stopWebScrollLock()
 		stopResizeWatch()
+		if (restoreFocus && !props.disabled) focusBeforeOpen?.focus({ preventScroll: true })
+		focusBeforeOpen = null
 		// #endif
-		emit('popupclosed')
+		if (wasNotified) emit('popupclosed')
+		openedEventSent = false
 	}, delay)
 }
 
@@ -1875,6 +1986,7 @@ function onRangeChange(start : string, end : string) {
 
 // 确认模式点击确定：提交当前选择并关闭弹层；选择与已提交值一致时不重复触发
 function onConfirmClick() {
+	if (closing || !isOpened.value) return
 	if (props.range) {
 		const start = rangeStart.value
 		const end = rangeEnd.value
@@ -1994,6 +2106,22 @@ function onTouchEnd(_e : TouchEvent) {
 }
 
 // #ifdef WEB
+let focusBeforeOpen : HTMLElement | null = null
+
+function onOutsidePointerDown(event : PointerEvent) {
+	if ((!isOpened.value && !opening) || !anchoredMode.value) return
+	const target = event.target
+	if (!(target instanceof Node)) return
+	if ((popupRef.value as HTMLElement | null)?.contains(target) || (anchorRef.value as HTMLElement | null)?.contains(target)) return
+	// 外点不抢走使用者正在点击的其他控件的焦点。
+	requestClose(false)
+}
+
+function syncWebScrollLock() {
+	if (!anchoredMode.value) startWebScrollLock()
+	else stopWebScrollLock()
+}
+
 function onTriggerKeydown(event : KeyboardEvent) {
 	const key = event.key as string
 	if (!isOpened.value && (key == 'Enter' || key == ' ' || key == 'ArrowDown')) {
@@ -2004,7 +2132,7 @@ function onTriggerKeydown(event : KeyboardEvent) {
 
 // Esc 关闭通过全局监听处理，保证切换月份等操作导致焦点离开弹层后仍能关闭
 function onDocumentKeydown(event : KeyboardEvent) {
-	if (!isOpened.value) {
+	if (!isOpened.value && !opening) {
 		return
 	}
 	if (event.key == 'Escape') {
@@ -2130,14 +2258,26 @@ function stopWebScrollLock() {
 
 onMounted(() => {
 	document.addEventListener('keydown', onDocumentKeydown, true)
+	document.addEventListener('pointerdown', onOutsidePointerDown, true)
 })
 
 onUnmounted(() => {
 	document.removeEventListener('keydown', onDocumentKeydown, true)
+	document.removeEventListener('pointerdown', onOutsidePointerDown, true)
 	stopWebScrollLock()
 	stopResizeWatch()
 })
 // #endif
+
+onUnmounted(() => {
+	positionRequestId++
+	opening = false
+	clearPopupTimers()
+})
+
+watch(() : boolean => props.disabled, (disabled : boolean) => {
+	if (disabled) requestClose(false)
+})
 
 // #ifndef WEB
 onBackPress(() => {
@@ -2307,7 +2447,7 @@ defineExpose({
 		right: 0;
 		bottom: 0;
 		height: 85%;
-		background-color: var(--uni-sheet-bg);
+		background-color: var(--uni-sheet-bg, #ffffff);
 		border-top-left-radius: var(--uni-sheet-border-radius, 16px);
 		border-top-right-radius: var(--uni-sheet-border-radius, 16px);
 		flex-direction: column;
@@ -2315,7 +2455,7 @@ defineExpose({
 		overflow: hidden;
 		transform: translateY(100%);
 		transition-property: transform;
-		transition-duration: 200ms;
+		transition-duration: 250ms;
 		transition-timing-function: ease-out;
 	}
 
@@ -2328,13 +2468,14 @@ defineExpose({
 	}
 
 	.cp-header {
+		flex-shrink: 0;
 		position: relative;
 		flex-direction: row;
 		align-items: center;
 		height: 44px;
 		border-bottom-width: 1px;
 		border-bottom-style: solid;
-		border-bottom-color: var(--uni-separator,#e7e7e8)
+		border-bottom-color: var(--uni-separator,#e7e7e8);
 	}
 
 	.cp-close {
@@ -2353,7 +2494,7 @@ defineExpose({
 	.cp-close-line {
 		width: 16px;
 		height: 2px;
-		background-color: #999999;
+		background-color: var(--uni-text, #000000);
 		border-radius: 2px;
 		transform: rotate(45deg);
 	}
@@ -2418,19 +2559,24 @@ defineExpose({
 	}
 
 	.cp-body {
+		min-height: 0;
+		flex-shrink: 1;
 		flex: 1;
 		flex-direction: column;
 		overflow: hidden;
 	}
 
 	.cp-scroll {
+		min-height: 0;
 		flex: 1;
 	}
 
 	/* 确认模式底部预览区 */
 	.cp-footer {
 		flex-direction: row;
-		height: 28px;
+		min-height: 48px;
+		flex-shrink: 0;
+		box-sizing: border-box;
 		align-items: center;
 		padding: 10px 16px;
 		border-top-width: 1px;
@@ -2480,8 +2626,9 @@ defineExpose({
 		background-color: var(--uni-primary-color);
 	} */
 
-	.cp-close-cancel:focus .cp-cancel-text {
-		opacity: 0.7;
+	.cp-close:focus,
+	.cp-confirm-action:focus {
+		background-color: var(--uni-hover-bg, rgba(0, 0, 0, 0.04));
 	}
 
 	.cp-confirm-action {
@@ -2489,25 +2636,18 @@ defineExpose({
 		outline: none;
 	}
 
-	.cp-confirm-action:focus .cp-confirm-text {
-		opacity: 0.7;
-	}
+
 	/* #endif */
 
 	/* #ifdef WEB */
-	/* Web 宽屏：弹层由组件内联样式锚定触发区，关闭过渡与遮罩淡入 */
-	@media all and (min-width: 700px) {
-		.cp-popup {
-			background-color: var(--uni-dropdown-bg, #ffffff);
-			height: auto !important;
-			border-radius: var(--uni-dropdown-border-radius,6px) ;
-			box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-			transition-duration: 0ms;
-		}
-		.cp-mask {
-			opacity: 1;
-			transition-duration: 0ms;
-		}
+	.cp-popup-dropdown {
+		background-color: var(--uni-dropdown-bg, #ffffff);
+		border: 1px solid var(--uni-border, #e5e5e5);
+		border-radius: var(--uni-dropdown-border-radius, 6px);
+		box-shadow: 0 4px 12px var(--uni-popover-shadow, rgba(0, 0, 0, 0.12));
+		box-sizing: border-box;
+		transition-duration: 0ms;
+		outline: none;
 	}
 	/* #endif */
 
@@ -2528,7 +2668,12 @@ defineExpose({
 		border-left-color: var(--uni-separator, #e7e7e8);
 	}
 
-	.uni-calendar-picker.uni-bare .uni-field-default,
+	/* #ifdef WEB || MP */
+	.uni-calendar-picker.uni-bare .uni-field-default {
+		background-color: transparent;
+		border-width: 0;
+	}
+	/* #endif */
 	.uni-field-default.uni-bare {
 		background-color: transparent;
 		border-width: 0;
@@ -2558,69 +2703,25 @@ defineExpose({
 		}
 		/* #endif */
 
-		/* #ifdef uniVersion <5.41 */
-		.cp-close-line {
-			background-color: #cccccc;
+		/* #ifdef uniVersion <5.36 */
+		.cp-close-line { background-color: var(--uni-text, #d1d1d1); }
+		/* #endif */
+		.cp-confirm-text { color: var(--uni-primary-color, #409cff); }
+		.cp-mask { background-color: var(--uni-sheet-overlay, rgba(0, 0, 0, 0.55)); }
+		.cp-popup { background-color: var(--uni-sheet-bg, #2c2c2c); }
+		.cp-header { border-bottom-color: var(--uni-separator, #38383b); }
+		.cp-footer { border-top-color: var(--uni-separator, #38383b); }
+		.cp-cal-wide-second { border-left-color: var(--uni-separator, #38383b); }
+		/* #ifdef WEB */
+		.cp-popup-dropdown {
+			background-color: var(--uni-dropdown-bg, #252525);
+			border-color: var(--uni-border, #383838);
+			box-shadow: 0 4px 12px var(--uni-popover-shadow, rgba(0, 0, 0, 0.28));
 		}
-
-		.cp-cancel-text {
-			color: #64b5f6;
-		}
-
-		.cp-confirm-text {
-			color: #64b5f6;
+		.cp-close:focus,
+		.cp-confirm-action:focus {
+			background-color: var(--uni-hover-bg, rgba(255, 255, 255, 0.06));
 		}
 		/* #endif */
-		/* .uni-arrow {
-			border-left-color: #ffffff;
-			border-bottom-color: #ffffff;
-		} */
-
-		.cp-mask {
-			background-color: rgba(0, 0, 0, 0.55);
-		}
-
-		.cp-popup {
-			background-color: #2c2c2c;
-		}
-
-		.cp-header {
-			background-color: #2c2c2c;
-			border-bottom-color: rgba(255, 255, 255, 0.12);
-		}
-
-		.cp-title {
-			color: #ffffff;
-		}
-
-
-
-		.cp-footer {
-			background-color: #2c2c2c;
-			border-top-color: rgba(255, 255, 255, 0.12);
-		}
-
-		.cp-preview-text {
-			color: #ffffff;
-		}
-
-		.cp-cal-wide-second {
-			border-left-color: rgba(255, 255, 255, 0.12);
-		}
-
 	}
-
-	/* #ifdef WEB */
-	@media all and (min-width: 700px) and (prefers-color-scheme: dark) {
-		.cp-popup,
-		.cp-header,
-		.cp-footer {
-			background-color: var(--uni-dropdown-bg ,#252525);
-		}
-
-		.cp-popup {
-			box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
-		}
-	}
-	/* #endif */
 </style>

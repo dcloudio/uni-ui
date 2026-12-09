@@ -17,8 +17,8 @@
           <text v-if="dataPicker.selectedPaths.length" class="selected-path"
             :class="props.ellipsis ? 'selected-path--ellipsis' : 'selected-path--wrap'" flatten><template
               v-for="(item, index) in dataPicker.selectedPaths" :key="index"><text flatten class="uni-value-default"
-                :class="[props.valueClass, props.disabled ? 'uni-value-disabled' : '']">{{item[dataPicker.mappingTextName]}}</text><text flatten
-                v-if="index<dataPicker.selectedPaths.length-1" class="input-split-line" :class="props.disabled ? 'uni-value-disabled' : ''">{{ ' ' + split + ' ' }}</text></template></text>
+                :class="[props.valueClass, props.disabled ? 'uni-value-disabled' : '', props.ellipsis ? 'selected-path--ellipsis' : 'selected-path--wrap']">{{item[dataPicker.mappingTextName]}}</text><text flatten
+                v-if="index<dataPicker.selectedPaths.length-1" class="input-split-line" :class="[props.disabled ? 'uni-value-disabled' : '', props.ellipsis ? 'selected-path--ellipsis' : 'selected-path--wrap']">{{ ' ' + split + ' ' }}</text></template></text>
           <text flatten v-else-if="dataPicker.error==null&&!dataPicker.loading" class="uni-palceholder" :class="props.placeholderClass">{{placeholder}}</text>
           <!-- #ifdef uniVersion >=5.36 -->
           <text flatten class="uni-down-arrow-iconfont" :class="[props.arrowClass, props.disabled ? 'uni-value-disabled' : '']">{{`\uE601`}}</text>
@@ -39,10 +39,11 @@
     <!-- 弹层挂到页面根节点，避免祖先 overflow/transform/层叠上下文裁剪或破坏 fixed 与锚点定位 -->
     <teleport v-if="isOpened" to="page">
     <!-- 宽屏为下拉浮层，不铺设全屏遮罩，避免拦截页面滚动；改由外部点击监听关闭 -->
-    <view ref="coverRef" class="uni-data-tree-mask" :class="[maskClassValue, active ? 'uni-data-tree-mask-active' : '']" v-if="isOpened && !isWide" @click="handleClose"></view>
+    <view ref="coverRef" class="uni-data-tree-mask" style="position: fixed;" :class="[maskClassValue, active ? 'uni-data-tree-mask-active' : '']" v-if="isOpened && !isWide" @click="handleClose"></view>
     <view ref="dialogRef" class="uni-data-tree-dialog"
-      :class="[popupClass, active ? 'uni-data-tree-dialog-active' : '', dragTransitionOff ? 'uni-data-tree-dialog-drag' : '']"
-      :style="dialogStyle" v-if="isOpened"
+      :class="[popupClass, isWide ? props.dropdownClass : props.bottomSheetClass,
+        isWide ? 'uni-data-tree-dialog--dropdown' : 'uni-data-tree-dialog--sheet', active ? 'uni-data-tree-dialog-active' : '', dragTransitionOff ? 'uni-data-tree-dialog-drag' : '']"
+      :style="dialogStyle" v-if="isOpened" style="position: fixed;"
       <!-- #ifdef WEB -->
       tabindex="-1"
       @keydown="onDialogKeydown"
@@ -95,6 +96,10 @@
    */
 
   import { dataPickerProps, useDataPicker } from "../uni-data-picker-view/uni-data-picker.ts"
+  // #ifdef WEB
+  import { getDropdownPlacement } from './uni-data-picker-position.ts'
+  import type { DropdownPlacement } from './uni-data-picker-position.ts'
+  // #endif
 
   /**
    * @tutorial https://ext.dcloud.net.cn/plugin?id=uni-data-picker-x
@@ -228,7 +233,23 @@
       default: ''
     },
     /**
-     * @description 弹出窗口的 external class
+     * @description 下拉浮层的 external class，仅在 Web 宽度大于 700px 时生效，与 popupClass 同时应用
+     * @default ""
+     */
+    dropdownClass: {
+      type: String,
+      default: ''
+    },
+    /**
+     * @description 底部弹层的 external class，仅在 bottom sheet 模式生效，与 popupClass 同时应用
+     * @default ""
+     */
+    bottomSheetClass: {
+      type: String,
+      default: ''
+    },
+    /**
+     * @description 弹出窗口的兼容 external class，两种模式都生效
      * @default ""
      */
     popupClass: {
@@ -256,7 +277,7 @@
   defineOptions({
     externalClasses: [
       'field-class', 'value-class', 'placeholder-class', 'input-class', 'arrow-class',
-      'error-class', 'title-class', 'close-class', 'popup-class', 'mask-class', 'cover-class'
+      'error-class', 'title-class', 'close-class', 'popup-class', 'dropdown-class', 'bottom-sheet-class', 'mask-class', 'cover-class'
     ]
   })
 
@@ -306,24 +327,20 @@
   // 宽屏下拉浮层需要测量触发区位置，这里引用输入框容器
   const anchorRef = ref<UniElement | null>(null)
   const dialogRef = ref<UniElement | null>(null)
-  // 优先使用 CSS 锚点定位：滚动位移由浏览器原生处理，无需 JS 逐帧更新，也不会拦截页面滚动
+  // 两种定位路径共用可用空间与限高；CSS anchor 只负责沿选定方向贴合触发区。
   let webUseAnchorPositioning = false
   // #ifdef WEB
   webUseAnchorPositioning = typeof CSS != 'undefined'
     && CSS.supports('anchor-name', '--uni-data-picker')
     && CSS.supports('position-anchor', '--uni-data-picker')
     && CSS.supports('top', 'anchor(bottom)')
-    && CSS.supports('width', 'anchor-size(width)')
+    && CSS.supports('bottom', 'anchor(top)')
+  let widePlacement : DropdownPlacement | null = null
   // #endif
   const webAnchorName = '--uni-data-picker-' + String(Math.floor(Math.random() * 1000000000))
-  // 锚点仅宽屏下拉浮层且浏览器支持时绑定到触发区
   const anchorStyle = ref('')
-  // 宽屏下拉浮层锚定矩形（px），不支持锚点定位时用作回退
-  let wideLeft = 0
-  let wideTop = 0
-  let wideWidth = 0
   let wideReady = false
-  // 锚定定位请求序号，用于丢弃过期的异步测量结果
+  // 关闭、切换模式和卸载时递增，丢弃过期的异步测量结果。
   let positionRequestId = 0
   // 拖拽期间的位移，通过模板 :style 绑定下发，替代 element.style.setProperty（规避部分平台的兼容问题）
   const dialogStyle = ref('')
@@ -398,43 +415,61 @@
     dialogStyle.value = ''
   }
 
-  // 不支持 CSS 锚点定位时的回退：根据触发区矩形计算位置，贴在触发区下方 4px，下方空间不足时翻到上方
-  function applyWideRect(rect : DOMRect | null) {
-    const windowInfo = uni.getWindowInfo()
-    const gap = 4
-    const minHeight = 150
-    let left = 0
-    let width = windowInfo.windowWidth
-    let top = 0
-    if (rect != null) {
-      left = rect.left
-      width = rect.width
-      top = rect.bottom + gap
-      if (top + minHeight > windowInfo.windowHeight && rect.top - gap - minHeight >= gap) {
-        top = rect.top - gap - minHeight
+  // 宽度、边缘和可用高度始终按同一个矩形计算；上展使用 bottom，不估算面板最终高度。
+  function applyWideRect(rect : DOMRect) : boolean {
+    // #ifdef WEB
+    // Portal can escape clipping ancestors, but should close once its field is no longer visible.
+    const element = anchorRef.value as HTMLElement | null
+    let parent = element?.parentElement ?? null
+    while (parent != null && parent != document.body) {
+      const style = getComputedStyle(parent)
+      const bounds = parent.getBoundingClientRect()
+      if ((style.overflowY != 'visible' && (rect.bottom <= bounds.top || rect.top >= bounds.bottom)) ||
+          (style.overflowX != 'visible' && (rect.left + rect.width <= bounds.left || rect.left >= bounds.right))) {
+        wideReady = false
+        return false
       }
+      parent = parent.parentElement
     }
-    wideLeft = left
-    wideWidth = width
-    wideTop = top
-    wideReady = true
+    const viewport = window.visualViewport
+    const layoutHeight = window.innerHeight
+    const placement = getDropdownPlacement(rect, {
+      left: viewport?.offsetLeft ?? 0,
+      top: viewport?.offsetTop ?? 0,
+      width: viewport?.width ?? document.documentElement.clientWidth,
+      height: viewport?.height ?? layoutHeight,
+      layoutHeight: layoutHeight
+    })
+    widePlacement = placement
+    wideReady = placement != null
     buildDialogStyle()
+    return wideReady
+    // #endif
+    // #ifndef WEB
+    return false
+    // #endif
   }
 
-  // 宽屏下拉浮层的定位样式：优先使用 CSS 锚点定位（滚动时由浏览器原生跟随，不依赖 JS）
   function buildDialogStyle() {
     // #ifdef WEB
     if (isWide.value) {
+      const placement = widePlacement
+      if (!wideReady || placement == null) {
+        dialogStyle.value = 'visibility: hidden;'
+        return
+      }
+      let vertical = placement.above
+        ? 'top: auto; bottom: ' + placement.bottom.toFixed(2) + 'px;'
+        : 'bottom: auto; top: ' + placement.top.toFixed(2) + 'px;'
       if (webUseAnchorPositioning) {
-        dialogStyle.value = 'position: fixed; position-anchor: ' + webAnchorName +
-          '; left: anchor(left); top: calc(anchor(bottom) + 4px); width: anchor-size(width); transform: translateY(0);'
-        return
+        vertical = 'position-anchor: ' + webAnchorName + '; ' + (placement.above
+          ? 'top: auto; bottom: calc(anchor(top) + 4px);'
+          : 'bottom: auto; top: calc(anchor(bottom) + 4px);')
       }
-      if (wideReady) {
-        dialogStyle.value = 'position: fixed; left: ' + wideLeft.toFixed(2) + 'px; top: ' + wideTop.toFixed(2) +
-          'px; width: ' + wideWidth.toFixed(2) + 'px; transform: translateY(0);'
-        return
-      }
+      dialogStyle.value = vertical + ' right: auto; left: ' + placement.left.toFixed(2) +
+        'px; width: ' + placement.width.toFixed(2) + 'px; min-height: ' + Math.min(150, placement.maxHeight).toFixed(2) +
+        'px; max-height: ' + placement.maxHeight.toFixed(2) + 'px;'
+      return
     }
     // #endif
     dialogStyle.value = ''
@@ -474,10 +509,11 @@
   }
 
   // #ifdef WEB
-  // 宽屏下拉浮层跟随：锚点定位时滚动位移由浏览器原生处理；回退方案下重新测量坐标
+  // 两条路径均重新核对翻转方向、可用高度和水平边缘。
   let wideFollowRafId = 0
   let wideResizeActive = false
   let wideScrollActive = false
+  let anchorResizeObserver : ResizeObserver | null = null
 
   function repositionWide() {
     if (!isOpened.value || !isWide.value) {
@@ -494,16 +530,22 @@
       return
     }
     rectPromise.then((rect : DOMRect) => {
-      if (requestId != positionRequestId || !isOpened.value) {
+      if (requestId != positionRequestId || !isOpened.value || !isWide.value) {
         return
       }
-      applyWideRect(rect)
+      if (!applyWideRect(rect)) {
+        hide()
+      }
     })
   }
 
   // 从宽屏下拉浮层切换为窄屏底部弹层，保持打开，避免窗口缩小时弹层直接消失
   function switchToNarrowSheet() {
+    positionRequestId += 1
+    resetDrag()
+    dragTransitionOff.value = false
     isWide.value = false
+    wideReady = false
     anchorStyle.value = ''
     dialogStyle.value = ''
     stopScrollFollow()
@@ -515,14 +557,13 @@
 
   // 从窄屏底部弹层切换为宽屏下拉浮层，保持打开，避免窗口变宽后弹层错位
   function switchToWidePopup() {
+    resetDrag()
+    dragTransitionOff.value = false
     isWide.value = true
-    if (webUseAnchorPositioning) {
-      anchorStyle.value = 'anchor-name: ' + webAnchorName + ';'
-      wideReady = true
-      buildDialogStyle()
-    } else {
-      repositionWide()
-    }
+    wideReady = false
+    anchorStyle.value = webUseAnchorPositioning ? 'anchor-name: ' + webAnchorName + ';' : ''
+    buildDialogStyle()
+    nextTick(() => repositionWide())
     startScrollFollow()
     startWideOutside()
     if (isOpened.value) {
@@ -544,8 +585,8 @@
       }
       return
     }
-    // 形态未变：宽屏回退方案在滚动/尺寸变化后重新测量坐标
-    if (wide && !webUseAnchorPositioning) {
+    // 形态未变：按帧合并滚动/尺寸变化的重新测量。
+    if (wide) {
       if (wideFollowRafId != 0) {
         return
       }
@@ -563,6 +604,12 @@
     }
     wideResizeActive = true
     window.addEventListener('resize', onWideViewportChange)
+    window.visualViewport?.addEventListener('resize', onWideViewportChange)
+    window.visualViewport?.addEventListener('scroll', onWideViewportChange)
+    if (typeof ResizeObserver != 'undefined') {
+      anchorResizeObserver = new ResizeObserver(onWideViewportChange)
+      if (anchorRef.value != null) anchorResizeObserver.observe(anchorRef.value as HTMLElement)
+    }
   }
 
   function stopResizeWatch() {
@@ -571,11 +618,15 @@
     }
     wideResizeActive = false
     window.removeEventListener('resize', onWideViewportChange)
+    window.visualViewport?.removeEventListener('resize', onWideViewportChange)
+    window.visualViewport?.removeEventListener('scroll', onWideViewportChange)
+    anchorResizeObserver?.disconnect()
+    anchorResizeObserver = null
   }
 
-  // 回退方案下的滚动跟随（锚点定位可用时由浏览器原生处理，无需监听）
+  // 两条路径都需在滚动后重新核对翻转方向、可用高度和水平边缘。
   function startScrollFollow() {
-    if (wideScrollActive || webUseAnchorPositioning) {
+    if (wideScrollActive) {
       return
     }
     wideScrollActive = true
@@ -627,55 +678,41 @@
   }
 
   onUnmounted(() => {
+    positionRequestId += 1
     stopResizeWatch()
     stopScrollFollow()
     stopWideOutside()
   })
   // #endif
 
-  // 宽屏打开：优先用 CSS 锚点定位直接展示；回退方案先异步测量，避免弹层错位
+  // 两条路径打开前都先测量，避免首帧越界；测量失效或字段不可见时不打开。
   function openWide() {
-    if (webUseAnchorPositioning) {
-      wideReady = true
-      // 等 anchor-name 渲染到触发区后再显示，保证 position-anchor 能解析
-      nextTick(() => {
-        openPopupNow()
-      })
-      return
-    }
-    const requestId = positionRequestId + 1
-    positionRequestId = requestId
+    const requestId = ++positionRequestId
     const element = anchorRef.value
-    if (element != null) {
-      const rectPromise = element.getBoundingClientRectAsync()
-      if (rectPromise != null) {
-        rectPromise.then((rect : DOMRect) => {
-          if (requestId != positionRequestId || isOpened.value) {
-            return
-          }
-          applyWideRect(rect)
-          openPopupNow()
-        })
-        return
-      }
-    }
-    applyWideRect(null)
-    openPopupNow()
+    if (element == null) return
+    const rectPromise = element.getBoundingClientRectAsync()
+    if (rectPromise == null) return
+    rectPromise.then((rect : DOMRect) => {
+      if (requestId != positionRequestId || isOpened.value || props.disabled || !isWideScreenPopup()) return
+      if (applyWideRect(rect)) openPopupNow()
+    })
   }
 
   // 打开：窄屏从底部弹出（纯 CSS 过渡动画），宽屏为下拉浮层
   function show() {
-    if (isOpened.value) {
+    if (isOpened.value || props.disabled) {
       return
     }
     resetDrag()
+    wideReady = false
+    dialogStyle.value = ''
     // #ifdef WEB
     if (isWideScreenPopup()) {
       isWide.value = true
       if (webUseAnchorPositioning) {
         anchorStyle.value = 'anchor-name: ' + webAnchorName + ';'
       }
-      openWide()
+      nextTick(() => openWide())
       return
     }
     // #endif
@@ -712,6 +749,9 @@
     }
     positionRequestId += 1
     animating = true
+    // #ifdef WEB
+    const restoreFocus = dialogRef.value != null && (dialogRef.value as HTMLElement).contains(document.activeElement)
+    // #endif
     // 先在切换 active 之前清除拖拽期间的过渡禁用状态，保证关闭时用 CSS 的 250ms 过渡
     clearDragStyle()
     active.value = false
@@ -730,6 +770,9 @@
       stopWideOutside()
       // #endif
       isOpened.value = false
+      // #ifdef WEB
+      if (restoreFocus && !props.disabled) (anchorRef.value as HTMLElement | null)?.focus({ preventScroll: true })
+      // #endif
       emit('popupclosed')
     }, delay)
   }
@@ -749,10 +792,10 @@
     return inst.getScrollTop()
   }
 
-  // 与 Web 宽屏媒体查询（min-width: 768px）保持一致，宽屏下无过渡动画
+  // 统一模式口径：Web 大于 700px 为 dropdown，其余为 bottom sheet。
   function isWideScreenPopup() : boolean {
     // #ifdef WEB
-    return uni.getWindowInfo().windowWidth >= 768
+    return uni.getWindowInfo().windowWidth > 700
     // #endif
     // #ifndef WEB
     return false
@@ -760,7 +803,7 @@
   }
 
   function onTitleTouchStart(_e : TouchEvent) {
-    if (animating) {
+    if (animating || isWide.value) {
       return
     }
     resetDrag()
@@ -773,7 +816,7 @@
 
   // 拖拽处理：allowDrag 为 true（标题栏）时不校验内部滚动位置
   function handleDragMove(touchY : number, allowDrag : boolean) {
-    if (animating) {
+    if (animating || isWide.value) {
       return
     }
     lastY2 = lastY

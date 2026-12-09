@@ -93,3 +93,28 @@ describe('data-picker long path', () => {
     expect(await (await page.$('.test-path-ellipsis-field .selected-path')).style('white-space')).toBe('nowrap')
   })
 })
+
+describe('data-picker popup modes', () => {
+  it('applies the legacy and current mode classes and keeps selection working', async () => {
+    const page = await program.reLaunch(PAGE_PATH)
+    await page.waitFor('.test-placement-field')
+    await (await page.$('.test-placement-field')).tap()
+    await page.waitFor('.test-popup-legacy')
+    const dropdown = await page.$('.test-popup-dropdown')
+    const sheet = await page.$('.test-popup-sheet')
+    expect(Number(dropdown !== null) + Number(sheet !== null)).toBe(1)
+    if (dropdown !== null) {
+      expect(await page.$('.test-popup-mask')).toBeNull()
+      expect(await dropdown.style('z-index')).toBe('150')
+    } else {
+      expect(await page.$('.test-popup-mask')).not.toBeNull()
+      expect(await sheet.style('z-index')).toBe('200')
+      expect(await (await page.$('.test-popup-mask')).style('z-index')).toBe('199')
+    }
+    await (await page.$('.list-item')).tap()
+    await page.waitFor(async () => (await page.$$('.list-item')).length === 50)
+    await (await page.$$('.list-item'))[1].tap()
+    await page.waitFor(async () => await page.data('placementValue') === '1-2')
+    await page.waitFor(async () => await page.$('.test-popup-legacy') === null)
+  })
+})

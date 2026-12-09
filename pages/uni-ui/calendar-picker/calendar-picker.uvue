@@ -48,9 +48,13 @@
 
 	<!-- 确认模式（单选） -->
 	<text class="uni-h4">确认模式（单选）</text>
-	<text class="uni-info">开启 confirm 后，弹层底部显示已选日期预览，左上角为取消、右上角为确定；点击确定才提交选择并关闭弹层，点取消、遮罩、返回键等关闭方式不会提交选择。确定与取消文字内置简体中文、繁体中文、英文、法文、拉丁文五种语言的国际化；本示例不使用任何外部样式类。</text>
+	<text class="uni-info">开启 confirm 后，弹层底部显示已选日期预览，左上角为取消、右上角为确定；点击确定才提交选择并关闭弹层，点取消、遮罩、返回键等关闭方式不会提交选择。确定与取消文字内置简体中文、繁体中文、英文、法文、拉丁文五种语言的国际化；本段绑定的 test 类仅用于定位验收，不覆盖默认样式。Web 大于 700px 使用无遮罩下拉，其余使用 85% 底部弹层；模式与操作文字分别保留 external class 接口。</text>
 	<uni-calendar-picker v-model="data.confirmDate" placeholder="请选择日期" title="选择日期" confirm
-		@change="onSingleChange" />
+        field-class="test-calendar-confirm-field" pop-class="test-calendar-pop"
+        dropdown-class="test-calendar-dropdown" bottom-sheet-class="test-calendar-sheet"
+        cancel-class="test-calendar-cancel" cancel-text-class="test-calendar-cancel-text"
+        confirm-class="test-calendar-confirm" confirm-text-class="test-calendar-confirm-text"
+        @popupopened="onPopupOpened" @popupclosed="onPopupClosed" @change="onSingleChange" />
 	<text class="uni-log">单选值：{{ data.confirmDate.length > 0 ? data.confirmDate : '未选择' }}</text>
 
 	<!-- 自定义样式（单选 + 确认模式） -->

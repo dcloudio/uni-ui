@@ -67,15 +67,15 @@
 }
 
 .selected-path--ellipsis,
-.selected-path--ellipsis .uni-value-default,
-.selected-path--ellipsis .input-split-line {
+.uni-value-default.selected-path--ellipsis,
+.input-split-line.selected-path--ellipsis {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 .selected-path--wrap,
-.selected-path--wrap .uni-value-default,
-.selected-path--wrap .input-split-line {
+.uni-value-default.selected-path--wrap,
+.input-split-line.selected-path--wrap {
   white-space: normal;
   word-break: break-all;
   text-overflow: clip;
@@ -144,10 +144,12 @@
 
 .uni-data-tree-dialog {
   position: fixed;
+  box-sizing: border-box;
   left: 0;
   right: 0;
   bottom: 0;
   height: 85%;
+  border-width: 0;
   background-color: var(--uni-sheet-bg, #ffffff);
   border-top-left-radius: var(--uni-sheet-border-radius, 16px);
   border-top-right-radius: var(--uni-sheet-border-radius, 16px);
@@ -209,6 +211,7 @@
 }
 
 .uni-close {
+  color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
   font-family: uni-icon;
   font-size: 20px;
 }
@@ -217,7 +220,7 @@
 .dialog-close-plus {
   width: 16px;
   height: 2px;
-  background-color: #999999;
+  background-color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
   border-radius: 2px;
   transform: rotate(45deg);
 }
@@ -252,50 +255,42 @@
 }
 
 .dialog-close:focus .dialog-close-plus {
-  background-color: var(--uni-primary-color);
+  background-color: var(--uni-primary-color, #007aff);
+}
+
+.dialog-close:focus .uni-close {
+  color: var(--uni-primary-color, #007aff);
 }
 /* #endif */
 
+/* 模式只由组件 isWide 决定，不再用另一套媒体断点覆盖外壳。 */
 /* #ifdef WEB */
-/* Web 宽屏：picker 按下拉浮层展示，位置与宽度由组件内联样式锚定触发区 */
-@media all and (min-width: 768px) {
-  .uni-data-tree-dialog {
-    position: fixed;
-    left: 0;
-    top: 0;
-    right: auto;
-    bottom: auto;
-    width: 100%;
-    height: auto;
-    min-height: 150px;
-    max-height: 50vh;
-    border-width: 1px;
-    border-style: solid;
-    border-color: var(--uni-border);
-    border-radius: var(--uni-dropdown-border-radius,6px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-    box-sizing: border-box;
-    /* 宽屏下不使用滑入/滑出动画，直接显示 */
-    transform: none;
-    transition-duration: 0ms;
-  }
+.uni-data-tree-dialog--dropdown {
+  right: auto;
+  bottom: auto;
+  height: auto;
+  background-color: var(--uni-dropdown-bg, #ffffff);
+  border: 1px solid var(--uni-border, #e5e5e5);
+  border-radius: var(--uni-dropdown-border-radius, 6px);
+  box-shadow: 0 4px 12px var(--uni-popover-shadow, rgba(0, 0, 0, 0.12));
+  z-index: 150;
+  transform: none;
+  transition-duration: 0ms;
+}
 
-  .uni-data-tree-dialog-active {
-    transform: none;
-  }
+.uni-data-tree-dialog--dropdown .dialog-caption {
+  display: none;
+}
 
-  .uni-data-tree-mask {
-    opacity: 0;
-    transition-duration: 0ms;
-  }
-
-  .dialog-caption {
-    display: none;
-  }
+.uni-data-tree-dialog--dropdown .dialog-body {
+  flex: auto;
+  min-height: 0;
 }
 /* #endif */
 
+/* #ifdef WEB || MP */
 .uni-data-tree.uni-bare .uni-field-default,
+/* #endif */
 .uni-field-default.uni-bare {
   background-color: transparent;
   border-width: 0;
@@ -338,46 +333,21 @@
   /* #endif */
 }
 
-/* #ifdef uniVersion <5.41 */
 @media (prefers-color-scheme: dark) {
-  .error-text {
-    color: rgb(255, 91, 95);;
+  .error-text { color: var(--uni-system-red, #ff5b5f); }
+  .uni-data-tree-mask { background-color: var(--uni-sheet-overlay, rgba(0, 0, 0, 0.55)); }
+  .uni-data-tree-dialog { background-color: var(--uni-sheet-bg, #2c2c2c); }
+  .dialog-caption { border-bottom-color: var(--uni-border, #383838); }
+  .uni-close { color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6)); }
+  /* #ifdef uniVersion <5.36 */
+  .dialog-close-plus { background-color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6)); }
+  /* #endif */
+  /* #ifdef WEB */
+  .uni-data-tree-dialog--dropdown {
+    background-color: var(--uni-dropdown-bg, #252525);
+    border-color: var(--uni-border, #383838);
+    box-shadow: 0 4px 12px var(--uni-popover-shadow, rgba(0, 0, 0, 0.28));
   }
-
-  .uni-data-tree-dialog {
-    background-color: #2c2c2c;
-  }
-
-  .dialog-caption {
-    background-color: #2d2d2d;
-    border-bottom-color: rgba(255, 255, 255, 0.12);
-  }
-
-  .dialog-title {
-    color: #ffffff;
-  }
-
-  .dialog-close-plus {
-    background-color: #cccccc;
-  }
+  .dialog-close:focus .dialog-close-plus { background-color: var(--uni-primary-color, #409cff); }
+  /* #endif */
 }
-/* #endif */
-
-/* #ifdef WEB */
-@media (prefers-color-scheme: dark) {
-  .dialog-close:focus .dialog-close-plus {
-    background-color: #91caff;
-  }
-}
-/* #endif */
-
-/* #ifdef WEB */
-/* Web 宽屏下拉浮层的暗黑配色 */
-@media all and (min-width: 700px) and (prefers-color-scheme: dark) {
-  .uni-data-tree-dialog {
-    background-color: var(--uni-dropdown-bg);
-    border: 1px solid var(--uni-border,#e5e5e5);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
-  }
-}
-/* #endif */
