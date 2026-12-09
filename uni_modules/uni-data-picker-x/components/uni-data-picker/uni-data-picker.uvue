@@ -49,7 +49,7 @@
       @keydown="onDialogKeydown"
       <!-- #endif -->
     >
-      <view class="dialog-caption" @touchstart="onTitleTouchStart" @touchmove="onTitleTouchMove"
+      <view v-if="!isWide || props.popupTitle.length > 0" class="dialog-caption" @touchstart="onTitleTouchStart" @touchmove="onTitleTouchMove"
         @touchend="onTouchEnd" @touchcancel="onTouchEnd">
         <text class="dialog-title" :class="props.titleClass" flatten>{{popupTitle}}</text>
         <view class="dialog-close" :class="props.closeClass" @click="handleClose"

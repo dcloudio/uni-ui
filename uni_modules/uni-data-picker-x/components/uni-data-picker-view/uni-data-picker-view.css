@@ -25,9 +25,10 @@
 }
 
 .selected-node-item {
-  margin-left: 10px;
-  margin-right: 10px;
-  padding: 8px 10px;
+  height: 44px;
+  line-height: 42px;
+  box-sizing: border-box;
+  padding: 0px 16px;
   font-size: 14px;
   /* color: #333333; */
   border-bottom-width: 2px;
@@ -50,7 +51,7 @@
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 15px;
+  padding: 12px 16px;
   border-bottom-width: 0.5px;
   border-bottom-style: solid;
   border-bottom-color: var(--uni-separator, #e7e7e8);

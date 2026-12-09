@@ -1289,6 +1289,7 @@ onBackPress(() : boolean => {
 
 <style>
 .uni-field-default {
+	box-sizing: border-box;
 	position: relative;
 	flex-direction: row;
 	align-items: center;
@@ -1325,7 +1326,10 @@ onBackPress(() : boolean => {
 	width: var(--uni-field-icon-size, 30px);
 	height: var(--uni-field-icon-size, 30px);
 	flex-shrink: 0;
-	align-items: center;
+	/* 保留30px独立操作区，字形右沿与Picker共用8px留白。 */
+	box-sizing: border-box;
+	padding-right: var(--uni-field-padding-left, 8px);
+	align-items: flex-end;
 	justify-content: center;
 }
 

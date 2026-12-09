@@ -41,7 +41,7 @@
 			tabindex="-1"
 			<!-- #endif -->
 		>
-			<view class="cp-header" @touchstart="onHeaderTouchStart" @touchmove="onHeaderTouchMove"
+			<view v-if="!anchoredMode || props.confirm || props.title.length > 0 || slots['title'] != null" class="cp-header" @touchstart="onHeaderTouchStart" @touchmove="onHeaderTouchMove"
 				@touchend="onTouchEnd" @touchcancel="onTouchEnd">
 				<view class="cp-close" style="position: absolute; left: 0; top: 0; bottom: 0; z-index: 2;" :class="[props.cancelClass, props.confirm ? 'cp-close-cancel' : '']" @click="close"
 					<!-- #ifdef WEB -->
@@ -1543,11 +1543,11 @@ const SHEET_POPUP_HEIGHT = 85
 // 弹层头部高度（px），与 .cp-header 保持一致
 const POPUP_HEADER_HEIGHT = 44
 // 确认模式底部预览区高度估算（px）
-const POPUP_FOOTER_HEIGHT = 48
-// 纯文本紧凑模式单个日历高度估算：年月标题行 64 + 星期标题行 35 + 6 行单元格（36px）
-const COMPACT_CALENDAR_HEIGHT = 64 + 35 + 6 * 36
+const POPUP_FOOTER_HEIGHT = 44
+// 纯文本紧凑模式单个日历高度估算：年月导航44 + 星期标题行35 + 6行单元格（36px）
+const COMPACT_CALENDAR_HEIGHT = 44 + 35 + 6 * 36
 // 三段式紧凑模式单个日历高度估算：单元格 44px
-const COMPACT_CELL_CALENDAR_HEIGHT = 64 + 35 + 6 * 44
+const COMPACT_CELL_CALENDAR_HEIGHT = 44 + 35 + 6 * 44
 
 // 宽屏弹层始终使用紧凑单元格，使弹层贴合内容、更紧凑：
 // 三段式布局（day-extras / 范围首尾标签）用 44px 单元格，纯文本布局用 36px 行高
@@ -2370,6 +2370,7 @@ defineExpose({
 		transform: rotate(-90deg);
 		font-weight: bold;
 		font-size: 18px;
+		flex-shrink: 0;
 		color: var(--uni-text, #000000);
 	}
 	.cp-trigger {
@@ -2377,6 +2378,7 @@ defineExpose({
 	}
 
 	.uni-field-default {
+		box-sizing: border-box;
 		position: relative;
 		flex-direction: row;
 		align-items: center;
@@ -2405,6 +2407,7 @@ defineExpose({
 	.uni-close{
 		font-family: uni-icon;
 		font-size: 20px;
+		color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
 	}
 
 	/* 范围模式下分开渲染首尾日期与分隔文字，便于分别定制样式 */
@@ -2494,7 +2497,7 @@ defineExpose({
 	.cp-close-line {
 		width: 16px;
 		height: 2px;
-		background-color: var(--uni-text, #000000);
+		background-color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
 		border-radius: 2px;
 		transform: rotate(45deg);
 	}
@@ -2514,6 +2517,7 @@ defineExpose({
 
 	.cp-cancel-text {
 		font-size: 15px;
+		color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
 	}
 
 	/* 确认模式：右上角确定按钮 */
@@ -2574,17 +2578,19 @@ defineExpose({
 	/* 确认模式底部预览区 */
 	.cp-footer {
 		flex-direction: row;
-		min-height: 48px;
+		min-height: 44px;
 		flex-shrink: 0;
 		box-sizing: border-box;
 		align-items: center;
-		padding: 10px 16px;
+		padding: 8px 16px;
 		border-top-width: 1px;
 		border-top-style: solid;
 		border-top-color: var(--uni-separator,#e7e7e8);
 	}
 
 	.cp-preview-text {
+		font-size: 14px;
+		color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
 		flex: 1;
 		text-align: center;
 	}
@@ -2704,8 +2710,11 @@ defineExpose({
 		/* #endif */
 
 		/* #ifdef uniVersion <5.36 */
-		.cp-close-line { background-color: var(--uni-text, #d1d1d1); }
+		.cp-close-line { background-color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6)); }
 		/* #endif */
+		.uni-close,
+		.cp-cancel-text,
+		.cp-preview-text { color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6)); }
 		.cp-confirm-text { color: var(--uni-primary-color, #409cff); }
 		.cp-mask { background-color: var(--uni-sheet-overlay, rgba(0, 0, 0, 0.55)); }
 		.cp-popup { background-color: var(--uni-sheet-bg, #2c2c2c); }

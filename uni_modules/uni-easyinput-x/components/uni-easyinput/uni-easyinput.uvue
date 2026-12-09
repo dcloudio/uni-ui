@@ -5,7 +5,7 @@
 			fieldClass ?? '',
 			showEyeIcon || showClearIcon ? 'uni-easyinput--with-actions' : '',
 			disabled ? 'uni-easyinput--disabled' : '',
-			type == 'textarea' ? 'uni-easyinput--textarea' : ''
+			type == 'textarea' ? 'uni-easyinput--textarea' : 'uni-easyinput--input'
 		]"
 	>
 		<slot name="left"></slot>
@@ -610,6 +610,7 @@
 
 <style>
 	.uni-field-default {
+		box-sizing: border-box;
 		flex-direction: row;
 		align-items: center;
 		min-height: var(--uni-field-min-height, 32px);
@@ -622,6 +623,11 @@
 		transition-property: border-color;
 		transition-duration: 0.2s;
 		/* #endif */
+	}
+
+	/* 单行外框包含边框共32px；内层保留原有32px输入高度，避免改变Android输入文字度量。 */
+	.uni-easyinput--input {
+		height: var(--uni-field-min-height, 32px);
 	}
 
 	.uni-easyinput--textarea {
@@ -645,10 +651,6 @@
 
 	.uni-value-disabled {
 		color: var(--uni-disabled-text, rgba(60, 60, 67, 0.3));
-	}
-
-	.uni-easyinput--disabled {
-		background-color: var(--uni-disabled-bg, rgba(0, 0, 0, 0.04));
 	}
 
 	.uni-easyinput__placeholder {
@@ -691,6 +693,10 @@
 		cursor: pointer;
 		outline: none;
 	}
+	.uni-easyinput--disabled .uni-easyinput__field,
+	.uni-easyinput--disabled .uni-easyinput__icon {
+		cursor: default;
+	}
 	.uni-easyinput__icon:focus-visible {
 		outline: 2px solid var(--uni-primary-focus, rgba(0, 122, 255, 0.35));
 		outline-offset: 1px;
@@ -705,9 +711,6 @@
 		.uni-field-default {
 			background-color: var(--uni-field-fill, #232323);
 			border-color: var(--uni-border, #383838);
-		}
-		.uni-easyinput--disabled {
-			background-color: var(--uni-disabled-bg, rgba(255, 255, 255, 0.04));
 		}
 		.uni-easyinput__field {
 			color: var(--uni-text, rgba(255, 255, 255, 0.8));

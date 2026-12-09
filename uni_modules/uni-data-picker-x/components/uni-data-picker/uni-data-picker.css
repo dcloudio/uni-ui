@@ -17,6 +17,7 @@
 }
 
 .uni-field-default {
+	box-sizing: border-box;
 	position: relative;
 	flex-direction: row;
 	align-items: center;
@@ -183,7 +184,7 @@
   height: 44px;
   border-bottom-width: 1px;
   border-bottom-style: solid;
-  border-bottom-color: var(--uni-border, #e5e5e5);
+  border-bottom-color: var(--uni-separator, #e7e7e8);
 }
 
 .dialog-title {
@@ -278,10 +279,6 @@
   transition-duration: 0ms;
 }
 
-.uni-data-tree-dialog--dropdown .dialog-caption {
-  display: none;
-}
-
 .uni-data-tree-dialog--dropdown .dialog-body {
   flex: auto;
   min-height: 0;
@@ -337,7 +334,7 @@
   .error-text { color: var(--uni-system-red, #ff5b5f); }
   .uni-data-tree-mask { background-color: var(--uni-sheet-overlay, rgba(0, 0, 0, 0.55)); }
   .uni-data-tree-dialog { background-color: var(--uni-sheet-bg, #2c2c2c); }
-  .dialog-caption { border-bottom-color: var(--uni-border, #383838); }
+  .dialog-caption { border-bottom-color: var(--uni-separator, #38383b); }
   .uni-close { color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6)); }
   /* #ifdef uniVersion <5.36 */
   .dialog-close-plus { background-color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6)); }
