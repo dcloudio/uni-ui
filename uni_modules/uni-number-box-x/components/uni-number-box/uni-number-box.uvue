@@ -17,7 +17,7 @@
 		</view>
 		<input
 			class="uni-numbox__input"
-			:class="inputClass"
+			:class="[inputClass, disabled ? 'uni-numbox__input--disabled' : '']"
 			:disabled="disabled"
 			:type="step < 1 ? 'digit' : 'number'"
 			v-model="inputValue"
@@ -491,10 +491,10 @@ initValue()
 	width: 26px;
 	height: 26px;
 	/* #ifdef uniVersion <5.41 */
-	background-color: #f5f5f5;
+	background-color: #e9e9e9;
 	/* #endif */
 	/* #ifdef uniVersion >=5.41 */
-	background-color: var(--uni-noborder-click-fill);
+	background-color: var(--uni-noborder-click-fill, #e9e9e9);
 	/* #endif */
 	align-items: center;
 	justify-content: center;
@@ -502,34 +502,38 @@ initValue()
 	cursor: pointer;
 	/* #endif */
 }
-/* #ifdef WEB */
-.uni-numbox__btn--disabled {
-	cursor: not-allowed;
-}
 
-.uni-numbox__btn:not(.uni-numbox__btn--disabled):hover {
-	box-shadow: inset 0 0 0 100vmax rgba(0, 0, 0, 0.04);
-}
-/* #endif */
 .uni-numbox__minus {
+	/* #ifdef uniVersion <5.41 */
 	border-top-left-radius: 5px;
 	border-bottom-left-radius: 5px;
+	/* #endif */
+	/* #ifdef uniVersion >=5.41 */
+	border-top-left-radius: var(--uni-field-border-radius, 5px);
+	border-bottom-left-radius: var(--uni-field-border-radius, 5px);
+	/* #endif */
 }
 
 .uni-numbox__plus {
+	/* #ifdef uniVersion <5.41 */
 	border-top-right-radius: 5px;
 	border-bottom-right-radius: 5px;
+	/* #endif */
+	/* #ifdef uniVersion >=5.41 */
+	border-top-right-radius: var(--uni-field-border-radius, 5px);
+	border-bottom-right-radius: var(--uni-field-border-radius, 5px);
+	/* #endif */
 }
 
 .uni-numbox__icon-line {
 	position: absolute;
 	width: 10px;
 	height: 1px;
-	/* #ifdef uniVersion < 5.41 */
-	background-color: #333;
+	/* #ifdef uniVersion <5.41 */
+	background-color: #000000;
 	/* #endif */
 	/* #ifdef uniVersion >=5.41 */
-	background-color: var(--uni-text);
+	background-color: var(--uni-text, #000000);
 	/* #endif */
 }
 
@@ -538,48 +542,133 @@ initValue()
 }
 
 .uni-numbox__icon-line--disabled {
-	/* #ifdef uniVersion < 5.41 */
-	background-color: #c0c0c0;
+	/* #ifdef uniVersion <5.41 */
+	background-color: rgba(60, 60, 67, 0.3);
 	/* #endif */
 	/* #ifdef uniVersion >=5.41 */
-	background-color: var(--uni-disabled-text)
+	background-color: var(--uni-disabled-text, rgba(60, 60, 67, 0.3));
 	/* #endif */
 }
 
 .uni-numbox__input {
 	margin: 0 2px;
-	/* #ifdef uniVersion < 5.41 */
-	background-color: #f5f5f5;
-	color: #333;
+	/* #ifdef uniVersion <5.41 */
+	background-color: #e9e9e9;
+	color: #000000;
 	/* #endif */
 	/* #ifdef uniVersion >=5.41 */
-	background-color: var(--uni-noborder-click-fill);
+	background-color: var(--uni-noborder-click-fill, #e9e9e9);
+	color: var(--uni-text, #000000);
 	/* #endif */
-
 	width: 40px;
 	height: 26px;
 	text-align: center;
 	font-size: 14px;
 	border-width: 0;
 }
-/* #ifdef uniVersion < 5.41 */
+
+.uni-numbox__input--disabled {
+	/* #ifdef uniVersion <5.41 */
+	color: rgba(60, 60, 67, 0.3);
+	/* #endif */
+	/* #ifdef uniVersion >=5.41 */
+	color: var(--uni-disabled-text, rgba(60, 60, 67, 0.3));
+	/* #endif */
+}
+
+/* #ifdef WEB */
+.uni-numbox__btn--disabled,
+.uni-numbox__input--disabled {
+	cursor: default;
+}
+
+.uni-numbox__btn:not(.uni-numbox__btn--disabled):hover {
+	/* #ifdef uniVersion <5.41 */
+	box-shadow: inset 0 0 0 100vmax rgba(0, 0, 0, 0.04);
+	/* #endif */
+	/* #ifdef uniVersion >=5.41 */
+	box-shadow: inset 0 0 0 100vmax var(--uni-hover-bg, rgba(0, 0, 0, 0.04));
+	/* #endif */
+}
+
+.uni-numbox__btn:not(.uni-numbox__btn--disabled):focus-visible,
+.uni-numbox__input:not(.uni-numbox__input--disabled):focus-visible {
+	/* #ifdef uniVersion <5.41 */
+	outline: 2px solid rgba(0, 122, 255, 0.35);
+	/* #endif */
+	/* #ifdef uniVersion >=5.41 */
+	outline: 2px solid var(--uni-primary-focus, rgba(0, 122, 255, 0.35));
+	/* #endif */
+	outline-offset: 2px;
+}
+/* #endif */
+
 @media (prefers-color-scheme: dark) {
-	.uni-numbox__btn {
-		background-color: #3b3b3b;
+	.uni-numbox__btn,
+	.uni-numbox__input {
+		/* #ifdef uniVersion <5.41 */
+		background-color: #343434;
+		/* #endif */
+		/* #ifdef uniVersion >=5.41 */
+		background-color: var(--uni-noborder-click-fill, #343434);
+		/* #endif */
 	}
 
 	.uni-numbox__icon-line {
-		background-color: #e5e5e5;
-	}
-
-	.uni-numbox__icon-line--disabled {
-		background-color: #6b6b6b;
+		/* #ifdef uniVersion <5.41 */
+		background-color: #d1d1d1;
+		/* #endif */
+		/* #ifdef uniVersion >=5.41 */
+		background-color: var(--uni-text, #d1d1d1);
+		/* #endif */
 	}
 
 	.uni-numbox__input {
-		background-color: #3b3b3b;
-		color: #ffffff;
+		/* #ifdef uniVersion <5.41 */
+		color: #d1d1d1;
+		/* #endif */
+		/* #ifdef uniVersion >=5.41 */
+		color: var(--uni-text, #d1d1d1);
+		/* #endif */
 	}
+
+	.uni-numbox__icon-line--disabled {
+		/* #ifdef uniVersion <5.41 */
+		background-color: rgba(255, 255, 255, 0.4);
+		/* #endif */
+		/* #ifdef uniVersion >=5.41 */
+		background-color: var(--uni-disabled-text, rgba(255, 255, 255, 0.4));
+		/* #endif */
+	}
+
+	.uni-numbox__input--disabled {
+		/* #ifdef uniVersion <5.41 */
+		color: rgba(255, 255, 255, 0.4);
+		/* #endif */
+		/* #ifdef uniVersion >=5.41 */
+		color: var(--uni-disabled-text, rgba(255, 255, 255, 0.4));
+		/* #endif */
+	}
+
+	/* #ifdef WEB */
+	.uni-numbox__btn:not(.uni-numbox__btn--disabled):hover {
+		/* #ifdef uniVersion <5.41 */
+		box-shadow: inset 0 0 0 100vmax rgba(255, 255, 255, 0.06);
+		/* #endif */
+		/* #ifdef uniVersion >=5.41 */
+		box-shadow: inset 0 0 0 100vmax var(--uni-hover-bg, rgba(255, 255, 255, 0.06));
+		/* #endif */
+	}
+
+	.uni-numbox__btn:not(.uni-numbox__btn--disabled):focus-visible,
+	.uni-numbox__input:not(.uni-numbox__input--disabled):focus-visible {
+		/* #ifdef uniVersion <5.41 */
+		outline-color: rgba(64, 156, 255, 0.45);
+		/* #endif */
+		/* #ifdef uniVersion >=5.41 */
+		outline-color: var(--uni-primary-focus, rgba(64, 156, 255, 0.45));
+		/* #endif */
+	}
+	/* #endif */
 }
-/* #endif */
 </style>

@@ -598,22 +598,20 @@ defineExpose({
 .uni-data-checkbox__label--tag-disabled {
 	color: var(--uni-disabled-text);
 	/* #ifdef WEB */
-	cursor: not-allowed;
+	cursor: default;
 	/* #endif */
 }
 .uni-data-checkbox__tag-selected {
 	background-color: var(--uni-primary-color, #007aff);
 	color: #ffffff;
 }
-.uni-data-checkbox__label--tag-selected-disabled {
-	background-color: var(--uni-primary-disabled-bg);
-	color: var(--uni-primary-disabled-color) !important;
+.uni-data-checkbox__label--tag-selected-disabled,
+.uni-data-checkbox__label--button-selected-disabled {
+	background-color: var(--uni-primary-disabled-bg, rgba(0, 122, 255, 0.6));
+	color: var(--uni-primary-disabled-color, rgba(255, 255, 255, 0.6));
 }
 .uni-data-checkbox__control {
 	flex-shrink: 0;
-}
-.uni-data-checkbox__control--disabled {
-	opacity: 0.5;
 }
 .uni-data-checkbox__text--disabled {
 	color: var(--uni-disabled-text, rgba(60, 60, 67, 0.3));
@@ -624,8 +622,9 @@ defineExpose({
 .uni-data-checkbox__text--button-selected {
 	color: #ffffff;
 }
+.uni-data-checkbox__label--tag-selected-disabled,
 .uni-data-checkbox__text--button-selected-disabled {
-	color: var(--uni-disabled-text, rgba(60, 60, 67, 0.3));
+	color: var(--uni-primary-disabled-color, rgba(255, 255, 255, 0.6));
 }
 /* 右侧的对勾 */
 .uni-data-checkbox__right-icon {
@@ -648,34 +647,33 @@ defineExpose({
 }
 
 /* #ifdef WEB */
-.uni-data-checkbox__label {
+.uni-data-checkbox__label,
+.uni-data-checkbox__label--tag,
+.uni-data-checkbox__label--button {
 	cursor: pointer;
 	outline: none;
 }
 
-.uni-data-checkbox__label:focus-visible {
+.uni-data-checkbox__label:not(.uni-data-checkbox__label--disabled):focus-visible,
+.uni-data-checkbox__label--tag:not(.uni-data-checkbox__label--disabled):focus-visible,
+.uni-data-checkbox__label--button:not(.uni-data-checkbox__label--disabled):focus-visible {
 	box-shadow: 0 0 0 2px var(--uni-primary-focus, rgba(0, 122, 255, 0.35));
 }
 
 .uni-data-checkbox__label--disabled {
-	cursor: not-allowed;
+	cursor: default;
 }
 
-.uni-data-checkbox__label--list:hover {
+.uni-data-checkbox__label--list:not(.uni-data-checkbox__label--disabled):hover {
 	background-color: var(--uni-hover-bg, rgba(0, 0, 0, 0.04));
 }
 
-.uni-data-checkbox__label--tag:hover,
-.uni-data-checkbox__label--button:hover {
+.uni-data-checkbox__label--tag:not(.uni-data-checkbox__label--disabled):hover,
+.uni-data-checkbox__label--button:not(.uni-data-checkbox__label--disabled):hover {
 	opacity: 0.82; /* 有选中状态，不好直接重置背景色*/
 	cursor: pointer;
 }
 
-.uni-data-checkbox__label--tag.uni-data-checkbox__label--tag-disabled:hover,
-.uni-data-checkbox__label--button.uni-data-checkbox__label--button-disabled:hover {
-	opacity: 1;
-	cursor: not-allowed;
-}
 /* #endif */
 
 @media (prefers-color-scheme: dark) {
@@ -703,12 +701,16 @@ defineExpose({
 		color: #ffffff;
 	}
 	.uni-data-checkbox__text--disabled,
-	.uni-data-checkbox__text--selected-disabled,
-	.uni-data-checkbox__text--button-selected-disabled {
+	.uni-data-checkbox__text--selected-disabled {
 		color: var(--uni-disabled-text, rgba(255, 255, 255, 0.4));
 	}
-	.uni-data-checkbox__label--tag-selected-disabled {
+	.uni-data-checkbox__label--tag-selected-disabled,
+	.uni-data-checkbox__label--button-selected-disabled {
 		background-color: var(--uni-primary-disabled-bg, rgba(0, 122, 255, 0.6));
+		color: var(--uni-primary-disabled-color, rgba(255, 255, 255, 0.6));
+	}
+	.uni-data-checkbox__text--button-selected-disabled {
+		color: var(--uni-primary-disabled-color, rgba(255, 255, 255, 0.6));
 	}
 	.uni-data-checkbox__right-icon {
 		color: var(--uni-primary-color, #409cff);
@@ -720,10 +722,12 @@ defineExpose({
 		color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6));
 	}
 	/* #ifdef WEB */
-	.uni-data-checkbox__label:focus-visible {
+	.uni-data-checkbox__label:not(.uni-data-checkbox__label--disabled):focus-visible,
+	.uni-data-checkbox__label--tag:not(.uni-data-checkbox__label--disabled):focus-visible,
+	.uni-data-checkbox__label--button:not(.uni-data-checkbox__label--disabled):focus-visible {
 		box-shadow: 0 0 0 2px var(--uni-primary-focus, rgba(64, 156, 255, 0.45));
 	}
-	.uni-data-checkbox__label--list:hover {
+	.uni-data-checkbox__label--list:not(.uni-data-checkbox__label--disabled):hover {
 		background-color: var(--uni-hover-bg, rgba(255, 255, 255, 0.06));
 	}
 	/* #endif */

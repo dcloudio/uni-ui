@@ -338,19 +338,36 @@ function onKeydown(event : KeyboardEvent) : void {
   overflow: hidden; /* 关键：裁剪点亮层 */
 }
 .gray-stars {
-  color: #ccc; /* 未点亮颜色 */
+  color: var(--uni-system-gray-3, #c7c7cc); /* 未点亮的占位星形 */
   position: relative; /* 确保底层可见 */
 }
 .active-init-width {
   width: 0px; /* full时高亮星的初始宽度 */
 }
 .active-color {
-  color: var(--uni-system-yellow,#ffca3e); /* 点亮颜色 */
+  color: var(--uni-system-yellow, #ffcc00); /* 点亮颜色 */
 }
 /* #ifdef WEB */
 .rate-interactive {
   cursor: pointer;
   outline: none;
 }
+.rate-interactive:focus-visible {
+  outline: 2px solid var(--uni-primary-focus, rgba(0, 122, 255, 0.35));
+  outline-offset: 2px;
+}
 /* #endif */
+@media (prefers-color-scheme: dark) {
+  .gray-stars {
+    color: var(--uni-system-gray-3, #606060);
+  }
+  .active-color {
+    color: var(--uni-system-yellow, #ffd65a);
+  }
+  /* #ifdef WEB */
+  .rate-interactive:focus-visible {
+    outline-color: var(--uni-primary-focus, rgba(64, 156, 255, 0.45));
+  }
+  /* #endif */
+}
 </style>

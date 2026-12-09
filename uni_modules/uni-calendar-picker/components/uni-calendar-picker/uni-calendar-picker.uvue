@@ -2394,6 +2394,8 @@ defineExpose({
 	}
 	.uni-value-default {
 		flex: 1;
+		min-width: 0;
+		overflow: hidden;
 		font-size: 14px;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -2541,6 +2543,7 @@ defineExpose({
 
 	.cp-title-wrap {
 		flex: 1;
+		min-width: 0;
 		height: 44px;
 		flex-direction: row;
 		align-items: center;
@@ -2551,6 +2554,9 @@ defineExpose({
 
 	.cp-title {
 		width: 100%;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 		line-height: 44px;
 		font-size: 15px;
 		font-weight: 500;

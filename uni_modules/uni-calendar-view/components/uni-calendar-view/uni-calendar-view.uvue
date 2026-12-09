@@ -1806,6 +1806,8 @@ defineExpose({
 	}
 
 	.year-month-picker {
+		min-width: 0;
+		flex-shrink: 1;
 		align-items: center;
 		justify-content: center;
 		margin-left: 8px;
@@ -1816,6 +1818,7 @@ defineExpose({
 	}
 
 	.year-month-arrow {
+		flex-shrink: 0;
 		width: 40px;
 		height: 40px;
 		text-align: center;
@@ -1838,6 +1841,10 @@ defineExpose({
 	}
 
 	.year-month-text {
+		max-width: 100%;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 		font-size: 14px;
 		font-weight: 500;
 		text-align: center;
