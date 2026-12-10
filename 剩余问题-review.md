@@ -1,0 +1,247 @@
+# 剩余问题 Review 与决策清单
+
+- **整理日期：** 2026-12-10。
+- **代码基线：** `019da50` — `style(examples): 完善示例窄屏排版与明暗配色`。
+- **用途：** 逐组件确认问题，确定修复原则、优先级、兼容边界和验收方式。
+- **统一台账：** [bug.md](bug.md) 第四节；本文件用于review，相关决定确认后再同步台账。
+
+> 原台账24个编号包括确定故障、功能缺口、待确认疑点、已核销历史项和验证债务，不能理解成24个确定Bug。已撤回或未采用的候选不算完成。
+
+## 阅读索引
+
+| 编号 | 组件或范围 | 当前状态 | 主要问题 |
+| --- | --- | --- | --- |
+| B01 | NumberBox | 已复现，未修复 | Web输入区尺寸及颜色定制未生效 |
+| B02 | RefreshBox | 已复现，未修复 | Web默认显示刷新提示，不能下拉刷新 |
+| B03、F02 | IndexBar | 暗色故障已复现；键盘入口未完成 | Android根class定制；Web键盘入口 |
+| B04、H01 | CalendarView | 覆盖差异已复现；历史警告待复核 | 跨布局外部类覆盖不一致；render告警 |
+| F01 | CalendarPicker | 统一布局目标未完成 | field等宽、单双月及短视口策略 |
+| B05 | EasyInput | 已复现，未修复 | Web定制15px字号仍为14px |
+| B06 | ComboBox（现代） | 已复现，未修复 | Web定制2px弹层边框仍为1px |
+| H04 | Combox（旧兼容） | 规范与兼容策略待定 | 固定色、尺寸圆角、弹层层级及遮罩光标 |
+| B07 | DataCheckbox | 待复现 | 动态属性修改后的状态class刷新 |
+| B08 | DataPicker | 待复现 | 本地字符串初值与路径回显 |
+| B09、H04 | DragCell | 待复核；拍平策略待定 | 普通项鼠标排序、插槽/手柄容器flatten |
+| H05 | Forms / FormItem | 部分完成，仍有欠账 | 旧校验器中文默认文案、API与slot示例 |
+| H02 | Collapse | 待复核 | 公开is_open的Ref读取与布尔展示 |
+| F02、F03 | ExpandableText | 支持范围待定 | 键盘入口、inline接口与实现不一致 |
+| V02 | TimeFormat | 样式例外待定 | 固定12px/#999的性能和可读性依据 |
+| H07、V01、V03、V04、主线26 | 跨组件与公共 | 规则/验收范围待定 | 外部类双声明、旧SDK、公共清理、真机和测试 |
+| H03、H06、H08 | 已处理或保留的历史项 | 见第17节 | 避免重复安排修复 |
+
+## Review 填写方式
+
+各组件末尾可直接填写决定，建议说明：
+
+- **处理结论：** 修复 / 暂缓 / 保留例外 / 待复现 / 不再支持。
+- **允许范围：** 默认或定制；CSS、模板、逻辑、API允许改哪些部分。
+- **兼容要求：** 最低SDK、目标平台、是否接受平台专用兼容层。
+- **验收要求：** 预期表现、必要操作和验收平台。
+
+待用户确定原则后再安排实施。`uni-spec.css` 每次修改仍先讨论并同意。
+
+## 1. NumberBox / B01 / 已复现 / Web Vapor
+
+源码：[组件文件](uni_modules/uni-number-box-x/components/uni-number-box/uni-number-box.uvue)。
+
+- 示例用btn-class、input-class定制32px；实际两侧按钮32px，输入宿主、wrapper、原生input仍为26px，形成高度差；输入宽80px和颜色定制也未兑现。
+- 默认26px的紧凑步进器本身正常，不应把默认值统一改32px当修复。
+- 已确认页面自定义class虽到输入宿主，页面作用域规则没有正确匹配。恢复原单一inputClass也失败，不能归因第16批数组class。
+- Web单独增加视觉承载view的候选只在artifact；几何案例通过，但焦点、禁用、输入/失焦/步进等未完成，未合入。
+- 需要决定：是否允许为了Web原生input的样式承载增加局部容器；要求组件层兼容还是等待宿主/编译链修复；保留哪些旧版本/平台兼容边界。
+
+**Review 决策：** 待填写（优先级、允许修改范围、预期行为和验收平台）。
+
+## 2. RefreshBox / B02 / 已复现 / Web Vapor
+
+源码：[组件文件](uni_modules/uni-refresh-box/components/uni-refresh-box/uni-refresh-box.uvue)。
+
+- 页面首次进入就显示刷新图标和下拉提示；真实下拉无法完成刷新。
+- 同一SDK的旧源码与当前源码均有，不支持将它定为此次样式修改新引入。
+- 本机5.42 Web Vapor ScrollView的refresher属性、事件、插槽消费链路缺失，刷新提示落入普通内容。
+- 仅隐藏提示、改插槽或颜色不能补回刷新能力；当前没有采用这种掩盖方案。
+- 需要决定：升级具备能力的SDK、组件内做Web兼容，或明确Web暂不支持。涉及手势/事件/状态复位，超出纯样式。
+
+**Review 决策：** 待填写（优先级、允许修改范围、预期行为和验收平台）。
+
+## 3. IndexBar / B03、F02 / Android暗色故障与Web键盘缺口
+
+源码：[组件文件](uni_modules/uni-index-bar/components/uni-index-bar/uni-index-bar.uvue)。
+
+- Android暗色下点击自定义样式，按钮已变“默认样式”、根节点已带custom-index，索引文字仍默认灰色，没有变预期#409cff。用户反馈浅色正常；真机明确对照集中在暗色。
+- 两个气泡external class的样式读取变化正确，但气泡当时隐藏，不能宣称可见气泡已验收。
+- 修改暗色fallback的Android候选真实失败，已完整撤回；根因没有确定，不能定为单纯CSS优先级或SDK故障。
+- 独立缺口：索引本体没有有效键盘入口，相关keydown未启用；示例按钮能Tab不等于索引能键盘选择。
+- 需要决定：暗色故障继续暂缓或单独查普通root class与typed external class传递；是否把本体键盘支持作为本轮必须实现范围。
+
+**Review 决策：** 待填写（优先级、允许修改范围、预期行为和验收平台）。
+
+## 4. CalendarView / B04、H01 / 外部类覆盖、历史运行告警
+
+源码：[组件文件](uni_modules/uni-calendar-view/components/uni-calendar-view/uni-calendar-view.uvue)。
+
+- 普通布局day-selected-class绑Text，能改选中日期字色；带附文/范围标签的cell布局绑父View，子Text.day-selected-text显式白色，父color不能按相同方式生效。
+- 这是同一接口在两种布局中的覆盖差异；背景与日期字色不能混为一项。
+- 通用inherit候选未采用：App CSS不支持该color值；Web/MP候选又会让显式range-label-class影响范围标签字色，产生额外变化。
+- 需要决定：day-selected-class应覆盖背景、日期正文、上下附文中的哪些部分；范围开始/结束标签由range-label-class独立控制到什么程度；自定义与默认selected/disabled状态的优先级。
+- H01历史警告：示例onExtrasMonthChange、extrasRangeText、onGoToMonth被报render未定义，但源码已定义。稳定运行未重现并定因，须区分HMR中间态，当前不能定组件逻辑错误。
+- compact2的标签10px容器/14px文字是静态几何疑点；既有真实Web范围图清楚，未证实字形裁切，原生未验，不列为已确认裁切Bug。
+- 范围淡蓝中段保留日期专用字面色是用户已经决定的例外；不再作为缺公共变量的问题。
+
+**Review 决策：** 待填写（优先级、允许修改范围、预期行为和验收平台）。
+
+## 5. CalendarPicker / F01 / 统一布局目标未实现
+
+源码：[组件文件](uni_modules/uni-calendar-picker/components/uni-calendar-picker/uni-calendar-picker.uvue)。
+
+- 宽屏弹层目前单日固定340px、范围固定600px，再按视口边界限宽；没有直接按触发field实际宽度设置。
+- 单/双月和紧凑模式有现存逻辑；现阶段尚未完成按弹层可用空间统一布局的目标。
+- 已有上下翻转、限高、空间不足时内部滚动，不应描述为完全没有短屏处理。剩余是按约定目标核对/调整，而非凭静态代码判定短屏必坏。
+- 当前wide布局>=700、Web锚定>700，两处700边界不同，是静态事实，实际影响尚未验证。
+- 需要决定：field等宽与日历最小可读宽度哪个优先；单双月按窗口宽还是弹层内容宽决定；高度不足优先滚动、变紧凑还是变单月；是否准许相应布局计算脚本改动。
+
+**Review 决策：** 待填写（优先级、允许修改范围、预期行为和验收平台）。
+
+## 6. EasyInput / B05 / 已复现字号定制失效 / Web Vapor
+
+源码：[组件文件](uni_modules/uni-easyinput-x/components/uni-easyinput/uni-easyinput.uvue)。
+
+- 示例value-class=custom-field正确，声明15px，实际宿主和内层input均14px。
+- 自定义class已到正确宿主，但宿主缺少页面CSS选择器所需scope属性，15px页面规则不匹配，组件14px规则匹配。
+- 内层input的font:inherit实际生效，故不能称“只是原生input不继承字体”。260px宽度、方角和图标定制已生效。
+- 当前示例文字色与默认同为uni-text，不能用相同结果独立证明颜色失效；旧不同色证据与当前字号证据分开。
+- 需要决定：继续查ClassString/组件绑定/编译作用域责任，或接受组件局部兼容；目前没有足够证据直接归SDK。不能靠示例inline或deep伪装外部类已修。
+
+**Review 决策：** 待填写（优先级、允许修改范围、预期行为和验收平台）。
+
+## 7. ComboBox（现代组件）/ B06 / 已复现下拉边框定制失效 / Web Vapor
+
+源码：[组件文件](uni_modules/uni-combobox/components/uni-combobox/uni-combobox.uvue)。
+
+- 示例dropdown-class=demo-dropdown声明2px，正确弹层实际四边仍1px。
+- 通过标题、唯一可见popup与field/popup anchor对应关系确认实例；class已到scroll-view宿主，inline没有border。
+- 页面带scope的2px规则不匹配，组件1px规则匹配。可以排除选错弹层、class没传、inline边框盖住，但组件/编译/宿主具体责任未定。
+- 需要决定：与NumberBox/EasyInput一起调查外部类传递，或分别修最小兼容；是否允许变动模板/宿主结构。现有证据不能证明三者同一根因。
+
+**Review 决策：** 待填写（优先级、允许修改范围、预期行为和验收平台）。
+
+## 8. Combox（旧兼容组件，非现代ComboBox）/ H04 / 规范与兼容策略
+
+源码：[组件文件](uni_modules/uni-combox-x/components/uni-combox/uni-combox.uvue)。
+
+- 默认field固定40px、r4、左右内容padding10px；标准表单角色为32px最小高度、r5、padding8px。尺寸差异存在，但40px单独不等于功能Bug。
+- 仍有固定色：边框#d1d5db、结果字#1f2937、disabled#d5d5d5、placeholder#757575，以及独立暗色固定色；尚未全面映射uni-spec角色。
+- 弹层r8、mask z999、options z1000，与普通dropdown的r6/z150职责不一致；定位、遮罩与兼容关系需要一起确认，不能只孤立改z。
+- 全屏透明mask可点击关闭，未手型；是否让整屏出现手型属于交互规则决策。示例三个方法按钮pointer已补，不再重复安排。
+- 需要决定：废弃兼容组件只维护功能还是同步现代样式；迁移只做颜色/边框还是连尺寸/层级一起做；遮罩是否遵守所有点击区手型规则。
+
+**Review 决策：** 待填写（优先级、允许修改范围、预期行为和验收平台）。
+
+## 9. DataCheckbox / B07 / 动态属性疑点待复现
+
+源码：[组件文件](uni_modules/uni-data-checkbox-x/components/uni-data-checkbox/uni-data-checkbox.uvue)。
+
+- 早期源码审查指出mode、icon、disabled、min/max动态修改后，可能留下旧状态class。
+- 静态disabled及初始演示通过，不能覆盖运行中切换；尚无完整前后值/类/视觉矩阵证明当前必现。
+- 最小确认应在同一实例修改这些属性，观察视觉、实际类、是否可选以及值/数量约束是否同步。
+- 需要决定：先只登记，或允许独立状态逻辑复现/修复；不作为已确认样式回归。
+
+**Review 决策：** 待填写（优先级、允许修改范围、预期行为和验收平台）。
+
+## 10. DataPicker / B08 / 字符串初值路径回显待复现
+
+源码：[组件文件](uni_modules/uni-data-picker-x/components/uni-data-picker/uni-data-picker.uvue)。
+
+- 已登记本地数据源string初值与路径回显链路疑点；本轮未重新复现，不应说所有字符串初值都坏。
+- 要分别确认首次已赋值、异步赋值、关闭重开后的完整路径；区分底层value正确与路径标题显示正确。
+- 需要决定：是否纳入独立逻辑专题，以及本地数据/云数据/异步回显支持边界。样式中的整行候选、勾选标记和长路径横滚已处理，不与本项混淆。
+
+**Review 决策：** 待填写（优先级、允许修改范围、预期行为和验收平台）。
+
+## 11. DragCell / B09、H04 / 普通项拖动未通过与拍平评估
+
+源码：[组件文件](uni_modules/uni-drag-cell/components/uni-drag-cell/uni-drag-cell.uvue)。
+
+- 原页与修改页都能长按普通项激活，但一次真实鼠标移动并松手后顺序未变；手柄排序和删除通过。
+- 未确定是鼠标事件操作链、拖动条件还是排序逻辑，不凭一次操作认定全部拖动功能损坏。
+- 另有drag-cell-slot-content、drag-cell-item-inner未flatten的历史规范疑点；这些节点承担插槽/拖动职责，不能未经影响核对直接拍平。
+- 需要决定：普通项鼠标拖动是否必须支持并单独复现；拍平是硬性要求还是允许拖动/插槽功能例外。
+
+**Review 决策：** 待填写（优先级、允许修改范围、预期行为和验收平台）。
+
+## 12. Forms / FormItem / H05 / 国际化与示例覆盖
+
+源码：[组件文件](uni_modules/uni-forms-x/components/uni-forms/uni-forms.uvue)。
+
+已完成：旧颜色变量替换，通用错误兜底/弹窗标题国际化，七类external class有示例，Valibot legacy-only与transform不写回说明已纠正；不再列为未实现。
+
+仍有三类欠账：
+
+1. 国际化：旧validate.js中文默认错误仍在实际调用链，模块定向输出Name必填；业务显式errorMessage能覆盖。非中文整组件运行未验。需要决定是否改旧打包校验器、迁移到统一locale，或维持兼容边界。
+2. Forms演示：缺errShowType=modal、labelAlign=center、validateTrigger=bind；setRules、setValue未显式调用；reset别名、废弃submit未示范。属性value/model为废弃兼容项也未示范。validate的keepItem、validateField callback、clearValidate/resetFields指定names等分支未完整展示。
+3. FormItem演示：缺字段自身rules、行级labelAlign、行级validateTrigger、errorMessage（含false隐藏）实例；setRules/setValue/onFieldChange/onFieldBlur/validate/clearValidate六方法无显式ref调用；具名label slot无示范。
+
+覆盖数字是Forms属性名9/11、FormItem14/18，Forms显式方法4/8、FormItem0/6；只表示示例覆盖，不表示方法未实现或失效。需要决定示例展示全部公开API，还是聚焦常用接口并将废弃/别名留兼容文档；是否集中在测试页而非继续增加用户示例按钮。
+
+**Review 决策：** 待填写（优先级、允许修改范围、预期行为和验收平台）。
+
+## 13. Collapse / H02 / 示例读取展开状态待确认
+
+源码：[组件文件](uni_modules/uni-collapse-x/components/uni-collapse-item/uni-collapse-item.uvue)。
+
+- 内部is_open为ref并对外暴露；历史问题是示例通过组件ref读取时是否拿到Ref对象、是否正确显示布尔值。
+- 尚未证实展开/收起故障，也不能静态假设所有平台会同样自动解包。
+- 需要决定只修示例读取方式，还是统一公开状态约定；应先取得运行结果再动API。
+
+**Review 决策：** 待填写（优先级、允许修改范围、预期行为和验收平台）。
+
+## 14. ExpandableText / F02、F03 / 键盘入口与inline支持范围
+
+源码：[组件文件](uni_modules/uni-expandable-text/components/uni-expandable-text/uni-expandable-text.uvue)。
+
+- 默认展开/收起trigger为可点击text，缺有效键盘聚焦入口和Enter/Space处理；只补pointer/hover不会补齐键盘行为。
+- 当前仍声明inline属性；inline=true模板分支的正文和trigger处于注释，活动分支只剩空text。此处是当前源码静态事实，未执行inline=true运行验收，不能只表述为“示例没有启用”。
+- 需要决定实现inline、公开标明暂不支持还是调整公开接口；若实现，需面对嵌套text、测量、截断及App/MP表现。删除API是兼容性决策，不会自行实施。
+- 既有自动化还在等待不存在的.expandable-text-node，预期4按钮但页有7（部分平台8）；属于V04测试漂移，不应改回产品迎合旧测试。
+
+**Review 决策：** 待填写（优先级、允许修改范围、预期行为和验收平台）。
+
+## 15. TimeFormat / V02 / 固定样式例外的依据与可读性
+
+源码：[组件文件](uni_modules/uni-time-format/components/uni-time-format/uni-time-format.uvue)。
+
+- 默认固定12px/#999，源码注释以性能与背景适应性解释未采用透明度文字变量；尚无原生性能量化证明。
+- 已保留例外，没有把它判成已确认性能Bug。需决定继续保留、映射规范角色，或先做性能/对比验证。
+
+**Review 决策：** 待填写（优先级、允许修改范围、预期行为和验收平台）。
+
+## 16. 跨组件与公共规则，单独决策
+
+- H07：多个模块同时声明同名prop与externalClasses（例如ComboBox fieldClass/arrowClass、Rate starClass），是既有ClassString约定。是否统一API写法需要兼容策略，不是已经证明的重复声明Bug。B01/B05/B06作用域异常不等于已证明由双声明导致。
+- H07：uni-ui-x模块为空占位，README承担整库说明；是否按单组件文档规范改写属于文档职责决策。
+- 主线26：common/uni.css旧变量/规则只做过引用盘点；公共内部、page及隐式宿主选择器不能只凭外部0引用删除。是否清理、何时清理待定；不影响现有样式结果。uni-spec.css每次修改仍由用户决定。
+- V01：现有<5.41/<5.36等兼容分支只是用5.42工具预处理过；实际旧SDK支持未证明。需明确最低SDK版本再决定兼容分支保留范围。
+- V03：App/MP真实字体、软键盘、触摸/拖拽、安全区、系统选择器、云数据和组合页面未完整验收；按组件当前缺口选环境，不作为另一个确定Bug列表。
+- V04：除ExpandableText外，Backarrow旧测试还查不存在的.event-result；截图快照和断言要独立更新。
+
+## 17. 当前不再列为未修Bug的历史项
+
+- H03 Backarrow旧私有变量接口：typed arrow-class已实现，旧变量已消失；剩余只是运行验收。
+- H06 TabBar：content1局部样式与暗色已补；custom页面暗色底已补；blur是明确浅色玻璃对照；content5当前无引用。没有证据把这些统称“TabBar暗色未修”。
+- H08 page简写无单位0导致编译崩溃：项目已用0px规避；剩余为上游最小复现/issue跟进，不是当前项目仍编译失败。
+- Calendar范围中段淡蓝不新增公共变量：按用户决定保留日期专用样式。
+- Icons四列与示例顶部描述统一已经处理，不再加入当前未修清单；新视觉反馈另行登记。
+
+## Review 总决策
+
+| 决策项 | 用户结论 |
+| --- | --- |
+| 优先修复的编号 | 待填写 |
+| 继续暂缓的编号 | 待填写 |
+| 允许改动层次（CSS / 模板 / 逻辑 / API） | 待填写 |
+| 最低SDK和必验平台 | 待填写 |
+| 允许保留的规范例外 | 待填写 |
+| 废弃组件与兼容API的维护原则 | 待填写 |
+| 公共样式清理是否继续 | 待填写 |
+
+决定确认后，再按编号更新[统一台账](bug.md)并安排实施。
