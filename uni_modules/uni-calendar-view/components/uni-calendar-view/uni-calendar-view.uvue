@@ -1860,7 +1860,7 @@ defineExpose({
 		width: 14.28%;
 		font-size: 13px;
 		text-align: center;
-		color: var(--uni-secondary-text, #999999);
+		color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
 	}
 
 	.calendar-swiper-item {
@@ -1917,7 +1917,7 @@ defineExpose({
 		text-align: center;
 		white-space: nowrap;
 		text-overflow: ellipsis;
-		color: var(--uni-secondary-text, #999999);
+		color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
 	}
 
 	.day-extra-disabled {
@@ -1934,12 +1934,38 @@ defineExpose({
 	}
 
 	.day-holiday {
-		color: #ff5500;
+		color: var(--uni-system-orange, #ff9500);
 	}
 
 	.day-disabled {
 		color: var(--uni-disabled-text,rgba(60, 60, 67, 0.3));
 		/* opacity: 0.5; */
+	}
+
+	@media (prefers-color-scheme: dark) {
+		.week-item {
+			color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6));
+		}
+
+		.day-extra-text {
+			color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6));
+		}
+
+		.day-extra-disabled {
+			color: var(--uni-disabled-text, rgba(255, 255, 255, 0.4));
+		}
+
+		.day-today {
+			color: var(--uni-primary-color, #409cff);
+		}
+
+		.day-holiday {
+			color: var(--uni-system-orange, #ff9f45);
+		}
+
+		.day-disabled {
+			color: var(--uni-disabled-text, rgba(255, 255, 255, 0.4));
+		}
 	}
 
 	.day-selected {
@@ -2127,10 +2153,6 @@ defineExpose({
 	}
 	@media (prefers-color-scheme: dark) {
 /* #ifdef uniVersion <5.41 */
-		.day-today {
-			color: #64b5f6;
-		}
-
 		.day-selected {
 			color: #ffffff;
 		}
@@ -2140,6 +2162,10 @@ defineExpose({
 		}
 
 /* #endif */
+		.day-selected {
+			background-color: var(--uni-primary-color, #409cff);
+		}
+
 		.day-range {
 			background-color: rgba(64, 156, 255, 0.18);
 		}

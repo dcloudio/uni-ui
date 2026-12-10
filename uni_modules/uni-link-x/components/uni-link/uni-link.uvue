@@ -291,6 +291,7 @@
 
 <style>
 	.uni-link__anchor {
+		color: var(--uni-link, #007aff);
 	  align-self: flex-start;
 		padding: 1px;
 	}
@@ -303,8 +304,20 @@
   .uni-link__anchor:focus {
     /* 使用负 outline-offset 将焦点环画在盒子内部：
        外层 view 默认 overflow: hidden，盒外描边会被整圈裁剪导致看不到焦点框 */
-    outline: 1px solid var(--uni-primary-color, #496bec);
+    outline: 1px solid var(--uni-primary-focus, rgba(0, 122, 255, 0.35));
     outline-offset: -1px;
   }
   /* #endif */
+
+  @media (prefers-color-scheme: dark) {
+    .uni-link__anchor {
+      color: var(--uni-link, #409cff);
+    }
+
+    /* #ifdef WEB */
+    .uni-link__anchor:focus {
+      outline-color: var(--uni-primary-focus, rgba(64, 156, 255, 0.45));
+    }
+    /* #endif */
+  }
 </style>
