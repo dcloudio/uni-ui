@@ -113,11 +113,11 @@
 
 	.tab-label {
 		font-size: 10px;
-		color: rgb(122, 126, 131);
+		color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
 	}
 
 	.tab-label-active {
-		color: #007aff;
+		color: var(--uni-primary-color, #007aff);
 	}
 
 	.mid-button-shell {
@@ -132,7 +132,7 @@
 		width: 52px;
 		height: 52px;
 		border-radius: 26px;
-		background-color: #ff7a18;
+		background-color: var(--uni-system-orange, #ff9500);
 		display: flex;
 		flex-direction: column;
 		justify-content: center;
@@ -158,5 +158,19 @@
 		margin-top: 1px;
 		font-size: 9px;
 		color: #ffffff;
+	}
+
+	@media (prefers-color-scheme: dark) {
+		.tab-label {
+			color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6));
+		}
+
+		.tab-label-active {
+			color: var(--uni-primary-color, #409cff);
+		}
+
+		.mid-button-core {
+			background-color: var(--uni-system-orange, #ff9f45);
+		}
 	}
 </style>

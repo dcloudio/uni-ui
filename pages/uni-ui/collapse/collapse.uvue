@@ -1,5 +1,5 @@
 <template>
-  <text class="uni-info">展示基础折叠、禁用状态、样式定制和组件方法。默认示例保留组件外观，定制示例统一使用现有规范颜色。</text>
+  <text class="uni-info">折叠与展开分组内容，支持手风琴模式、禁用面板和自定义标题。</text>
 
   <view class="demo-section">
     <text class="uni-h4">基础用法：手风琴</text>

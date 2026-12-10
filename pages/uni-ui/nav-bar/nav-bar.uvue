@@ -1,13 +1,18 @@
 <template>
-	<uni-nav-bar></uni-nav-bar>
+	<uni-nav-bar title="uni-nav-bar"></uni-nav-bar>
 	<scroll-view class="page" style="padding-bottom: var(--uni-safe-area-inset-bottom);">
-		<navigator url="/pages/uni-ui/nav-bar/nav-bar-adaptive"><button>窗口自适应与玻璃导航栏</button></navigator>
+		<text class="uni-info">自定义导航栏的标题、返回按钮和左右插槽，查看前景色、边框与输入框的组合效果。</text>
+		<navigator class="demo-entry" url="/pages/uni-ui/nav-bar/nav-bar-adaptive"><button class="entry-button">窗口自适应与玻璃导航栏</button></navigator>
 		<!-- 正常使用场景应把uni-nav-bar放在template的根节点，本示例为了演示多种导航栏效果把导航栏组件放到了scroll-view里了 -->
-		<uni-nav-bar placement="top" navigationBarTextStyle="black" title="黑色标题"></uni-nav-bar>
-		<uni-nav-bar placement="top" navigationBarTextStyle="white" title="青色背景白色标题" style="background-color: cyan;"></uni-nav-bar>
-		<uni-nav-bar placement="top" title="下边带灰线" style="border-bottom: 0.5px #ccc solid;"></uni-nav-bar>
+		<text class="uni-h4">前景与边框</text>
+		<text class="uni-info">固定前景色分别搭配浅色与深蓝色背景。</text>
+		<uni-nav-bar placement="top" navigationBarTextStyle="black" title="黑色标题" style="background-color: #ffffff;"></uni-nav-bar>
+		<uni-nav-bar placement="top" navigationBarTextStyle="white" title="深蓝背景白色标题" style="background-color: #005fcc;"></uni-nav-bar>
+		<uni-nav-bar placement="top" title="下边带灰线" style="border-bottom: 0.5px var(--uni-separator, #e7e7e8) solid;"></uni-nav-bar>
+		<text class="uni-h4">标题与返回</text>
 		<uni-nav-bar placement="top" hideDefaultBack title="隐藏左侧返回箭头"></uni-nav-bar>
 		<uni-nav-bar placement="top" title="标题居左" mid-class="left-title"></uni-nav-bar>
+		<text class="uni-h4">操作插槽</text>
 		<uni-nav-bar placement="top" title="右边有按钮">
 			<template #right>
 				<text class="txt-button" @click="clickButton">⋯</text>
@@ -32,6 +37,7 @@
 				<text class="txt-button" @click="clickButton">⋯</text>
 			</template>
 		</uni-nav-bar>
+		<text class="uni-h4">中间插槽</text>
 		<uni-nav-bar placement="top">
 			<template #mid>
 				<text class="uni-theme-text">插槽右箭头可以点</text>
@@ -61,43 +67,79 @@
 </script>
 
 <style>
+page {
+	padding: 0;
+}
 .page {
 	flex: 1;
+	padding-top: 12px;
 }
-.left-title{
+.uni-info {
+	margin-left: 16px;
+	margin-right: 16px;
+	line-height: 20px;
+}
+.uni-h4 {
+	margin-left: 16px;
+	margin-right: 16px;
+	margin-top: 20px;
+}
+.demo-entry {
+	margin: 0 16px;
+}
+.entry-button {
+	max-width: 100%;
+	white-space: normal;
+}
+.left-title {
 	justify-content: flex-start;
 }
-.two-buttons{
+.two-buttons {
 	width: 88px;
 }
-.txt-button{
+.txt-button {
 	font-weight: bold;
 	width: 44px;
 	height: 44px;
 	line-height: 44px;
 	text-align: center;
-	color: var(--text-color);
-	/* #ifdef WEB */
-	cursor: pointer;
-	/* #endif */
-}
-.clickable {
-	/* #ifdef WEB */
-	cursor: pointer;
-	/* #endif */
 }
 .slot-input {
-	color: #333333;
-	background-color: #ffffff;
+	flex: 1;
+	min-width: 0;
+	min-height: var(--uni-field-min-height, 32px);
+	box-sizing: border-box;
+	padding: 0 var(--uni-field-padding-left, 8px);
+	font-size: 14px;
+	color: var(--uni-text, #000000);
+	background-color: var(--uni-field-fill, #ffffff);
 	border-width: 0.5px;
 	border-style: solid;
-	border-color: #cccccc;
+	border-color: var(--uni-border, #e5e5e5);
+	border-radius: var(--uni-field-border-radius, 5px);
 }
 @media (prefers-color-scheme: dark) {
 	.slot-input {
-		color: #ffffff;
-		background-color: #2d2d2d;
-		border-color: rgba(255, 255, 255, 0.2);
+		color: var(--uni-text, #d1d1d1);
+		background-color: var(--uni-field-fill, #232323);
+		border-color: var(--uni-border, #383838);
 	}
 }
+/* #ifdef WEB */
+.txt-button,
+.clickable,
+.entry-button {
+	cursor: pointer;
+}
+.txt-button:hover,
+.clickable:hover {
+	background-color: var(--uni-hover-bg, rgba(0, 0, 0, 0.04));
+}
+@media (prefers-color-scheme: dark) {
+	.txt-button:hover,
+	.clickable:hover {
+		background-color: var(--uni-hover-bg, rgba(255, 255, 255, 0.06));
+	}
+}
+/* #endif */
 </style>

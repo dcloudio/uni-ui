@@ -5,7 +5,7 @@
 			<scroll-view class="blur-scroll blur-scene-morning" direction="vertical">
 				<view class="blur-content-inner">
 					<text class="blur-title">精选</text>
-					<text class="blur-desc">uni-tab-bar 使用半透明背景和 backdrop-filter，让底部内容自然透出并形成毛玻璃效果。</text>
+					<text class="uni-info blur-desc">滚动内容，观察彩色卡片经过半透明底栏时的毛玻璃效果。</text>
 					<view class="blur-card-list">
 						<view class="blur-card blur-card-blue">
 							<text class="blur-card-title">轻量导航</text>
@@ -47,7 +47,7 @@
 			<scroll-view class="blur-scroll blur-scene-coral" direction="vertical">
 				<view class="blur-content-inner">
 					<text class="blur-title">趋势</text>
-					<text class="blur-desc">悬浮 tab-bar 距离页面左右和底部留出间距，配合圆角让底栏更像独立的浮层。</text>
+					<text class="uni-info blur-desc">切换选项卡，比较悬浮底栏与不同内容背景的叠加效果。</text>
 					<view class="blur-card-list">
 						<view class="blur-card blur-card-coral">
 							<text class="blur-card-title">圆角浮层</text>
@@ -89,7 +89,7 @@
 			<scroll-view class="blur-scroll blur-scene-ink" direction="vertical">
 				<view class="blur-content-inner">
 					<text class="blur-title">我的</text>
-					<text class="blur-desc">内容区延伸到 tab-bar 下方，不同背景色可以更直观看到半透明叠加后的层次。</text>
+					<text class="uni-info blur-desc">滚动到底部，观察内容从悬浮底栏背后经过时的变化。</text>
 					<view class="blur-card-list">
 						<view class="blur-card blur-card-green">
 							<text class="blur-card-title">跨端样式</text>

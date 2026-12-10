@@ -4,6 +4,7 @@
 范围：除未完成的 `uni-date-picker`、`uni-swiper-action` 外的全部组件。
 
 图例：
+
 - `[已修复]` 已直接修改。
 - `[待确认]` 需人工确认或风险较大，暂未处理。
 - `[已确认无问题]` 检查后无需改动。
@@ -25,6 +26,7 @@
 ## 二、逐组件记录
 
 ### uni-backarrow-circle
+
 - `[已修复]` Web 可点击区 `.back-circle` 补 `cursor: pointer`。
 - `[已修复]` 组件 jsdoc 名称改为 `uni-backarrow-circle`；`click` 事件改为 `defineEmits<{}>` 并补 jsdoc（含 `@uniPlatform`）。
 - `[已修复]` readme 删除「事件」表。
@@ -32,6 +34,7 @@
 - `[待确认]` 组件仍通过 CSS 变量 `--uni-backarrow-circle-color` / `--uni-backarrow-circle-width` 暴露箭头样式（箭头由 border+伪元素绘制，externalClass 无法命中伪元素），readme 已说明。是否需要改为 externalClass 方案待确认。
 
 ### uni-badge-view
+
 - `[已修复]` 移除 `badge-style` 属性（规范：不通过属性控制 css），样式统一走 `badge-class` 外部样式类；同步更新示例页与 readme。**破坏性变更。**
 - `[已修复]` 角标 `text` / `dot` 节点补 `flatten`。
 - `[已修复]` 独立 `text` / `dot` 根分支补 `v-bind="$attrs"`，消除 `Extraneous non-props attributes` 告警。
@@ -39,12 +42,14 @@
 - `[已修复]` 示例页去掉单根 `scroll-view`/`view`（内边距改 `page`）；标题改 `uni-h4`；补 `always-wrap-with-content` 演示；`badge-style` 示例改 `badge-class`。
 
 ### uni-calendar-view
+
 - `[已修复]` `CalendarDayExtra` 字段补 `@description` jsdoc。
 - `[已修复]` readme 删除 属性/事件/方法/外部样式类 清单表，重写为规范结构。
 - `[已修复]` 示例页分段标题改用 `uni-h4`；补 `goToMonth` 方法演示。
 - `[待确认]` 运行期告警：`onExtrasMonthChange`、`extrasRangeText`（及新增的 `onGoToMonth`）被报「accessed during render but is not defined on instance」。源码中均已定义，疑为蒸汽模式 HMR 中间态或模板绑定问题，建议单独复现确认。
 
 ### uni-collapse-x（uni-collapse、uni-collapse-item）
+
 - `[已修复]` 标题行补 `:tabindex` / `@keydown`（Enter/Space 展开切换）、`cursor: pointer`、禁用态 `not-allowed`、`:focus` 焦点环（仅 web）。
 - `[已修复]` 根节点、`title-main`、标题 `text` 补 `flatten`（箭头因带 `transition` 拍平后过渡失效，保留独立节点）。
 - `[已修复]` 暗黑适配标题/内容背景与文字、箭头颜色。
@@ -53,6 +58,7 @@
 - `[待确认]` 示例页 `is_open` 暴露值经 ref 读取可能为 Ref 对象，展示方式待定。
 
 ### uni-combobox / uni-combox-x
+
 - `[已修复]` 空态文案 `无匹配项` 国际化（zh-Hans/zh-Hant/en/fr/la）。
 - `[已修复]` web 下 `field`/`arrow-wrap`/`option-row` 补 `cursor: pointer`（禁用态 `not-allowed`、`:hover`/`:focus` 已有）。
 - `[已修复]` `input-slot`、结果/候选/空态文字补 `flatten`。
@@ -62,12 +68,14 @@
 - `[待确认]` `uni-combox` 全屏透明遮罩可点击关闭但未加 `cursor: pointer`（避免整页手型），是否要求补待定。
 
 ### uni-data-checkbox-x
+
 - `[已修复]` web 下选项补 `cursor: pointer`、`:focus`/`:hover`（含暗黑）；选项补 `tabindex` / `@keydown`（Enter/Space 选中），禁用项 `tabindex=-1`。
 - `[已修复]` 文字、选中标记、空态文字补 `flatten`。
 - `[已修复]` 去除固定中文，空态/datacom 提示按语言国际化。
 - `[已修复]` 事件补 `@param`；readme 增加职责分工、删除 `mode` 属性清单表；示例页去单根 `view`、标题 `uni-h4`、补 `value`/externalClass/datacom 与组件方法演示、暗黑适配。
 
 ### uni-data-picker-x（uni-data-picker、uni-data-picker-view）
+
 - `[已修复]` 叶子文本/箭头/错误提示补 `flatten`。
 - `[已修复]` 输入框 web 焦点样式；弹窗 `Esc` 关闭、关闭按钮 `tabindex`+Enter/Space；输入框 Enter/Space/ArrowDown 打开。
 - `[已修复]` picker-view 层级 tab 与列表项补 `tabindex`、方向键高亮、Enter/Space 选择；css 补 `cursor: pointer`/`:hover`/`:focus` 与暗黑高亮。
@@ -75,33 +83,39 @@
 - `[已修复]` readme 重写；示例页去单根 `scroll-view`、标题 `uni-h4`、补参数与 externalClass、方法与暗黑演示。
 
 ### uni-data-v-marquee
+
 - `[已修复]` web 下文字补 `cursor: pointer`/`:hover`/`:focus` 与 `tabindex`（Enter/Space 触发点击）。
 - `[已修复]` 补 `field`/`orderby`/`where`/`pageSize` 属性与事件 `@param` jsdoc。
 - `[已修复]` readme 删除清单表；示例页标题 `uni-h4`、补 `where`/`page-size` 演示与暗黑适配。
 
 ### uni-drag-cell
+
 - `[已修复]` web 下可排序项补 `:tabindex` / `@keydown`，方向键可移动排序项（等效拖拽）；`.drag-cell-item` 补焦点样式。
 - `[已修复]` `modelValue` 补 `@default` jsdoc；readme 重写并补键盘说明。
 - `[已修复]` 示例页去单根包裹、标题 `uni-h4`、补 `update:modelValue` 演示、暗黑与 `cursor: pointer`。
 - `[待确认]` 插槽/手柄宿主容器（`.drag-cell-slot-content`、`.drag-cell-item-inner`）未拍平，建议后续评估。
 
 ### uni-easyinput-x
+
 - `[已修复]` 清空/显隐图标 web 补 `:tabindex` / `@keydown`（Enter/Space）、`cursor: pointer`、`:focus-visible`。
 - `[已修复]` `types.uts` 全部属性补 `@uniPlatform`；组件事件/插槽/方法补 `@uniPlatform`。
 - `[已修复]` readme 增加职责分工；示例页去单根包裹、标题 `uni-h4`、补全属性/事件/方法演示与暗黑。
 
 ### uni-fab-button
+
 - `[已修复]` 根节点 web 补 `:tabindex` / `@keydown`（Enter/Space 触发）；补 `:hover`/`:focus-visible`。
 - `[已修复]` readme 重写；示例页去单根包裹、标题 `uni-h4`、定位改 `fixed`、暗黑适配。
 - `[已修复]` App 编译崩溃修复：示例页 `page` 选择器内的 `padding: 15px 15px 0 15px` 触发编译器崩溃（见「三-5」），改为 `padding: 15px 15px 0px 15px`。
 - `[已修复]` web hover 由 `filter: brightness(1.06)` 改为 `background-color`（规避 `filter` 兼容性风险）。
 
 ### uni-icons-x
+
 - `[已修复]` readme 删除 Props 表、重写为规范结构。
 - `[已修复]` 示例页去单根 `scroll-view`、标题 `uni-h4`、暗黑改 `@media`、可点击项补 `cursor: pointer` 与 `:tabindex`（Enter/Space 复制）。
 - `[已确认无问题]` `uni-icons.uvue` 仅承载字形，无交互/无固定文案，jsdoc 已合规。
 
 ### uni-forms-x（uni-forms、uni-forms-item）
+
 - `[已修复]` 新增 `locale.ts`，按语言国际化（zh-Hans/zh-Hant/en/fr/la）；`validation.ts` 去除硬编码「默认错误」，弹窗标题国际化。
 - `[已修复]` 全部 props / 事件（含 `@param`）/ 方法补齐 `@uniPlatform`。
 - `[已修复]` readme 增补职责分工与注意事项；示例页去多余根包裹、标题 `uni-h4`、交互元素补 `cursor: pointer`。
@@ -109,44 +123,52 @@
 - `[待确认]` 示例页未逐一演示 `errShowType="modal"`、`labelAlign="center"`、`setRules/setValue/reset/submit` 等。
 
 ### uni-index-bar
+
 - `[已修复]` web 下索引条补 `:tabindex` / `@keydown`（上下方向键切换、Enter/Space 确认）、`.index-text` 补 `cursor: pointer` 与焦点样式。
 - `[已修复]` Alipay 分支 `index-item` 补 `flatten`；暗黑适配索引文字/指示器。
 - `[已修复]` readme 重写、修正示例页路径。
 - `[已确认无问题]` 示例页根 `view` 为定位容器 + list-view 的必要结构，非冗余。
 
 ### uni-link-x
+
 - `[已修复]` web 补 `cursor: pointer` / `:tabindex` / `@keydown`（Enter/Space 打开）。
 - `[已修复]` readme 重写、删除 Events 表；示例页去根 `scroll-view`、标题 `uni-h4`、补 `href`/`target`/`blank-fallback`/`error` 演示与暗黑。
 
 ### uni-nav-bar-x
+
 - `[已修复]` 返回箭头点击区补 `:tabindex` / `@keydown`（Enter/Space），`cursor: pointer` 移到真正点击元素。
 - `[已修复]` 装饰箭头补 `flatten`。
 - `[已修复]` 组件 jsdoc 补 `@property`；readme 重写、删除支持属性清单。
 - `[已修复]` 示例页 `.txt-button`、mid 插槽可点击元素补 `cursor: pointer`。
 
 ### uni-number-box-x
+
 - `[已修复]` 加/减按钮 web 补 `:tabindex`（禁用 -1）/ `@keydown`（Enter/Space）；图标补 `flatten`。
 - `[已修复]` 暗黑适配按钮/输入框背景、图标线段、禁用色。
 - `[已修复]` 事件补 `@param`；readme 重写。
 - `[已修复]` 示例页去单根包裹、标题 `uni-h4`、补 `focus`/`blur` 演示、去掉固定深色圆角块。
 
 ### uni-rate-x
+
 - `[已修复]` 可点击容器 web 补 `:tabindex`（只读 -1）/ `@keydown`（方向键调整）、`.rate-interactive` 光标；非只读才加交互类。
 - `[已修复]` App 非蒸汽分支前景亮星补 `flatten`；jsdoc 补 `@property`/`@event`/`@default`/`@param`。
 - `[已修复]` readme 重写、删除不存在的 `star-style`/`star-active-style`。
 - `[已修复]` 示例页标题 `uni-h4`、自定义大小/颜色示例改 externalClass、新增暗黑适配。
 
 ### uni-refresh-box
+
 - `[已修复]` `pullingText/loosingText/loadingText` 去除写死中文默认值，按语言内置文案（传空串仍表示不显示）。
 - `[已修复]` 提示文字补 `flatten`；方法 `currentState` 补 jsdoc。
 - `[已修复]` readme 重写、删除 Slots 清单；示例页标题改 `uni-h4`。
 - `[待确认]` 示例页根 `view` 为多滚动容器分屏布局所需，保留。
 
 ### uni-sidebar
+
 - `[已修复]` `list-item` web 补 `:tabindex` / `@keydown`（Enter/Space 触发、上下方向键移动高亮）、`cursor: pointer`。
 - `[已修复]` 事件补 `@param`；readme 增补注意事项（含键盘操作、示例页路径）。
 
 ### uni-tab-bar（uni-tab、uni-tab-bar、uni-tab-content、uni-tab-item、uni-tab-midbutton）
+
 - `[已修复]` `uni-tab-item` 根节点 web 补 `:tabindex` / `@keydown`（Enter/Space）与 `cursor: pointer`；badge 文本/红点补 `flatten`。
 - `[已修复]` `uni-tab-midbutton` 插槽容器补 `flatten`；`uni-tab` 补 `@default` 与事件 `@param`。
 - `[已修复]` readme 重写、删除事件与属性表。
@@ -154,9 +176,11 @@
 - `[待确认]` `tab-bar-blur.uvue`（浅色毛玻璃演示）、`tab-content1/5.uvue` 写死浅色且无暗黑；组件根写死 `background-color:#ffffff` 未加暗黑。
 
 ### uni-time-format
+
 - `[已修复]` readme 增补用途与职责分工；示例页去根 `scroll-view`、内边距改 `page`、标题改 `uni-h4`。
 
 ### uni-ui-x
+
 - `[待确认]` 非功能组件：`components/uni-ui-x/uni-ui-x.uvue` 为空占位，`readme.md` 为整库级介绍（组件清单 + 升级映射），不适用单组件 readme 结构，未改动。
 
 ---
@@ -174,3 +198,59 @@
    - 结论：`page` 选择器规则的多值简写中，无单位 `0` 会触发 UTS 编译器崩溃；普通 class 选择器中的同类写法（如 `padding: 0 8px`）不受影响。
    - 影响面：全仓库扫描仅 `uni-fab-button` 示例页命中，已修复；其余组件/页面无同类 `page` 规则写法。
    - 后续：按 AGENTS.md 要求，制作最小复现工程并提交 DCloud issues。
+
+## 四、未解决问题统一台账
+
+更新：2026-12-10。此前各批次暂未解决的问题集中记录于此，后续用编号更新；前三节保留为历史检查记录，不代表当前状态。下列内容只是登记和安排，不包含这些问题的修复。已撤回的候选不算完成。
+
+状态说明：**已复现未修复**表示已有实际对照证据；**待复核**表示代码审查、用户反馈或一次操作发现异常，尚不足以定因；**功能缺口**与**验证债务**单独记录，不混为确定Bug。
+
+### 4.1 组件与示例问题
+
+| 编号 | 状态 / 平台 | 问题与已知事实 | 后续验收 |
+| --- | --- | --- | --- |
+| B01 | 已复现未修复 / Web Vapor | **NumberBox输入区与两侧按钮不齐**。官方Web中32px定制例按钮32、输入宿主/wrapper/native均26；80px与颜色定制也不命中。页面scope没有落到Input宿主，恢复原单一inputClass绑定仍失败，不是直接把默认26改32的问题 | 独立修复外部class视觉承载；验证26/32/80px、字号、主色、disabled、输入/失焦/步进/焦点，再核对App/MP不回归。候选仅在隔离产物，源码未采用 |
+| B02 | 已复现未修复 / Web Vapor | **RefreshBox默认显示刷新圈/文案，不能下拉刷新**。同SDK官方Web原始与当前源码均出现；当前安装SDK的Web Vapor ScrollView缺refresher属性、事件、插槽消费链路，提示落入普通内容。仅换具名插槽可隐藏提示，不能恢复刷新 | 用具备对应能力的SDK或独立兼容方案验证；首次进入应隐藏刷新区域，下拉阈值/触发/完成复位均需实际通过。不能把隐藏提示当修好 |
+| B03 | 已复现未修复 / Android暗色 | **IndexBar根class定制颜色不生效**。点“自定义样式”后按钮为“默认样式”，root已带custom-index，索引仍默认灰、没有预期#409cff；用户反馈浅色正常，本轮真机对照集中在暗色。两个indicator外部类样式读取已变，但隐藏气泡不算可见像素通过 | 根因未定。Android内部fallback候选在确认新原生CSS已加载后仍失败，已完整撤回，组件相对本轮基线零diff。后续独立检查普通root attrs class与typed external class的样式上下文/编译元信息；本轮按用户决定暂停 |
+| B04 | 已复现未修复 / Web | **Calendar day-selected-class跨布局覆盖不一致**。普通布局可覆盖已选文字色，cell/附文布局的内层白字仍限制继承，前后相同 | 核对不同布局中外部类实际绑定节点与文字层；保留选中/禁用优先级，另验App/MP flatten与slot。当前未改模板或接口 |
+| B05 | 已复现未修复 / Web | **EasyInput定制字号/正文色未命中实际输入宿主**。custom-field声明15px，before/after实际仍14px/框架正文色；260px宽度、方角及图标定制生效 | 在真实uni-input宿主验证外部class映射；不以deep、示例inline或替身input掩盖问题 |
+| B06 | 已复现未修复 / Web | **ComboBox定制下拉边框宽度未兑现**。示例demo-dropdown声明2px，before/after实际均为组件1px边框 | 核对外部class作用节点和样式规则，再验明暗/打开关闭；当前没有改组件或加!important |
+| B07 | 待复核 / DataCheckbox | **动态属性后的状态类刷新链路**。早期源码审查登记mode/icon/disabled/min/max动态变化可能留下旧状态类；本轮未运行完整复现矩阵 | 先复现动态切换与实际类/视觉/值的对应关系，再独立修脚本；静态disabled演示通过不能替代动态验证 |
+| B08 | 待复核 / DataPicker | **本地字符串初值的路径回显**。早期审查登记字符串初值/路径回显链路问题，尚未在本轮重新复现 | 明确数据源、字符串值、初次打开/异步赋值/重开步骤，先补最小复现，再作独立逻辑修复 |
+| B09 | 待复核 / DragCell | **普通标签排序验收未通过**。原页与候选均能长按激活，但本次鼠标移动松手后顺序未变；手柄排序/删除通过 | 先区分操作输入与排序逻辑，补真实触摸/普通项最小复现；当前不能依据一次鼠标操作断言组件根因 |
+
+B01/B02/B03均按此前决定保留为独立待办，不在当前纯样式收尾中继续试改。未重写用户已裁剪的各模块人工说明；本清单是统一跟进入口。
+
+### 4.2 功能与规范尚未实现
+
+| 编号 | 范围 | 当前状态与边界 |
+| --- | --- | --- |
+| F01 | Calendar Picker宽度/单双月/短视口布局（主线10） | 核心计算未完成。340/600px宽度、resize/定位/布局脚本按“不改逻辑”约束保留；日期配色与示例整理不等于该目标已实现 |
+| F02 | IndexBar与ExpandableText键盘入口 | IndexBar无有效键盘选择入口，keydown仍注释；ExpandableText trigger没有有效键盘入口。示例按钮Tab/Enter通过不能替代组件本体适配 |
+| F03 | ExpandableText inline模式 | 原本未启用，当前仍未启用；先核对现有接口约定与支持范围，不能把未启用展示直接当本批新增回归 |
+
+### 4.3 历史待确认事项索引
+
+以下从前三节历史记录集中列出，本轮没有重新证明其仍存在，也不擅自标已修复；复核后更新对应状态，避免按旧记录直接改代码。
+
+| 编号 | 历史事项 | 当前跟进方式 |
+| --- | --- | --- |
+| H01 | Calendar示例onExtrasMonthChange/extrasRangeText/onGoToMonth出现render未定义警告 | 先在稳定完整运行中复现，区分HMR中间态；确切原因未定 |
+| H02 | Collapse ref读取is_open可能是Ref对象 | 先核对公开值与示例输出，未证实运行故障 |
+| H03 | Backarrow伪元素通过私有CSS变量定制，与externalClass职责待统一 | 属设计/规范决策，不能直接等同用户已遇到的功能Bug |
+| H04 | 旧Combox透明遮罩cursor、DragCell宿主flatten | 属交互/性能规范待评估项；没有以本轮样式整理自动核销 |
+| H05 | Forms旧校验默认文案国际化、属性/方法示例覆盖 | 历史列举的旧变量/演示遗漏可能已变化，先逐项核对当前源码；不把旧清单当本轮新缺陷 |
+| H06 | TabBar blur/content1/content5暗色记录 | content1局部角色与强制暗色本轮已补齐；blur保留明确浅色玻璃对照，content5当前无引用。历史条目不能整体当作仍未修复，未运行部分继续核对 |
+| H07 | 同名prop与externalClasses双声明、uni-ui-x占位模块文档职责 | 属既有约定/文档边界，单独决策，不在纯样式轮次批量删除 |
+| H08 | page多值简写无单位0引发App编译崩溃 | 项目侧已用带单位0px等方式规避；上游最小复现/issue跟进另列，不算当前示例仍编译失败 |
+
+### 4.4 验证与测试债务
+
+| 编号 | 未完成内容 | 说明 |
+| --- | --- | --- |
+| V01 | 历史版本条件的实际宿主验证 | 新5.42编译器的旧条件预处理不等于旧SDK运行；不能以此证明全部兼容分支 |
+| V02 | TimeFormat固定12px/#999的性能与背景可读性 | 历史设计例外保留，原生性能量化尚未证明；缺性能证据不是已确认性能Bug |
+| V03 | 原生App/MP与完整工程验收 | 字体、输入/软键盘、真实触摸/拖拽、安全区、系统选择器、真实云环境及组合页仍有缺口；Web/解析通过不替代真机 |
+| V04 | 既有自动化用例与示例漂移 | ExpandableText旧用例等待不存在的类且按钮数量与源码不一致，Backarrow旧event-result选择器与当前输出不匹配；独立更新测试，不能为迎合旧选择器改产品，也不声称旧runner已通过 |
+
+后续每项至少补充：复现环境、最小步骤、预期/实际、证据、最终修复提交与回归结果。证据不足时保留待复核；修复后更新本节状态，不散落建立新的未解决列表。

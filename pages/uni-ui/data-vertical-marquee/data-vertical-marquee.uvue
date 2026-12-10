@@ -1,8 +1,5 @@
 <template>
-	<view class="intro">
-		<text class="uni-h4">uni-data-vertical-marquee 上下滚动文字</text>
-		<text class="uni-info">绑定数组数据上下轮播，支持对象数组与字符串数组；数据多于一条时定时滚动，组件始终只复用两个 text 渲染。</text>
-	</view>
+	<text class="uni-info">将多条文字上下轮播，适用于公告通知和搜索推荐词。</text>
 
 	<view class="demo-section">
 		<text class="uni-h4">公告通知</text>
@@ -264,9 +261,6 @@ defineExpose({
 		margin-bottom: 20px;
 	}
 
-	.intro {
-		margin-bottom: 20px;
-	}
 
 	.demo-marquee-text {
 		font-size: 17px;

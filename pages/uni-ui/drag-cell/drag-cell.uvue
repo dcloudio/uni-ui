@@ -1,4 +1,6 @@
 <template>
+	<text class="uni-info">长按并拖动项目调整顺序，支持标签、宫格和列表布局。</text>
+
 	<text class="uni-h4">示例 1：标签拖拽排序</text>
 	<text class="uni-info">主色标签为业务插槽定制；长按排序，点击可拿到 item 和 index</text>
 	<uni-drag-cell v-model="data.tagList" @change="onTagChange">

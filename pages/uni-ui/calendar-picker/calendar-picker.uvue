@@ -1,5 +1,5 @@
 <template>
-	<text class="uni-info">默认示例保留组件外观，定制示例使用现有规范颜色。可按各段说明操作并查看结果。</text>
+	<text class="uni-info">通过弹出日历选择单个日期或日期范围，支持日期限制、快捷选项和自定义显示。</text>
 
 	<view class="demo-section">
 		<!-- 基础用法（单选） -->

@@ -1,5 +1,5 @@
 <template>
-	<text class="uni-info intro">本页默认引用页面同级的本地 Valibot 1.5.0 运行时创建 schema，再通过 uni-forms 的 schema 属性接入；业务项目可以改用 npm 安装。legacy validate.js 示例仍在“完整校验”页面。</text>
+	<text class="uni-info intro">使用 Valibot schema 校验表单，查看同步、异步与嵌套字段的错误反馈。</text>
 
 	<view class="demo-section">
 		<text class="uni-h4">1. 引入与 schema 组成</text>

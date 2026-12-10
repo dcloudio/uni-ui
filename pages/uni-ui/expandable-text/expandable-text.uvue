@@ -10,7 +10,7 @@
 		trigger-class="custom-trigger"
 		style="width:100px;margin-bottom: 8px"
 	/> -->
-	<text class="uni-info">按行数折叠正文；只有内容溢出时才显示展开动作。下面区分默认显示、样式定制，以及内容和宽度变化后的测量效果。</text>
+	<text class="uni-info">按行数折叠长文本，内容超出时可展开查看完整正文。</text>
 
 	<view class="demo-section">
 		<text class="uni-h4">空字符串</text>

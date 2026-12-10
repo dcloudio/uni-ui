@@ -1,12 +1,12 @@
 <template>
 	<text class="uni-info">展示单选、多选、List、Button 和 Tag 模式，依次查看基础用法、状态、样式定制与云端方法。</text>
-	<!-- #ifdef WEB -->
-	<text class="uni-info">键盘可用 Tab 定位选项，按 Enter 或空格选择；禁用项跳过键盘定位。</text>
-	<!-- #endif -->
 
 	<view class="demo-section">
 		<text class="uni-h4">基础用法：单选与事件</text>
 		<text class="uni-info">数字 0 作为有效默认值，同时监听 modelValue 和 change。</text>
+		<!-- #ifdef WEB -->
+		<text class="uni-info">键盘可用 Tab 定位选项，按 Enter 或空格选择；禁用项跳过键盘定位。</text>
+		<!-- #endif -->
 		<uni-data-checkbox
 			v-model="sexValue"
 			:localdata="sex"

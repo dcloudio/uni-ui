@@ -1,6 +1,6 @@
 <template>
 	<view class="demo-section intro-section">
-		<text class="uni-info">示例按移动端排列：标签在左，输入在右。label-width、label-align 和 border 调整这一行；标签、星号、错误文字用样式类覆盖。</text>
+		<text class="uni-info">通过布局属性和样式类定制表单标签、必填标记及错误提示。</text>
 	</view>
 
 	<view class="demo-section">

@@ -1,6 +1,6 @@
 <template>
 	<view class="demo-section intro-section">
-		<text class="uni-info">uni-forms 不要求控件继承特定基类。只要控件通过 v-model 更新表单对象，就能参与提交校验；需要失焦即时校验时，再按需接入表单项上下文。</text>
+		<text class="uni-info">将原生控件、Uni UI 控件和三方组件接入同一表单，统一收集字段值并校验。</text>
 	</view>
 
 	<view class="demo-section">

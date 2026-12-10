@@ -1,4 +1,6 @@
 <template>
+	<text class="uni-info">将时间戳显示为日期、时间或相对时间，并随输入更新显示。</text>
+
 	<view class="demo-section">
 		<text class="uni-h4">当前时间不同格式</text>
 		<view class="row">

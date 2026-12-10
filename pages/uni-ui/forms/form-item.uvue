@@ -1,6 +1,6 @@
 <template>
 	<view class="demo-section intro-section">
-		<text class="uni-info">从 uni-forms 进入。看左侧标签的字号、宽度、垂直位置，以及说明和行尾箭头。</text>
+		<text class="uni-info">查看表单项的标签字号、宽度、对齐、说明和行尾箭头。</text>
 	</view>
 
 	<view class="card-block demo-section">

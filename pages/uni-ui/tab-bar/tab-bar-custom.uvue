@@ -2,21 +2,18 @@
 	<uni-tab style="flex: 1; --uni-tabbar-height: 40px" :active-index="activeIndex" @change="handleChange">
 		<uni-tab-content>
 			<view class="custom-panel custom-panel-emerald">
-				<text class="custom-panel-kicker">自定义 tab-bar</text>
 				<text class="custom-panel-title">精选</text>
 				<text class="custom-panel-desc">uni-tab-bar 使用 externalClass 覆盖了渐变背景和更低的高度，整体更像一条轻量导航条。</text>
 			</view>
 		</uni-tab-content>
 		<uni-tab-content>
 			<view class="custom-panel custom-panel-sand">
-				<text class="custom-panel-kicker">自定义 tab-bar</text>
 				<text class="custom-panel-title">趋势</text>
 				<text class="custom-panel-desc">这里只有一行文字，没有图标，适合内容频道或资讯场景里的轻型底部切换。</text>
 			</view>
 		</uni-tab-content>
 		<uni-tab-content>
 			<view class="custom-panel custom-panel-ink">
-				<text class="custom-panel-kicker">自定义 tab-bar</text>
 				<text class="custom-panel-title">我的</text>
 				<text class="custom-panel-desc">激活文字色改成绿色，同时每个 uni-tab-item 只有一行文本，更紧凑也更聚焦。</text>
 			</view>
@@ -122,11 +119,6 @@
 		background-color: #dde7ea;
 	}
 
-	.custom-panel-kicker {
-		font-size: 12px;
-		color: rgba(34,51,59,0.56);
-	}
-
 	.custom-panel-title {
 		margin-top: 10px;
 		font-size: 30px;
@@ -171,7 +163,6 @@
 		.custom-panel-sand { background-color: #43331f; }
 		.custom-panel-ink { background-color: #26363b; }
 
-		.custom-panel-kicker,
 		.custom-panel-desc,
 		.custom-tab-label {
 			color: rgba(255, 255, 255, 0.68);

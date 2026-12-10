@@ -1,4 +1,6 @@
 <template>
+	<text class="uni-info">在内容右上角显示数字、文字或圆点，用于消息数量和状态提示。</text>
+
 	<view class="demo-section">
 		<text class="uni-h4">父容器预留角标空间</text>
 		<text class="uni-info">角标中心位于内容右上角；父容器需在上方和右侧留出空间，避免裁剪。</text>

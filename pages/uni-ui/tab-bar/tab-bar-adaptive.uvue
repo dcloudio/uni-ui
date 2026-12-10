@@ -12,11 +12,12 @@
 				<uni-tab-content v-for="tab in tabs" :key="tab.title">
 					<scroll-view class="tab-demo-scroll">
 						<view class="tab-demo-content" :style="{ paddingLeft: (12 + sideInsetLeft) + 'px', paddingRight: (12 + sideInsetRight) + 'px' }">
-							<text class="demo-heading">{{ tab.title }}</text>
-							<button @click="placement = placement == 'auto' ? 'bottom' : 'auto'">{{ placement == 'auto' ? '固定底栏' : '恢复自适应' }}</button>
-							<button v-if="tabs.length == 4" @click="showMidButton = !showMidButton">{{ showMidButton ? '移除中间按钮' : '添加中间按钮' }}</button>
-							<button @click="overlay = !overlay">{{ overlay ? '给 TabBar 留出内容空间' : '内容延伸到玻璃背后' }}</button>
-							<button v-if="tabs.length == 4 && !showMidButton" @click="removeLastTab">移除「模板」标签</button>
+							<text class="uni-h4 demo-heading">{{ tab.title }}</text>
+							<text class="uni-info demo-info">切换选项卡，调整底栏位置，观察内容和侧栏的自适应布局。</text>
+							<button class="demo-button" @click="placement = placement == 'auto' ? 'bottom' : 'auto'">{{ placement == 'auto' ? '固定底栏' : '恢复自适应' }}</button>
+							<button class="demo-button" v-if="tabs.length == 4" @click="showMidButton = !showMidButton">{{ showMidButton ? '移除中间按钮' : '添加中间按钮' }}</button>
+							<button class="demo-button" @click="overlay = !overlay">{{ overlay ? '给 TabBar 留出内容空间' : '内容延伸到玻璃背后' }}</button>
+							<button class="demo-button" v-if="tabs.length == 4 && !showMidButton" @click="removeLastTab">移除「模板」标签</button>
 							<text v-for="row in 28" :key="row" class="demo-row">{{ tab.title }} · {{ row }}</text>
 						</view>
 					</scroll-view>
@@ -60,14 +61,78 @@ function removeLastTab(): void {
 </script>
 
 <style>
-page { height: 100%; padding: 0; }
-.adaptive-page { flex: 1; }
-.nav-action { width: 44px; height: 44px; justify-content: center; align-items: center; }
-.tab-demo-scroll { flex: 1; }
-.tab-demo-content { padding: 12px; }
-.demo-heading { font-size: 19px; font-weight: 600; margin-bottom: 12px; }
-.demo-row { padding: 12px; }
-.tab-demo-icon { width: 24px; height: 24px; }
-.tab-demo-label { font-size: 10px; color: rgb(122, 126, 131); }
-.tab-demo-active { color: #007aff; }
+	page {
+		height: 100%;
+		padding: 0;
+	}
+
+	.adaptive-page {
+		flex: 1;
+	}
+
+	.nav-action {
+		width: 44px;
+		height: 44px;
+		justify-content: center;
+		align-items: center;
+	}
+
+	.tab-demo-scroll {
+		flex: 1;
+	}
+
+	.tab-demo-content {
+		padding: 12px;
+		box-sizing: border-box;
+	}
+
+	.demo-heading {
+		font-size: 16px;
+		margin: 0 0 8px;
+		color: var(--uni-text, #000000);
+	}
+
+	.demo-info {
+		line-height: 20px;
+		color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
+	}
+
+	.demo-button {
+		max-width: 100%;
+		margin: 0 0 8px;
+		white-space: normal;
+	}
+
+	.demo-row {
+		padding: 12px;
+	}
+
+	.tab-demo-icon {
+		width: 24px;
+		height: 24px;
+	}
+
+	.tab-demo-label {
+		font-size: 10px;
+		color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
+	}
+
+	.tab-demo-active {
+		color: var(--uni-primary-color, #007aff);
+	}
+
+	@media (prefers-color-scheme: dark) {
+		.demo-heading {
+			color: var(--uni-text, #d1d1d1);
+		}
+
+		.demo-info,
+		.tab-demo-label {
+			color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6));
+		}
+
+		.tab-demo-active {
+			color: var(--uni-primary-color, #409cff);
+		}
+	}
 </style>

@@ -1,5 +1,5 @@
 <template>
-	<text class="uni-info intro-text">图标名称保持不变，组件会根据当前平台自动选择内置字体或扩展字体，并复用可旋转的基础字形。</text>
+	<text class="uni-info">浏览图标并点击复制名称，开启“查看图标实现”可查看图标来源和字形信息。</text>
 
 	<view class="display-toolbar">
 		<text class="display-toolbar-title">查看图标实现</text>
@@ -124,10 +124,6 @@
 		line-height: 20px;
 	}
 
-	.intro-text {
-		font-size: 14px;
-		line-height: 20px;
-	}
 
 	.display-toolbar {
 		flex-wrap: wrap;
@@ -158,6 +154,8 @@
 	}
 
 	.icon-content {
+		width: 100%;
+		min-width: 0;
 		margin-top: 8px;
 		flex-direction: row;
 		flex-wrap: wrap;
@@ -165,7 +163,9 @@
 	}
 
 	.icon-item {
-		width: 100px;
+		width: 25%;
+		min-width: 0;
+		flex-shrink: 0;
 		padding: 12px 4px 10px;
 		box-sizing: border-box;
 		flex-direction: column;
@@ -184,14 +184,14 @@
 		outline-offset: -2px;
 	}
 
-	.icon-label {
-		word-break: break-all;
-	}
 
 	/* #endif */
 
 	.icon-label {
 		width: 100%;
+		min-width: 0;
+		white-space: normal;
+		word-break: break-all;
 		margin-top: 8px;
 		font-size: 12px;
 		line-height: 16px;

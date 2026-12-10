@@ -1,4 +1,6 @@
 <template>
+	<text class="uni-info">悬浮操作按钮用于快捷触发常用操作，可自定义大小和颜色。</text>
+
 	<view class="demo-section">
 	<text class="uni-h4">标准uni-fab-button</text>
 	<uni-fab-button></uni-fab-button>

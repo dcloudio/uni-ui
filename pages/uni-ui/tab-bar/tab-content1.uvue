@@ -2,10 +2,10 @@
 	<scroll-view class="content-page" direction="vertical" :scroll-with-animation="true" :scroll-top="targetScrollTop"
 		@scroll="handleScroll" >
 		<view class="content-page-inner">
-			<text class="page-title">首页</text>
-			<text class="page-text">这是首页的内容</text>
-			<text class="page-text">当前索引: {{ activeIndex }}</text>
-			<text class="page-text">\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n点首页tab可滚动回顶部（mid-button示例无效）\n\n\n\n</text>
+			<text class="uni-h4 page-title">首页</text>
+			<text class="uni-info page-text">这是首页的内容</text>
+			<text class="uni-log">当前索引: {{ activeIndex }}</text>
+			<text class="uni-info page-text">\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n点首页tab可滚动回顶部（mid-button示例无效）\n\n\n\n</text>
 		</view>
 	</scroll-view>
 </template>
@@ -58,22 +58,62 @@
 
 .content-page-inner {
 	width: 100%;
-	align-items: center;
+	align-items: stretch;
 	flex-direction: column;
 	justify-content: flex-start;
-	padding: 20px;
+	padding: 12px 16px 24px;
+	box-sizing: border-box;
 	padding-bottom: 50px;
 }
 
 .page-title {
-	font-size: 28px;
+	font-size: 16px;
+	color: var(--uni-text, #000000);
 	font-weight: bold;
-	margin-bottom: 20px;
+	margin: 0 0 8px;
 }
 
 .page-text {
-	font-size: 16px;
-	color: #888;
+	line-height: 20px;
+	color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
 	margin-bottom: 10px;
+}
+
+.uni-info {
+	font-size: 12px;
+	margin-bottom: 8px;
+	line-height: 20px;
+	color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
+}
+
+.uni-log {
+	font-size: 12px;
+	border: 1px solid var(--uni-border, #e5e5e5);
+	border-radius: 4px;
+	background-color: var(--uni-secondary-bg, #f2f2f7);
+	color: var(--uni-text, #000000);
+	padding: 8px;
+	margin: 8px 0;
+	width: 100%;
+	box-sizing: border-box;
+	line-height: 18px;
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+@media (prefers-color-scheme: dark) {
+	.page-title {
+		color: var(--uni-text, #d1d1d1);
+	}
+
+	.uni-info {
+		color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6));
+	}
+
+	.uni-log {
+		border-color: var(--uni-border, #383838);
+		background-color: var(--uni-secondary-bg, #222222);
+		color: var(--uni-text, #d1d1d1);
+	}
 }
 </style>

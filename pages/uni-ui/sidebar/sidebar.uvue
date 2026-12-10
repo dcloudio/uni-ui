@@ -1,6 +1,6 @@
 <template>
 	<view class="header">
-		<text class="header__title uni-h4">uni-sidebar 侧边滚动导航</text>
+		<text class="header__title uni-h4">分类导航</text>
 		<text class="header__desc uni-info">点击左侧分类，右侧列表滚动到对应位置；滚动右侧列表，左侧分类自动高亮</text>
 		<view class="actions">
 			<button class="action-btn" size="mini" @click="toggleCart">
