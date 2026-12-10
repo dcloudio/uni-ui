@@ -159,6 +159,10 @@
 	}
 
 	@media (prefers-color-scheme: dark) {
+		page {
+			background-color: #17372a;
+		}
+
 		.custom-panel-emerald { background-color: #17372a; }
 		.custom-panel-sand { background-color: #43331f; }
 		.custom-panel-ink { background-color: #26363b; }

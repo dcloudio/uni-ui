@@ -73,12 +73,12 @@
 
 		<view class="button-grid">
 			<button class="action-button" size="mini" @click="validateForm">uni-forms.validate</button>
-			<button class="action-button" size="mini" @click="validateField">validateField（legacy）</button>
+			<button class="action-button" size="mini" @click="validateField">validateField</button>
 			<button class="action-button secondary-button" size="mini" @click="clearForm">clearValidate</button>
 			<button class="action-button secondary-button" size="mini" @click="resetForm">resetFields</button>
 		</view>
 		<text class="uni-log">{{ statusText }}\n当前模型：{{ dataText }}</text>
-		<text class="uni-info">兼容边界：validateField 只执行指定字段的 legacy rules；表级 Valibot schema 请使用 uni-forms.validate，或直接使用下方 safeParse。</text>
+		<text class="uni-info">validateField 按字段路径筛选校验结果；整表校验使用 uni-forms.validate，也可直接使用 safeParse。</text>
 	</view>
 
 	<view class="demo-section">
@@ -117,7 +117,7 @@
 			<button class="action-button" size="mini" @click="runTransform">查看 transform 输出</button>
 		</view>
 		<text class="uni-log">{{ apiStatusText }}\nschema 校验输出：{{ parsedText }}</text>
-		<text class="uni-info">transform 只展示 Valibot 的 output；uni-forms 不会把 transform 自动写回 formData，这样可以保持旧版 validate 返回值语义稳定。</text>
+		<text class="uni-info">transform 按钮仅展示独立转换结果；表单整体验证成功时，schema 输出会写回已注册字段。</text>
 	</view>
 
 	<view class="demo-section">
@@ -261,10 +261,10 @@ async function validateForm() {
 async function validateField() {
 	try {
 		await formRef.value.validateField(['email', 'profile.age'])
-		statusText.value = 'validateField（legacy）：邮箱和年龄通过'
+		statusText.value = 'validateField：邮箱和年龄通过'
 	} catch (errors) {
 		const list = errors as any[]
-		statusText.value = list != null && list.length > 0 ? 'validateField（legacy）：' + list[0].errorMessage : '字段校验未通过'
+		statusText.value = list != null && list.length > 0 ? 'validateField：' + list[0].errorMessage : '字段校验未通过'
 	}
 }
 
@@ -483,6 +483,8 @@ page {
 }
 
 .action-button {
+	max-width: 100%;
+	white-space: normal;
 	width: 49%;
 	margin: 0 0 8px;
 	color: #ffffff;

@@ -263,6 +263,7 @@
 	}
 
 	.uni-log {
+		white-space: pre-wrap;
 		width: 100%;
 		line-height: 18px;
 		box-sizing: border-box;
@@ -356,10 +357,14 @@
 
 	.button-row {
 		flex-direction: row;
+		flex-wrap: wrap;
 		margin-top: 12px;
 	}
 
 	.action-button {
+		max-width: 100%;
+		white-space: normal;
+		margin-bottom: 8px;
 		margin-right: 10px;
 		color: #ffffff;
 		background-color: var(--uni-primary-color);

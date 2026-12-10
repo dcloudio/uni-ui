@@ -213,10 +213,14 @@ page {
 
 .button-row {
 	flex-direction: row;
+	flex-wrap: wrap;
 	margin-top: 10px;
 }
 
 .action-button {
+	max-width: 100%;
+	white-space: normal;
+	margin-bottom: 8px;
 	margin-right: 10px;
 	color: #ffffff;
 	background-color: var(--uni-primary-color);

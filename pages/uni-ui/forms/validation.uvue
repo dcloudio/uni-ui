@@ -368,6 +368,8 @@ page {
 }
 
 .action-button {
+	max-width: 100%;
+	white-space: normal;
 	width: 49%;
 	margin: 0 0 8px;
 	color: #ffffff;

@@ -313,6 +313,9 @@ defineExpose({
 	.search-bar__word {
 		flex: 1;
 		overflow: hidden;
+		/* #ifdef WEB */
+		cursor: pointer;
+		/* #endif */
 	}
 
 	.search-bar__word-text {
@@ -331,6 +334,9 @@ defineExpose({
 	.search-bar__btn {
 		font-size: 15px;
 		color: var(--uni-primary-color, #007aff);
+		/* #ifdef WEB */
+		cursor: pointer;
+		/* #endif */
 	}
 
 	.btn-row {
@@ -343,6 +349,9 @@ defineExpose({
 	.demo-btn {
 		margin-right: 8px;
 		margin-bottom: 8px;
+		/* #ifdef WEB */
+		cursor: pointer;
+		/* #endif */
 	}
 
 	@media (prefers-color-scheme: dark) {

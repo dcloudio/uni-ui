@@ -386,6 +386,9 @@ function callSetInputValue() {
 	.demo-btn {
 		margin-right: 8px;
 		margin-bottom: 8px;
+		/* #ifdef WEB */
+		cursor: pointer;
+		/* #endif */
 	}
 
 	@media (prefers-color-scheme: dark) {
