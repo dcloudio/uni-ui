@@ -135,6 +135,7 @@ function resetForm() {
 page {
 	padding: 12px 16px 24px;
 	box-sizing: border-box;
+	background-color: var(--uni-page-bg, #ffffff);
 }
 
 .intro-section {
@@ -143,6 +144,7 @@ page {
 
 .demo-section {
 	width: 100%;
+	min-width: 0;
 	margin-bottom: 20px;
 	box-sizing: border-box;
 }
@@ -155,6 +157,8 @@ page {
 	width: 100%;
 	line-height: 18px;
 	box-sizing: border-box;
+	white-space: pre-wrap;
+	word-break: break-all;
 }
 
 .native-input,
@@ -162,13 +166,13 @@ page {
 .picker-control {
 	width: 100%;
 	font-size: 14px;
-	color: var(--uni-text);
+	color: var(--uni-text, #000000);
 	box-sizing: border-box;
 }
 
 .native-input,
 .native-textarea {
-	background-color: var(--uni-field-fill);
+	background-color: var(--uni-field-fill, #ffffff);
 }
 
 .picker-control {
@@ -176,32 +180,34 @@ page {
 }
 
 .native-input {
-	height: 38px;
-	min-height: 38px;
-	padding: 0 10px;
+	height: var(--uni-field-min-height, 32px);
+	min-height: var(--uni-field-min-height, 32px);
+	padding: 0 var(--uni-field-padding-left, 8px);
 	border-width: 1px;
 	border-style: solid;
-	border-color: var(--uni-border);
-	border-radius: 4px;
+	border-color: var(--uni-border, #e5e5e5);
+	border-radius: var(--uni-field-border-radius, 5px);
 }
 
 .native-textarea {
 	height: 76px;
 	min-height: 76px;
-	padding: 8px 10px;
+	padding: 8px var(--uni-field-padding-left, 8px);
 	border-width: 1px;
 	border-style: solid;
-	border-color: var(--uni-border);
-	border-radius: 4px;
+	border-color: var(--uni-border, #e5e5e5);
+	border-radius: var(--uni-field-border-radius, 5px);
 }
 
 .picker-value {
-	min-height: 38px;
-	padding: 0 10px;
+	box-sizing: border-box;
+	background-color: var(--uni-field-fill, #ffffff);
+	min-height: var(--uni-field-min-height, 32px);
+	padding: 0 var(--uni-field-padding-left, 8px);
 	border-width: 1px;
 	border-style: solid;
-	border-color: var(--uni-border);
-	border-radius: 4px;
+	border-color: var(--uni-border, #e5e5e5);
+	border-radius: var(--uni-field-border-radius, 5px);
 	justify-content: center;
 }
 
@@ -226,11 +232,22 @@ page {
 	background-color: var(--uni-secondary-bg);
 }
 
-/* #ifdef WEB */
-.uni-log {
-	word-break: break-all;
+@media (prefers-color-scheme: dark) {
+	page {
+		background-color: var(--uni-page-bg, #191919);
+	}
+
+	.native-input,
+	.native-textarea,
+	.picker-control {
+		color: var(--uni-text, #d1d1d1);
+	}
+
+	.native-input,
+	.native-textarea,
+	.picker-value {
+		background-color: var(--uni-field-fill, #232323);
+		border-color: var(--uni-border, #383838);
+	}
 }
-
-/* #endif */
-
 </style>
