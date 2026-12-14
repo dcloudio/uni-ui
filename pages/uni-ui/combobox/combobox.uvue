@@ -1,6 +1,12 @@
 <template>
 	<text class="uni-info">选择框支持仅选择和原生输入插槽；以下依次展示默认、状态、裸框、样式定制，以及事件和方法。</text>
 
+	<view class="demo-section">
+		<text class="uni-h4">默认样式</text>
+		<text class="uni-info">选中项显示对勾，鼠标或键盘当前操作的候选显示浅色背景。</text>
+		<uni-combobox :options="previewOptions" v-model="previewValue" placeholder="请选择城市"
+			field-class="test-combo-preview" />
+	</view>
 
 	<view class="demo-section">
 		<text class="uni-h4">仅选择 options：候选字符串数组</text>
@@ -160,6 +166,8 @@
 </template>
 
 <script setup lang="ts">
+	const previewOptions = ['北京', '上海', '广州', '深圳', '杭州']
+	const previewValue = ref('广州')
 	const optionsValue = ref<string>('')
 	const placeholderValue = ref<string>('')
 	const modelValue = ref<string>('')

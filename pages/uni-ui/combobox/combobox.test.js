@@ -24,6 +24,24 @@ describe('combobox trigger', () => {
     expect(await page.$('.uni-dropdown')).toBeNull()
   })
 
+  it('includes menu padding without changing the check column between options', async () => {
+    await (await page.$('.test-combo-preview')).tap()
+    await page.waitFor('.uni-combobox-pop__item')
+    const items = await page.$$('.uni-combobox-pop__item')
+    expect(items.length).toBe(5)
+    const popup = await page.$('.uni-dropdown')
+    const popupSize = await popup.size()
+    const rowSize = await items[0].size()
+    expect(popupSize.height).toBeGreaterThanOrEqual(Math.min(200, 5 * rowSize.height) + 8)
+    const checks = await page.$$('.uni-combobox-pop__check')
+    expect(checks.length).toBe(5)
+    expect(await checks[2].text()).not.toBe('')
+    expect(await checks[0].text()).toBe('')
+    await items[4].tap()
+    await page.waitFor(async () => await page.data('previewValue') === '杭州')
+    await page.waitFor(async () => await page.$('.uni-dropdown') === null)
+  })
+
   it('supports field/root uni-bare and the existing bare property', async () => {
     expect(parseFloat(await (await page.$('.test-combo-field')).style('border-left-width'))).toBeGreaterThan(0)
     for (const selector of ['.test-combo-field-bare', '.test-combo-root-bare', '.test-combo-legacy-bare']) {
