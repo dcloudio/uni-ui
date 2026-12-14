@@ -1491,8 +1491,8 @@ if (webUseAnchorPositioning) {
 const POPUP_DURATION = 250
 const DRAG_CLOSE_THRESHOLD = 60
 // 宽屏弹层宽度（px）：单日历与双日历
-const WIDE_POPUP_WIDTH_SINGLE = 340
-const WIDE_POPUP_WIDTH_RANGE = 600
+const WIDE_POPUP_WIDTH_SINGLE = 280
+const WIDE_POPUP_WIDTH_RANGE = 560
 // 宽屏弹层最大高度、与触发区间距、与视口边缘间距（px）
 const WIDE_POPUP_MAX_HEIGHT = 520
 const WIDE_POPUP_GAP = 4
@@ -2365,16 +2365,24 @@ defineExpose({
 </script>
 
 <style>
+	.uni-calendar-picker {
+		width: 100%;
+		min-width: 0;
+		flex-shrink: 1;
+	}
+
 	.uni-down-arrow-iconfont{
 		font-family: uni-icon;
 		transform: rotate(-90deg);
 		font-weight: bold;
 		font-size: 18px;
 		flex-shrink: 0;
+		margin-left: 8px;
 		color: var(--uni-text, #000000);
 	}
 	.cp-trigger {
 		position: relative;
+		min-width: 0;
 	}
 
 	.uni-field-default {

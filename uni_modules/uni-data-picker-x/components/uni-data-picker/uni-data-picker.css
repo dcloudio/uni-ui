@@ -1,10 +1,13 @@
 .uni-data-tree {
   position: relative;
+  width: 100%;
+  min-width: 0;
+  flex-shrink: 1;
 }
 
 .uni-data-tree-input {
   position: relative;
-  min-width: 60px;
+  min-width: 0;
 }
 
 .uni-down-arrow-iconfont{
@@ -13,6 +16,7 @@
 	font-weight: bold;
 	font-size: 18px;
 	flex-shrink: 0;
+	margin-left: 8px;
 	color: var(--uni-text, #000000);
 }
 

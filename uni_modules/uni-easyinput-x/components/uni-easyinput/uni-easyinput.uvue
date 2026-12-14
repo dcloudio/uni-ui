@@ -60,7 +60,7 @@
 		<!-- #ifndef MP-WEIXIN -->
 		<uni-icons
 			v-if="showEyeIcon"
-			class="uni-easyinput__icon"
+			class="uni-easyinput__icon uni-easyinput__eye"
 			:class="iconClass"
 			:type="passwordVisible ? 'eye-slash-filled' : 'eye-filled'"
 			@click="onEyes"
@@ -91,7 +91,7 @@
 		<!-- #ifdef MP-WEIXIN -->
 		<view
 			v-if="showEyeIcon"
-			class="uni-easyinput__icon uni-easyinput__icon-action"
+			class="uni-easyinput__icon uni-easyinput__icon-action uni-easyinput__eye"
 			:class="iconClass"
 			@click="onEyes"
 		>
@@ -671,6 +671,10 @@
 		flex-shrink: 0;
 		color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
 		font-size: 20px;
+	}
+
+	.uni-easyinput__eye {
+		font-size: 24px;
 	}
 
 	/* #ifdef MP-WEIXIN */

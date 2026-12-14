@@ -68,7 +68,7 @@
 							day.day == 0 ? 'day-empty' : '',
 							day.isToday ? 'day-today' : '',
 							day.isToday ? props.todayClass : '',
-							day.isWeekend || day.isHoliday ? 'day-holiday' : '',
+							day.isHoliday ? 'day-holiday' : '',
 							day.isDisabled ? 'day-disabled' : '',
 							day.isSelected ? 'day-selected-text' : ''
 						]">{{ day.day > 0 ? day.day : '' }}</text>
@@ -88,7 +88,7 @@
 						day.day == 0 ? 'day-empty' : '',
 						day.isToday ? 'day-today' : '',
 						day.isToday ? props.todayClass : '',
-						day.isWeekend || day.isHoliday ? 'day-holiday' : '',
+						day.isHoliday ? 'day-holiday' : '',
 						day.isDisabled ? 'day-disabled' : '',
 						day.rangePos == 3 && !day.isDisabled ? 'day-range' : '',
 						day.rangePos == 3 && !day.isDisabled ? (props.compact == 1 ? 'day-range-normal-cp' : 'day-range-normal') : '',
