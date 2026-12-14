@@ -20,6 +20,25 @@
   </view>
 
   <view class="demo-section">
+    <text class="uni-h4">短列表与空状态</text>
+    <text class="uni-info">Web 下拉随实际内容贴合；空列表显示已加载空态，不代表云端查询错误。</text>
+    <uni-data-picker class="demo-control" :localdata="shortOptions" placeholder="单个候选" tab-placeholder="请选择" field-class="test-short-field" />
+    <uni-data-picker :localdata="[]" placeholder="打开空列表" tab-placeholder="请选择" field-class="test-empty-field" />
+  </view>
+
+  <view class="demo-section">
+    <text class="uni-h4">本地字符串值与异步数据</text>
+    <text class="uni-info">初值先到，点击载入数据后回显完整路径；切换值、无效值及关闭重开时绑定值与显示路径分别保持正确。</text>
+    <view class="button-row">
+      <button class="demo-button test-async-data" size="mini" @click="asyncOptions = classDataTree">载入本地数据</button>
+      <button class="demo-button test-async-value" size="mini" @click="asyncValue = '2-3'">换为2.3班</button>
+      <button class="demo-button test-async-invalid" size="mini" @click="asyncValue = 'missing'">设为无效值</button>
+    </view>
+    <uni-data-picker :localdata="asyncOptions" v-model="asyncValue" placeholder="暂无有效路径" tab-placeholder="请选择" field-class="test-async-field" value-class="test-async-path" />
+    <text class="uni-log">绑定值：{{asyncValue}}</text>
+  </view>
+
+  <view class="demo-section">
     <text class="uni-h4">禁用（点击不打开弹层）</text>
     <uni-data-picker class="demo-control" placeholder="禁用状态，不可选择" popup-title="请选择" tab-placeholder="请选择" :localdata="classDataTree"
       field-class="test-disabled-field" value-class="test-disabled-value" arrow-class="test-disabled-arrow"
@@ -158,6 +177,9 @@
   const externalClassValue = ref('')
   const mappedValue = ref('1-2')
   const extraValue = ref('1-2')
+  const shortOptions = [{ text: '唯一候选', value: 'only' }]
+  const asyncValue = ref('1-2')
+  const asyncOptions = ref<Array<Record<string, any>>>([])
   const classDataTree = ref(buildClassDataTree())
   const mappedTree = ref(buildMappedTree())
   const cityValue = ref('')

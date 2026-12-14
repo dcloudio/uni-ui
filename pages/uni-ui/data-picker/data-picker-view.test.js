@@ -74,3 +74,13 @@ describe('data-picker-view disabled candidates', () => {
     expect(await page.data('stateValue')).toBe('enabled-a')
   })
 })
+
+
+describe('data-picker-view loaded empty state', () => {
+  it('shows localized empty content with no loading or error overlay', async () => {
+    const page = await program.reLaunch(PAGE_PATH)
+    await page.waitFor('.test-empty-panel .empty-text')
+    expect(await page.$('.test-empty-panel .loading-cover')).toBeNull()
+    expect(await page.$('.test-empty-panel .error-text')).toBeNull()
+  })
+})

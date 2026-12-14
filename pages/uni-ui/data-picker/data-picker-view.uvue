@@ -11,6 +11,12 @@
   </view>
 
   <view class="demo-section">
+    <text class="uni-h4">已加载空状态</text>
+    <text class="uni-info">空数据、加载中与错误分别显示；空态文案跟随应用语言。</text>
+    <uni-data-picker-view class="data-picker-view test-empty-panel" :localdata="[]" tab-placeholder="请选择" />
+  </view>
+
+  <view class="demo-section">
     <text class="uni-h4">多列本地数据（树形）</text>
     <uni-data-picker-view class="data-picker-view" :localdata="classDataTree" tab-placeholder="请选择"
       v-model="classValue" @nodeclick="onnodeclick" @change="onClassChange">
@@ -71,9 +77,9 @@
 
   <view class="demo-section">
     <text class="uni-h4">externalClass 自定义面板样式</text>
-    <uni-data-picker-view class="data-picker-view" :preload="true" :step-searh="true" self-field="code"
-      parent-field="parent_code" collection="opendb-city-china" orderby="value asc" field="code as value, name as text"
-      tab-placeholder="请选择" :page-size="50" v-model="externalAddress" tab-item-class="demo-tab"
+    <text class="uni-info">用本地数据核对样式定制；云端加载、错误仍在已配置服务空间中单独验证。</text>
+    <uni-data-picker-view class="data-picker-view" :localdata="classDataTree"
+      tab-placeholder="请选择" v-model="externalAddress" tab-item-class="demo-tab"
       list-class="demo-list" list-item-class="demo-list-item" list-item-text-class="demo-list-item-text"
       list-item-check-class="demo-check" loading-class="demo-loading" error-class="demo-picker-view-error"
       @nodeclick="onnodeclick" @change="onExternalChange">
@@ -145,7 +151,7 @@
   const address = ref('110101')
   const cityValue = ref('')
   const classValue = ref('1-2')
-  const externalAddress = ref('110101')
+  const externalAddress = ref('1-2')
   const mappedValue = ref('1-2')
   const methodValue = ref('1-2')
   const cityResult = ref('未选择')

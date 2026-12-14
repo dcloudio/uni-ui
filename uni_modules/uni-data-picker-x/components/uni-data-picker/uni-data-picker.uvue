@@ -32,7 +32,7 @@
       </slot>
       <view v-if="dataPicker.loading && !isOpened" class="uni-field-loading">
         <slot name="picker-loading" :loading="dataPicker.loading">
-          <loading></loading>
+          <loading class="field-loading-size"></loading>
         </slot>
       </view>
     </view>
@@ -42,10 +42,11 @@
     <view ref="coverRef" class="uni-data-tree-mask" style="position: fixed;" :class="[maskClassValue, active ? 'uni-data-tree-mask-active' : '']" v-if="isOpened && !isWide" @click="handleClose"></view>
     <view ref="dialogRef" class="uni-data-tree-dialog"
       :class="[popupClass, isWide ? props.dropdownClass : props.bottomSheetClass,
-        isWide ? 'uni-data-tree-dialog--dropdown' : 'uni-data-tree-dialog--sheet', active ? 'uni-data-tree-dialog-active' : '', dragTransitionOff ? 'uni-data-tree-dialog-drag' : '']"
+        isWide ? 'uni-data-tree-dialog--dropdown' : 'uni-data-tree-dialog--sheet', active ? 'uni-data-tree-dialog-active' : '', closing ? 'uni-data-tree-dialog--closing' : '', dragTransitionOff ? 'uni-data-tree-dialog-drag' : '']"
       :style="dialogStyle" v-if="isOpened" style="position: fixed;"
       <!-- #ifdef WEB -->
       tabindex="-1"
+      :inert="closing"
       @keydown="onDialogKeydown"
       <!-- #endif -->
     >
@@ -69,7 +70,7 @@
       </view>
       <view class="dialog-body" @touchstart="onBodyTouchStart" @touchmove="onBodyTouchMove"
         @touchend="onTouchEnd" @touchcancel="onTouchEnd">
-        <uni-data-picker-view ref="pickerView" v-bind="props" :in-data-picker="true" style="flex: 1;"
+        <uni-data-picker-view ref="pickerView" v-bind="props" :in-data-picker="true" :style="isWide ? 'flex: 0 1 auto; min-height: 0;' : 'flex: 1; min-height: 0;'"
           @change="onpickerviewchange" @nodeclick="onpickerviewnodeclick" />
       </view>
     </view>
@@ -281,7 +282,7 @@
     ]
   })
 
-  const dataPicker = useDataPicker(props)
+  const dataPicker = useDataPicker(props, 'picker')
 
   const maskClassValue = computed(() : string => {
     return props.maskClass || props.coverClass
@@ -320,6 +321,28 @@
 
   const isOpened = ref(false)
   const active = ref(false)
+  const closing = ref(false)
+  let popupOpenTimer = 0
+  let popupCloseTimer = 0
+  let popupSettleTimer = 0
+  let popupCycle = 0
+
+  function clearPopupTimers() {
+    if (popupOpenTimer != 0) clearTimeout(popupOpenTimer)
+    if (popupCloseTimer != 0) clearTimeout(popupCloseTimer)
+    if (popupSettleTimer != 0) clearTimeout(popupSettleTimer)
+    popupOpenTimer = 0
+    popupCloseTimer = 0
+    popupSettleTimer = 0
+  }
+
+  function popupDuration() : number {
+    // #ifdef WEB
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return 0
+    if (isWide.value) return 120
+    // #endif
+    return POPUP_DURATION
+  }
   // 当前是否处于宽屏下拉浮层模式：打开时确定，窗口尺寸跨阈值时更新
   const isWide = ref(false)
   const pickerView = ref<ComponentPublicInstance | null>(null)
@@ -372,7 +395,7 @@
     if (dataPicker.isLocalData) {
       dataPicker.loadLocalData()
     } else if (dataPicker.isCloudDataList || dataPicker.isCloudDataTree) {
-      dataPicker.loadCloudDataPath()
+      dataPicker.loadCloudDataPath(() => { dataPicker.onDataLoaded() })
     }
   }
 
@@ -467,8 +490,7 @@
           : 'bottom: auto; top: calc(anchor(bottom) + 4px);')
       }
       dialogStyle.value = vertical + ' right: auto; left: ' + placement.left.toFixed(2) +
-        'px; width: ' + placement.width.toFixed(2) + 'px; min-height: ' + Math.min(150, placement.maxHeight).toFixed(2) +
-        'px; max-height: ' + placement.maxHeight.toFixed(2) + 'px;'
+        'px; width: ' + placement.width.toFixed(2) + 'px; max-height: ' + placement.maxHeight.toFixed(2) + 'px;'
       return
     }
     // #endif
@@ -477,7 +499,8 @@
 
   function openPickerView() {
     if (pickerView.value != null) {
-      pickerView.value!.loadData(dataPicker.selectedPaths)
+      // 内部状态只供内嵌View识别：空路径表示明确清空；pending/error禁止旧候选交互。
+      pickerView.value!.loadData(dataPicker.selectedPaths, { pending: dataPicker.loading, error: dataPicker.error })
     }
   }
 
@@ -491,19 +514,24 @@
     // #endif
   }
 
-  // 宽屏下拉浮层：直接显示，无过渡动画
+  // 下拉浮层保留自然内容高度，首帧挂载后淡入。
   function openPopupNow() {
     buildDialogStyle()
     isOpened.value = true
+    const cycle = popupCycle
     nextTick(() => {
+      if (cycle != popupCycle || closing.value || !isOpened.value) return
       openPickerView()
       focusDialog()
-      active.value = true
       // #ifdef WEB
       startResizeWatch()
       startScrollFollow()
       startWideOutside()
       // #endif
+      popupOpenTimer = setTimeout(() => {
+        popupOpenTimer = 0
+        if (cycle == popupCycle && !closing.value) active.value = true
+      }, 20)
       emit('popupopened')
     })
   }
@@ -700,18 +728,34 @@
 
   // 打开：窄屏从底部弹出（纯 CSS 过渡动画），宽屏为下拉浮层
   function show() {
-    if (isOpened.value || props.disabled) {
+    if (props.disabled) return
+    if (isOpened.value) {
+      if (closing.value) {
+        // 淡出期间重开复用同一实例，取消过期卸载，不重复派发opened。
+        clearPopupTimers()
+        popupCycle += 1
+        closing.value = false
+        active.value = true
+        animating = false
+        // #ifdef WEB
+        startResizeWatch()
+        if (isWide.value) { startScrollFollow(); startWideOutside() }
+        nextTick(() => { if (isOpened.value && !closing.value) focusDialog() })
+        // #endif
+      }
       return
     }
+    clearPopupTimers()
+    popupCycle += 1
+    closing.value = false
+    active.value = false
     resetDrag()
     wideReady = false
     dialogStyle.value = ''
     // #ifdef WEB
     if (isWideScreenPopup()) {
       isWide.value = true
-      if (webUseAnchorPositioning) {
-        anchorStyle.value = 'anchor-name: ' + webAnchorName + ';'
-      }
+      if (webUseAnchorPositioning) anchorStyle.value = 'anchor-name: ' + webAnchorName + ';'
       nextTick(() => openWide())
       return
     }
@@ -719,62 +763,59 @@
     isWide.value = false
     anchorStyle.value = ''
     // #ifdef WEB
-    // 窄屏打开时也监听尺寸，窗口变宽时切换为下拉浮层
     startResizeWatch()
     // #endif
     isOpened.value = true
+    const cycle = popupCycle
     nextTick(() => {
+      if (cycle != popupCycle || closing.value || !isOpened.value) return
       openPickerView()
       focusDialog()
       animating = true
-      // 等首帧渲染完成后再切换 active，触发 CSS 过渡
-      setTimeout(() => {
-        if (!isOpened.value) {
-          animating = false
-          return
-        }
+      popupOpenTimer = setTimeout(() => {
+        popupOpenTimer = 0
+        if (cycle != popupCycle || closing.value) return
         active.value = true
-        setTimeout(() => {
-          animating = false
-        }, POPUP_DURATION)
+        popupSettleTimer = setTimeout(() => {
+          popupSettleTimer = 0
+          if (cycle == popupCycle) animating = false
+        }, popupDuration())
       }, 20)
     })
     emit('popupopened')
   }
 
-  // 关闭：纯 CSS 过渡动画，动画结束后再卸载
+  // 关闭即停止选择；退出动画结束后才卸载，快速重开不会被旧回调关闭。
   function hide() {
-    if (!isOpened.value || !active.value) {
-      return
-    }
     positionRequestId += 1
+    if (!isOpened.value || closing.value) return
+    clearPopupTimers()
+    const cycle = ++popupCycle
+    closing.value = true
     animating = true
     // #ifdef WEB
     const restoreFocus = dialogRef.value != null && (dialogRef.value as HTMLElement).contains(document.activeElement)
+    stopResizeWatch()
+    stopScrollFollow()
+    stopWideOutside()
     // #endif
-    // 先在切换 active 之前清除拖拽期间的过渡禁用状态，保证关闭时用 CSS 的 250ms 过渡
     clearDragStyle()
     active.value = false
-
-    // 宽屏无动画，立即卸载；否则等过渡动画结束
-    const delay = isWide.value ? 0 : POPUP_DURATION + 50
-    setTimeout(() => {
+    popupCloseTimer = setTimeout(() => {
+      popupCloseTimer = 0
+      if (cycle != popupCycle || !closing.value) return
       animating = false
       resetDrag()
       wideReady = false
       dialogStyle.value = ''
       anchorStyle.value = ''
-      // #ifdef WEB
-      stopResizeWatch()
-      stopScrollFollow()
-      stopWideOutside()
-      // #endif
       isOpened.value = false
+      closing.value = false
       // #ifdef WEB
       if (restoreFocus && !props.disabled) (anchorRef.value as HTMLElement | null)?.focus({ preventScroll: true })
       // #endif
       emit('popupclosed')
-    }, delay)
+    }, popupDuration())
   }
 
   // 松手未达关闭阈值：清除内联样式，由 CSS 过渡回弹到原位
@@ -898,7 +939,7 @@
       return
     }
     // 宽屏下拉浮层：再次点击触发区收起
-    if (isWide.value && isOpened.value) {
+    if (isWide.value && isOpened.value && !closing.value) {
       hide()
       return
     }
@@ -917,7 +958,7 @@
       hide()
       return
     }
-    if (!isOpened.value && (key == 'Enter' || key == ' ' || key == 'ArrowDown')) {
+    if ((!isOpened.value || closing.value) && (key == 'Enter' || key == ' ' || key == 'ArrowDown')) {
       event.preventDefault()
       handleInput()
     }
@@ -941,6 +982,8 @@
   // #endif
 
   const onpickerviewchange = (e : any) => {
+    if (closing.value) return
+    dataPicker.resetData()
     dataPicker.selectedPaths = e.detail.value
     const nodes = e.detail.value as Array<Record<string, any>>
     if (nodes.length > 0) {
@@ -951,9 +994,16 @@
   }
 
   const onpickerviewnodeclick = (e : any) => {
+    if (closing.value) return
     emit('nodeclick', e)
   }
 
+  onUnmounted(() => { popupCycle += 1; clearPopupTimers() })
+
+  // 外部值/数据更新由父实例解析一次路径，再同步当前弹层的候选。
+  dataPicker.onDataLoaded = () => {
+    if (isOpened.value && !closing.value) openPickerView()
+  }
   load()
 </script>
 

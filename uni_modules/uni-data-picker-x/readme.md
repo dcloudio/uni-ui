@@ -83,6 +83,8 @@
 </script>
 ```
 
+本地 `v-model` 可传末级节点的字符串值或完整路径数组。支持先赋值后提供数据、异步换值；无效值保留绑定值，显示路径为空，不会自动选择第一个候选。
+
 多列本地数据为树形数组，每个节点使用 `text` 显示文字、`value` 作为唯一值，可选 `children` 子节点、`disable` 禁用标记和 `isleaf` 叶子节点标记。
 字段名不是 `text` / `value` 时，可通过 `default-props` 映射：
 
@@ -164,6 +166,8 @@ Web 上禁用候选不进入 Tab 顺序，也没有可点击光标和悬停高�
   </view>
 </uni-data-picker>
 ```
+
+`picker-loading` 用于 `uni-data-picker` 触发区的加载内容；`picker-view-loading` 用于独立 `uni-data-picker-view` 的面板加载内容。两种插槽分别在所属组件使用。
 
 ### 禁用
 
@@ -269,7 +273,7 @@ Web 上禁用候选不进入 Tab 顺序，也没有可点击光标和悬停高�
 - `localdata` 优先级高于 `collection`，同时传入时使用本地数据。
 - 单列模式在选中节点后触发 `change`；多列树形模式在选中叶子节点（或没有子节点的节点）后触发 `change`，点击非叶子节点时只触发 `nodeclick`。
 - `disabled` 会完全禁用触发区，点击不会打开弹窗，也不会触发任何事件。
-- 云端数据依赖 uniCloud 服务空间，未关联服务空间时查询会失败，错误信息会通过默认插槽的 `error` 参数或组件的 `error-class` 区域展示。
+- 云端数据依赖 uniCloud 服务空间，未关联服务空间时可能返回空列表；查询失败的错误信息通过默认插槽的 `error` 参数或组件的 `error-class` 区域展示。
 - 组件已内置基础暗黑模式样式（`prefers-color-scheme: dark`）。如需更精细的暗色主题，可通过外部 `class` 与 externalClass 组合覆盖颜色。
 - 以下参数已预留，当前版本暂未参与内部逻辑：`page-data`、`multiple`、`manual`、`load-time`、`preload`、`step-searh`、`page-indistinct`。
 

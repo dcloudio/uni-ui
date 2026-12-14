@@ -1,7 +1,7 @@
 # DataPicker / DataPickerView 完整精修方案
 
 > 临时方案文档：本轮组件修改完成后，删除“组件精修”目录及其中全部方案；需长期保留的变更说明同步到对应模块正式文档或问题台账。
-> 状态：待确认，未实施。总入口：[组件精修方案](组件精修方案-review.md)；共同规则：[全局约定](全局样式变更方案-review.md)。基线 `48cdef2`。
+> 状态：用户已于2026-12-14授权按已确认ComboBox风格实施G0；DV01–DV07、DP01–DP07实现与本地Web验证已完成，交主调度最终review；真实uniCloud与原生运行保留未验。总入口：[组件精修方案](组件精修方案-review.md)；共同规则：[全局约定](全局样式变更方案-review.md)。当前并行基线 `2209b12`。
 
 全库设计基准见 [UI设计规范](UI设计规范-review.md)。本文保留首批G0的具体范围；若另行批准G1色彩包，先同步本方案配色和焦点映射，再实施，不自动增加公共改动。
 
@@ -91,7 +91,70 @@ DataPickerView已有 `picker-view-loading` 插槽，DataPicker触发区有 `pick
 
 | 项目 | 建议 | 用户结论 |
 | --- | --- | --- |
-| DV01–DV07 | 按本文实施，包括新增空状态与移除默认行线 | 待确认 |
-| DP01–DP07 | 按本文实施，保持非日历dropdown等宽 | 待确认 |
-| DP04 短内容贴合高度 | 连同自然高度测量一起修改 | 待确认 |
-| B08 | 先复现，成立后最小本地逻辑修复 | 待确认 |
+| DV01–DV07 | 按本文实施，包括新增空状态与移除默认行线 | 已授权G0实施 / 2026-12-14 |
+| DP01–DP07 | 按本文实施，保持非日历dropdown等宽 | 已授权G0实施 / 2026-12-14 |
+| DP04 短内容贴合高度 | 连同自然高度测量一起修改 | 已授权G0实施 / 2026-12-14 |
+| B08 | 先复现，成立后最小本地逻辑修复 | 已授权G0实施 / 2026-12-14 |
+
+## 9. 实施进度（精修3）
+
+> 阶段记录按时间保留；最终Review修复与运行结论见本文末尾及总入口第11节。
+
+- 2026-12-14：已核对实际仓库、共享checkout与独占目录；未修改共享文件或其他窗口目录。已读共同规范、ComboBox实现与四张已确认合并图。
+- 正在做：B08最小复现，局部默认样式、自然内容高度及开关生命周期实现；前后工程从只读2209b12快照隔离复制。
+- 边界：G1/E1/A1未批准；云错误/恢复与原生触控需真实环境，未配置uniCloud不计成功。当前无跨窗口文件请求。
+
+- 实现阶段：B08原逻辑3组最小用例均失败（字符串叶子值有值、完整路径为空）；修复后3组通过，含值先到/数据晚到/异步换值/无效值/路径数组/字段映射/重复加载。另6项定位几何测试通过。新增内部loaded区分未载入与已加载空态，未变更云查询选项或并发模型。
+- Web实测：1024×800鼠标候选40px、tab36px、固定勾列16px、字段箭头16px；方向键跳过禁用项并将真实焦点移到可选B。短列表dropdown宽360px与field相同、间距4px、高206px，列表自然高度非零；官方Vapor前后构建成功。六平台预处理/模板/CSS解析通过（不等于原生运行）。
+- DP04结构说明：保留list-class滚动宿主、list-item/text/check外部类原节点；增加局部list-content（4px留白）及check-space（固定16px勾列），View根只加内部popup类；仅Web dropdown将View和列表设为可收缩自然高度。loading与error/empty保留自然高度承载。无跨窗口文件请求。
+
+- 视觉复核（用户补充已落实）：已读共同规范2.1及[shadcn Radix Combobox](https://ui.shadcn.com/docs/components/radix/combobox)。借鉴候选背景内缩、稳定图标列、克制分隔与独立选中/活动/焦点层次；本库用4px内容留白和行圆角、16px勾列/8px间距、14/20文字、16px常规次级箭头，保留品牌蓝与uni-icon。实际合并图核对了长中文、灰字灰勾、活动轻背景、透明度开关和短内容空态；field键盘焦点补充实线轮廓并保持bare无轮廓。
+- 保留的组件差异：级联路径仍用主色下划线与横滚；鼠标40px候选区别于ComboBox32px，触屏/sheet44px；自然换行、多级数据、85%sheet和既有加载/云模型均保留。未搬入黑白主题、Radix结构或新功能。性能仅增加承担留白/勾列职责的局部布局容器，无额外依赖或逐帧内容测量。
+
+- 最终验证：12/12 Node回归通过（6几何+6路径/加载状态契约/事件/五语言）；实际组件与两个实际示例的官方5.42 Web Vapor构建成功；六平台SFC/TS模板预处理及App CSS解析通过，均不等于原生运行。实际Web验证B08全部链路、叶子change/nodeclick各一次、禁用无事件、loadData两级路径不重复、路径tab左右真实焦点、Esc恢复field焦点、320/375/700/701/1024几何和长列表到底。页面Jest测试已补充但未运行自动化宿主。
+- 真正定制核对：实际示例使用本地数据，tab-item-class字重700、list-item-text-class15px、list-item-check-class绿色rgb(52,199,89)、list-item-class白底均实测生效；**list-class背景定制在当前Web Vapor宿主计算仍为透明（示例指定secondary-bg，class存在，其他作用正常）**，不借inline/deep/!important掩盖。候选：SDK scroll-view样式穿透/作用域契约需独立核对；当前保留原宿主和接口，未扩展修复。
+- 合并图最终7张：DataPicker目录01亮色下拉、02暗色下拉、03窄屏亮暗sheet、04长内容/路径；DataPickerView目录01亮暗状态、02窄屏亮暗、03窄屏路径/空态。固定左右原版/精修，含中文环境说明；动画稳定后拍摄，异常空白已重拍。仅合并PNG入库，单图与测量JSON核查后删除。
+- 未解决/未验：真实uniCloud慢请求/错误/恢复及复杂并发模型；App/MP实际运行、旧SDK、系统主题切换、真实触摸拖动与安全区；Web不同浏览器CSS anchor/回退及软键盘环境仍需交叉实测。受控传输stub仅证明状态契约。未改全局CSS、公共规范、最低SDK、公开props/events/methods/slots/external class名称或其他窗口文件，无跨窗口修改请求。
+
+- 收尾完成：已删除本窗口临时全部单图、截图测量JSON；对比目录只保留7张合并PNG。临时viewport已reset，仅停止本窗口随机端口服务，未触碰现有HBuilderX/5173/5174。git diff --check通过；组件props/emits/externalClasses声明与2209b12逐段对照一致，package/最低SDK未变。无提交/推送。
+
+实际变更文件（14个文本文件，另7张合并PNG）：
+- `uni_modules/uni-data-picker-x/components/uni-data-picker/uni-data-picker.uvue`、`uni-data-picker.css`
+- `uni_modules/uni-data-picker-x/components/uni-data-picker-view/uni-data-picker-view.uvue`、`uni-data-picker-view.css`、`uni-data-picker.ts`
+- `pages/uni-ui/data-picker/data-picker.uvue`、`data-picker-view.uvue`、`data-picker.test.js`、`data-picker-view.test.js`
+- `tools/uni-data-picker/tests/state.test.cjs`（新增；现有position.test.mjs仅运行，未改）
+- `uni_modules/uni-data-picker-x/readme.md`、`changelog.md`、`人工测试注意.md`
+- 本文 `组件精修/DataPicker精修方案-review.md`
+
+- 用户文档收敛：已读AGENTS.md新增README规则与UI规范19.1。README diff仅保留本地字符串/异步数据与无效值注意、两种loading插槽归属、未关联云可能返回空列表的最小更正；删除本轮新加尺寸/动画/生命周期/测试表述与混合章节。外部类宿主验证证据仅留专案/人工说明。组件源码和截图未因该文档收敛再变化。
+
+### 2026-12-14 Review修复
+
+- R01：拆分组合式内部picker／popup／独立view职责。正常选择先保存路径，同叶值的v-model回写不清空、不查询；外部换值由父实例解析云路径一次，再同步已打开的子View加载候选。配置变化和主动reload废弃旧请求写入；请求代次同时拦截过期成功、失败和卸载后回调，未更改JQL选项或网络传输实现。
+- R04：关闭动画期间重开在nextTick移除inert后恢复弹层焦点；若随后再次关闭，不再偷回焦点。
+- 长tab：短路径按内容宽度，单项上限为路径栏实测宽度65%且不超过200px；tab始终单行省略，完整文字继续保存在节点数据及候选区，ellipsis=false仍完整换行。路径内容保留真实横向滚动，活动项/容器resize后重新滚入。只测量路径栏；Web采用ResizeObserver，其他平台监听窗口resize，无逐候选或逐帧测量。触摸横滑及原生容器宽度变化仍需真实宿主回归。
+- 删除每候选check-space包装层，改为常驻16px勾Text/空占位；旧SDK只对选中态绘制边框勾。相比上轮每行少一个view，未新增公共属性、全局CSS或token，README不改。
+- 本轮20项Node回归通过（含4项云v-model/过期响应/父子请求次数、重开焦点与异步宽度竞态）；前三组云回归已先在修复前执行并失败。页面补充真实长tab尺寸及完整候选断言，尚未运行自动化宿主。云测试为受控传输契约，不代替真实uniCloud服务空间；Web构建、浏览器实际滚动/焦点及原生回归由主调度统一验证。
+
+### 主调度最终构建与浏览器复验
+
+- 最终组件及完整两个示例的官方5.42 Web Vapor构建成功，六平台SFC/TS/模板预处理和App CSS解析通过。20项DataPicker Node回归通过；原云回写最小复现当前路径[a]、查询1次，与HEAD一致。源码与构建隔离工程核对一致（只曾存在CRLF格式差异）。
+- 实际Web：360px下拉的路径栏358px、超长tab200px、候选正文100px多行；375px sheet路径栏375px、tab200px、正文完整换行，body宽375无横溢。四级路径总宽约798px，末级完整显露，左方向键连续回首层、实际焦点正确，路径可达；连续收起/键盘重开后焦点进入面板。每行check-space数量0。精确关闭中重开分支另由可控调度测试覆盖，未用工具延迟推断时序。
+- 新增两张最终合并图：[05桌面长tab亮暗修复](效果对比/DataPicker/05-长tab修复-桌面亮暗对比.png)、[06窄屏长tab亮暗修复](效果对比/DataPicker/06-长tab修复-窄屏亮暗对比.png)。左为评审前精修版、右为本次修复后；旧图保留首轮2209b12对照阶段。实际同数据同视口，dark仅激活原编译规则；未改色值、未缩放。合并图已检查，临时单图/测量JSON已删除。
+- 无新增公开API、全局CSS或README改动；真实uniCloud、原生/小程序触摸、安全区、系统主题和性能继续未验；list-class背景宿主问题独立保留。
+
+### 2026-12-14 第二轮Review修复 R2-01／02／03
+
+- R2-01：popup继续监听配置与有效值的**同步失效**，立即清空旧候选、废弃旧请求并进入阻断态，随后等待父Picker解析当前路径；子实例不自行发起重复路径查询。父路径成功同步当前路径；失败同步原始error并退出loading；清空/重试/关闭重开均复用同一条状态同步链。旧列表响应、旧云树节点的空结果不能写回候选或误触完成事件。正常选择保存的同叶值回写仍不重载。
+- R2-02：每次云请求前直接读取当前pageCurrent/pageSize，删除配置监听里重复维护分页的分支；子弹层和公开reload均使用最新skip/limit。
+- R2-03：公开`loadData(Array)`的参数与undefined返回值保留。非空数组明确回显传入路径；空数组按当前有效值恢复：优先同值的已知路径，缺路径的云字符串值先恢复路径再加载候选，无效/清空值保留绑定值并展示当前候选。字段映射与本地路径数组沿用已有逻辑。
+- **内部协议变化明确说明**：既有loadData新增可选的父同步状态参数（pending/error），只在inDataPicker=true且参数存在时识别，父调用点和函数上均标明internal。该参数用于区分父明确传入的空路径与公开空数组reload，以及同步等待/失败；不增加公开props/events/expose方法，不作为新用户用法。普通独立View即便收到第二参数也不会按内部状态处理。
+- 本轮新增JS不增加模板节点、CSS、全局样式、依赖、观察器或常驻任务；复用requestVersion、loading/error和原有两个监听。配置/值同批修改可以多次失效，但只有最后有效的nextTick负责恢复路径，云路径查询一次；没有把本地树遍历提前到同步监听中。
+- `transitions.test.cjs`直接执行实际父openPickerView/onDataLoaded/onpickerviewchange、公开View.loadData及真实组合式。12项覆盖集合/where/值切换、父失败/重试/清空、旧子请求/云树节点返回、分页、localdata/defaultProps/路径数组、映射、主动reload竞态、关闭重开、销毁及同值选择事件。修复前快照10项失败、2项保护项通过；修复后12项全部通过，DataPicker现有总计32项Node回归通过，diff-check通过。传输为受控stub，仍不代表真实uniCloud或原生运行完成。
+- 上轮漏检原因：状态用例主要验证父路径成功后的最终状态与请求数，没有执行真实父同步方法和公开reload；因此遗漏了等待/失败阶段旧子候选仍可选、子分页不更新和公开空数组reload的不同语义。本轮改为跨父子状态转换及真实方法契约回归，保留负向失败证据，最终仍需其他评审者和主调度独立复核。
+
+### 2026-12-14 条件路径栏观察修复
+
+- 主调度真实Web复现：云单列初始无路径栏，切换本地树后出现路径栏，再把容器600px缩到160px，tab仍保留200px上限。原因是ResizeObserver只在初次mounted且已有pathView时创建/绑定。
+- 最小修复：mounted创建唯一observer；post监听pathView节点身份，在出现、替换、移除时断开旧节点并绑定当前节点，同时废弃旧节点挂起测量。普通测量/数据变更不重建observer，卸载统一断开。测量Promise拒绝已捕获，后续ref或真实resize可恢复。无新增模板节点、CSS、依赖或云模型变化。
+- 新增4项真实Vue/ref调度回归，覆盖条件出现/resize、替换/移除、稳定测量不重绑、旧读数失效、卸载、拒绝处理和恢复。修复前4项全部失败，修复后4项通过；DataPicker总计36项Node回归通过。负向快照及日志留在任务临时目录，浏览器真实尺寸复验由主调度执行。

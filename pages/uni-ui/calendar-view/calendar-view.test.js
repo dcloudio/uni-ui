@@ -4,6 +4,7 @@ const WEEK = '.test-weekStart-calendar-wrap'
 const platform = (process.env.uniTestPlatformInfo || '').toLowerCase()
 const isWeb = platform.startsWith('web') || platform.startsWith('h5')
 const isMiniProgram = platform.startsWith('mp')
+const clickWebCalendarDay = require('../../../tools/uni-calendar-view/web-hit.cjs')
 
 describe('calendar-view basic', () => {
   let page
@@ -87,6 +88,40 @@ describe('calendar-view basic', () => {
     await arrows[0].tap()
     await waitForMonthEvent(`${year}-12`)
     await expectSelected(15)
+  })
+
+  it('keeps the six-row grid stable when selection changes', async () => {
+    await setData({ basicDate: '2027-01-15' })
+    await expectSelected(15)
+    const wrapper = await page.$(BASIC)
+    const before = await wrapper.size()
+    const mark = (await elements(BASIC, '.day-selected'))[0]
+    const markSize = await mark.size()
+    expect(markSize.height).toBeGreaterThan(0)
+    expect(markSize.width).toBeCloseTo(markSize.height, 0)
+    await setData({ basicDate: '2027-01-17' })
+    await expectSelected(17)
+    expect((await wrapper.size()).height).toBeCloseTo(before.height, 0)
+    if (isWeb) {
+      const cells = await elements(BASIC, '.day-hit')
+      expect(cells.length).toBe(126)
+      const count = await page.data('basicChangeCount')
+      await program.callUniMethod('pageScrollTo', { selector: BASIC, duration: 0 })
+      await clickWebCalendarDay(program, `${BASIC} .day-hit[data-date="2027-01-16"]`)
+      await page.waitFor(async () => await page.data('data.basicDate') === '2027-01-16')
+      expect(await page.data('basicChangeCount')).toBe(count + 1)
+      expect((await wrapper.size()).height).toBeCloseTo(before.height, 0)
+    }
+  })
+
+  ;(isWeb ? it : it.skip)('selects January 31 in the sixth row without an indicator intercepting the click', async () => {
+    const fixed = '.test-six-row-calendar-wrap'
+    await program.callUniMethod('pageScrollTo', { selector: fixed, duration: 0 })
+    await page.waitFor(200)
+    expect(await page.data('fixedDate')).toBe('2027-01-15')
+    await clickWebCalendarDay(program, `${fixed} .day-hit[data-date="2027-01-31"]`)
+    await page.waitFor(async () => await page.data('fixedDate') === '2027-01-31')
+    expect(await page.data('fixedChangeCount')).toBe(1)
   })
 
   it('changes the weekday order when week-start changes', async () => {

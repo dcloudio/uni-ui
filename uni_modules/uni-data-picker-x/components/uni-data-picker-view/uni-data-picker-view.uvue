@@ -1,10 +1,10 @@
 <template>
-  <view class="uni-data-picker-view">
+  <view class="uni-data-picker-view" :class="props.inDataPicker ? 'uni-data-picker-view--popup' : ''">
     <text flatten v-if="dataPicker.error!=null" class="error-text" :class="errorClass">{{dataPicker.error!.errMsg}}</text>
-    <scroll-view v-if="!dataPicker.isCloudDataList" direction="horizontal" :show-scrollbar="false">
+    <scroll-view v-if="!dataPicker.isCloudDataList" ref="pathView" class="path-view" direction="horizontal" :show-scrollbar="false" :scroll-into-view="activeTabId">
       <view class="selected-node-list">
         <template v-for="(item, index) in dataPicker.selectedNodes">
-          <text class="selected-node-item"
+          <text class="selected-node-item" :id="getTabId(index)" :style="tabMaxWidth > 0 ? 'max-width: ' + tabMaxWidth + 'px;' : ''"
             :class="[tabItemClass, isInteractionBlocked() ? 'selected-node-item--disabled' : '', index==dataPicker.selectedIndex ? 'selected-node-item-active' : '']"
             @click="onTabClick(index)"
             <!-- #ifdef WEB -->
@@ -18,31 +18,33 @@
       </view>
     </scroll-view>
     <scroll-view ref="listView" class="list-view" :class="listClass" @scroll="onListScroll">
-      <view class="list-item" v-for="(item, index) in dataPicker.currentDataList" :key="index"
-        :class="[listItemClass, !isNodeSelectable(item) ? 'list-item--disabled' : '',
-          isNodeSelectable(item) && index==highlightIndex ? 'list-item--highlight' : '']"
-        @click="onNodeClick(item)"
-        <!-- #ifdef WEB -->
-        :tabindex="isNodeSelectable(item) ? '0' : '-1'"
-        @focus="onItemFocus(item, index)"
-        @blur="highlightIndex = -1"
-        @keydown="onItemKeydown($event, item, index)"
-        <!-- #endif -->
-      >
-        <text class="item-text" :class="[listItemTextClass, props.ellipsis ? 'item-text-overflow' : 'item-text-wrap',
-          (item['disable'] as boolean) ? 'item-text-disabled' : '',
-          item[dataPicker.mappingValueName] == dataPicker.selectedNodes[dataPicker.selectedIndex][dataPicker.mappingValueName] ? 'item-text-active' : '']"
-          flatten>{{item[dataPicker.mappingTextName]}}</text>
-        <!-- #ifdef uniVersion>=5.36 -->
-        <text class="check" :class="[listItemCheckClass, (item['disable'] as boolean) ? 'check--disabled' : '']"
-          v-if="item[dataPicker.mappingValueName] == dataPicker.selectedNodes[dataPicker.selectedIndex][dataPicker.mappingValueName]"
-          flatten>{{'\uEA08'}}</text>
-        <!-- #endif -->
-        <!-- #ifdef uniVersion<5.36 -->
-        <text class="check" :class="[listItemCheckClass, (item['disable'] as boolean) ? 'check--disabled' : '']"
-          v-if="item[dataPicker.mappingValueName] == dataPicker.selectedNodes[dataPicker.selectedIndex][dataPicker.mappingValueName]"
-          flatten></text>
-        <!-- #endif -->
+      <view class="list-content" flatten>
+        <view v-if="dataPicker.loading && dataPicker.currentDataList.length == 0" class="loading-space" flatten></view>
+        <text v-if="dataPicker.loaded && !isInteractionBlocked() && dataPicker.currentDataList.length == 0" class="empty-text" flatten>{{emptyText}}</text>
+        <view class="list-item" v-for="(item, index) in dataPicker.currentDataList" :key="index"
+          :class="[listItemClass, !isNodeSelectable(item) ? 'list-item--disabled' : '',
+            isNodeSelectable(item) && index==highlightIndex ? 'list-item--highlight' : '']"
+          @click="onNodeClick(item)"
+          <!-- #ifdef WEB -->
+          :tabindex="isNodeSelectable(item) ? '0' : '-1'"
+          @focus="onItemFocus(item, index)"
+          @blur="highlightIndex = -1"
+          @keydown="onItemKeydown($event, item, index)"
+          <!-- #endif -->
+        >
+          <text class="item-text" :class="[listItemTextClass, props.ellipsis ? 'item-text-overflow' : 'item-text-wrap',
+            (item['disable'] as boolean) ? 'item-text-disabled' : '',
+            isNodeSelected(item) ? 'item-text-active' : '']"
+            flatten>{{item[dataPicker.mappingTextName]}}</text>
+          <!-- #ifdef uniVersion>=5.36 -->
+          <text class="check" :class="isNodeSelected(item) ? [listItemCheckClass, (item['disable'] as boolean) ? 'check--disabled' : ''] : []"
+            flatten>{{isNodeSelected(item) ? '\uEA08' : ''}}</text>
+          <!-- #endif -->
+          <!-- #ifdef uniVersion<5.36 -->
+          <text class="check" :class="isNodeSelected(item) ? [listItemCheckClass, 'check-selected-legacy', (item['disable'] as boolean) ? 'check--disabled' : ''] : []"
+            flatten></text>
+          <!-- #endif -->
+        </view>
       </view>
     </scroll-view>
     <view class="loading-cover" v-if="dataPicker.loading">
@@ -177,7 +179,7 @@
     externalClasses: ['tab-item-class', 'list-class', 'list-item-class', 'list-item-text-class', 'list-item-check-class', 'loading-class', 'error-class']
   })
 
-  const dataPicker = useDataPicker(props)
+  const dataPicker = useDataPicker(props, props.inDataPicker ? 'popup' : 'view')
 
   const emit = defineEmits<{
     /**
@@ -200,6 +202,91 @@
   const listView = ref<UniElement | null>(null)
   const listScrollTop = ref(0)
   const highlightIndex = ref(-1)
+
+  const pathView = ref<UniElement | null>(null)
+  const tabMaxWidth = ref(0)
+  const tabIdPrefix = 'uni-data-picker-tab-' + String(Math.floor(Math.random() * 1000000000)) + '-'
+  const activeTabId = ref('')
+  let pathMeasureVersion = 0
+  let pathDisposed = false
+  function getTabId(index : number) : string { return tabIdPrefix + String(index) }
+  function scrollActiveTab() {
+    activeTabId.value = ''
+    nextTick(() => {
+      if (!pathDisposed) activeTabId.value = getTabId(dataPicker.selectedIndex)
+    })
+  }
+  function syncPathWidth() {
+    const element = pathView.value
+    if (element == null || pathDisposed) return
+    const version = ++pathMeasureVersion
+    element.getBoundingClientRectAsync()?.then((rect : DOMRect) => {
+      if (pathDisposed || version != pathMeasureVersion || rect.width <= 0) return
+      // 限制单个路径摘要，短标签仍按内容宽度；候选区保留自己的ellipsis行为。
+      tabMaxWidth.value = Math.min(200, Math.floor(rect.width * 0.65))
+      scrollActiveTab()
+    }).catch(() => {
+      // 条件节点刚移除/宿主暂不可测时保留上次上限，后续ref或尺寸变化重新测量。
+    })
+  }
+  watch(() => [dataPicker.selectedIndex, dataPicker.selectedNodes.map((node : Record<string, any>) => node[dataPicker.mappingTextName]).join('/')], () => {
+    nextTick(() => { syncPathWidth() })
+  }, { immediate: true })
+  // #ifdef WEB
+  let pathResizeObserver : ResizeObserver | null = null
+  function bindPathObserver() {
+    if (pathResizeObserver == null || pathDisposed) return
+    pathResizeObserver!.disconnect()
+    if (pathView.value != null) pathResizeObserver!.observe(pathView.value as HTMLElement)
+  }
+  // #endif
+  // 路径栏可因数据模式切换出现或被替换；旧节点的异步读数不能写入新节点。
+  watch(() => pathView.value, () => {
+    pathMeasureVersion += 1
+    if (pathDisposed) return
+    // #ifdef WEB
+    bindPathObserver()
+    // #endif
+    syncPathWidth()
+  }, { flush: 'post' })
+  onMounted(() => {
+    syncPathWidth()
+    // #ifdef WEB
+    if (typeof ResizeObserver != 'undefined') {
+      pathResizeObserver = new ResizeObserver(syncPathWidth)
+      bindPathObserver()
+    }
+    // #endif
+    // #ifndef WEB
+    uni.onWindowResize(syncPathWidth)
+    // #endif
+  })
+  onUnmounted(() => {
+    pathDisposed = true
+    pathMeasureVersion += 1
+    // #ifdef WEB
+    pathResizeObserver?.disconnect()
+    pathResizeObserver = null
+    // #endif
+    // #ifndef WEB
+    uni.offWindowResize(syncPathWidth)
+    // #endif
+  })
+
+  function isNodeSelected(item : Record<string, any>) : boolean {
+    const node = dataPicker.selectedNodes[dataPicker.selectedIndex]
+    return node != null && item[dataPicker.mappingValueName] == node[dataPicker.mappingValueName]
+  }
+
+  const language = (uni.getAppBaseInfo().appLanguage ?? 'en').toLowerCase()
+  function getEmptyText() : string {
+    if (language.indexOf('zh-hant') == 0 || language.indexOf('zh-tw') == 0 || language.indexOf('zh-hk') == 0 || language.indexOf('zh-mo') == 0) return '暫無資料'
+    if (language.indexOf('zh') == 0) return '暂无数据'
+    if (language.indexOf('fr') == 0) return 'Aucune donnée'
+    if (language.indexOf('la') == 0) return 'Nulla data'
+    return 'No data'
+  }
+  const emptyText = getEmptyText()
 
   watch(() => dataPicker.currentDataList, () => {
     highlightIndex.value = -1
@@ -326,13 +413,29 @@
    * @description 重新加载数据，并可选传入已选节点用于回显
    * @param {Array} selectedPaths 已选节点数组；为空时按当前值回显
    */
-  const loadData = function (selectedPaths: any) {
-    if (selectedPaths.length > 0) {
-      dataPicker.selectedPaths = selectedPaths
+  // @internal 第二参数只用于父Picker同步状态，不属于公开loadData(Array)用法。
+  const loadData = function (selectedPaths: any, pickerState ?: { pending: boolean, error: UniCloudError | null }) {
+    const fromPicker = props.inDataPicker && pickerState != null
+    let paths = selectedPaths
+    if (!fromPicker && paths.length == 0) {
+      const value = dataPicker.dataValue
+      const previous = dataPicker.selectedPaths
+      if (Array.isArray(value)) paths = value
+      else if (previous.length > 0 && previous[previous.length - 1][dataPicker.mappingValueName] == value) paths = previous
     }
-    dataPicker.selectedNodes = []
-    dataPicker.selectedPages = []
-    dataPicker.loadData()
+    dataPicker.resetData()
+    if (fromPicker) {
+      dataPicker.error = pickerState!.error
+      dataPicker.loading = pickerState!.pending
+      if (pickerState!.pending || pickerState!.error != null) return
+    }
+    dataPicker.selectedPaths = paths.slice(0)
+    // 公开空参数按当前值恢复；父明确传入的空路径不再反查同一个无效值。
+    if (!fromPicker && paths.length == 0 && dataPicker.isCloudData && dataPicker.hasCloudDataValue) {
+      dataPicker.loadCloudDataPath(() => { dataPicker.loadData() })
+    } else {
+      dataPicker.loadData()
+    }
   }
 
   /**

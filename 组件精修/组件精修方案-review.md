@@ -1,9 +1,11 @@
 # 组件精修方案 Review 总入口
 
 > 临时方案文档：本轮组件修改完成后，删除“组件精修”目录及其中全部方案；需长期保留的变更说明同步到对应模块正式文档或问题台账。
-> 状态：ComboBox首件G0已试做、待风格确认；其余方案待确认/未实施。批准某一份方案，不代表批准其他组件、全局样式或新增公开接口。
+> 状态：用户已确认ComboBox首件UI与合并图交付方式，授权继续G0并开启3个窗口。本轮执行CalendarView、CalendarPicker、DataPicker系列；公共G1/E1/A1与新增公开接口仍未批准。
 
-进展更新（2026-12-14）：用户授权先精修一个组件判断风格，现代ComboBox首件G0已试做，待风格确认。[查看默认亮暗对照](效果对比/ComboBox/01-默认状态-亮暗对比.png)；其余多状态图和结果见[ComboBox方案第9节](ComboBox精修方案-review.md#9-首件实际结果与合并对比图)。其余方案仍待确认；待用户认可首件后，当前窗口作为主调度创建3个新工作窗口，按本节后的交付模板调度。
+> 最新状态：第二轮发现的6项问题及交叉评审确认的路径栏观察器遗漏均已修复；修复后71项回归通过并完成交叉评审，目前未发现需继续修改的已确认新回归。详见第13节。第10–12节保留历史快照，真机、真实云及独立历史问题仍单列。
+
+进展更新（2026-12-14）：用户确认“UI验证问题不大”，明确要求开始其他组件并开启多窗口同步任务。ComboBox已由用户提交为`2209b12`；[查看默认亮暗对照](效果对比/ComboBox/01-默认状态-亮暗对比.png)。当前窗口作为主调度，按第9节拆分3个窗口，沿用首件风格与仅合并图交付模板。
 
 - 整理日期：2026-12-14。
 - 项目：`uni-ui-x-release`，分支 `codex/ui-style-unification`。
@@ -29,6 +31,10 @@
 新增全库规范不是“其他组件照搬首批菜单”，也不代表已经统一。其G1可读性色彩包、E1示例排版包与A1三处规范文字候选独立review；未确认时首批G0仍维持公共CSS零增删改，原D01–D10不会被静默改写。
 
 ## 2. 参考来源与取舍
+
+**用户明确的共同视觉目标：借鉴shadcn的精致感与设计方法，形成uni-ui自己的组件品质。** 所有窗口须落实比例、留白、文字/图标层次、克制边框/阴影、选中/活动/焦点分工及稳定反馈；不能停留在符合尺寸表。保留本库品牌蓝、图标、能力、跨端密度和性能，不照搬参考的黑白主题、像素、代码结构或新增功能。完整规则见[UI设计规范第2.1节](UI设计规范-review.md#21-本轮视觉目标吸收-shadcn-的精细设计方法形成-uni-ui-自己的完成度)。
+
+新增用户参考：[shadcn Radix Combobox](https://ui.shadcn.com/docs/components/radix/combobox)。它与此前Base示例共同提供设计参考；已确认的ComboBox首件作为本库实际质量基准。每个窗口在自己的既有方案中简述借鉴点、本库处理与保留差异，供主调度review，不额外新增报告。
 
 参考已查看的官方示例：[Combobox](https://ui.shadcn.com/docs/components/base/combobox)、[Calendar](https://ui.shadcn.com/docs/components/base/calendar)、[Date Picker](https://ui.shadcn.com/docs/components/base/date-picker)。参考其紧凑比例、菜单内留白、明确的选中标记、独立活动态及日历层次。Date Picker 文档也明确将弹层和日历作为组合关系。
 
@@ -93,7 +99,7 @@
 - Web 鼠标/键盘交互结果，以及至少 Android、iOS 的实际触屏结果；Harmony、微信、支付宝分别记录，不从 Web 推断通过。
 - 官方工具链构建/静态检查结果；涉及几何与状态逻辑时补充有意义的断言，继续运行现有相关测试。
 - 外部类、插槽、事件参数、事件次数、方法与初值回显回归。不给示例加 `deep`、`!important` 或 inline 来伪装接口已修复。
-- JSDoc、readme、已有人工测试说明、示例及问题台账的对应更新，逐项列出实际变动。
+- JSDoc、已有人工测试说明、示例及问题台账按实际需要更新。README面向用户，仅在用法/职责/必要限制变化或原文误导时最小更正；不得随视觉微调和内部重构例行追加实现、尺寸或测试过程。
 
 示例仍使用完整可用页面宽度、`uni-h4 / uni-info / uni-log`，不增加整页固定最大宽度或装饰卡片。第一段优先展示少量纯默认组件，属性说明、定制示例和日志放到后续段落；既有能力覆盖保留。
 
@@ -112,10 +118,273 @@
 | --- | --- | --- | --- |
 | 全库 UI 设计规范与例外 | 待确认 | 包含全部视觉组件适用矩阵 | — |
 | G1色彩包 / E1示例排版包 / A1规范文字 | 待确认 | 独立于首批G0，详见全库规范第22节 | — |
-| 首批全局与共同约定 D01–D10 | 待确认 | — | — |
-| ComboBox | 待确认 | — | — |
-| CalendarView | 待确认，重点 D05 | — | — |
-| CalendarPicker | 待确认 | — | — |
-| DataPicker / DataPickerView | 待确认 | — | — |
+| 首批G0与局部共同约定 D01–D09 | 已按首件风格授权继续 | D10/A1规范正文仍单独待确认 | 用户 / 2026-12-14 |
+| ComboBox | 用户已确认UI风格，已提交2209b12 | B06与原生运行边界仍保留 | 用户 / 2026-12-14 |
+| CalendarView | 已授权按G0推进 | D05必要结构仍须性能对照，不扩大公开API | 用户 / 2026-12-14 |
+| CalendarPicker | 已授权按G0推进 | B10/F01真实几何验收；依赖CalendarView保持现有接口 | 用户 / 2026-12-14 |
+| DataPicker / DataPickerView | 已授权按G0推进 | B08先复现；复杂云/SDK问题保留边界 | 用户 / 2026-12-14 |
 
 实施中若出现新增公共变量、修改变量值、删除旧接口、提高最低 SDK、增加运行依赖或超出文档的模板结构变化，必须先记录“原方案 → 新方案、原因、文件、影响与验收方式”，再次确认后才执行。
+
+## 9. 当前多窗口调度
+
+基线`2209b12`；共享仓库`/Users/mehaotian/Documents/Project/github/uni-ui-x-release`。三个窗口使用同一checkout，按下表独占写入。不得reset/revert他人修改、切分支、提交、推送或重建全局配置。
+
+修改前截图使用只读快照：`/Users/mehaotian/.codex/visualizations/2026/12/11/01a26310-ac9f-73a0-b97a-a1707d3796b5/parallel-refinement-20261214/baseline-2209b12/`。各自临时构建工程从该快照复制；修改后复制自己负责的源文件。两日历联调阶段再额外接入另一窗口已稳定的文件，防止把并发修改混入“原版”。
+
+| 窗口 | 本轮职责与独占文件 | 对比图目录 | 状态 |
+| --- | --- | --- | --- |
+| 精修1 · CalendarView | `uni_modules/uni-calendar-view/**`、`pages/uni-ui/calendar-view/**`、`tools/uni-calendar-view/**`（必要时）、`CalendarView精修方案-review.md` | `效果对比/CalendarView/` | 已启动，尺寸契约已登记，实施中 |
+| 精修2 · CalendarPicker | `uni_modules/uni-calendar-picker/**`、`pages/uni-ui/calendar-picker/**`、`tools/uni-calendar-picker/**`（必要时）、`CalendarPicker精修方案-review.md` | `效果对比/CalendarPicker/` | 已启动，外壳与B10复核并行推进 |
+| 精修3 · DataPicker | `uni_modules/uni-data-picker-x/**`、`pages/uni-ui/data-picker/**`、`tools/uni-data-picker/**`、`DataPicker精修方案-review.md` | `效果对比/DataPicker/`、`效果对比/DataPickerView/`（有必要时） | 已启动，独立推进 |
+| 当前主调度 | 本入口、`UI设计规范-review.md`、`全局样式变更方案-review.md`、`bug.md`、`剩余问题-review.md`的最终汇总与review；公共文件由此窗口单独控制 | 综合验收，不重复生成单图/JSON | 调度中 |
+
+共同边界：G0，不改`uni-spec.css/common/uni.css/AGENTS.md/App.uvue/pages.json/manifest.json`及其他窗口组件；不改已确认ComboBox。默认外观与明确故障的最小必要逻辑按专案推进，复杂SDK/云问题报告证据而不掩盖。各窗口在自己的既有方案末尾更新简短进度/结果，主调度读取并同步，不额外堆积报告。
+
+共同视觉任务已追加：三个窗口均须按UI规范第2.1节吸收shadcn的比例、留白、层次、状态与细节质量，保留uni-ui身份与各组件差异；当前进行中的实现也要按此复核，不能只按像素清单机械整改。主调度已向三个窗口同步这一用户补充及Radix Combobox链接。
+
+用户文档约束已追加并向三个窗口同步：不得随意修改README/readme。当前已有改动先收敛，仅保留会改变用法、纠正误导或提醒必要限制的最小内容；精修尺寸、布局/测量原理、节点性能、动画生命周期、验收结果移回既有专案/人工测试说明。主调度按用户指令只向`AGENTS.md`补充这条README规则，不同时执行尚未批准的A1其他规范修改。
+
+窗口ID（便于主调度读取状态）：CalendarView `01a2733d-cad4-7ae2-a167-d623073ea810`；CalendarPicker `01a2733e-513c-71a2-833e-60a221b5bab4`；DataPicker `01a2733e-f9ef-7a40-a1b2-2550e4fe63a5`。三者已核对为active，不是仅创建空窗口。
+
+CalendarView/CalendarPicker协作契约：现有`compact=0/1/2`、属性/事件/插槽/external class名称和含义保持；日期格固定42格，状态不改变行高；目标尺寸按CalendarView方案，必要平台差异明确记录。Picker依据真实渲染可用宽高布局，不硬依赖旧估算；两个窗口均不编辑对方文件。若发现跨边界需求，先在自身方案列出文件/原因/期望契约，由主调度分派。
+
+交付：亮暗默认、多状态、窄屏等实际合并图；仅最终PNG进入对比目录，单图/测量JSON即用即删。说明实际改变、测试通过/失败/未验、接口/性能/外部类影响与仍未解决事项。用户明确的临时文档清理在整轮完成后执行，执行中不删除他人方案或基线。
+
+## 10. 首轮代码评审快照（2026-12-14，修复前）
+
+评审基线为`2209b12 → 首轮评审时的工作区`，包含未跟踪的新源码/测试。重点为CalendarView、CalendarPicker、DataPicker/View；ComboBox本次只有README收敛，不重复评审已提交的实现。本节保留修复前的问题与证据，用户随后授权修复，当前状态见第11节。
+
+**首轮结论：暂不建议直接提交，先修复R01、R02并补齐R05的有效断言。** 当时长tab和末行命中尚未闭环，原生性能没有验收。此结论已由第11节修复记录更新；不据此抹去初次发现的真实问题。
+
+### 10.1 新发现与兼容性影响
+
+| 编号 | 级别 / 类型 | 位置 | 触发、证据及影响 | 建议 |
+| --- | --- | --- | --- | --- |
+| R01 | P1，新功能回归 | `uni_modules/uni-data-picker-x/components/uni-data-picker-view/uni-data-picker.ts:968`；清空逻辑在431–442 | 新增`modelValue`监听统一调用`onPropsChange`，清空`selectedPaths`后只`loadData`，云模式没有再解析已选路径。正常选择后父组件回写v-model即可触发：真实组合式代码的受控传输复现，HEAD值a/路径[a]/查询1次，当前值a/路径[]/查询2次。Picker触发值依赖该路径，因此绑定值存在但显示占位；独立View也丢选中标记。父子两个实例会分别重载，带来额外查询。 | 本地路径恢复与云路径恢复分开；普通选择回写不得清空已解析路径或重新查同一候选。补云模式的正常回写、外部换值、请求进行中换值回归。 |
+| R02 | P2，新布局及性能问题 | `uni_modules/uni-calendar-picker/components/uni-calendar-picker/uni-calendar-picker.uvue:1626`、`:1805`、`:2411` | 测量按实际净宽排双月，随后定位又按名义`width - 18`覆盖。560px下拉经合法厚边框/内边距定制后，实际净宽可能低于520px，而名义值仍为542px，造成横竖切换。实际setup+SDK Vue响应式、模拟几何复现：13px边框时700ms测量21次，内容高264/528px反复；1px边框仅1次即稳定。未模拟ResizeObserver通知也会由watch自激。此为处理器复现，不能当作浏览器帧率数据。 | 估宽只用于首帧；实测之后由唯一的净宽结果决定布局，定位不得反向覆盖。补外部边框/内边距与阈值附近的响应式收敛测试。 |
+| R03 | P2，兼容性变化 | `uni_modules/uni-calendar-view/components/uni-calendar-view/uni-calendar-view.uvue:110`、`:124`、`:2007` | 新增固定`day-hit`父层后，纯日期`day-class`仍作用Text，但Text不再承担网格布局。原先height/line-height可改变日期行高；现在只改变内部标记，点击区/行高固定，过大的自定义标记还可能越过父格。JSDoc已从“日期单元格”改为“日期数字Text”，因此不能仅以公开名称不变声称契约完全不变。 | 明确列为定制行为变化；需要保留旧尺寸定制能力时补兼容设计。现有颜色/字重生效不证明尺寸兼容。 |
+| R04 | P2，焦点回归风险 | `uni_modules/uni-data-picker-x/components/uni-data-picker/uni-data-picker.uvue:731` | 淡出期间从field重开只恢复状态/监听，没有执行普通打开时的`focusDialog`。从field收起后120ms内用Enter/ArrowDown重开，焦点会留在field，后续ArrowDown又被已打开条件忽略。已抽取真实show分支验证无聚焦调用；本次未进行浏览器操作复测。 | 在取消关闭、复用面板时恢复合适的实际焦点，补快速重开的键盘回归。 |
+| R05 | P2，测试不能覆盖其声称的点击结果 | `pages/uni-ui/calendar-view/calendar-view.test.js:107`；`pages/uni-ui/calendar-picker/calendar-picker.test.js:111` | CalendarView先将值设为17，再点已选17，断言仍17；点击完全无效也能通过。CalendarPicker六行用例只断言预览在popup内，没有操作31日。二者均无法发现末行遮挡。 | 点击不同日期，断言绑定值/预览变化与事件次数；在充足高度和滚到底的短屏分别真实点击31日。不要以模板格子数代替命中测试。 |
+
+复现脚本保留在临时目录，未加入项目：`/private/tmp/data-picker-review-modelvalue.cjs`、`/private/tmp/review-calendar-picker-oscillation.cjs`。前者对比HEAD和当前源码，后者参数13/1对比两种边框。二者使用受控环境，真实云服务、浏览器和原生行为需另验。
+
+### 10.2 仍未解决的原有问题
+
+- **超长层级tab：** `uni-data-picker-view.css:36`仍为不收缩的单行全文，没有宽度上限/省略。新增`scroll-into-view`只能定位活动项，不能让一个超过视口的tab完整可见，也不能改善过长主色下划线。用户截图反馈成立，本轮不能标记解决。建议单个tab以路径栏可用宽度为上限、单行省略，完整文案继续在候选列表呈现；同时验证路径栏实际横滚和活动项显露。此建议未实施，不改变候选项的`ellipsis=false`完整换行语义。
+- **B10/F01末行命中：** CalendarPicker执行记录已实测1月31日被SDK空`uni-swiper-indicator`覆盖，点击不更新预览。核对本机5.42 Vapor源码：`indicatorDots`默认false，但indicator宿主仍无条件创建；SDK样式底部40px、z-index 10，未禁用命中。原版和当前版均存在，属于旧SDK问题；显式写`indicator-dots=false`不是有效修复。几何完整/能滚到不等于能点击，继续保留未解决。
+- B04日历外部选中文字颜色、B06 ComboBox边框及DataPickerView的list-class背景宿主问题，均没有由默认视觉精修解决；不扩大本次结论。
+
+### 10.3 JS与CSS必要性、冗余
+
+| 组件 | 有必要的修改 | 可删减 / 需调整部分 |
+| --- | --- | --- |
+| CalendarView | 固定标记和整格命中分离，避免选中态改行高；沿用网格点击委托；Web键盘活动日期/实际焦点；容器尺寸变化后同步swiper高度；旧选中态margin和重复紧凑几何被统一。 | `:1819–1820`新增min/max两个watch重复：原watch已通过refreshAllMonths→switchToMonth同步activeDate。选中圆角与基础圆角相同、day-slot-cp与基础高度相同、鼠标day-range-normal规则重复、旧SDK暗色白字分支重复，可在验证外部类覆盖顺序后合并/删除。观察器首次通知与主动同步可能重复测量，尚未发现持续循环。 |
+| CalendarPicker | 实际内容、标题/预览/边框测量替代旧定高估算；纯几何函数可测；代次取消、卸载清理、关闭期间禁止提交；按净宽排双月；短屏内容滚动；焦点与sheet滚动边界。 | R02必须统一实测和估算的职责；首帧兜底重复日历密度数值，只应作为兜底，不再覆盖实际值。新增挂载期间的非Webresize监听和Web focusin监听可按打开状态绑定，当前已做短路/卸载清理，未证实泄漏。 |
+| DataPicker/View | `isNodeSelected`判空、空态loaded与错误/加载区分、本地字符串值恢复完整路径；自然高度需要min-height:0与收缩约束；勾列预留避免选中前后文字宽度改变；定时器代次与清理有必要。 | R01不能用统一全量重置处理所有model回写。每行check-space包装可仿照ComboBox改为固定宽度常驻勾Text、未选为空；旧SDK边框勾需保留透明占位策略。activeTab watcher的map/join及空串→nextTick重写有小成本，通常层级少，非主要性能风险。 |
+
+CSS中箭头、候选密度、留白、圆角、去行分隔线、文字层次、hover/focus、透明度过渡均对应已批准的G0视觉目标。它们是设计选择，不全是功能修复；不能以“必须修bug”解释全部数值调整。没有为了本轮视觉变化新增全局颜色或密度变量。
+
+### 10.4 节点和性能成本
+
+| 范围 | 相对2209b12的节点变化 | 成本与结论 |
+| --- | --- | --- |
+| CalendarView纯日期 | 三个复用月份每格增加1个day-hit：每实例126个View；已完成范围再最多2个桥接View；双日历增加252个命中View、最多4个桥接View。 | 有布局职责，但成本显著。既有Web实测后代DOM151→277；日期Text仍126。没有新增逐日期点击监听，Web每网格新增委托keydown/focusin，每实例新增1个ResizeObserver。原生flatten结果和冷打开/30次切月性能未验，不能宣称性能不变。 |
+| CalendarView附文 | 沿用原单元格容器；Web为键盘焦点取消原day-cell的flatten。 | 原生仍flatten；Web交互节点保留，实际跨端收益/成本须实测。 |
+| CalendarPicker外壳 | 未新增模板元素，仅现有节点补class/ref；确认预览容器取消flatten。 | 原生可能多保留1个实际节点用于测量；内部CalendarView的节点增加另计，不能漏算。测量采用32ms合并调度，没有设计常驻轮询，但R02可造成持续测量。 |
+| DataPicker/View | 外壳无新节点；View新增list-content 1个、每个候选check-space 1个；空态或加载空列表再有条件节点。均标记flatten。 | list-content负责4px留白和自然内容高度；check-space有精简空间。N个候选新增约N+1个模板View，不能用flatten推断所有平台零成本。 |
+
+本地路径查找新增O(N)树遍历和路径重建，服务于字符串回显；未建立全树常驻索引，也没有新增运行依赖。更现实的性能问题是R01父子重复重建/云请求、R02反复量测/重排。当前未取得原生CPU、内存、首帧和切月耗时数据，不给出“无性能影响”的结论。
+
+### 10.5 其他行为与全局影响
+
+- 公开props/events/methods/slots/externalClass**名称清单**保持，最低SDK和依赖未变；不等于外部类几何行为保持，R03必须独立说明。
+- dropdown新增120ms淡入淡出，`popupclosed`由宽屏立即卸载改为淡出后触发。DataPicker关闭期间重开复用实例、不另发opened/closed；CalendarPicker关闭期间open仍返回。这些是可观察的行为差异，需要调用方与回归测试知悉。
+- CalendarPicker打开焦点由面板本身改为第一个操作入口，双月从窗口宽窄判断改为净宽判断，短屏sheet的compact选择随实测变化；确认暂存、取消回退和提交payload的现有Node用例通过。
+- DataPicker本地字符串/异步换值/无效值回显是明确功能修复；空列表新增本地化空态，默认行分隔线删除、勾列常驻占位是可见默认变化。
+- **全局CSS修改0、新增0、删除0。** `uni-spec.css`、`common/uni.css`、`App.uvue`、`main.ts`、`pages.json`、`manifest.json`、`theme.json`、package配置均无本轮差异。组件的document事件监听虽作用于文档，仍不属于全局CSS，已单独评审生命周期。
+- `AGENTS.md`仅增加用户授权的README规则；公共色值/密度候选G1、示例全局排版E1和其他A1规范没有执行。README本轮已收敛为用法/必要限制与误导更正。
+
+### 10.6 本次复核的测试边界
+
+- 主调度重新执行19项Node用例：CalendarPicker布局3、生命周期4、DataPicker定位6、状态6，全部通过；另CalendarView真实源码逻辑断言和168个合成坐标命中断言通过，`git diff --check`通过。
+- R01与R02是上述测试之外新增最小复现发现的问题。CalendarPicker生命周期用例运行非Web逻辑且watch置空，不能覆盖Web响应式循环；DataPicker已有状态stub没有覆盖正常云选择后的v-model回写；新增页面点击断言有R05缺口。
+- 各工作窗口已完成官方5.42隔离Web Vapor构建、跨平台预处理/App CSS解析以及合并截图，详见专案。本次只读评审未重复构建/拍图；构建通过、合成坐标通过和截图好看均不替代真实命中与原生性能。
+- 未连接运行完整uni-automator套件；真实uniCloud、Android/iOS/Harmony、微信/支付宝触控、安全区和性能未验。暗色对比为激活隔离产物既有dark规则，非系统主题/原生主题验收。
+
+### 10.7 中文提交日志草稿
+
+以下按第13节最终修复更新，不包含已经提交的ComboBox实现，也不宣称全部原生/云环境验收通过。不执行提交。
+
+```text
+fix(uni-ui): 精修日历与 DataPicker 并修复回显和弹层交互
+
+- 调整日历导航、日期标记与范围样式，保持选择前后网格高度稳定
+- 补充日历 Web 键盘操作与焦点反馈，同步容器变化后的展示尺寸
+- 按可用空间和实际内容优化日历弹层排布、限高及内部滚动
+- 调整数据选择器箭头、候选留白、勾选列及加载和空状态
+- 修复本地字符串值与异步数据的完整路径回显
+- 修复云数据回写丢失路径及父子重复查询，隔离过期异步响应
+- 修复日历末行被空指示器拦截及定制边框下的布局循环
+- 限制长路径 tab 的摘要宽度并保留横向滚动
+- 完善弹层过渡、关闭保护、异步取消和卸载清理
+- 恢复日期高度定制参与布局，清理重复监听、样式和勾列包装
+- 同步数据源切换、分页与公开重载状态，阻止过期候选提交
+- 修复动态禁用日期的焦点同步、条件操作栏测量及淡出期间回焦
+- 重绑后出现的路径栏观察器，补齐动态转换与异步失败回归
+- 补充示例、回归测试及明暗与窄屏前后合并对比图
+- 收敛组件 README，并明确面向使用者的文档更新规则
+```
+
+## 11. Review问题修复与复验
+
+用户明确授权“修复以上问题”后实施。保留第10节作为修复前快照；本节记录首轮修复过程，当前复审结论以第12节为准。未暂存、提交或推送。
+
+| 项目 | 已实施修复 | 复验证据与边界 |
+| --- | --- | --- |
+| R01 云回写丢路径/重复请求 | 正常选择先保留已知路径；同叶值回写不重置。父Picker负责外部值路径解析，弹层View负责候选；新值/配置/卸载使旧请求结果失效，不改变JQL选项和网络传输。 | 原最小复现当前值a、路径[a]、查询1次，与HEAD一致。新增云回写、外部换值、父子请求次数、过期成功/错误及卸载回调的受控传输回归通过；真实云服务未验。 |
+| R02 布局循环 | 删除定位函数对横竖布局的名义宽度覆盖；估算只用于首帧，挂载后以实测净宽决定。清理必然短路的队列调用与重复box-sizing。 | 原13px边框复现700ms约20次测量，修复后2次稳定；默认1次。新增7个响应式收敛用例，回注旧代码后3个场景失败。实际Web13px外部边框净宽518px、内容高528px、稳定上下排，未再切回横排。 |
+| R03 日期高度定制 | day-hit由固定height改为上下内边距自然撑高；日期Text的统一自定义高度参与网格行高，范围桥接用top/bottom跟随。 | 默认网格216px不变；Text高度48px时网格及swiper均336px，点击30日正确。固定标记默认宽度仍为本轮设计，不承诺旧像素几何完全相同。按状态单独改变行高仍可能破坏六行几何，属于既有定制边界。 |
+| R04 关闭中重开焦点 | 取消关闭后等待nextTick移除inert，再恢复弹层焦点；再次关闭时不偷回焦点。 | 真实处理器回归通过；Web连续关闭/键盘重开后焦点在面板。精确120ms分支由可控调度断言覆盖，未用工具调用耗时推断。 |
+| R05 点击用例漏检 | 从已选17日改点16日并断言值和change次数；补周日起始六行31日。CP点1月25→31日，验证草稿与提交。 | 复核发现SDK Web tap直接element.click且无坐标，新增Web辅助函数先elementFromPoint断言未被覆盖，再发送带client坐标的点击；原生仍用其tap。完整uni-automator未连接运行；本轮另用浏览器真实点击取得运行证据。 |
+| 长tab溢出 | 单个tab按路径栏65%、最大200px限制摘要并单行省略，短标签按内容；路径内容可横滚，当前项滚入。候选ellipsis=false继续完整换行，不改候选值/全文。 | 1024px视口field/dropdown360px、栏358px、tab200px，正文100px多行；375px sheet栏375px、tab200px，body无横向溢出。四级路径总宽约798px，末级完整进入栏内，方向键可连续滚回首层并保持实际焦点。 |
+| B10/F01 Web末行操作 | 仅Web在自有calendar-swiper关闭继承命中，自有calendar-grid恢复auto，避开SDK空indicator；事件仍冒泡给swiper，不访问SDK内部节点。 | 单日31日change一次；CP1024×800确认范围、1024×420滚到底scrollTop135后1月25→31日预览正确，确认change一次。无console error/warn。原截图高度裁切未在隔离原版重现，不宣称唯一根因；原生/小程序触摸仍待验。 |
+
+### 节点、性能与全局影响
+
+- 删除DataPicker每行check-space包装；常驻16px勾Text兼任未选占位，旧SDK仅选中时绘制边框勾。最终View相对2209b12多1个list-content布局容器和状态节点，另未选候选增加空勾Text；不再每行多一个View。没有扩大CalendarView的既有126格结构成本，CP无新模板元素。
+- 删除CalendarView重复min/max监听及同值圆角、高度、鼠标范围和旧SDK暗色规则。云请求和布局循环的明确浪费已修复；路径栏每实例增加1个尺寸观察器、窗口变化后重测，关闭/卸载有回收，不逐候选/逐帧测量。原生节点拍平结果和冷打开/30次切月性能尚未实测，不称性能完全无影响。
+- 全局CSS新增0、修改0、删除0；无新全局token、依赖或公开props/events/slots/externalClasses。AGENTS只有已授权README规则，本轮修复未再改README。120ms dropdown关闭事件时序等已批准行为差异保留并明确记录。
+- B04、B06、list-class背景宿主等独立问题不由本轮核销。真实云、原生/小程序、触摸手势/安全区和系统主题仍需对应环境验收。
+
+### 最终验证与图像
+
+- **34/34 Node回归通过**：CP布局/生命周期/响应式收敛14项，DataPicker定位/状态/交互20项；CV真实源码逻辑及168个合成坐标断言通过。新增页面测试与Web命中辅助函数语法检查、git diff --check通过。
+- 官方5.42 Web Vapor的CalendarView、CalendarPicker（接入最终CalendarView）及DataPicker完整示例隔离构建成功。三组最终组件/示例的六平台SFC/TS/模板预处理与App CSS解析通过；未以这些静态结果替代原生运行。
+- 真实浏览器验证：默认/自定义日期高度、日历鼠标与键盘、CP确认草稿/提交/短屏末行、厚边框布局稳定、DataPicker长tab/完整正文/四级横滚/首末层焦点/375px sheet。云回写由受控传输测试验证。
+- 新增[桌面长tab亮暗合并图](效果对比/DataPicker/05-长tab修复-桌面亮暗对比.png)、[窄屏长tab亮暗合并图](效果对比/DataPicker/06-长tab修复-窄屏亮暗对比.png)。左为评审前精修版，右为本次修复后；与前面2209b12原版→首轮精修的图明确区分。只裁剪，不缩放改色；dark激活既有编译媒体规则，不代表系统暗色验收。临时单图及测量JSON用完删除。
+
+## 12. 第二轮代码复审（2026-12-14）
+
+按用户要求重新审查`2209b12 → 当前工作区`的全部本轮变更，并重点检查第11节修复的副作用。本轮只读业务源码；复现工程和脚本置于`/private/tmp`，没有修改组件、示例、测试、README或全局配置，不暂存、不提交。本入口是唯一新增评审记录，不另建报告。
+
+**当时结论：有6项需要修改，1项P1、5项P2，建议修复后再提交。** 用户随后授权修复，当前结果见第13节。以下保留发现时的证据；34项旧回归确实没有覆盖这些遗漏。
+
+### 12.1 必须处理的发现
+
+1. **R2-01 / P1：数据源切换期间，旧候选仍能提交并覆盖新值。**
+   - 位置：`uni_modules/uni-data-picker-x/components/uni-data-picker-view/uni-data-picker.ts:983`，父子同步在`components/uni-data-picker/uni-data-picker.uvue:1003`。
+   - 原因：popup模式取消整个watch，父实例只有云路径请求成功后才同步子实例。打开期间切换collection及modelValue时，父实例已加载新路径，子实例却仍保留旧候选，loading=false，真实`isNodeSelectable`返回true；新请求失败时也不会清理这份旧候选。
+   - 复现：旧集合候选old-a → 外部新集合/新值new-b，路径请求暂不返回 → 点击旧候选。实际父处理器发出update:modelValue=old-a及change，把新值覆盖；后续新响应反而被reset代次废弃。2209b12在集合变化时会清空子候选并进入loading，不允许这次旧选择。
+   - 建议：外部值/数据配置开始变化时立即废弃并阻断弹层旧数据，再等父路径结果；成功、失败和取消都必须处理。补请求尚未完成和失败时点击旧候选的端到端状态测试。
+
+2. **R2-02 / P2：弹层打开时修改分页，查询继续使用旧页码和条数。**
+   - 位置：`uni-data-picker.ts:980–983`、`:1000`；`uni-data-picker-view.uvue:400`。
+   - 原因：取消popup监听也取消了pagination同步，而父触发重载时只reset状态，没有重读分页props。
+   - 对照：pageCurrent从1改3、pageSize从20改5；HEAD正确请求skip=10/limit=5，当前仍skip=0/limit=20。关闭重开创建新实例可能暂时掩盖，因此必须覆盖打开中的变化。
+   - 建议：独立保留分页状态同步，或在每次候选加载前读取最新props；避免为消除重复请求而取消必要状态同步。
+
+3. **R2-03 / P2：公开View.loadData([])丢失已有云路径与选中标记。**
+   - 位置：`uni-data-picker-view.uvue:400–403`。
+   - 原因：现在无条件resetData再赋空数组，随后直接loadData；云候选加载不会按当前modelValue恢复路径。原来空数组不会清空已有有效路径。
+   - 对照：value=a、路径[a]，调用公开loadData([])。HEAD仍为路径[a]/选中tab a；当前value仍a，路径变[]、tab变占位。也违背现有JSDoc“为空时按当前值回显”。
+   - 建议：区分父内部明确清空和公开reload的语义；空参数需要保留或重新解析当前有效值。补独立View的云数据公开方法回归，不能只测组合式loadData内部方法。
+
+4. **R2-04 / P2：动态禁用后，按Enter可能选中焦点以外的日期。**
+   - 位置：`uni_modules/uni-calendar-view/components/uni-calendar-view/uni-calendar-view.uvue:1749`、`:1784–1789`。
+   - 原因：min/max变化会重算activeDate，但不迁移真实DOM焦点；按键处理只检查target有没有data-date，然后按activeDate提交。
+   - 真实Web复现：焦点在2027-01-15，动态min-date改为2027-01-20；浏览器焦点仍15日、tabstop已20日。按Enter后值变2027-01-20、change一次，焦点仍15日。实际Vue响应式脚本也得到相同结果。
+   - 建议：仅当焦点原本位于本日历时，把失效焦点同步到新的可选日期；或按实际target日期校验并忽略来自禁用/不一致目标的确认，避免暗中提交其他日期。补动态min/max与实际焦点联动测试。
+
+5. **R2-05 / P2：动态新增标题/预览栏后，后续高度变化可能裁掉日期且无法滚到末尾。**
+   - 位置：`uni_modules/uni-calendar-picker/components/uni-calendar-picker/uni-calendar-picker.uvue:1641`；props变化watch在`:2405`。
+   - 原因：ResizeObserver只在首次打开绑定当时存在的header/footer；之后从无标题/无confirm切成有标题/confirm，虽然属性watch会测一次，但新ref未被重新观察。新节点后续增高，measuredChromeHeight和固定scrollStyle不更新。
+   - 真实Web复现：无confirm打开 → 动态加入confirm → 通过已有preview-result-class把新预览栏增高至400px。popup520px、header45px、footer400px，body实际只剩73px；scroll仍固定264px、scrollHeight也264px，内容被body的overflow隐藏，滚动无法补救。未使用deep/important/SDK修改；这是受支持的外部类与动态props组合。
+   - 建议：header/footer ref变化时重新绑定观察，动态slot节点也要覆盖；尺寸变化后重新分配滚动区。补后挂载操作栏再增高的集成回归。
+
+6. **R2-06 / P2：dropdown淡出期间会抢回已转到外部的焦点。**
+   - 位置：`uni-calendar-picker.uvue:1993`、`:2018`、`:2227`。
+   - 原因：最初close捕获restoreFocus=true；淡出期间外部控件获焦再次请求requestClose(false)，却被closing直接返回，不能撤销原恢复请求。120ms末依然focusBeforeOpen.focus。
+   - 真实Web复现：面板内关闭后20ms把焦点移到外部input，卸载后document.activeElement却变回cp-trigger。确定性调度对照：当前顺序为外部获焦→anchor，HEAD为anchor→外部获焦。dropdown新增120ms窗口使该回归可见；sheet原有同类窗口不计为本轮新引入。
+   - 建议：关闭期间允许撤销焦点恢复，或卸载前确认焦点没有被主动转到外部。补关闭动画中聚焦外部控件的测试，而不只测“外点直接关闭”。
+
+### 12.2 逻辑、CSS、节点和性能复核
+
+- 上轮R01同叶值回写不重查、requestVersion过期成功/错误及销毁回调防护继续有效；问题是父子协作过度取消了子实例的必要同步，不能直接撤回全部防护。
+- 上轮R02布局循环已消除，默认/厚边框/临界净宽收敛测试继续通过。CalendarView的padding与范围桥接预算一致，局部pointer-events保留子网格命中及事件冒泡，本轮未发现该策略的新确定性错误。
+- 可精简项：CalendarView模板仍拼接`day-selected-normal`、`day-selected-wrap`、`day-selected-wrap-cp`，其对应CSS已删除，成为无默认样式作用的内部状态类。可确认无消费者后清理；影响很小，不与6项行为错误混在一起。未发现需要再增加全局CSS才能修复的问题。
+- 没有新增持续轮询或每候选测量；没有发现已修复的持续重排循环再次出现。R2-01的旧候选交互、R2-02的过期分页属于状态正确性问题，不应以“减少请求”接受。
+- 节点成本未变：CalendarView普通布局每实例126个命中View、已完成范围最多2个连接View；DataPicker仍为1个list-content与常驻勾Text，没有恢复每行check-space View；CP无新增模板元素。原生实际拍平数、冷打开/30次切月性能继续未验，不能推断无成本。
+- 全局CSS仍新增0/修改0/删除0，公共色值、依赖、路由、manifest、theme未变。公开API名称保持，但R2-03说明方法行为并未完全保持。README未因本次复审改动。
+
+### 12.3 验证范围和旧问题区分
+
+- 主调度重跑34项Node回归、CV真实源码逻辑与168个合成坐标断言，全部通过；git diff --check通过。这些测试遗漏了本节6项场景，需要新增失败回归后再修。
+- R2-01/02/03采用实际组合式、父change处理器、View公开loadData处理器与SDK Vue的受控云传输，HEAD/当前逐项对照；未使用真实云服务，不能据此宣称线上uniCloud查询通过。
+- R2-04/05/06由主调度在独立Web Vapor复现页实际操作，并读取DOM焦点/几何再次确认。临时页只使用当前组件与公共props/external class，不改业务源码。没有生成需要长期保留的单图或JSON。
+- 另核实“点击等待异步测量期间切月，旧点击可能按新月份同格提交”：HEAD和当前均复现相同结果，属于既有风险，未计入本轮6项新增回归；不在复审中顺手扩大修复范围。
+- Web命中辅助函数的SDK调用、闭包序列化、坐标及遮挡检查有效；不等同于物理指针。原生/小程序、真实触摸、系统主题、真实云和原生性能继续未验。
+- 临时复现脚本：`/private/tmp/data-picker-review2.cjs`、`/private/tmp/cv-second-review.cjs`、`/private/tmp/calendar-picker-second-review.cjs`、`/private/tmp/calendar-picker-focus-before-after.cjs`。复现服务用完停止，不触碰已有HBuilderX/5173/5174服务。
+
+## 13. 第二轮问题修复与最终交叉评审（2026-12-14）
+
+用户要求继续修复、修复后重新评审，并追问此前漏检原因。本轮先补失败回归再修改，随后交换组件实施者交叉审查完整diff，由主调度统一构建并实际浏览器复验。当前未发现需要继续修改的已确认新回归；此结论不等于全平台、真实云和所有历史问题验收完成。未暂存、提交或推送。
+
+### 13.1 为什么前几轮漏检
+
+1. **审查没有覆盖完整状态转换。** 之前重点检查选中后的最终值和减少查询次数，未把“父路径未返回/失败时子候选是否还可操作”“公开reload空数组”“打开中改分页”逐项转换成不变量。取消popup监听的修复因此损失了必要同步。这是实施与审查不足。
+2. **测试入口不够真实。** 部分测试直接操作组合式状态，或模拟父子回调，而没有执行真实父`openPickerView/onpickerviewchange`和View公开`loadData(Array)`；模拟watch为空的生命周期测试不能发现响应式错误。此前tap还绕过浏览器命中，已在前轮纠正。
+3. **测试模型对界面作了过多假定。** 只测挂载时已存在的ref、静态几何和正常关闭，遗漏条件ref替换及关闭后焦点主动转移。另发现已有fixture直接按props推断弹层宽度，会掩盖旧dynamic range限制，不能把该fixture的通过解读为真实宽度全面通过。
+4. **修复后复核过于局部。** 前轮由同一实施视角复核自己修改的点，缺少另一人沿公开契约和转换链条交叉追查。测试通过的结论被使用得过宽。
+
+本轮不是以增加通过数量替代审查：新增用例必须先在修复前失败，执行实际处理器，区分同步状态、异步传输、DOM模型和浏览器证据；对尚未证实的猜测先做真实调度/运行核对。发现不属于本轮的新问题必须明确旧新归属，不通过随意扩修制造更多风险。
+
+### 13.2 已修复内容与失败证据
+
+| 项目 | 最终处理 | 修复前失败 → 修复后通过 |
+| --- | --- | --- |
+| R2-01 旧候选覆盖新值 | popup保留同步失效监听，外部值/查询配置变化即清旧候选、废弃旧请求并阻断交互；子实例不自行重复查路径，父成功、失败、清空、重开状态明确同步。 | 新`transitions.test.cjs`执行真实父open/加载完成/change和View公开reload，初始12项10失败、2保护项通过，修复后12全过；包含待返回、失败恢复、过期云树节点空结果、关闭重开和卸载。 |
+| R2-02 分页不同步 | 每次云查询读取最新pageCurrent/pageSize，父子同步之后的候选查询采用新分页。 | pageCurrent1→3、pageSize20→5最终skip10/limit5，纳入上述失败回归；同批配置和值变化只发一轮父路径查询。 |
+| R2-03 公开空数组reload丢回显 | 公开loadData(Array)空参数保留/恢复当前有效值路径，显式路径继续可用，返回undefined不变；父明确清空与公开空数组语义分开。 | 云/本地、映射、有路径/[]/无效值、主动reload旧请求覆盖和失败重试均覆盖，真实公开处理器执行。 |
+| R2-04 动态禁用误选 | 同步活动日期时只延续本实例已有日期焦点；用请求序号、focusout及卸载标记取消旧恢复。确认键同时校验实际目标、实际activeElement、当前年月、活动日期及禁用态。 | `focus.test.cjs`7项中修复前4项失败，修复后7全过；原逻辑及168格合成坐标继续通过。 |
+| R2-05 后挂载操作栏裁切 | ref身份变化后以post时机重绑现有ResizeObserver；稳定测量不重绑，新标题/confirm预览后续增高会重新测chrome并更新scroll高度。 | `dynamic.test.mjs`最初新增用例8项失败；最终14项动态用例全部通过，包括移除/替换/slot、旧测量、收敛与卸载。 |
+| R2-06 淡出结束抢焦点 | 淡出期间允许外部focus/外点撤销回焦；结束时再次核对当前焦点归属、恢复目标仍连接、disabled；关闭面板加inert。卸载清理打开状态，阻断晚到nextTick激活。 | close/cancel/confirm/Esc、sheet、外点、禁用、目标移除、卸载前后共用真实setup调度回归；正常关闭仍回焦，外部获焦后不抢回。 |
+| 交叉评审补充：后出现路径栏未观察 | 最初云单列无pathView，后切树/本地时重新观察实际路径ref；移除/替换断开旧节点，废弃旧读数；测量拒绝捕获后可恢复。复用每实例一个RO，无节点/CSS增加。 | 新`path-observer.test.cjs`4项在修复前全部失败，修复后全过；主调度浏览器确认160px栏的tab由错误200px变104px，放宽600px恢复200px。 |
+
+DataPicker内部同步约定已明确告知：既有loadData函数增加可选的内部状态参数`{pending,error}`，仅在`inDataPicker`内嵌View识别，供父Picker传递等待/失败/明确空路径；不新增公开props/events/expose方法，不改变普通公开`loadData(Array)`用法及返回值。此为内部调用协议变化，不能隐称内部实现完全未变。
+
+### 13.3 实际浏览器复验
+
+- 使用与当前源码逐文件一致的官方5.42 Web Vapor统一隔离工程，包含三个模块及各完整示例。没有改真实pages.json/manifest、全局CSS或SDK。
+- 日期焦点：15日聚焦后min-date变20日，实际焦点迁到20，绑定值仍15、change0；按Enter才变20、change1。与上一轮“焦点仍15却提交20”的行为区分。
+- 动态操作栏：无confirm打开，随后新增confirm并把preview-result-class高度变400px；popup520、header45、footer400、body73，scroll现在也为73而非264。实际向下滚动scrollTop191，末行可见；修复前同操作scrollTop0且内容被裁。最终只保留[合并对比PNG](效果对比/CalendarPicker/06-动态预览栏-滚动修复对比.png)，临时原图用完删除。
+- 关闭焦点：面板内关闭后20ms主动聚焦外部input，卸载后activeElement仍为外部input，没有回到触发区。
+- 键盘短屏：1024×360从20日ArrowDown到27日，scrollTop104，焦点日期矩形处于滚动区内；未复现交叉评审担心的preventScroll导致焦点不可见，因此没有为猜测增加滚动代码。
+- 路径栏：最初云单列无路径栏，切本地树后宽600→160→600，tab200→104→200，层级当前项可见。此用例刻意未配置云空间，SDK有相应提示，不算真实云查询通过；本地切换/宽度与观察器结果有效。
+- 排除误判：交叉评审曾用直接修改组合式reactive props的模型推测nodeclick同步重入。核对实际Web Vapor的props缓存/RenderEffect队列并用浏览器确认，普通nodeclick父回写不会在当前事件栈中同步重置子props，没有空change；撤回该猜测，未增加无必要业务guard。
+
+### 13.4 修复后交叉评审结论
+
+| 交叉范围 | 独立检查结果 |
+| --- | --- |
+| CalendarView由CalendarPicker实施者审查 | 7项焦点回归、源码逻辑/168坐标通过；另两项模型/compact/range转换和max放宽跨月键盘场景通过。target校验没有使正常焦点操作失效；pointer/padding无已确认新回归。 |
+| CalendarPicker由DataPicker实施者审查 | 28项回归通过；ref post重绑、有限测量、关闭焦点撤销、过期测量/卸载取消成立。动态range宽度旧限制单列，不把测试模型的自动宽度当真实证据。 |
+| DataPicker/View由CalendarView实施者审查 | 36项回归通过；父子等待/失败同步、分页、公开reload、同值回写不重复查、过期节点结果、卸载及事件次序保持。路径RO补丁再次交叉检查并由主调度真实浏览器补验。 |
+
+当前没有发现需要继续修改的已确认新回归。已知历史限制仍独立保留：B04/B06、list-class背景宿主、打开中dynamic range切换后宽度需resize/重开更新，以及异步点击测量期间切月可能按新月同格提交。后两项已对照2209b12证明原有，不纳入本轮新引入的问题，也不声称被修复。
+
+### 13.5 成本、验证和交付边界
+
+- **71/71 Node回归通过**：CalendarPicker28、CalendarView焦点7、DataPicker36；CV原源码逻辑与168个合成坐标断言另行通过。页面测试/helper语法、git diff --check通过。修复前失败日志保留于临时目录，不增加项目JSON或重复报告。
+- 最终统一Web Vapor构建通过，三个模块与完整示例六平台SFC/TS/模板预处理和App CSS解析通过；编译隔离源码逐文件与当前版本一致。完整uni-automator宿主仍未连接，不能把Node/静态检查称原生运行。
+- 本次6项及路径RO补修没有新增模板节点、全局CSS、颜色变量、依赖或公开配置。CalendarView沿用本批已有126个命中View/实例及范围桥接成本；CP仍无新模板元素；DataPicker仍是list-content与常驻空勾Text，未恢复每行View包装。CV去掉无CSS作用的3个内部状态类。
+- 新增成本是必要的状态失效/焦点代次、条件ref身份监听及观察器重绑。CV只增加委托focusout、无新watch/计时器/尺寸测量；CP复用一个RO，只节点变化时重绑；DataPicker复用一个路径RO，不逐帧或逐候选测量。查询/测量稳定后的回归中没有持续轮询、泄漏或重排循环证据，原生实际性能未测，不能承诺零成本。
+- README本轮未改；全局CSS依然新增0/修改0/删除0。真实云服务、原生/小程序触摸、系统主题、安全区及冷打开/30次切月性能仍需对应环境验证。本轮没有执行git暂存、提交或推送。
+
+### 13.6 提交前核对
+
+- 业务源码没有再发现已确认的新回归，本批可以阶段性提交；已列出的历史限制和跨端/真实云验证债务仍保留，不等于全部组件问题清零或发布验收完成。
+- 发现部分新增DataPicker测试写死SDK位置，现统一支持`UNI_HBUILDERX_PLUGINS`；CalendarView测试与verify也读取同一变量，同时保留原有独立覆盖方式。仅测试和人工验收说明变化，没有再修改业务源码、全局CSS、README或依赖。
+- 使用临时带空格路径链接本机SDK并显式设置该变量后，71项回归再次全过，CV源码逻辑与168个合成坐标断言通过；临时链接用完删除。复跑命令与Node/SDK要求写入CalendarView人工测试说明，供其他机器复现。
+- 更正CalendarPicker人工验收说明中尚写“空指示器仍拦截”的过期结论，与现有Web末行修复证据一致；原生、系统主题、真实云与性能待验状态不变。
+- 提交范围需包含新增布局模块与回归脚本；`组件精修`中的方案/过程文档仍为约定的临时评审资料，后续最终验收后清理，合并对比PNG按用户要求保留。未执行git暂存、提交或推送。

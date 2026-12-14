@@ -118,3 +118,55 @@ describe('data-picker popup modes', () => {
     await page.waitFor(async () => await page.$('.test-popup-legacy') === null)
   })
 })
+
+
+describe('data-picker local paths and compact content', () => {
+  it('restores late data and model changes without changing the bound value', async () => {
+    const page = await program.reLaunch(PAGE_PATH)
+    await page.waitFor('.test-async-data')
+    expect(await page.data('asyncValue')).toBe('1-2')
+    expect((await page.$$('.test-async-path')).length).toBe(0)
+    await (await page.$('.test-async-data')).tap()
+    await page.waitFor(async () => (await page.$$('.test-async-path')).length === 2)
+    expect(await (await page.$$('.test-async-path'))[1].text()).toBe('1.2班')
+    await (await page.$('.test-async-value')).tap()
+    await page.waitFor(async () => await (await page.$$('.test-async-path'))[1].text() === '2.3班')
+    await (await page.$('.test-async-invalid')).tap()
+    await page.waitFor(async () => (await page.$$('.test-async-path')).length === 0)
+    expect(await page.data('asyncValue')).toBe('missing')
+  })
+
+  it('opens a nonzero short list and an explicit loaded empty state', async () => {
+    const page = await program.reLaunch(PAGE_PATH)
+    await page.waitFor('.test-short-field')
+    await (await page.$('.test-short-field')).tap()
+    await page.waitFor('.list-item')
+    expect((await page.$$('.list-item')).length).toBe(1)
+    expect((await (await page.$('.list-view')).size()).height).toBeGreaterThan(0)
+    await (await page.$('.list-item')).tap()
+    await page.waitFor(async () => await page.$('.uni-data-tree-dialog') === null)
+    await (await page.$('.test-empty-field')).tap()
+    await page.waitFor('.empty-text')
+    expect(await page.$('.loading-cover')).toBeNull()
+    expect(await page.$('.uni-data-tree-dialog .error-text')).toBeNull()
+  })
+})
+
+describe('data-picker long path summaries', () => {
+  it('bounds every tab inside its bar while keeping the full selected candidate', async () => {
+    const page = await program.reLaunch(PAGE_PATH)
+    await page.waitFor('.test-path-wrap-field')
+    await (await page.$('.test-path-wrap-field')).tap()
+    await page.waitFor('.selected-node-item-active')
+    const bar = await (await page.$('.path-view')).size()
+    const tabs = await page.$$('.selected-node-item')
+    expect(tabs.length).toBe(2)
+    for (const tab of tabs) {
+      expect((await tab.size()).width).toBeLessThan(bar.width)
+      expect((await tab.text()).length).toBeGreaterThan(100)
+    }
+    const candidate = await page.$('.item-text-wrap')
+    expect((await candidate.text()).length).toBeGreaterThan(100)
+    expect((await candidate.size()).height).toBeGreaterThan(20)
+  })
+})

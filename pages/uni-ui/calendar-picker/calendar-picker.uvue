@@ -4,8 +4,8 @@
 	<view class="demo-section">
 		<!-- 基础用法（单选） -->
 		<text class="uni-h4">基础用法（单选）</text>
-		<text class="uni-info">点击触发区弹出日历，选择日期后自动关闭弹层。placeholder、title 文案均由使用者传入，组件不含内置文案；本示例不使用任何外部样式类。</text>
-		<uni-calendar-picker v-model="data.basicDate" placeholder="请选择日期" title="选择日期" @change="onSingleChange"
+		<text class="uni-info">点击触发区弹出日历，选择日期后自动关闭弹层。本例保留默认触发区与无标题的下拉，组件不含固定业务文案；标题与确认模式见后续示例。</text>
+		<uni-calendar-picker v-model="data.basicDate" placeholder="请选择日期" @change="onSingleChange"
 			@popupopened="onPopupOpened" @popupclosed="onPopupClosed" />
 		<text class="uni-log">单选值：{{ data.basicDate.length > 0 ? data.basicDate : '未选择' }}</text>
 	</view>
@@ -36,11 +36,21 @@
 		<!-- 范围选择 -->
 		<text class="uni-h4">范围选择</text>
 		<text class="uni-info">开启 range 后弹层内展示两个月份，共享同一份区间数据，可在一个日历中依次选择首尾，也可分别在两个日历中选择。开始和结束日期都选中后自动关闭并触发
-			change；range-start-label、range-end-label 为首尾日期上方的标签文案；本示例不使用任何外部样式类。</text>
+			change。本例保留默认日期布局；首尾标签与附文见后续示例。</text>
 		<uni-calendar-picker range v-model:range-start="data.rangeStart" v-model:range-end="data.rangeEnd"
-			placeholder="请选择入住和离店日期" title="选择日期范围" range-start-label="入住" range-end-label="离店"
+			placeholder="请选择入住和离店日期"
 			@change="onRangeChange" @update:range-start="onRangeStartUpdate" @update:range-end="onRangeEndUpdate" />
 		<text class="uni-log">范围：{{ rangeText(data.rangeStart, data.rangeEnd) }}</text>
+	</view>
+
+	<view class="demo-section">
+		<text class="uni-h4">六行月份与短屏滚动</text>
+		<text class="uni-info">固定2026年12月 / 2027年1月、周日起始。空间足够时31日完整显示；短屏只滚动日历内容，确认操作与预览保持可用。</text>
+		<uni-calendar-picker range v-model:range-start="sixRowStart" v-model:range-end="sixRowEnd"
+			:week-start="0" field-class="test-calendar-six-row-range-field" @change="onRangeChange" />
+		<uni-calendar-picker range confirm title="确认日期范围" v-model:range-start="sixRowConfirmStart" v-model:range-end="sixRowConfirmEnd"
+			:week-start="0" field-class="test-calendar-six-row-confirm-field" preview-result-class="test-calendar-six-row-preview"
+			@change="onRangeChange" />
 	</view>
 
 	<view class="demo-section">
@@ -273,6 +283,11 @@
 	function addDays(date : Date, offset : number) : Date {
 		return new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset)
 	}
+
+	const sixRowStart = ref('2026-12-28')
+	const sixRowEnd = ref('2027-01-04')
+	const sixRowConfirmStart = ref('2026-12-28')
+	const sixRowConfirmEnd = ref('2027-01-04')
 
 	const today = new Date()
 	const todayText = formatDate(today)

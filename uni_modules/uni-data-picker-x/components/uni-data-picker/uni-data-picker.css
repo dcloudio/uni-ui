@@ -13,11 +13,11 @@
 .uni-down-arrow-iconfont{
 	font-family: uni-icon;
 	transform: rotate(-90deg);
-	font-weight: bold;
-	font-size: 18px;
+	font-weight: normal;
+	font-size: 16px;
 	flex-shrink: 0;
 	margin-left: 8px;
-	color: var(--uni-text, #000000);
+	color: var(--uni-secondary-text, rgba(60, 60, 67, 0.6));
 }
 
 .uni-field-default {
@@ -55,12 +55,16 @@
   top: 0;
   right: 0;
   bottom: 0;
-  padding-left: 4px;
+  align-items: center;
+  padding-right: 24px;
 }
+
+.field-loading-size { width: 16px; height: 16px; }
 
 .error-text {
   flex: 1;
-  font-size: 12px;
+  font-size: 14px;
+  line-height: 20px;
   color: var(--uni-system-red, rgb(255, 59, 48));
 }
 
@@ -108,7 +112,10 @@
 /* #ifdef uniVersion<5.36 */
 .arrow-area {
   position: relative;
-  padding: 0 12px;
+  width: 16px;
+  height: 16px;
+  margin-left: 8px;
+  align-items: center;
   justify-content: center;
   transform: rotate(-45deg);
   transform-origin: center;
@@ -118,10 +125,10 @@
   height: 8px;
   border-left-width: 2px;
   border-left-style: solid;
-  border-left-color: var(--uni-text, #000000);
+  border-left-color: var(--uni-secondary-text, rgba(60, 60, 67, 0.6));
   border-bottom-width: 2px;
   border-bottom-style: solid;
-  border-bottom-color: var(--uni-text, #000000);
+  border-bottom-color: var(--uni-secondary-text, rgba(60, 60, 67, 0.6));
 }
 .input-arrow.uni-value-disabled {
   border-left-color: var(--uni-disabled-text, rgba(60, 60, 67, 0.3));
@@ -179,6 +186,7 @@
   flex: 1;
   flex-direction: column;
   overflow: hidden;
+  min-height: 0;
 }
 
 .dialog-caption {
@@ -186,6 +194,7 @@
   flex-direction: row;
   align-items: center;
   height: 44px;
+  flex-shrink: 0;
   border-bottom-width: 1px;
   border-bottom-style: solid;
   border-bottom-color: var(--uni-separator, #e7e7e8);
@@ -259,6 +268,12 @@
   outline: none;
 }
 
+/* 真实键盘焦点独立于轻背景/已选，bare继续不绘制field轮廓。 */
+.uni-data-tree:not(.uni-bare) .uni-data-tree-input:not(.uni-field-disabled):focus-visible .uni-field-default:not(.uni-bare) {
+  outline: 2px solid var(--uni-primary-color, #007aff);
+  outline-offset: -2px;
+}
+
 .dialog-close:focus .dialog-close-plus {
   background-color: var(--uni-primary-color, #007aff);
 }
@@ -280,11 +295,16 @@
   box-shadow: 0 4px 12px var(--uni-popover-shadow, rgba(0, 0, 0, 0.12));
   z-index: 150;
   transform: none;
-  transition-duration: 0ms;
+  opacity: 0;
+  transition-property: opacity;
+  transition-duration: 120ms;
 }
 
+.uni-data-tree-dialog--dropdown.uni-data-tree-dialog-active { opacity: 1; }
+.uni-data-tree-dialog--closing { pointer-events: none; }
+
 .uni-data-tree-dialog--dropdown .dialog-body {
-  flex: auto;
+  flex: 0 1 auto;
   min-height: 0;
 }
 /* #endif */
@@ -304,7 +324,7 @@
   }
 
   .uni-down-arrow-iconfont {
-    color: var(--uni-text, #d1d1d1);
+    color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6));
   }
 
   .uni-palceholder {
@@ -317,8 +337,8 @@
 
   /* #ifdef uniVersion <5.36 */
   .input-arrow {
-    border-left-color: var(--uni-text, #d1d1d1);
-    border-bottom-color: var(--uni-text, #d1d1d1);
+    border-left-color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6));
+    border-bottom-color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6));
   }
 
   .input-arrow.uni-value-disabled {
@@ -352,3 +372,17 @@
   .dialog-close:focus .dialog-close-plus { background-color: var(--uni-primary-color, #409cff); }
   /* #endif */
 }
+
+/* #ifdef WEB */
+@media (prefers-reduced-motion: reduce) {
+  .uni-data-tree-dialog, .uni-data-tree-mask { transition-duration: 0ms; }
+}
+/* #endif */
+
+/* #ifdef WEB */
+@media (prefers-color-scheme: dark) {
+  .uni-data-tree:not(.uni-bare) .uni-data-tree-input:not(.uni-field-disabled):focus-visible .uni-field-default:not(.uni-bare) {
+    outline-color: var(--uni-primary-color, #409cff);
+  }
+}
+/* #endif */

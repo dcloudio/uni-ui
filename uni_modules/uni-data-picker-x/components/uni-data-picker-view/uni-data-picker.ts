@@ -1,4 +1,4 @@
-import { ref, reactive, computed, watch, nextTick } from 'vue'
+import { ref, reactive, computed, watch, nextTick, onScopeDispose } from 'vue'
 
 export type PaginationType = {
   current : number,
@@ -276,6 +276,7 @@ export const dataPickerProps = {
 // dataPicker 组合式返回值类型
 export type DataPickerInstance = {
   loading : boolean
+  loaded : boolean
   error : UniCloudError | null
   treeData : Array<Record<string, any>>
   selectedIndex : number
@@ -295,6 +296,8 @@ export type DataPickerInstance = {
   hasCloudTreeData : boolean
   hasModelValue : boolean
   hasCloudDataValue : boolean
+  resetData : () => void
+  onDataLoaded : () => void
   onPropsChange : () => void
   onTabSelect : (index : number) => void
   onNodeClick : (nodeData : Record<string, any>) => void
@@ -343,9 +346,13 @@ export type DataPickerPropsType = {
 }
 
 // dataPicker 组合式逻辑，替换原 dataPicker mixin
-export function useDataPicker(props : DataPickerPropsType) : DataPickerInstance {
+// picker只维护触发器路径；popup由父Picker统一同步；view自行响应数据变化。
+export function useDataPicker(props : DataPickerPropsType, mode : 'picker' | 'popup' | 'view' = 'view') : DataPickerInstance {
   const loading = ref(false)
+  const loaded = ref(false)
   const error = ref<UniCloudError | null>(null)
+  let requestVersion = 0
+  onScopeDispose(() => { requestVersion += 1 })
   const treeData = ref<Array<Record<string, any>>>([])
   const selectedIndex = ref(0)
   const selectedNodes = ref<Array<Record<string, any>>>([])
@@ -391,7 +398,7 @@ export function useDataPicker(props : DataPickerPropsType) : DataPickerInstance 
     return selectedPages.value[selectedIndex.value]
   })
   const isLocalData = computed<boolean>(() : boolean => {
-    return props.localdata.length > 0
+    return props.localdata.length > 0 || !isCloudData.value
   })
   const isCloudData = computed<boolean>(() : boolean => {
     return checkIsNotNull(props.collection)
@@ -426,17 +433,44 @@ export function useDataPicker(props : DataPickerPropsType) : DataPickerInstance 
     return false
   })
 
-  function onPropsChange() {
+  // 外部值/数据变化废弃旧请求；不取消网络传输，只阻止旧回调写入新状态。
+  function resetData() {
+    requestVersion += 1
+    loading.value = false
+    loaded.value = false
+    error.value = null
     selectedIndex.value = 0
     treeData.value = []
     selectedNodes.value = []
     selectedPages.value = []
     selectedPaths.value = []
+  }
 
-    // 加载数据
+  function onPropsChange() {
+    resetData()
+    if (mode == 'popup') {
+      // 父正在恢复新路径；先废弃旧候选/请求并阻断交互，不在子实例重复查询。
+      loading.value = true
+      return
+    }
+    const version = requestVersion
     nextTick(() => {
-      loadData()
+      if (version != requestVersion) return
+      if (isLocalData.value) {
+        loadLocalData()
+        dataPicker.onDataLoaded()
+      } else {
+        loadCloudDataPath(() => {
+          if (mode == 'picker') dataPicker.onDataLoaded()
+          else loadData()
+        })
+      }
     })
+  }
+
+  function finishSelection() {
+    selectedPaths.value = getChangeNodes()
+    dataPicker.onFinish()
   }
 
   function onTabSelect(index : number) {
@@ -456,13 +490,13 @@ export function useDataPicker(props : DataPickerPropsType) : DataPickerInstance 
 
     if (isLocalData.value) {
       if (isLeaf || !checkHasChildren(nodeData)) {
-        dataPicker.onFinish()
+        finishSelection()
       }
     } else if (isCloudDataList.value) {
-      dataPicker.onFinish()
+      finishSelection()
     } else if (isCloudDataTree.value) {
       if (isLeaf) {
-        dataPicker.onFinish()
+        finishSelection()
       } else if (!checkHasChildren(nodeData)) {
         // 尝试请求一次，如果没有返回数据标记为叶子节点
         loadCloudDataNode(nodeData)
@@ -497,22 +531,48 @@ export function useDataPicker(props : DataPickerPropsType) : DataPickerInstance 
     }
   }
 
-  // 加载本地数据
+  // 字符串值只决定叶子值；显示与候选页需要从本地树恢复完整路径。
+  function findLocalPath(nodes : Array<Record<string, any>>, value : any) : Array<Record<string, any>> {
+    for (let i = 0; i < nodes.length; i++) {
+      const node = nodes[i]
+      if (node[mappingValueName.value] == value) return [node]
+      const children = (node['children'] as Array<Record<string, any>>) || []
+      const path = findLocalPath(children, value)
+      if (path.length > 0) return [node].concat(path)
+    }
+    return []
+  }
+
+  // 加载本地数据；每次重建候选页，关闭重开或重复load不会累加层级。
   function loadLocalData() {
     treeData.value = props.localdata
-    // 优先回显已上次选择结果
-    if (selectedPaths.value.length > 0) {
-      pushSelectedTreeNodes(selectedPaths.value, treeData.value)
-    } else {
-      // 回显 props 的 value 属性
-      if (Array.isArray(dataValue.value)) {
-        const value = dataValue.value as Array<Record<string, any>> || []
-        selectedPaths.value = value.slice(0)
-        pushSelectedTreeNodes(value, props.localdata)
-      } else {
-        pushSelectedNodes(props.localdata)
-      }
+    let paths = selectedPaths.value
+    if (paths.length == 0) {
+      paths = Array.isArray(dataValue.value)
+        ? dataValue.value as Array<Record<string, any>>
+        : (checkIsNotNull(dataValue.value) ? findLocalPath(treeData.value, dataValue.value) : [])
     }
+    const resolved : Array<Record<string, any>> = []
+    let children = treeData.value
+    for (let i = 0; i < paths.length; i++) {
+      const value = paths[i][mappingValueName.value]
+      const node = children.find((item : Record<string, any>) : boolean => item[mappingValueName.value] == value)
+      if (node == null) break
+      resolved.push(node)
+      children = (node['children'] as Array<Record<string, any>>) || []
+    }
+    selectedPaths.value = resolved
+    selectedNodes.value = []
+    selectedPages.value = []
+    selectedIndex.value = 0
+    if (resolved.length > 0) {
+      pushSelectedTreeNodes(resolved, treeData.value)
+      const last = resolved[resolved.length - 1]
+      if (children.length > 0 && !checkIsLeafNode(last)) pushSelectedNodes(children)
+    } else {
+      pushSelectedNodes(treeData.value)
+    }
+    loaded.value = true
   }
 
   // 加载 Cloud 数据 (单列)
@@ -558,7 +618,7 @@ export function useDataPicker(props : DataPickerPropsType) : DataPickerInstance 
       nodeData['children'] = data
       if (data.length == 0) {
         nodeData['isleaf'] = true
-        dataPicker.onFinish()
+        finishSelection()
       } else {
         pushSelectedNodes(data)
       }
@@ -607,29 +667,38 @@ export function useDataPicker(props : DataPickerPropsType) : DataPickerInstance 
   }
 
   function loadCloudData(options ?: GetCommandOptions, callback ?: ((data : Array<Record<string, any>>) => void)) {
+    if (loading.value) return
     error.value = null
+    loaded.value = false
+    const version = ++requestVersion
 
     try {
       if(!uniCloud || !uniCloud.databaseForJQL()) {
+        loaded.value = true
         callback?.([])
         return
       }
     } catch (_) {
+      loaded.value = true
       callback?.([])
       return
     }
 
-    if (loading.value) {
-      return
-    }
+    pagination.value.current = props.pageCurrent
+    pagination.value.size = props.pageSize
     loading.value = true
-
     getCommand(options).then((response : UniCloudDBGetResult) => {
+      if (version != requestVersion) return
       loading.value = false
+      // 回调可能继续请求候选；先完成本次状态，不能覆盖后续请求的loading/loaded。
+      loaded.value = true
       callback?.(response.data)
     }).catch((err : any | null) => {
+      if (version != requestVersion) return
       error.value = err as UniCloudError
       loading.value = false
+      loaded.value = true
+      if (mode == 'picker') dataPicker.onDataLoaded()
     })
   }
 
@@ -880,6 +949,7 @@ export function useDataPicker(props : DataPickerPropsType) : DataPickerInstance 
 
   const dataPicker : DataPickerInstance = reactive({
     loading: loading,
+    loaded: loaded,
     error: error,
     treeData: treeData,
     selectedIndex: selectedIndex,
@@ -899,6 +969,8 @@ export function useDataPicker(props : DataPickerPropsType) : DataPickerInstance 
     hasCloudTreeData: hasCloudTreeData,
     hasModelValue: hasModelValue,
     hasCloudDataValue: hasCloudDataValue,
+    resetData: resetData,
+    onDataLoaded: () => {},
     onPropsChange: onPropsChange,
     onTabSelect: onTabSelect,
     onNodeClick: onNodeClick,
@@ -921,7 +993,6 @@ export function useDataPicker(props : DataPickerPropsType) : DataPickerInstance 
       props.pageCurrent,
       props.pageSize,
       props.localdata,
-      props.value,
       props.collection,
       props.field,
       props.getcount,
@@ -929,17 +1000,19 @@ export function useDataPicker(props : DataPickerPropsType) : DataPickerInstance 
       props.where,
       props.groupby,
       props.groupField,
-      props.distinct
+      props.distinct,
+      props.defaultProps
     ],
-    (newValue : Array<any>, oldValue : Array<any>) => {
-      pagination.value.size = props.pageSize
-      if (newValue[0] !== oldValue[0]) {
-        pagination.value.current = props.pageCurrent
-      }
-
-      dataPicker.onPropsChange()
-    }
+    () => { dataPicker.onPropsChange() },
+    { flush: 'sync' }
   )
+
+  watch(() : any => dataValue.value, (value : any) => {
+    // 正常选择回写同一个叶值时保留已知路径和候选，父子不重复查询。
+    const paths = selectedPaths.value
+    if (typeof value == 'string' && paths.length > 0 && paths[paths.length - 1][mappingValueName.value] == value) return
+    dataPicker.onPropsChange()
+  }, { flush: 'sync' })
 
   return dataPicker
 }

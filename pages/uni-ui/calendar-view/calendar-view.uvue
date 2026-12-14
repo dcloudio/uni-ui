@@ -4,7 +4,7 @@
 	<view class="demo-section">
 		<!-- 基础用法 -->
 		<text class="uni-h4">基础用法</text>
-		<text class="uni-info">v-model 双向绑定选中日期，点击左右箭头、滑动日历或点击年月选择月份。</text>
+		<text class="uni-info">点击日期选择，左右箭头、滑动或点击年月切月；Web方向键移动，Enter确认。</text>
 		<view class="test-basic-calendar-wrap">
 			<uni-calendar-view v-model="data.basicDate" @change="onBasicChange" @month-change="onBasicMonthChange" />
 		</view>
@@ -13,10 +13,24 @@
 	</view>
 
 	<view class="demo-section">
+		<text class="uni-h4">固定日期与紧凑模式</text>
+		<text class="uni-info">固定2027年1月，周日起始六行网格。切换选中状态保持行高，周末不自动高亮。</text>
+		<view class="test-six-row-calendar-wrap">
+			<uni-calendar-view v-model="fixedDate" date="2027-01" :week-start="0" :holidays="['2027-01-01']" @change="fixedChangeCount++" />
+		</view>
+		<text class="uni-info">compact=1：纯日期紧凑布局。</text>
+		<uni-calendar-view v-model="fixedDate" date="2027-01" :week-start="0" :compact="1" />
+		<text class="uni-info">compact=2：附文与范围标签使用完整信息区。</text>
+		<uni-calendar-view range v-model:range-start="fixedRangeStart" v-model:range-end="fixedRangeEnd" date="2027-01"
+			:compact="2" :day-extras="fixedExtras" range-start-label="入住" range-end-label="离店" />
+		<text class="uni-log">固定日期：{{ fixedDate }}；范围：{{ fixedRangeStart }} ~ {{ fixedRangeEnd }}</text>
+	</view>
+
+	<view class="demo-section">
 		<!-- 自定义样式 -->
 		<text class="uni-h4">自定义样式（externalClass）</text>
 		<text class="uni-info">同时使用
-			year-month-class、year-month-arrow-class、week-class、week-item-class、day-class、day-selected-class 定制外观。今天默认高亮，可通过
+			year-month-class、year-month-arrow-class、week-class、week-item-class、day-class、day-selected-class 定制外观；选中类在纯日期作用于数字标记、附文作用于单元格，内部文字颜色跨布局覆盖仍有已知限制。今天默认高亮，可通过
 			today-class 覆盖。</text>
 		<uni-calendar-view v-model="data.styleDate" year-month-class="custom-year-month" year-month-arrow-class="custom-arrow"
 			week-class="custom-week" week-item-class="custom-week-item" day-class="custom-day"
@@ -131,6 +145,12 @@
 </template>
 
 <script setup lang="ts">
+	const fixedDate = ref('2027-01-15')
+	const fixedChangeCount = ref(0)
+	const basicChangeCount = ref(0)
+	const fixedRangeStart = ref('2027-01-08')
+	const fixedRangeEnd = ref('2027-01-20')
+	const fixedExtras = [{ date: '2027-01-09', top: '周末', bottom: '活动' }, { date: '2027-01-10', bottom: '预约' }]
 	type LocaleOption = {
 		label : string
 		value : string
@@ -624,6 +644,7 @@
 	}
 
 	function onBasicChange(date : string) {
+		basicChangeCount.value++
 		logEvent(`change：${date}`)
 	}
 

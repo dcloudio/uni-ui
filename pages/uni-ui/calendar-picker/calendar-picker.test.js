@@ -1,4 +1,6 @@
 const PAGE_PATH = '/pages/uni-ui/calendar-picker/calendar-picker'
+const clickWebCalendarDay = require('../../../tools/uni-calendar-view/web-hit.cjs')
+const isWeb = /^(web|h5)/.test((process.env.uniTestPlatformInfo || '').toLowerCase())
 
 describe('calendar-picker trigger', () => {
   let page
@@ -97,5 +99,71 @@ describe('calendar-picker popup lifecycle', () => {
       await page.waitFor(async () => await page.$('.cp-popup') === null)
     }
     expect(await page.data('data.confirmDate')).toBe('')
+  })
+})
+
+
+describe('calendar-picker six-row layout', () => {
+  let page
+  beforeEach(async () => {
+    page = await program.reLaunch(PAGE_PATH)
+    await page.waitFor('.test-calendar-six-row-confirm-field')
+  })
+
+  it('selects a new start and the sixth-row January 31 before submitting the preview', async () => {
+    await (await page.$('.test-calendar-six-row-confirm-field')).tap()
+    await page.waitFor('.cp-popup-active')
+    await page.waitFor(400)
+    expect((await page.$$('.cp-cal-range')).length).toBe(2)
+    const popup = await page.$('.cp-popup')
+    const preview = await page.$('.test-calendar-six-row-preview')
+    const popupOffset = await popup.offset()
+    const previewOffset = await preview.offset()
+    const popupSize = await popup.size()
+    const previewSize = await preview.size()
+    expect(previewOffset.top).toBeGreaterThanOrEqual(popupOffset.top)
+    expect(previewOffset.top + previewSize.height).toBeLessThanOrEqual(popupOffset.top + popupSize.height + 1)
+
+    const scroll = await page.$('.cp-scroll')
+    async function tapJanuaryDay(day) {
+      const months = await page.$$('.cp-cal-range')
+      // Each calendar reuses previous/current/next month panes; the middle pane
+      // is January on first open. Avoid matching the same number in side panes.
+      const grids = await months[1].$$('.calendar-grid')
+      const dates = await grids[1].$$('.day-text')
+      let target = null
+      for (const date of dates) {
+        if ((await date.text()).trim() === String(day)) { target = date; break }
+      }
+      expect(target).not.toBeNull()
+      await scroll.scrollTo(0, await scroll.scrollHeight())
+      await page.waitFor(100)
+      const dateOffset = await target.offset()
+      const dateSize = await target.size()
+      const scrollOffset = await scroll.offset()
+      const scrollSize = await scroll.size()
+      expect(dateOffset.top).toBeGreaterThanOrEqual(scrollOffset.top - 1)
+      expect(dateOffset.top + dateSize.height).toBeLessThanOrEqual(scrollOffset.top + scrollSize.height + 1)
+      if (isWeb) {
+        await clickWebCalendarDay(program, `.cp-cal-range:nth-child(2) .day-hit[data-date="2027-01-${day}"][id*="-1-"]`)
+      } else {
+        await target.tap()
+      }
+    }
+
+    await tapJanuaryDay(25)
+    await page.waitFor(async () => (await preview.text()).includes('2027-01-25'))
+    await tapJanuaryDay(31)
+    await page.waitFor(async () => (await preview.text()).includes('2027-01-31'))
+    expect(await preview.text()).toContain('2027-01-25')
+    // Draft selection changes the preview, not the bound value or change event.
+    expect(await page.data('sixRowConfirmStart')).toBe('2026-12-28')
+    expect(await page.data('sixRowConfirmEnd')).toBe('2027-01-04')
+    expect(await page.data('data.lastEvent')).toBe('暂无事件')
+    await (await page.$('.cp-confirm-action')).tap()
+    await page.waitFor(async () => await page.$('.cp-popup') === null)
+    expect(await page.data('sixRowConfirmStart')).toBe('2027-01-25')
+    expect(await page.data('sixRowConfirmEnd')).toBe('2027-01-31')
+    expect(await page.data('data.lastEvent')).toBe('change：2027-01-25 ~ 2027-01-31')
   })
 })

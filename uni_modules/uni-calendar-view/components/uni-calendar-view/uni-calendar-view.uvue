@@ -2,19 +2,35 @@
 	<!-- 年月标题与左右切换箭头 -->
 	<view style="flex-direction: row" class="year-month-row">
 		<!-- #ifdef uniVersion <5.36 -->
-		<text class="year-month-arrow" :class="props.yearMonthArrowClass" @click="prevMonth">‹</text>
+		<text class="year-month-arrow" :class="props.yearMonthArrowClass"
+			<!-- #ifdef WEB -->
+			tabindex="0" @keydown="onMonthKeydown($event, -1)"
+			<!-- #endif -->
+			@click="prevMonth">‹</text>
 		<!-- #endif -->
 		<!-- #ifdef uniVersion >=5.36 -->
-		<text class="year-month-arrow" :class="props.yearMonthArrowClass" @click="prevMonth">{{`\uE601`}}</text>
+		<text class="year-month-arrow" :class="props.yearMonthArrowClass"
+			<!-- #ifdef WEB -->
+			tabindex="0" @keydown="onMonthKeydown($event, -1)"
+			<!-- #endif -->
+			@click="prevMonth">{{`\uE601`}}</text>
 		<!-- #endif -->
 		<picker class="year-month-picker" mode="date" :value="pickerValue" fields="month" @change="onPickerChange">
 			<text class="year-month-text" :class="props.yearMonthClass">{{ yearMonthText }}</text>
 		</picker>
 		<!-- #ifdef uniVersion <5.36 -->
-		<text class="year-month-arrow" :class="props.yearMonthArrowClass" @click="nextMonth">›</text>
+		<text class="year-month-arrow" :class="props.yearMonthArrowClass"
+			<!-- #ifdef WEB -->
+			tabindex="0" @keydown="onMonthKeydown($event, 1)"
+			<!-- #endif -->
+			@click="nextMonth">›</text>
 		<!-- #endif -->
 		<!-- #ifdef uniVersion >=5.36 -->
-		<text class="year-month-arrow" style="transform: rotate(180deg);" :class="props.yearMonthArrowClass" @click="nextMonth">{{`\uE601`}}</text>
+		<text class="year-month-arrow" style="transform: rotate(180deg);" :class="props.yearMonthArrowClass"
+			<!-- #ifdef WEB -->
+			tabindex="0" @keydown="onMonthKeydown($event, 1)"
+			<!-- #endif -->
+			@click="nextMonth">{{`\uE601`}}</text>
 		<!-- #endif -->
 	</view>
 
@@ -24,43 +40,52 @@
 			:class="props.weekItemClass">{{ item }}</text>
 	</view>
 
-	<!-- 日历主体，使用 swiper 承载前后月份，flatten 拍平日期文本提升渲染性能 -->
+	<!-- 日历主体：三个复用月份、网格事件委托；Web命中格保留焦点，视觉文字拍平。 -->
 	<swiper class="calendar-swiper" auto-height :circular="true" :current="swiperCurrent" :style="swiperStyle" @change="onSwiperChange">
 		<swiper-item v-for="(item, index) in swiperItems" :key="item.key" class="calendar-swiper-item">
 			<view
-				<!-- #ifdef MP -->
+				<!-- #ifdef MP || WEB -->
 				:id="calendarGridIdPrefix + index"
+				<!-- #endif -->
+				<!-- #ifdef WEB -->
+				@keydown="onDayKeydown" @focusin="onDayFocus" @focusout="onDayBlur"
 				<!-- #endif -->
 				class="calendar-grid" :class="index == 0 ? 'calendar-grid-measure' : ''" @click="onCalendarClick">
 				<!-- 需要单元格布局时（day-extras 或范围首尾标签）使用三段式单元格 -->
 				<template v-if="hasCellLayout">
-					<view v-for="(day, dayIndex) in item.days" :key="dayIndex" flatten class="day-cell" :class="[
+					<view v-for="(day, dayIndex) in item.days" :key="dayIndex"
+						<!-- #ifndef WEB -->
+						flatten
+						<!-- #endif -->
+						<!-- #ifdef WEB -->
+						:id="calendarGridIdPrefix + index + '-' + (day.day > 0 ? day.date : 'empty-' + dayIndex)" :data-date="day.date"
+						:tabindex="index == swiperCurrent && day.day > 0 && day.date == activeDate && !day.isDisabled ? 0 : -1"
+						<!-- #endif -->
+						class="day-cell" :class="[
 						props.dayWrapClass,
 						props.compact == 2 ? 'day-cell-cp' : '',
 						day.rangePos == 3 && !day.isDisabled ? 'day-range' : '',
 						day.rangePos == 3 && !day.isDisabled ? 'day-range-wrap' : '',
 						day.rangePos == 3 && !day.isDisabled ? props.rangeClass : '',
-						day.isSelected ? 'day-selected' : '',
-						day.isSelected ? (props.compact == 2 ? 'day-selected-wrap-cp' : 'day-selected-wrap') : '',
-						day.rangePos == 1 ? (props.compact == 2 ? 'day-range-start-wrap-cp' : 'day-range-start-wrap') : '',
-						day.rangePos == 2 ? (props.compact == 2 ? 'day-range-end-wrap-cp' : 'day-range-end-wrap') : '',
-						day.isSelected ? props.daySelectedClass : '',
+						day.isSelected && !day.isDisabled ? 'day-selected' : '',
+						day.rangePos == 1 && !day.isDisabled ? (props.compact == 2 ? 'day-range-start-wrap-cp' : 'day-range-start-wrap') : '',
+						day.rangePos == 2 && !day.isDisabled ? (props.compact == 2 ? 'day-range-end-wrap-cp' : 'day-range-end-wrap') : '',
+						day.isSelected && !day.isDisabled ? props.daySelectedClass : '',
 						day.day > 0 && !day.isDisabled ? 'day-clickable' : ''
 					]">
 						<view v-if="(day.rangePos == 1 && (hasStartSlot || props.rangeStartLabel.length > 0)) || (day.rangePos == 2 && (hasEndSlot || props.rangeEndLabel.length > 0))"
-							class="day-slot" :class="[props.rangeLabelClass, props.compact == 2 ? 'day-slot-cp' : '']">
+							class="day-slot" :class="props.rangeLabelClass">
 							<slot v-if="day.rangePos == 1 && hasStartSlot" name="range-start" :date="day.date"
 								:start="rangeStart" :end="rangeEnd" />
 							<slot v-else-if="day.rangePos == 2 && hasEndSlot" name="range-end" :date="day.date"
 								:start="rangeStart" :end="rangeEnd" />
 							<text flatten v-else class="day-range-label"
-								:class="day.isSelected ? 'day-selected-text' : ''">{{ day.rangePos == 1 ? props.rangeStartLabel : props.rangeEndLabel }}</text>
+								:class="day.isSelected && !day.isDisabled ? 'day-selected-text' : ''">{{ day.rangePos == 1 ? props.rangeStartLabel : props.rangeEndLabel }}</text>
 						</view>
 						<text v-else flatten class="day-extra-text" :class="[
 							props.dayTopClass,
-							props.compact == 2 ? 'day-extra-text-cp' : '',
 							day.isDisabled ? 'day-extra-disabled' : '',
-							day.isSelected ? 'day-selected-text' : ''
+							day.isSelected && !day.isDisabled ? 'day-selected-text' : ''
 						]">{{ day.topText }}</text>
 						<text flatten class="day-text day-text-inner" :class="[
 							props.dayClass,
@@ -70,36 +95,44 @@
 							day.isToday ? props.todayClass : '',
 							day.isHoliday ? 'day-holiday' : '',
 							day.isDisabled ? 'day-disabled' : '',
-							day.isSelected ? 'day-selected-text' : ''
+							day.isSelected && !day.isDisabled ? 'day-selected-text' : ''
 						]">{{ day.day > 0 ? day.day : '' }}</text>
 						<text flatten class="day-extra-text" :class="[
 							props.dayBottomClass,
-							props.compact == 2 ? 'day-extra-text-cp' : '',
 							day.isDisabled ? 'day-extra-disabled' : '',
-							day.isSelected ? 'day-selected-text' : ''
+							day.isSelected && !day.isDisabled ? 'day-selected-text' : ''
 						]">{{ day.bottomText }}</text>
 					</view>
 				</template>
 				<template v-else>
-					<!-- 无额外布局时保持单 text 拍平渲染，避免新增节点 -->
-					<text flatten v-for="(day, dayIndex) in item.days" :key="dayIndex" class="day-text" :class="[
-						props.dayClass,
-						props.compact == 1 ? 'day-text-cp' : '',
-						day.day == 0 ? 'day-empty' : '',
-						day.isToday ? 'day-today' : '',
-						day.isToday ? props.todayClass : '',
-						day.isHoliday ? 'day-holiday' : '',
-						day.isDisabled ? 'day-disabled' : '',
-						day.rangePos == 3 && !day.isDisabled ? 'day-range' : '',
-						day.rangePos == 3 && !day.isDisabled ? (props.compact == 1 ? 'day-range-normal-cp' : 'day-range-normal') : '',
-						day.rangePos == 3 && !day.isDisabled ? props.rangeClass : '',
-						day.isSelected ? 'day-selected' : '',
-						day.isSelected ? (props.compact == 1 ? 'day-selected-normal-cp' : 'day-selected-normal') : '',
-						day.rangePos == 1 ? (props.compact == 1 ? 'day-range-start-text-cp' : 'day-range-start-text') : '',
-						day.rangePos == 2 ? (props.compact == 1 ? 'day-range-end-text-cp' : 'day-range-end-text') : '',
-						day.isSelected ? props.daySelectedClass : '',
-						day.day > 0 && !day.isDisabled ? 'day-clickable' : ''
-					]">{{ day.day > 0 ? day.day : '' }}</text>
+					<!-- 命中格负责七等分；内边距撑开默认行高，日期Text定制高度仍参与布局。 -->
+					<view v-for="(day, dayIndex) in item.days" :key="dayIndex" class="day-hit"
+						style="position: relative;"
+						<!-- #ifndef WEB -->
+						flatten
+						<!-- #endif -->
+						<!-- #ifdef WEB -->
+						:id="calendarGridIdPrefix + index + '-' + (day.day > 0 ? day.date : 'empty-' + dayIndex)" :data-date="day.date"
+						:tabindex="index == swiperCurrent && day.day > 0 && day.date == activeDate && !day.isDisabled ? 0 : -1"
+						<!-- #endif -->
+						:class="[props.compact == 1 ? 'day-hit-cp' : '', day.day > 0 && !day.isDisabled ? 'day-clickable' : '']">
+						<view v-if="rangeStart.length > 0 && rangeEnd.length > 0 && !day.isDisabled && (day.rangePos == 1 || day.rangePos == 2)"
+							flatten class="day-range-bridge day-range"
+							:class="[day.rangePos == 1 ? 'day-range-bridge-start' : 'day-range-bridge-end', props.compact == 1 ? 'day-range-bridge-cp' : '']"
+							style="position: absolute;" />
+						<text flatten class="day-text day-mark" style="position: relative;" :class="[
+							props.dayClass,
+							day.day == 0 ? 'day-empty' : '',
+							day.isToday ? 'day-today' : '',
+							day.isToday ? props.todayClass : '',
+							day.isHoliday ? 'day-holiday' : '',
+							day.rangePos == 3 && !day.isDisabled ? 'day-range day-range-normal' : '',
+							day.rangePos == 3 && !day.isDisabled ? props.rangeClass : '',
+							day.isSelected && !day.isDisabled ? 'day-selected' : '',
+							day.isSelected && !day.isDisabled ? props.daySelectedClass : '',
+							day.isDisabled ? 'day-disabled' : ''
+						]">{{ day.day > 0 ? day.day : '' }}</text>
+					</view>
 				</template>
 			</view>
 		</swiper-item>
@@ -362,7 +395,7 @@ type Props = {
 	 */
 	weekItemClass?: string.ClassString
 	/**
-	 * @description 日期单元格的自定义样式类，作用于所有日期
+	 * @description 日期数字Text的自定义样式类；纯日期中自定义高度参与网格行高，附文布局作用于内部数字
 	 * @default ""
 	 * @uniPlatform {
 	 *   "app": {
@@ -379,7 +412,7 @@ type Props = {
 	 */
 	dayClass?: string.ClassString
 	/**
-	 * @description 选中日期的自定义样式类，用于覆盖默认选中样式
+	 * @description 选中样式类：普通布局作用于日期标记，附文/标签布局作用于单元格；不承诺跨布局覆盖内部文字颜色
 	 * @default ""
 	 * @uniPlatform {
 	 *   "app": {
@@ -583,7 +616,7 @@ type Props = {
 	 */
 	rangeLabelClass?: string.ClassString
 	/**
-	 * @description 紧凑模式：0 = 普通，1 = 纯文本布局紧凑（行高 36px），2 = 三段式单元格布局紧凑（单元格 44px）。用于窄屏下同时完整展示两个日历
+	 * @description 紧凑模式：0 = 普通，1 = 纯日期紧凑（Web鼠标32px、触屏40px），2 = 附文紧凑（Web鼠标48px、触屏52px）；普通纯日期为36px/44px，普通附文56px
 	 * @default 0
 	 * @uniPlatform {
 	 *   "app": {
@@ -1125,7 +1158,7 @@ const initialMonth = resolveInitialMonth()
 const currentYear = ref(initialMonth[0])
 const currentMonth = ref(initialMonth[1])
 
-// #ifdef MP
+// #ifdef MP || WEB
 const calendarGridIdPrefix = 'uni-calendar-grid-' + Math.floor(Math.random() * 1e9) + '-'
 // #endif
 
@@ -1321,6 +1354,11 @@ function switchToMonth(targetYear : number, targetMonth : number, targetIndex : 
 	swiperItems.value[nextIndex] = makeMonthItem(next[0], next[1])
 
 	lastItemIndex = targetIndex
+	// #ifdef WEB
+	syncActiveDate()
+	// 月份key复用后网格DOM可能替换，重新绑定实际测量节点。
+	nextTick(() => { observeCalendarGrid() })
+	// #endif
 
 	if (changed) {
 		emit('month-change', targetYear, targetMonth)
@@ -1599,7 +1637,7 @@ function onPickerChange(e : UniPickerChangeEvent) {
 async function onCalendarClick(e : UniPointerEvent) : Promise<void> {
 	const target = e.currentTarget as UniElement
 	const rect = await target.getBoundingClientRectAsync()!
-	if (rect == null || rect.width <= 0) {
+	if (rect == null || rect.width <= 0 || rect.height <= 0) {
 		return
 	}
 	const cellWidth = rect.width / 7
@@ -1615,9 +1653,12 @@ async function onCalendarClick(e : UniPointerEvent) : Promise<void> {
 		return
 	}
 	const dayInfo = currentItem.days[index]
-	if (dayInfo.day == 0 || dayInfo.isDisabled) {
+	if (dayInfo == null || dayInfo.day == 0 || dayInfo.isDisabled) {
 		return
 	}
+	// #ifdef WEB
+	activeDate.value = dayInfo.date
+	// #endif
 	selectDate(dayInfo.date)
 }
 
@@ -1701,6 +1742,133 @@ watch(() : string => props.maxDate, () => {
 	refreshAllMonths()
 })
 
+// #ifdef WEB
+const activeDate = ref('')
+let dayFocusRequest = 0
+let calendarUnmounted = false
+
+function calendarDayDate(element : HTMLElement) : string | null {
+	if (element.id.indexOf(calendarGridIdPrefix) != 0) return null
+	const date = element.getAttribute('data-date')
+	return date != null && date.length > 0 ? date : null
+}
+
+function focusedCalendarDay() : HTMLElement | null {
+	if (calendarUnmounted || typeof document == 'undefined') return null
+	const element = document.activeElement as HTMLElement | null
+	return element != null && calendarDayDate(element) != null ? element : null
+}
+
+// 仅延续本实例已有的日期焦点；外部聚焦、主动blur、后续请求和卸载均取消旧请求。
+function restoreDayFocus(previous : HTMLElement | null) : void {
+	const request = ++dayFocusRequest
+	if (previous == null || calendarUnmounted) return
+	const date = activeDate.value
+	if (date.length == 0) {
+		if (document.activeElement == previous) previous.blur()
+		return
+	}
+	const id = calendarGridIdPrefix + lastItemIndex + '-' + date
+	nextTick(() => {
+		if (calendarUnmounted || request != dayFocusRequest || date != activeDate.value || isDateDisabled(date)) return
+		const focused = document.activeElement
+		if (focused != previous && focused != document.body) return
+		const target = document.getElementById(id)
+		if (target != null && target != focused) target.focus({ preventScroll: true })
+	})
+}
+
+function syncActiveDate() : void {
+	const focused = focusedCalendarDay()
+	const prefix = `${currentYear.value}-${padZero(currentMonth.value)}-`
+	if (activeDate.value.indexOf(prefix) == 0 && !isDateDisabled(activeDate.value)) {
+		restoreDayFocus(focused)
+		return
+	}
+	const preferred = props.range ? rangeStart.value : selectedDate.value
+	const today = new Date()
+	const todayKey = toDateKey(today.getFullYear(), today.getMonth() + 1, today.getDate())
+	for (const candidate of [preferred, todayKey]) {
+		if (candidate.indexOf(prefix) == 0 && !isDateDisabled(candidate)) {
+			activeDate.value = candidate
+			restoreDayFocus(focused)
+			return
+		}
+	}
+	activeDate.value = ''
+	const count = new Date(currentYear.value, currentMonth.value, 0).getDate()
+	for (let day = 1; day <= count; day++) {
+		const date = prefix + padZero(day)
+		if (!isDateDisabled(date)) { activeDate.value = date; break }
+	}
+	restoreDayFocus(focused)
+}
+
+function onDayFocus(event : FocusEvent) : void {
+	dayFocusRequest += 1
+	const date = calendarDayDate(event.target as HTMLElement)
+	const prefix = `${currentYear.value}-${padZero(currentMonth.value)}-`
+	if (date != null && date.indexOf(prefix) == 0 && !isDateDisabled(date)) activeDate.value = date
+}
+
+function onDayBlur(event : FocusEvent) : void {
+	// 移除旧月份/布局节点不派发普通blur；主动离开仍连接的日期则取消待恢复焦点。
+	const target = event.target as HTMLElement
+	if (target.isConnected && calendarDayDate(target) != null) dayFocusRequest += 1
+}
+
+function onMonthKeydown(event : KeyboardEvent, offset : number) : void {
+	if (event.key == 'Enter' || event.key == ' ') {
+		event.preventDefault()
+		moveMonth(offset)
+	}
+}
+
+function onDayKeydown(event : KeyboardEvent) : void {
+	// 保留自定义范围插槽中输入/按钮自己的键盘行为。
+	const focused = event.target as HTMLElement
+	const focusedDate = calendarDayDate(focused)
+	const prefix = `${currentYear.value}-${padZero(currentMonth.value)}-`
+	if (focused != document.activeElement || focusedDate == null || focusedDate != activeDate.value ||
+		focusedDate.indexOf(prefix) != 0 || isDateDisabled(focusedDate)) return
+	const parts = parseDateKey(focusedDate)
+	if (parts == null || event.altKey || event.ctrlKey || event.metaKey) return
+	const key = event.key
+	if (key == 'Enter' || key == ' ') {
+		event.preventDefault()
+		selectDate(focusedDate)
+		return
+	}
+	const date = new Date(parts[0], parts[1] - 1, parts[2])
+	if (key == 'ArrowLeft') date.setDate(date.getDate() - 1)
+	else if (key == 'ArrowRight') date.setDate(date.getDate() + 1)
+	else if (key == 'ArrowUp') date.setDate(date.getDate() - 7)
+	else if (key == 'ArrowDown') date.setDate(date.getDate() + 7)
+	else if (key == 'Home' || key == 'End') {
+		const column = (date.getDay() - effectiveWeekStart.value + 7) % 7
+		date.setDate(date.getDate() + (key == 'Home' ? -column : 6 - column))
+	} else if (key == 'PageUp' || key == 'PageDown') {
+		date.setDate(1)
+		date.setMonth(date.getMonth() + (key == 'PageUp' ? -1 : 1))
+		date.setDate(Math.min(parts[2], new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate()))
+	} else return
+	event.preventDefault()
+	let target = toDateKey(date.getFullYear(), date.getMonth() + 1, date.getDate())
+	if (props.minDate.length >= 10 && target < props.minDate) target = props.minDate
+	if (props.maxDate.length >= 10 && target > props.maxDate) target = props.maxDate
+	if (isDateDisabled(target)) return
+	const next = parseDateKey(target)!
+	activeDate.value = target
+	if (next[0] != currentYear.value || next[1] != currentMonth.value) {
+		switchToMonth(next[0], next[1], lastItemIndex)
+	} else {
+		restoreDayFocus(focused)
+	}
+}
+
+watch(() : string => props.modelValue, () => { syncActiveDate() })
+// #endif
+
 const swiperHeight = ref(0)
 
 const swiperStyle = computed<string>(() : string => {
@@ -1730,12 +1898,36 @@ function syncSwiperSize() : void {
 	})
 }
 
+// #ifdef WEB
+let gridResizeObserver : ResizeObserver | null = null
+function observeCalendarGrid() : void {
+	if (gridResizeObserver == null) return
+	gridResizeObserver!.disconnect()
+	const grid = document.getElementById(calendarGridIdPrefix + '0')
+	if (grid != null) gridResizeObserver!.observe(grid)
+}
+// #endif
 onMounted(() => {
 	syncSwiperSize()
+	// #ifdef WEB
+	gridResizeObserver = new ResizeObserver(() => { syncSwiperSize() })
+	observeCalendarGrid()
+	// #endif
 })
+// #ifdef WEB
+onBeforeUnmount(() => {
+	calendarUnmounted = true
+	dayFocusRequest += 1
+	gridResizeObserver?.disconnect()
+	gridResizeObserver = null
+})
+// #endif
 
 watch(() : boolean => hasCellLayout.value, () => {
 	syncSwiperSize()
+	// #ifdef WEB
+	restoreDayFocus(focusedCalendarDay())
+	// #endif
 })
 
 watch(() : number => props.compact, () => {
@@ -1746,6 +1938,9 @@ watch(() : number => props.compact, () => {
 buildDayExtrasMap()
 buildHolidaySet()
 initSwiperItems()
+// #ifdef WEB
+syncActiveDate()
+// #endif
 
 defineExpose({
 	/**
@@ -1797,377 +1992,216 @@ defineExpose({
 </script>
 
 <style>
-	.year-month-row {
-		align-items: center;
-		justify-content: center;
-		min-height: 44px;
-		padding: 2px 16px;
-		box-sizing: border-box;
-	}
-
-	.year-month-picker {
-		min-width: 0;
-		flex-shrink: 1;
-		align-items: center;
-		justify-content: center;
-		margin-left: 8px;
-		margin-right: 8px;
-		/* #ifdef WEB */
-		cursor: pointer;
-		/* #endif */
-	}
-
-	.year-month-arrow {
-		flex-shrink: 0;
-		width: 40px;
-		height: 40px;
-		text-align: center;
-		/* #ifdef WEB */
-		cursor: pointer;
-		/* #endif */
-		/* #ifdef uniVersion>=5.36 */
-		font-family: uni-icon;
-		font-size: 14px;
-		/* #endif */
-		/* #ifdef uniVersion<5.36 */
-		font-size: 28px;
-		/* #endif */
-		/* #ifdef uniVersion >=5.41 */
-		align-content: center;
-		/* #endif */
-		/* #ifdef uniVersion <5.41 */
-		line-height: 40px;
-		/* #endif */
-	}
-
-	.year-month-text {
-		max-width: 100%;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		font-size: 14px;
-		font-weight: 500;
-		text-align: center;
-	}
-
-	.week-row {
-		flex-direction: row;
-		justify-content: center;
-		padding: 8px 0;
-	}
-
-	.week-item {
-		width: 14.28%;
-		font-size: 13px;
-		text-align: center;
-		color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
-	}
-
-	.calendar-swiper-item {
-		flex-direction: column;
-	}
-
-	.calendar-grid {
-		flex-direction: row;
-		flex-wrap: wrap;
-	}
-
-	/* App 端由 swiper 的 auto-height 随日期单元格高度撑开；
-	 * 其他平台 swiper-item 为绝对定位，此处仅作默认高度兜底，运行时按日期网格实际高度动态校正 */
-	/* #ifndef APP */
-	.calendar-swiper {
-		height: 360px;
-	}
+.year-month-row {
+	align-items: center;
+	justify-content: space-between;
+	height: 44px;
+	box-sizing: border-box;
+}
+.year-month-picker {
+	flex: 1;
+	min-width: 0;
+	align-items: center;
+	justify-content: center;
+	margin-left: 8px;
+	margin-right: 8px;
+}
+.year-month-arrow {
+	flex-shrink: 0;
+	width: 40px;
+	height: 40px;
+	line-height: 40px;
+	text-align: center;
+	border-radius: 5px;
+	color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
+	/* #ifdef uniVersion >=5.36 */
+	font-family: uni-icon;
+	font-size: 14px;
 	/* #endif */
-
-	.day-cell {
-		width: 14.28%;
-		/* height: 60px; */
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-	}
-
-	/* 可点击的日期（非空白格、非禁用日期），web 端显示手型光标 */
-	/* #ifdef WEB */
-	.day-clickable {
-		cursor: pointer;
-	}
+	/* #ifdef uniVersion <5.36 */
+	font-size: 28px;
 	/* #endif */
-
-	.day-text {
-		width: 14.28%;
-		height: 56px;
-		line-height: 56px;
-		text-align: center;
-		align-content: center;
-	}
-
-	.day-text-inner {
-		width: 100%;
-		height: 24px;
-		line-height: 24px;
-	}
-
-	.day-extra-text {
-		width: 100%;
-		height: 14px;
-		line-height: 14px;
-		font-size: 10px;
-		text-align: center;
-		white-space: nowrap;
-		text-overflow: ellipsis;
-		color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
-	}
-
-	.day-extra-disabled {
-		color: var(--uni-disabled-text,rgba(60, 60, 67, 0.3));
-		/* opacity: 0.5; */
-	}
-
-	.day-empty {
-		color: transparent;
-	}
-
-	.day-today {
-		color: var(--uni-primary-color,#007aff);
-	}
-
-	.day-holiday {
-		color: var(--uni-system-orange, #ff9500);
-	}
-
-	.day-disabled {
-		color: var(--uni-disabled-text,rgba(60, 60, 67, 0.3));
-		/* opacity: 0.5; */
-	}
-
-	@media (prefers-color-scheme: dark) {
-		.week-item {
-			color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6));
-		}
-
-		.day-extra-text {
-			color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6));
-		}
-
-		.day-extra-disabled {
-			color: var(--uni-disabled-text, rgba(255, 255, 255, 0.4));
-		}
-
-		.day-today {
-			color: var(--uni-primary-color, #409cff);
-		}
-
-		.day-holiday {
-			color: var(--uni-system-orange, #ff9f45);
-		}
-
-		.day-disabled {
-			color: var(--uni-disabled-text, rgba(255, 255, 255, 0.4));
-		}
-	}
-
-	.day-selected {
-		background-color: var(--uni-primary-color,#007aff);
-		color: #ffffff;
-	}
-
-	/* 标准布局：高亮作用于日期数字 */
-	.day-selected-normal {
-		height: 40px;
-		line-height: 40px;
-		margin-top: 10px;
-		margin-bottom: 10px;
-		border-radius: 30px;
-	}
-
-	/* 带上下文字布局：高亮作用于整个单元格 */
-	.day-selected-wrap {
-		border-radius: 12px;
-	}
-
-	/* 范围中间日期背景（两种布局共用） */
-	.day-range {
-		background-color: rgba(0, 122, 255, 0.12);
-	}
-
-	/* 纯文本布局：区间中间日期，与选中日期同高同边距 */
-	.day-range-normal {
-		height: 40px;
-		line-height: 40px;
-		margin-top: 10px;
-		margin-bottom: 10px;
-	}
-
-	/* 纯文本布局：首尾日期，与选中日期同高同边距，单侧收圆角 */
-	.day-range-start-text {
-		height: 40px;
-		line-height: 40px;
-		margin-top: 10px;
-		margin-bottom: 10px;
-		border-top-left-radius: 30px;
-		border-bottom-left-radius: 30px;
-		border-top-right-radius: 0px;
-		border-bottom-right-radius: 0px;
-	}
-
-	.day-range-end-text {
-		height: 40px;
-		line-height: 40px;
-		margin-top: 10px;
-		margin-bottom: 10px;
-		border-top-left-radius: 0px;
-		border-bottom-left-radius: 0px;
-		border-top-right-radius: 30px;
-		border-bottom-right-radius: 30px;
-	}
-
-	/* 单元格布局：区间中间整格铺满，保持直角以拼接成连续条 */
-	.day-range-wrap {
-		border-radius: 0px;
-	}
-
-	/* 单元格布局：首尾日期单侧收圆角 */
-	.day-range-start-wrap {
-		border-top-left-radius: 12px;
-		border-bottom-left-radius: 12px;
-		border-top-right-radius: 0px;
-		border-bottom-right-radius: 0px;
-	}
-
-	.day-range-end-wrap {
-		border-top-left-radius: 0px;
-		border-bottom-left-radius: 0px;
-		border-top-right-radius: 12px;
-		border-bottom-right-radius: 12px;
-	}
-
-	/* 紧凑模式（纯文本布局）：行高 36px = 28 + 上下各 4，单元格高度与普通模式保持一致居中 */
-	.day-text-cp {
-		height: 28px;
-		line-height: 28px;
-		margin-top: 4px;
-		margin-bottom: 4px;
-	}
-
-	.day-selected-normal-cp {
-		height: 28px;
-		line-height: 28px;
-		margin-top: 4px;
-		margin-bottom: 4px;
-		border-radius: 14px;
-	}
-
-	.day-range-normal-cp {
-		height: 28px;
-		line-height: 28px;
-		margin-top: 4px;
-		margin-bottom: 4px;
-	}
-
-	.day-range-start-text-cp {
-		height: 28px;
-		line-height: 28px;
-		margin-top: 4px;
-		margin-bottom: 4px;
-		border-top-left-radius: 14px;
-		border-bottom-left-radius: 14px;
-		border-top-right-radius: 0px;
-		border-bottom-right-radius: 0px;
-	}
-
-	.day-range-end-text-cp {
-		height: 28px;
-		line-height: 28px;
-		margin-top: 4px;
-		margin-bottom: 4px;
-		border-top-left-radius: 0px;
-		border-bottom-left-radius: 0px;
-		border-top-right-radius: 14px;
-		border-bottom-right-radius: 14px;
-	}
-
-	/* 紧凑模式（三段式单元格布局）：单元格 44px，日期 20 + 上下各 10（额外信息/标签） */
-	.day-cell-cp {
-		height: 44px;
-	}
-
-	.day-text-inner-cp {
-		height: 20px;
-		line-height: 20px;
-	}
-
-	.day-extra-text-cp {
-		height: 10px;
-		line-height: 10px;
-	}
-
-	.day-selected-wrap-cp {
-		border-radius: 8px;
-	}
-
-	.day-range-start-wrap-cp {
-		border-top-left-radius: 8px;
-		border-bottom-left-radius: 8px;
-		border-top-right-radius: 0px;
-		border-bottom-right-radius: 0px;
-	}
-
-	.day-range-end-wrap-cp {
-		border-top-left-radius: 0px;
-		border-bottom-left-radius: 0px;
-		border-top-right-radius: 8px;
-		border-bottom-right-radius: 8px;
-	}
-
-	/* 范围首尾标签容器，与上方附加文字同高，不改变单元格高度 */
-	.day-slot {
-		width: 100%;
-		height: 14px;
-		flex-direction: row;
-		align-items: center;
-		justify-content: center;
-		overflow: hidden;
-	}
-
-	.day-slot-cp {
-		height: 10px;
-	}
-
-	.day-range-label {
-		width: 100%;
-		height: 14px;
-		line-height: 14px;
-		font-size: 10px;
-		text-align: center;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		/* color: var(--text-color, #999999); */
-	}
-
-	/* 选中时单元格内文字颜色，需位于 today / 节假日 / 标签颜色之后 */
-	.day-selected-text {
-		color: #ffffff;
-	}
-	@media (prefers-color-scheme: dark) {
-/* #ifdef uniVersion <5.41 */
-		.day-selected {
-			color: #ffffff;
-		}
-
-		.day-selected-text {
-			color: #ffffff;
-		}
-
+}
+.year-month-text {
+	max-width: 100%;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-size: 14px;
+	font-weight: 500;
+	text-align: center;
+}
+.week-row {
+	flex-direction: row;
+	align-items: center;
+	height: 28px;
+}
+.week-item {
+	width: 14.285714%;
+	font-size: 12px;
+	line-height: 20px;
+	text-align: center;
+	color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
+}
+.calendar-swiper-item { flex-direction: column; }
+.calendar-grid {
+	flex-direction: row;
+	flex-wrap: wrap;
+}
+/* #ifndef APP */
+.calendar-swiper { height: 264px; }
 /* #endif */
-		.day-selected {
-			background-color: var(--uni-primary-color, #409cff);
-		}
+.day-hit,
+.day-cell {
+	width: 14.285714%;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+}
+.day-hit { padding-top: 6px; padding-bottom: 6px; }
+.day-hit-cp { padding-top: 4px; padding-bottom: 4px; }
+.day-cell { height: 56px; border-radius: 5px; }
+.day-cell-cp { height: 52px; }
+.day-text {
+	font-size: 14px;
+	text-align: center;
+}
+.day-mark {
+	border-radius: 5px;
+	width: 32px;
+	height: 32px;
+	line-height: 32px;
+}
+.day-text-inner {
+	width: 100%;
+	height: 24px;
+	line-height: 24px;
+}
+.day-extra-text,
+.day-range-label {
+	width: 100%;
+	height: 14px;
+	line-height: 14px;
+	font-size: 10px;
+	text-align: center;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.day-extra-text { color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8)); }
+/* 14 + 20 + 14 = 48，紧凑标签和附文共享相同的行基线。 */
+.day-text-inner-cp {
+	height: 20px;
+	line-height: 20px;
+}
+.day-empty { color: transparent; }
+.day-today { color: var(--uni-primary-color, #007aff); }
+.day-holiday { color: var(--uni-system-orange, #ff9500); }
+.day-disabled,
+.day-extra-disabled { color: var(--uni-disabled-text, rgba(60, 60, 67, 0.3)); }
+.day-selected {
+	background-color: var(--uni-primary-color, #007aff);
+	color: #ffffff;
+}
+.day-range { background-color: rgba(0, 122, 255, 0.12); }
+.day-range-normal { width: 100%; border-radius: 0; }
+.day-range-wrap { border-radius: 0; }
+.day-range-bridge {
+	top: 6px;
+	bottom: 6px;
+	width: 50%;
+}
+.day-range-bridge-cp { top: 4px; bottom: 4px; }
+.day-range-bridge-start { right: 0; }
+.day-range-bridge-end { left: 0; }
+.day-range-start-wrap,
+.day-range-start-wrap-cp {
+	border-top-left-radius: 5px;
+	border-bottom-left-radius: 5px;
+	border-top-right-radius: 0;
+	border-bottom-right-radius: 0;
+}
+.day-range-end-wrap,
+.day-range-end-wrap-cp {
+	border-top-left-radius: 0;
+	border-bottom-left-radius: 0;
+	border-top-right-radius: 5px;
+	border-bottom-right-radius: 5px;
+}
+.day-slot {
+	width: 100%;
+	height: 14px;
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+}
+.day-selected-text { color: #ffffff; }
+/* #ifdef WEB */
+/* Vapor仍可能生成空指示器宿主；只由自有日期内容接收命中，swiper继续接收冒泡手势。 */
+.calendar-swiper { pointer-events: none; }
+.calendar-grid { pointer-events: auto; }
+.year-month-picker,
+.year-month-arrow,
+.day-clickable { cursor: pointer; }
+.day-hit,
+.day-cell,
+.year-month-arrow { outline: none; }
+.day-clickable:focus-visible,
+.year-month-arrow:focus-visible {
+	outline: 2px solid var(--uni-primary-color, #007aff);
+	outline-offset: -2px;
+	border-radius: 5px;
+}
+/* 活动焦点与蓝色已选标记分离，轮廓不依赖低对比透明色。 */
+.day-cell.day-selected:focus-visible { outline-color: var(--uni-page-bg, #ffffff); }
+.day-hit.day-clickable:focus-visible .day-mark:not(.day-selected):not(.day-range) {
+	background-color: var(--uni-hover-bg, rgba(0, 0, 0, 0.04));
+}
+.day-mark,
+.day-cell,
+.year-month-arrow {
+	transition-property: background-color;
+	transition-duration: 100ms;
+	transition-timing-function: ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+	.day-mark,
+	.day-cell,
+	.year-month-arrow { transition-duration: 0ms; }
+}
 
-		.day-range {
-			background-color: rgba(64, 156, 255, 0.18);
-		}
-	}
+@media (hover: hover) and (pointer: fine) {
+	.year-month-row { height: 32px; }
+	.year-month-arrow { width: 28px; height: 28px; line-height: 28px; }
+	.week-row { height: 24px; }
+	.day-hit { padding-top: 4px; padding-bottom: 4px; }
+	.day-hit-cp { padding-top: 2px; padding-bottom: 2px; }
+	.day-cell-cp { height: 48px; }
+	.day-mark { width: 28px; height: 28px; line-height: 28px; }
+	.day-range-bridge { top: 4px; bottom: 4px; }
+	.day-range-bridge-cp { top: 2px; bottom: 2px; }
+	/* 七等分格保留命中空间，普通日期的反馈收在标记内，保留行列留白。 */
+	.day-hit.day-clickable:hover .day-mark:not(.day-selected):not(.day-range),
+	.day-cell.day-clickable:not(.day-selected):not(.day-range):hover,
+	.year-month-arrow:hover { background-color: var(--uni-hover-bg, rgba(0, 0, 0, 0.04)); }
+}
+/* #endif */
+@media (prefers-color-scheme: dark) {
+	.year-month-arrow,
+	.week-item,
+	.day-extra-text { color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6)); }
+	.day-today { color: var(--uni-primary-color, #409cff); }
+	.day-holiday { color: var(--uni-system-orange, #ff9f45); }
+	.day-disabled,
+	.day-extra-disabled { color: var(--uni-disabled-text, rgba(255, 255, 255, 0.4)); }
+	.day-selected { background-color: var(--uni-primary-color, #409cff); color: #ffffff; }
+	.day-selected-text { color: #ffffff; }
+	.day-range { background-color: rgba(64, 156, 255, 0.18); }
+	/* #ifdef WEB */
+	.day-clickable:focus-visible,
+	.year-month-arrow:focus-visible { outline-color: var(--uni-primary-color, #409cff); }
+	.day-cell.day-selected:focus-visible { outline-color: var(--uni-page-bg, #191919); }
+	/* #endif */
+}
 </style>
