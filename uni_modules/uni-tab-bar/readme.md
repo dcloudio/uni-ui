@@ -110,7 +110,8 @@
 
 - 让 `uni-tab` 横向铺满窗口并延伸到窗口底部，把左右边距放到正文容器上。侧栏默认会为正文留出空间。需要让 `scroll-view` 横向铺满窗口，同时让文字和按钮避开侧栏时，可在 `uni-tab` 上开启 `inset-scroll-content`，将默认插槽返回的 `sideInsetLeft` 和 `sideInsetRight`（单位为 `px`）用作滚动内容的左右留白。希望正文延伸到玻璃后方时，可开启 `tab-content-height-full`，此时这两个留白值均为 `0`。
 - 普通设备、系统栏横排在顶部、保留区域不可用、侧边空间不足，或者使用了 `uni-tab-midbutton` 时，组件使用底栏。希望始终显示底栏时，设置 `placement="bottom"`。
-- Duo 上始终显示底栏时，检查当前页面的 `iosVerticalBarBehavior`、组件的 `placement`，以及 iOS 当前是否把系统栏放在侧边。使用自定义基座时，确认基座支持新版 `uni.getWindowInfo()` 的 `reservedRegions` 字段。
+- 系统栏竖排时，组件使用 `iosOcclusion.alignedWidth` 作为侧栏展开时的宽度。收起的胶囊在这个宽度内居中，图标和导航按钮沿同一条竖线排列。
+- Duo 上始终显示底栏时，检查当前页面的 `iosVerticalBarBehavior`、组件的 `placement`，以及 iOS 当前是否把系统栏放在侧边。使用自定义基座时，确认基座支持 `uni.getWindowInfo()` 的 `iosOcclusion.alignedWidth`。
 
 [窗口自适应 TabBar 示例](../../pages/uni-ui/tab-bar/tab-bar-adaptive.uvue)演示了图标和文字、长按滑动切换、正文留白、固定底栏和中间按钮。
 
