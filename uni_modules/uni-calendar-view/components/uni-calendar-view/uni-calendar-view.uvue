@@ -1165,6 +1165,9 @@ const calendarGridIdPrefix = 'uni-calendar-grid-' + Math.floor(Math.random() * 1
 const swiperCurrent = ref(1)
 const swiperItems = ref<MonthItem[]>([])
 let lastItemIndex = 1
+let calendarClickRequest = 0
+let calendarClickQueue : Promise<void> = Promise.resolve()
+let calendarUnmounted = false
 
 function isTodayDate(year : number, month : number, day : number) : boolean {
 	const today = new Date()
@@ -1340,6 +1343,7 @@ function initSwiperItems() {
 }
 
 function switchToMonth(targetYear : number, targetMonth : number, targetIndex : number) {
+	invalidateCalendarClicks()
 	const changed = targetYear != currentYear.value || targetMonth != currentMonth.value
 	currentYear.value = targetYear
 	currentMonth.value = targetMonth
@@ -1566,6 +1570,7 @@ function goToMonth(year : number, month : number) {
 	if (month < 1 || month > 12) {
 		return
 	}
+	invalidateCalendarClicks()
 	swiperCurrent.value = 1
 	nextTick(() => {
 		switchToMonth(year, month, 1)
@@ -1628,38 +1633,69 @@ function onPickerChange(e : UniPickerChangeEvent) {
 	if (parts == null) {
 		return
 	}
+	invalidateCalendarClicks()
 	swiperCurrent.value = 1
 	nextTick(() => {
 		switchToMonth(parts[0], parts[1], 1)
 	})
 }
 
+function invalidateCalendarClicks() : void {
+	calendarClickRequest += 1
+	// 新月份/布局不等待旧网格仍未完成的读数。
+	calendarClickQueue = Promise.resolve()
+}
+
 async function onCalendarClick(e : UniPointerEvent) : Promise<void> {
+	if (calendarUnmounted) return
+	const request = calendarClickRequest
+	const itemIndex = lastItemIndex
+	const sourceMonth = swiperItems.value[itemIndex]
+	if (sourceMonth == null) return
+	const rangeMode = props.range
+	const minDate = props.minDate
+	const maxDate = props.maxDate
+	const compact = props.compact
+	const cellLayout = hasCellLayout.value
+	const weekStart = effectiveWeekStart.value
+	const clientX = e.clientX
+	const clientY = e.clientY
 	const target = e.currentTarget as UniElement
-	const rect = await target.getBoundingClientRectAsync()!
-	if (rect == null || rect.width <= 0 || rect.height <= 0) {
-		return
-	}
-	const cellWidth = rect.width / 7
-	const cellHeight = rect.height / 6
-	const col = Math.floor((e.clientX - rect.left) / cellWidth)
-	const row = Math.floor((e.clientY - rect.top) / cellHeight)
-	if (col < 0 || col > 6 || row < 0 || row > 5) {
-		return
-	}
-	const index = row * 7 + col
-	const currentItem = swiperItems.value[lastItemIndex]
-	if (currentItem == null) {
-		return
-	}
-	const dayInfo = currentItem.days[index]
-	if (dayInfo == null || dayInfo.day == 0 || dayInfo.isDisabled) {
-		return
-	}
-	// #ifdef WEB
-	activeDate.value = dayInfo.date
-	// #endif
-	selectDate(dayInfo.date)
+	// 同月点击并发读取矩形，按发生顺序提交，保留重叠范围点击的起点/终点。
+	const rectangle = target.getBoundingClientRectAsync()!.catch(() => null)
+	const complete = calendarClickQueue.then(async () : Promise<void> => {
+		const rect = await rectangle
+		// 读数只属于点击发生时的月份/布局；切月、刷新或卸载后不再提交。
+		if (calendarUnmounted || request != calendarClickRequest || itemIndex != lastItemIndex ||
+			sourceMonth != swiperItems.value[lastItemIndex] || rangeMode != props.range ||
+			minDate != props.minDate || maxDate != props.maxDate || compact != props.compact ||
+			cellLayout != hasCellLayout.value || weekStart != effectiveWeekStart.value) return
+		if (rect == null || rect.width <= 0 || rect.height <= 0) {
+			return
+		}
+		const cellWidth = rect.width / 7
+		const cellHeight = rect.height / 6
+		const col = Math.floor((clientX - rect.left) / cellWidth)
+		const row = Math.floor((clientY - rect.top) / cellHeight)
+		if (col < 0 || col > 6 || row < 0 || row > 5) {
+			return
+		}
+		const index = row * 7 + col
+		const currentItem = swiperItems.value[lastItemIndex]
+		if (currentItem == null) {
+			return
+		}
+		const dayInfo = currentItem.days[index]
+		if (dayInfo == null || dayInfo.day == 0 || dayInfo.isDisabled) {
+			return
+		}
+		// #ifdef WEB
+		activeDate.value = dayInfo.date
+		// #endif
+		selectDate(dayInfo.date)
+	})
+	calendarClickQueue = complete.catch(() => {})
+	await complete
 }
 
 watch(() : string => props.modelValue, (value : string) => {
@@ -1745,7 +1781,6 @@ watch(() : string => props.maxDate, () => {
 // #ifdef WEB
 const activeDate = ref('')
 let dayFocusRequest = 0
-let calendarUnmounted = false
 
 function calendarDayDate(element : HTMLElement) : string | null {
 	if (element.id.indexOf(calendarGridIdPrefix) != 0) return null
@@ -1914,16 +1949,9 @@ onMounted(() => {
 	observeCalendarGrid()
 	// #endif
 })
-// #ifdef WEB
-onBeforeUnmount(() => {
-	calendarUnmounted = true
-	dayFocusRequest += 1
-	gridResizeObserver?.disconnect()
-	gridResizeObserver = null
-})
-// #endif
 
 watch(() : boolean => hasCellLayout.value, () => {
+	invalidateCalendarClicks()
 	syncSwiperSize()
 	// #ifdef WEB
 	restoreDayFocus(focusedCalendarDay())
@@ -1931,9 +1959,20 @@ watch(() : boolean => hasCellLayout.value, () => {
 })
 
 watch(() : number => props.compact, () => {
+	invalidateCalendarClicks()
 	syncSwiperSize()
 })
 /* #endif */
+
+onBeforeUnmount(() => {
+	calendarUnmounted = true
+	invalidateCalendarClicks()
+	// #ifdef WEB
+	dayFocusRequest += 1
+	gridResizeObserver?.disconnect()
+	gridResizeObserver = null
+	// #endif
+})
 
 buildDayExtrasMap()
 buildHolidaySet()

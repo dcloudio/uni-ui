@@ -2,6 +2,7 @@
 
 > 临时方案文档：本轮组件修改完成后，删除“组件精修”目录及其中全部方案；需长期保留的变更说明同步到对应模块正式文档或问题台账。
 > 状态：用户于2026-12-14明确授权 CP01–CP08 / B10 / F01 按G0执行；代码与5张实际合并图已完成；Web显示/滚动已验，B10末行点击仍有SDK遮挡，原生/系统主题未验。依赖 [CalendarView方案](CalendarView精修方案-review.md)；总入口：[组件精修方案](组件精修方案-review.md)。基线 `2209b12`。
+> 本轮最新：基线 `370bd2c`，用户已授权遗留修复；打开中range宽度修复及DataPicker只读交叉复审完成，详见文末。早期未修/待确认记录按历史保留；原生与系统主题仍未验。
 
 全库设计基准见 [UI设计规范](UI设计规范-review.md)。本文保留首批G0的具体范围；若另行批准G1色彩包，先同步本方案配色和焦点映射，再实施，不自动增加公共改动。
 
@@ -171,3 +172,33 @@ CP04 的有效内容宽已扣除容器边框、外内距；252/280px是单月内
 - 已将最终CalendarView与本组件共同接入官方5.42 Web Vapor隔离构建，通过。真实Web1024×800点1月25→31日后预览为2027-01-25～2027-01-31，confirm前绑定值不变、confirm后change一次；1024×420候选区scrollTop135到底后31日可命中、预览正确，console无error/warn。B10的Web末行操作已补齐，原生/小程序仍未验。
 - 13px dropdown外部边框实测生效，content宽534px、净宽518px，上下双月内容高528px且稳定，没有横竖反复。最初harness修复后700ms测量2次、默认1次；最终14项CP Node回归通过。
 - 新页面日期点击在Web使用共享web-hit辅助：先断言elementFromPoint落在目标日期内部，再发送带坐标事件，避免SDK automator tap直接element.click绕过遮挡且无坐标。完整automator仍未运行；上述真实鼠标命中由浏览器工具另验。原有截图为首轮视觉比较，默认几何未因Review修复改变。
+
+## 本轮遗留修复 · 基线370bd2c
+
+- 用户已授权复用本窗口继续，已核对release仓库、codex/ui-style-unification分支、370bd2c及干净工作区；当前AGENTS、UI规范与总方案第13/13.6已读取，旧2209b12记录仅供历史。禁止写回旧代码，保留71项回归与已提交修复。
+- 本轮职责：打开中range切换的宽度失效与重测，保留实测净宽、厚边框收敛、动态操作栏、确认草稿和焦点修复。先复现/追加逐文件最小候选与成本再实施；G0、接口/最低SDK、README边界不变。不创建窗口/代理，不写共享台账或其他窗口文件，不提交。
+
+- 本轮复现：官方5.42 Web Vapor、1024×800，单选280→范围560可随内容变化间接重定位，但范围→单选后宽560不收窄；打开/关闭1/0、change0，实际DOM与style均560。真实setup测试fixture已改成从实际popupStyle解析宽度，不再由props.range假定；宽度真正变化才模拟RO通知，保留真实SDK Vue watch/nextTick。
+- 最小候选（实施前）：仅组件现有range watcher在打开/打开中且非closing时废弃旧内容读数、清空高度缓存并请求锚定矩形重算，之后重测内容；不把名义宽度写回isWideLayout、不复用resize里估算布局。测试文件web-fixture.mjs/range-width.test.mjs核对双向、confirm、厚边框、短屏/resize/关闭竞态。公开行为仅修复打开中宽度跟随模式；无模板节点/CSS/API/新watch/计时器/依赖。测量仅range转换发生，复用现有定位代次和RO，不增加稳定期轮询。
+
+- 本轮结果：在现有range watcher添加8行失效处理，取消旧content读数/缓存并复用openWide或repositionWide；无新节点/CSS/watch/定时器/API。修复前新版真实setup回归6项中4失败（含false/true双向、短屏、pending打开读数）、2保护项通过；修复后6全过，Picker现有28项保留后总34全过。fixture宽度读取实际popupStyle，按其真正变化通知RO，不能由props替换宽度；短屏模型也读取实际max-height。
+- 实际Web：1024×800同一面板单选→范围→单选，370bd2c最终仍560px，修复后280px；过程中popupopened1/popupclosed0/change0。confirm与非confirm均双向更新；13px边框range名义560、实测净宽518，保持竖排并稳定，resize1024×420后单选280、body/scroll同为183px（非confirm）。保留草稿、焦点与动态ref回归。
+- 结果边界：正常CSS anchor环境实际Web通过；关闭中与挂起测量切换由真实setup/SDK Vue调度断言覆盖。系统主题、App/MP触控与性能未验。README无需修改。合并图追加07（本轮前版370bd2c，区别于旧2209b12历史图）。
+
+- 本轮合并图：[07 动态模式宽度修复](效果对比/CalendarPicker/07-动态模式宽度修复对比.png)。默认精修外观不再重画，只展示370bd2c遗留故障前后；临时单图合成检查后清理。
+
+- 本轮收尾：合并PNG已逐张视觉检查及文件校验，只保留最终图，临时单图/测量JSON已清理；本线程创建的IAB标签已关闭、viewport已恢复。本轮临时预览服务在交付前关闭，不影响现有HBuilderX/5173/5174/98225。未暂存、提交、推送；README、全局CSS与公开API未改。
+
+
+### 本轮只读交叉复审 · DataPicker（370bd2c→当前）
+
+- 已读取本轮DataPicker完整diff和新增list-scroll.test.cjs（含未跟踪文件），未写其模块/pages/tools/专案。DataPicker40/40测试通过，保留原36项；Web原生scroll→getScrollTop、非Web.detail、nextTick后scrollTo(0,0)、sheet列表非顶不接管/顶端接管/标题独立拖动覆盖成立。
+- 核对位置：View22行的新Web宿主仍在原listView/list-view/listClass位置、垂直overflow及scroll处理383–394；listClass只绑定一次，不迁入list-content/候选。路径栏仍原横向scroll-view；emitNodeClick405–409行下一tick scrollTo保留；getScrollTop462–464行返回同步记录值，父Picker829–836行继续读取同一接口。Picker本轮没有业务diff，body/header touch监听的事件树层级不变，Web scroll事件读取currentTarget.scrollTop与真实View兼容。
+- 使用官方预处理器独立对比370bd2c与当前：Android/iOS/Harmony/微信/支付宝5个目标的模板（去注释/空白）及TypeScript AST完全一致。非Webscroll-view与UniScrollEvent.detail契约未变，未增加包装/计时器/watch/RO；样式文件未修改，原flex/min-height/scroll容器限高仍在同一节点。
+- 当前未发现可确定复现的新问题；没有把同一根因当成自动通过，也没有为猜测改对方代码。实际列表颜色、几何、键盘末项、公开getScrollTop/scrollTo由该窗口已有Web证据及主调度统一浏览器继续核对；本轮独立复审的新增证据是源码/条件编译及真实处理器40项，不能扩称真机触摸/云服务通过。现有页面外部类断言仅验证非透明，不单独证明目标颜色正确，实际颜色证据仍需要浏览器计算值。
+
+### 本轮实际文件汇总
+
+- CalendarPicker：组件uni-calendar-picker.uvue；tools/tests/web-fixture.mjs及新增range-width.test.mjs；本专案；效果图07。
+- ComboBox：组件uni-combobox.uvue；新增tools/tests/scroll.test.mjs；人工测试注意.md；ComboBox既有专案；效果图05。
+- 共10个文件（含2张合并图），无页面/README/全局/依赖/公开接口改动。工作树包含其他窗口的并行改动，未操作其文件或Git状态。

@@ -1,7 +1,7 @@
 # DataPicker / DataPickerView 完整精修方案
 
 > 临时方案文档：本轮组件修改完成后，删除“组件精修”目录及其中全部方案；需长期保留的变更说明同步到对应模块正式文档或问题台账。
-> 状态：用户已于2026-12-14授权按已确认ComboBox风格实施G0；DV01–DV07、DP01–DP07实现与本地Web验证已完成，交主调度最终review；真实uniCloud与原生运行保留未验。总入口：[组件精修方案](组件精修方案-review.md)；共同规则：[全局约定](全局样式变更方案-review.md)。当前并行基线 `2209b12`。
+> 状态：用户已于2026-12-14授权按已确认ComboBox风格实施G0；DV01–DV07、DP01–DP07实现与本地Web验证已完成，交主调度最终review；真实uniCloud与原生运行保留未验。总入口：[组件精修方案](组件精修方案-review.md)；共同规则：[全局约定](全局样式变更方案-review.md)。历史首批基线 `2209b12`；本轮遗留收尾基线 `370bd2c`。
 
 全库设计基准见 [UI设计规范](UI设计规范-review.md)。本文保留首批G0的具体范围；若另行批准G1色彩包，先同步本方案配色和焦点映射，再实施，不自动增加公共改动。
 
@@ -158,3 +158,44 @@ DataPickerView已有 `picker-view-loading` 插槽，DataPicker触发区有 `pick
 - 主调度真实Web复现：云单列初始无路径栏，切换本地树后出现路径栏，再把容器600px缩到160px，tab仍保留200px上限。原因是ResizeObserver只在初次mounted且已有pathView时创建/绑定。
 - 最小修复：mounted创建唯一observer；post监听pathView节点身份，在出现、替换、移除时断开旧节点并绑定当前节点，同时废弃旧节点挂起测量。普通测量/数据变更不重建observer，卸载统一断开。测量Promise拒绝已捕获，后续ref或真实resize可恢复。无新增模板节点、CSS、依赖或云模型变化。
 - 新增4项真实Vue/ref调度回归，覆盖条件出现/resize、替换/移除、稳定测量不重绑、旧读数失效、卸载、拒绝处理和恢复。修复前4项全部失败，修复后4项通过；DataPicker总计36项Node回归通过。负向快照及日志留在任务临时目录，浏览器真实尺寸复验由主调度执行。
+
+
+## 10. 370bd2c之后：列表定制遗留收尾
+
+- 授权：用户明确复用原窗口继续G0，独占DataPicker模块/pages/tools/本专案/效果图；不新建线程或子代理，不碰公共文件与其他窗口目录。基线`370bd2c`，开始时本目录无未提交源码，公共总入口已有主调度改动。
+- 已读：当前AGENTS、UI规范、总入口13/13.6与本专案。父子pending/error同步、公开loadData(Array)reload语义、requestVersion及路径RO修复全部保留，不回写旧源码。
+- 正在做：先复现独立View/Picker弹层list-class背景透明，定位实际scroll-view宿主/scoped规则/外部类传递；在证据后补逐文件最小候选，再实施。现有36项DataPicker回归为保护基线。README默认不改。
+
+### 10.1 复现证据与可审候选（实施前）
+
+- 当前基线36/36回归通过。官方5.42 Web Vapor、原完整View示例实测：`.demo-list`在`div[uni-scroll-view]`上，仅有组件scope`data-v-76d795c4`，缺页面scope`data-v-c4b736f8`；页面`.demo-list[data-v-c4b736f8]`不匹配，background计算透明。同行`.demo-list-item`及Text带页面scope、规则匹配。SDK编译将scroll-view作为reserved组件createComponent，行/字为直接DOM setClass；与SDK externalClasses owner链差异一致。未改SDK、拼^或data-v。
+- 最小兼容候选：仅Web把**同一列表滚动宿主**由内置scroll-view改为原生可滚动View，仍是原listView/ref/list-view/listClass/@scroll位置和一个实际DOM节点；不将类复制到父/子、不增加包装、不改变内容/路径/勾节点。非Web保持scroll-view。Web内联只锁定组件负责的overflow-x/y（不是用户背景），CSS仍沿用既有flex/限高；onListScroll仅Web从原生currentTarget.scrollTop读取，其他平台仍UniScrollEvent.detail。保留getScrollTop与scrollTo(0,0)职责。新增公开API/变量/依赖0，运行节点增量0，额外watch/RO/计时器0。
+- 该候选并非声称原生View拥有scroll-view全部能力：这里只依赖垂直滚动、原生scroll事件、scrollTo与DOM键盘可见性；scroll-view其他能力未公开承诺给本组件消费者。先在隔离after验证短/长/空/状态、路径横滚、键盘/滚动与真实尺寸，再据结果决定是否采用。Picker未声明list-class，不能以增加透传作为修复；会独立核实未知attr的实际归属与既有popup外部类职责。
+
+- 主调度已读10.1并确认本轮授权内采用/验证该局部兼容。实际实现只改View `.uvue`：Web同位置替换内置scroll-view为原生滚动View，非Web预处理结构原样；模板节点新增0但底层元素类型不同。Web原生scroll读取currentTarget.scrollTop，非Web保留detail.scrollTop。局部CSS文件变更0；新增内联仅overflow-x:hidden/overflow-y:auto，锁定组件负责的滚动方向，不锁用户背景/边框/高度。公开接口和父子状态代码不改。
+- 隔离候选实测：listClass同一列表宿主取得页面scope，secondary-bg计算rgb(242,242,247)；动态替换类后2px绿色边框生效且类只在滚动宿主出现一次。40项clientHeight192/scrollHeight1608，末项键盘滚动到scrollTop1416，公开getScrollTop相同。Picker的未知list-class停留root attr，内部列表无此类；既有popup-class仍可定制背景，未增加透传。
+
+### 10.2 当前验证进度
+
+- 已新增真实源码/官方预处理器与SDK Vue回归：Web原生scroll事件→公开getScrollTop、非Web原UniScrollEvent、nextTick后路径scrollTo回顶。修复前Web事件用例失败（无detail），保护项通过；修复后通过。原36项全部保留通过。样式故障本身以前后实际DOM/CSS匹配及计算色断言证明，不把Node模型当浏览器几何。
+- 默认几何逐状态前后相等（1024px同夹具）：候选128、空60、等待60、错误8、长列表192、末级路径48px；独立View原完整示例高度202px前后相同，背景透明→rgb(242,242,247)。自定义滚动宿主140px+2px绿色边框修复后匹配；暗色已有变量分别为secondary-bg #222 / modal-secondary-bg #333。
+- 弹层几何前后相同：1024×800 dropdown long400px、host318px、scrollHeight1608、末端键盘scrollTop1290；空态142px/host60px。375×800 sheet680px、host592px、scrollHeight1768、键盘到39项scrollTop1176，无页面横溢出。实际View滚到1806后切路径/选节点，scrollTo生效回0，50项与16px勾列保留。
+- 待收尾：sheet滚动与拖动边界的真实处理器回归、合并图核查及临时图/JSON清理；实际触摸/真实云运行探测独立说明。
+
+### 10.3 本组完成与交叉复审准备
+
+- 最终40/40 DataPicker Node回归通过（原36+新增4）；新增handler用例按修复前失败→修复后通过留有临时日志，真实样式按浏览器scope匹配/计算色核实。实际完整示例和隔离夹具前后官方5.42 Web Vapor构建成功，六平台SFC/TS模板及App CSS静态解析通过；非Web宿主模板及事件语义保留。页面新增1项真实background断言，uni-automator未运行。
+- 原生滚动事件实际getScrollTop、路径scrollTo回顶、候选键盘滚入通过；sheet body/title拖动边界采用真实源码处理器和SDK Vue refs验证：scrollTop120时body不拖动，回0后可拖动，title独立可拖动。物理触摸/惯性/安全区未验，不用合成逻辑冒充真机。
+- 可读环境探测：仓库没有uniCloud空间关联目录；CLI示例提示须关联服务空间，未做线上云读写。已有adb端口可见，但设备列表查询受sandbox连接限制；simctl受CoreSimulator连接/权限限制，未得到可用设备运行证据。未核销原生/真实云债务。
+- 本轮实际改动：`uni-data-picker-view.uvue`（同位置Web滚动宿主替换+事件适配）、`tools/uni-data-picker/tests/list-scroll.test.cjs`（新增4项）、`pages/uni-ui/data-picker/data-picker-view.test.js`（1项背景断言）、本专案和模块`人工测试注意.md`；另新增3张合并PNG（View04/05、Picker05）。CSS文件0修改，唯一新增布局样式是Web宿主内联overflow-x/y。README、数据模型、父Picker、最低SDK/依赖、公开接口声明、全局CSS均未改。
+- 交付图：`DataPickerView/04-列表外部类-亮暗定制修复.png`、`05-列表外部类-状态修复对比.png`；`DataPicker/05-列表宿主-弹层亮暗回归.png`。只保留合并图。状态等待/错误由现有内部同步契约夹具驱动，图内明示；error-class仍在原错误节点，list-class只定制滚动区，不扩大到整面板。
+- 本组稳定，可交主调度只读交叉复审。随后本窗口只读检查CalendarView的370bd2c→当前diff、点击/焦点/verify，不修改其文件。没有跨归属修改请求。
+
+
+## 11. 只读交叉复审CalendarView（370bd2c→本轮当前）
+
+- 按主调度要求只读核对全部生产diff、README必要更正、人工说明、新增click测试和专案；未修改CalendarView任何文件。生产模板/CSS/公开声明与370bd2c一致，B04新字色接口只在临时fixture，没有计入生产修复。README的3处职责/误导更正与当前宿主一致，没有恢复内部实现清单。
+- 执行现有点击23项+焦点7项全通过；verify日期/范围原逻辑及168格合成坐标断言通过。另在`/private/tmp/cv-data-picker-cross-review.cjs`复用实际源码处理器、SDK Vue调度，补12个只读场景：单选/范围父回写与矩形正/倒序、两次pending点击后range/compact/weekStart/dayExtras/min/max失效、旧月双pending不阻塞新月、两个拒绝后新点击恢复，全部通过。没有把watch置空用于这些竞态验证，verify的轻量模型边界维持原说明。
+- 确认：配置/生命周期代次与同月提交顺序分离；同月两次范围点击保留起点/终点且事件两次；父同值回写不替换月份对象/不误废弃同月后击；切月/跳月/picker/swiper/离开再回、配置/禁用、卸载/失败均使旧结果无法提交。旧月份Promise未返回时，新月份仍可提交。每点击只有原一次矩形读数，无新增轮询/重试/计时器/测量；原焦点/RO链路保留。
+- 未发现可报告的确定新缺陷。边界：失效仅断开提交尾链，不取消底层矩形Promise；若同月首读永不完成，后续同月提交按顺序等待（没有新超时策略）。当前SDK Web无挂起证据，不能据此虚构bug；原生挂起、实际连续触摸与性能仍待对应环境。B04仍保留未修，不把fixture候选算新增公开API。
+- 本窗口清理完成：临时单图/编译结果JSON删除，仅新增3张最终合并PNG；本窗口IAB临时标签已关闭、viewport reset、随机服务已停止，未动98225/HBuilderX/5173/5174。未暂存/提交/推送。可交主调度统一联调与最终review。

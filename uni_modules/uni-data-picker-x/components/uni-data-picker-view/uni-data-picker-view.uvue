@@ -17,7 +17,13 @@
         </template>
       </view>
     </scroll-view>
+    <!-- Web内置scroll-view的external class未保留页面scope；同位置使用原生滚动宿主，非Web保留scroll-view。 -->
+    <!-- #ifdef WEB -->
+    <view ref="listView" class="list-view" :class="listClass" style="overflow-x: hidden; overflow-y: auto;" @scroll="onListScroll">
+    <!-- #endif -->
+    <!-- #ifndef WEB -->
     <scroll-view ref="listView" class="list-view" :class="listClass" @scroll="onListScroll">
+    <!-- #endif -->
       <view class="list-content" flatten>
         <view v-if="dataPicker.loading && dataPicker.currentDataList.length == 0" class="loading-space" flatten></view>
         <text v-if="dataPicker.loaded && !isInteractionBlocked() && dataPicker.currentDataList.length == 0" class="empty-text" flatten>{{emptyText}}</text>
@@ -46,7 +52,12 @@
           <!-- #endif -->
         </view>
       </view>
+    <!-- #ifdef WEB -->
+    </view>
+    <!-- #endif -->
+    <!-- #ifndef WEB -->
     </scroll-view>
+    <!-- #endif -->
     <view class="loading-cover" v-if="dataPicker.loading">
       <slot name="picker-view-loading" :loading="dataPicker.loading">
         <loading class="loading-size" :class="loadingClass"></loading>
@@ -372,9 +383,16 @@
   }
   // #endif
 
+  // #ifdef WEB
+  function onListScroll(e : Event) {
+    listScrollTop.value = (e.currentTarget as HTMLElement).scrollTop
+  }
+  // #endif
+  // #ifndef WEB
   function onListScroll(e : UniScrollEvent) {
     listScrollTop.value = e.detail.scrollTop
   }
+  // #endif
 
   dataPicker.onFinish = () => {
     const nodes = dataPicker.getChangeNodes()

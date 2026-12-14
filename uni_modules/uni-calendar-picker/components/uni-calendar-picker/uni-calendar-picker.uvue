@@ -2484,6 +2484,14 @@ function clearRange() {
 }
 
 watch(() : boolean => props.range, () => {
+	if ((isOpened.value || opening) && !closing && anchoredMode.value) {
+		// 模式切换即废弃旧内容尺寸并重算外壳宽度；横竖排布仍只由content实测决定。
+		contentRequestId++
+		measuredContentHeight = 0
+		measuredChromeHeight = 0
+		if (opening) openWide()
+		else repositionWide()
+	}
 	if (props.range) {
 		rangeStart.value = normalizeDate(props.rangeStart)
 		rangeEnd.value = normalizeDate(props.rangeEnd)

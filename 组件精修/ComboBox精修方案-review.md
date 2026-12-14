@@ -2,6 +2,7 @@
 
 > 临时方案文档：本轮组件修改完成后，删除“组件精修”目录及其中全部方案；需长期保留的变更说明同步到对应模块正式文档或问题台账。
 > 状态：用户已确认首件G0的UI风格与合并图交付方式，并已提交为`2209b12`；B06与原生运行仍未通过/未验。仅现代 `uni-combobox`，不包含旧 `uni-combox-x`。总入口：[组件精修方案](组件精修方案-review.md)；共同规则：[全局约定](全局样式变更方案-review.md)。试做前基线 `48cdef2`。
+> 本轮最新：基线 `370bd2c`，用户已授权遗留修复；B06 Web外部类宿主兼容修复完成，详见文末。早期未修/待确认记录按历史保留；原生与系统主题仍未验。
 
 2026-12-14用户已授权先精修一个组件确认风格，并要求保存修改前后截图；选用现代ComboBox作为首件。按用户补充要求，对比目录只保留合并图，临时单图和测量JSON用完即删；实际变化与验证摘要统一写在本方案第9节。这不是对其他组件或G1/E1全局样式包的批准。
 
@@ -111,3 +112,23 @@ B06先确认class、作用域、宿主和编译链在当前SDK的真实结果。
 保留边界：B06仍为外部类已到达但2px边框实际1px，未修复；原生App/小程序、真实触屏44px、中文输入法组合、系统主题切换与减少动态效果仍需实测。暗色合并图来自激活既有dark规则的隔离Web预览；窄屏仍是Web鼠标环境，图内已注明。
 
 用户已确认UI并授权继续其他组件；以“先留原版 → 单组件精修 → 同条件亮暗多状态合并对比 → 清理临时素材 → 简明改动/验证说明”为后续组件工作模板。当前窗口按总入口第9节创建3个新工作窗口，分别推进CalendarView、CalendarPicker和DataPicker系列。
+
+## 本轮遗留修复 · 基线370bd2c
+
+- 用户已授权复用本窗口继续，已核对release仓库、codex/ui-style-unification分支、370bd2c及干净工作区；当前AGENTS、UI规范与总方案第13/13.6已读取，旧2209b12记录仅供历史。禁止写回旧代码，保留71项回归与已提交修复。
+- 本轮职责：B06外部类2px边框实际1px的真实复现与最小组件层候选；不重画已确认默认UI。先复现/追加逐文件最小候选与成本再实施；G0、接口/最低SDK、README边界不变。不创建窗口/代理，不写共享台账或其他窗口文件，不提交。
+
+- 本轮B06实际复现：5.42 Web Vapor，dropdown根为div[uni-scroll-view]，带组件scope data-v-c5fab1ea及custom-dropdown，缺页面scope data-v-de2f5907；页面编译规则.custom-dropdown[data-v-de2f5907]不匹配，实际边框1px灰色，非期望2px蓝色。ClassString值已到达；证据支持reserved scroll-view根的作用域传递边界，不能靠补data-v或拼^修复。先完成CalendarPicker，再验证最小组件层候选。
+
+- 最小候选与成本（实施前）：隔离产物仅将Web现有根scroll-view替换为同职责直接View，实际data-v页面scope自动传递、2px蓝边规则匹配、菜单170→172px；外部类仍且只作用弹层外壳/滚动承载节点，不挪到内容节点，不补scope、不拼^。候选没有新增/删除层级，DOM元素数量不变；App/MP继续原scroll-view。Web原scroll-into-view改为在已有nextTick按真实候选/滚动框矩形调整自身scrollTop，保持选中回显和键盘项可见且不滚动背后页面；需要显式恢复overflow-y:auto。公开dropdown-class职责仍是弹层的边框、表面、圆角、滚动承载外壳；Web宿主标签由SDK scroll-view根变View，用户依赖uni-scroll-view等非公开宿主选择器的行为不作为兼容承诺，须透明说明这项结构差异。
+- 涉及文件：uni-combobox.uvue（Web模板宿主分支、溢出滚动职责、选中/键盘滚动），tools/uni-combobox/tests新增真实setup+SDK Vue回归，现有人工说明与本专案记录验证。无需改active-popup.ts/SDK/全局/README/示例，无新节点、watch、依赖或轮询；新增工作只在打开/活动项变化时读取两矩形，沿用原refreshScrollTarget时机。
+
+- 本轮结果：Web同职责View候选已落地；外部类保持同一外壳/滚动节点，现有popupRef继续测该节点，style几何与aria/外点判断均保留。Web负责原生overflow-y滚动，并沿用refreshScrollTarget的nextTick时机按候选/自身视口矩形调整scrollTop；App/MP仍原scroll-view/scroll-into-view，未改SDK或active-popup。无新增包装/层级、事件监听、watch、计时器、全局CSS、依赖或公开声明。
+- 实际B06：隔离页before缺页面scope，1px灰边/170px；after自动带页面scope，2px蓝边/172px，内后代均16个（五项各3节点+内容容器）；正式combobox页面demo-dropdown也2px蓝边，高212px。修复前页面CSS真实不匹配、修复后匹配为B06失败→通过证据；受控DOM Node用例只验证新滚动处理职责，不将其模拟作用域或旧scroll-view的自动滚动当真实浏览器证明。
+- 滚动与交互：120项/已选120，CSS anchor环境scrollTop3636，末项bottom529在popup bottom530内，页面scrollTop0；ArrowUp/Enter选择119。输入“广”筛出广州且保留input焦点，输入无匹配显示“无匹配项”且高度54。实际IME组合过程未模拟为真机通过；真实setup用isComposing阻断、input空格不选择、筛选不重开动画、disabled/卸载清理均断言通过。
+- 独立数值回退验证：只在隔离副本禁用CSS anchor能力分支，不动真实源码/SDK。实际2px蓝边、x32/y416/宽320/高172，120项末行可见且键盘选119；1024×420自定义菜单向上定位top132/bottom304，未越界。正常构建源随后已恢复并逐字核对。非Web宿主/触屏/IME/系统主题仍未验。
+- 测试：ComboBox原3项几何+新4项真实setup/SDK Vue滚动事务共7项通过；两组件六平台SFC/TS/模板预处理与三个App目标CSS解析通过。共享当时所有Node回归110/110，既有CV源码逻辑及168合成坐标通过（含其他窗口新增，不用数量替代验收）。公开Props/emits/slots/externalClasses/expose声明与370bd2c逐字一致。README不因修复例行更新，已知B06旧限制说明仅从人工验收中更正。
+
+- 本轮合并图：[05 B06外部类边框修复](效果对比/ComboBox/05-B06外部类边框修复对比.png)。默认1px菜单未改，2px来自原有页面externalClass且生效在原职责外壳；临时单图合成检查后清理。
+
+- 本轮收尾：合并PNG已逐张视觉检查及文件校验，只保留最终图，临时单图/测量JSON已清理；本线程创建的IAB标签已关闭、viewport已恢复。本轮临时预览服务在交付前关闭，不影响现有HBuilderX/5173/5174/98225。未暂存、提交、推送；README、全局CSS与公开API未改。

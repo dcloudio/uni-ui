@@ -84,3 +84,14 @@ describe('data-picker-view loaded empty state', () => {
     expect(await page.$('.test-empty-panel .error-text')).toBeNull()
   })
 })
+
+describe('data-picker-view list external class', () => {
+  it('applies the page background class to the scrolling host', async () => {
+    const page = await program.reLaunch(PAGE_PATH)
+    await page.waitFor('.demo-list')
+    const list = await page.$('.demo-list')
+    const color = (await list.style('background-color')).replace(/\s/g, '')
+    expect(['transparent', 'rgba(0,0,0,0)']).not.toContain(color)
+    expect((await list.size()).height).toBeGreaterThan(0)
+  })
+})

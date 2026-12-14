@@ -55,16 +55,25 @@
 	<!-- #ifdef MP -->
 	<view v-if="opened" class="uni-combobox__mask" @click="closeOptions"></view>
 	<!-- #endif -->
+		<!-- Web直接承载外部类与滚动，避免reserved scroll-view根丢失页面作用域；不增加层级。 -->
+		<!-- #ifdef WEB -->
+		<view
+		<!-- #endif -->
+		<!-- #ifndef WEB -->
 		<scroll-view
+		<!-- #endif -->
 			<!-- #ifdef APP || WEB -->
 			ref="popupRef"
 			<!-- #endif -->
 			class="uni-dropdown"
 			:class="[dropdownClass, popupVisible ? 'uni-dropdown--visible' : '']"
 			:style="optionsStyle"
+			<!-- #ifndef WEB -->
 			:scroll-into-view="scrollIntoViewId"
+			<!-- #endif -->
 			@click.stop
 			<!-- #ifdef WEB -->
+			style="overflow-y: auto;"
 			:aria-hidden="!opened"
 			@mouseleave="onOptionsPointerLeave"
 			<!-- #endif -->
@@ -98,7 +107,12 @@
 					]" flatten>{{ item == currentValue && currentValue != '' ? '\uEA08' : '' }}</text>
 				</view>
 			</view>
+		<!-- #ifdef WEB -->
+		</view>
+		<!-- #endif -->
+		<!-- #ifndef WEB -->
 		</scroll-view>
+		<!-- #endif -->
 	</teleport>
 </template>
 
@@ -568,6 +582,20 @@ function syncHighlight() {
 	highlightedIndex.value = matchedIndex
 }
 
+// #ifdef WEB
+function scrollWebOptionIntoView(targetId : string) {
+	const element = popupRef.value as HTMLElement | null
+	const target = document.getElementById(targetId)
+	if (element == null || target == null || !element.contains(target)) return
+	const popupRect = element.getBoundingClientRect()
+	const targetRect = target.getBoundingClientRect()
+	const visibleTop = popupRect.top + element.clientTop
+	const visibleBottom = visibleTop + element.clientHeight
+	if (targetRect.top < visibleTop) element.scrollTop += targetRect.top - visibleTop
+	else if (targetRect.bottom > visibleBottom) element.scrollTop += targetRect.bottom - visibleBottom
+}
+// #endif
+
 function refreshScrollTarget() {
 	const targetId = highlightedIndex.value >= 0 ? getOptionId(highlightedIndex.value) : ''
 	scrollIntoViewId.value = ''
@@ -577,6 +605,9 @@ function refreshScrollTarget() {
 	nextTick(() => {
 		if (opened.value) {
 			scrollIntoViewId.value = targetId
+			// #ifdef WEB
+			scrollWebOptionIntoView(targetId)
+			// #endif
 		}
 	})
 }

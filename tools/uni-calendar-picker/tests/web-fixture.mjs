@@ -25,7 +25,7 @@ const webScript = stripTypeScriptTypes(script.split('\n').filter(line => {
 }).join('\n').replace(/^import .* from .*$/m, ''))
 
 export function picker(options = {}) {
-  let clock = 0, nextId = 0, reads = 0, instance, disposed = false, nextContentRead = null
+  let clock = 0, nextId = 0, reads = 0, instance, disposed = false, nextContentRead = null, nextAnchorRead = null
   let { border = 1, padding = 0, mouse = true, windowWidth = 1024, windowHeight = 900 } = options
   const sizes = { header: 45, footer: 44, month: null }
   const timers = new Map(), mounted = [], unmounts = [], observers = [], events = [], focusLog = []
@@ -53,13 +53,14 @@ export function picker(options = {}) {
   doc.activeElement = anchor
   const isAnchored = () => windowWidth > 700
   const hasHeader = () => !isAnchored() || props.confirm || props.title?.length > 0 || slots.title != null
-  const outerWidth = () => isAnchored() ? (props.range ? 560 : 280) : windowWidth
+  // Use the width actually emitted by the setup. Inferring it from range hides stale-width regressions.
+  const outerWidth = () => isAnchored() ? parseFloat(instance.read().popup.match(/(?:^|;)\s*width:\s*([0-9.]+)px/)?.[1] || '0') : windowWidth
   const contentHeight = () => {
     const month = sizes.month ?? (mouse ? 248 : 312)
     return month * (props.range && !instance.read().wide ? 2 : 1) + (props.range && !instance.read().wide ? 16 : 0) + 16
   }
   const chromeHeight = () => border * 2 + padding * 2 + (hasHeader() ? sizes.header : 0) + (props.confirm ? sizes.footer : 0)
-  const popupHeight = () => isAnchored() ? Math.min(520, contentHeight() + chromeHeight()) : windowHeight * 0.85
+  const popupHeight = () => isAnchored() ? Math.min(parseFloat(instance.read().popup.match(/max-height:\s*([0-9.]+)px/)?.[1] || '520'), contentHeight() + chromeHeight()) : windowHeight * 0.85
   const bodyHeight = () => Math.max(0, popupHeight() - chromeHeight())
   const bindings = {
     canFitCalendarPair, getCalendarPopupPlacement, ref, reactive, computed, watch, nextTick,
@@ -82,10 +83,13 @@ export function picker(options = {}) {
       onViewRangeStartUpdate, onViewRangeEndUpdate, onRangeChange, onWindowResize,
       contentRef, popupRef, bodyRef, anchorRef, headerRef, footerRef,
       read: () => ({ wide: isWideLayout.value, height: measuredContentHeight,
-        chrome: measuredChromeHeight, scroll: scrollStyle.value,
+        chrome: measuredChromeHeight, scroll: scrollStyle.value, popup: popupStyle.value,
         opened: isOpened.value, active: active.value, compact: compactMode.value }) }
   `)(...Object.values(bindings)))
-  anchor.getBoundingClientRectAsync = () => Promise.resolve({ left: 20, top: 30, bottom: 62, width: 300, height: 32 })
+  anchor.getBoundingClientRectAsync = () => {
+    if (nextAnchorRead != null) { const result = nextAnchorRead; nextAnchorRead = null; return result }
+    return Promise.resolve({ left: 20, top: 30, bottom: 62, width: 300, height: 32 })
+  }
   popup.getBoundingClientRectAsync = () => Promise.resolve({ height: popupHeight() })
   instance.anchorRef.value = anchor
   instance.popupRef.value = popup
@@ -104,6 +108,8 @@ export function picker(options = {}) {
       else if (!required && reference.value != null) { reference.value.isConnected = false; reference.value = null }
     }
   }
+  // Model the browser resize notification only after the actual emitted width changes.
+  vueScope.run(() => watch(outerWidth, () => notify(instance.contentRef.value), { flush: 'post' }))
   syncNodes()
   mounted.forEach(fn => fn())
   async function flush() { for (let i = 0; i < 4; i++) await nextTick() }
@@ -114,6 +120,7 @@ export function picker(options = {}) {
     get bodyHeight() { return bodyHeight() },
     observed: () => [...(observers.at(-1)?.targets || [])],
     syncNodes, notify,
+    deferNextAnchor() { let finish; nextAnchorRead = new Promise(resolve => { finish = resolve }); return finish },
     deferNextContent() { let finish; nextContentRead = new Promise(resolve => { finish = resolve }); return finish },
     grow(key, height) { sizes[key] = height; notify(instance[`${key}Ref`]?.value || instance.contentRef.value) },
     focusOutside() { const input = new FakeNode('outside'); input.focus(); return input },
