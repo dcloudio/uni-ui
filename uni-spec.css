@@ -108,9 +108,9 @@
   /* 弹层内部次级区域 */
   --uni-modal-secondary-bg: #f2f2f7;
   /* 弹层后面的页面遮罩 */
-  --uni-modal-overlay: rgba(0, 0, 0, 0.3);
+  --uni-modal-overlay: rgba(0, 0, 0, 0.55);
   /* Bottom Sheet 后面的页面遮罩 */
-  --uni-sheet-overlay: rgba(0, 0, 0, 0.3);
+  --uni-sheet-overlay: rgba(0, 0, 0, 0.55);
   /* Popover 阴影 */
   --uni-popover-shadow: rgba(0, 0, 0, 0.12);
   /* Modal 阴影 */
@@ -231,10 +231,6 @@
     --uni-sheet-bg: #2c2c2c; /* 微信现状是2C2C2C*/
     /* 弹层内部次级区域 */
     --uni-modal-secondary-bg: #333333;
-    /* 弹层后面的页面遮罩 */
-    --uni-modal-overlay: rgba(0, 0, 0, 0.55);
-    /* Bottom Sheet 后面的页面遮罩 */
-    --uni-sheet-overlay: rgba(0, 0, 0, 0.55);
     /* Popover 阴影 */
     --uni-popover-shadow: rgba(0, 0, 0, 0.28);
     /* Modal 阴影 */
