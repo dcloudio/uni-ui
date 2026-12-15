@@ -268,19 +268,16 @@
       bindPathObserver()
     }
     // #endif
-    // #ifndef WEB
-    uni.onWindowResize(syncPathWidth)
-    // #endif
   })
+  // #ifndef WEB
+  onResize(syncPathWidth)
+  // #endif
   onUnmounted(() => {
     pathDisposed = true
     pathMeasureVersion += 1
     // #ifdef WEB
     pathResizeObserver?.disconnect()
     pathResizeObserver = null
-    // #endif
-    // #ifndef WEB
-    uni.offWindowResize(syncPathWidth)
     // #endif
   })
 

@@ -1,58 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import fs from 'node:fs'
-import { stripTypeScriptTypes } from 'node:module'
-import { canFitCalendarPair, getCalendarPopupPlacement } from '../../../uni_modules/uni-calendar-picker/components/uni-calendar-picker/uni-calendar-picker-layout.ts'
+import { picker as mountPicker } from './native-fixture.mjs'
 
-// Exercise the real setup handlers with a deterministic scheduler. This tests
-// transactions and cancellation; it does not claim browser/native layout coverage.
-const source = fs.readFileSync(new URL('../../../uni_modules/uni-calendar-picker/components/uni-calendar-picker/uni-calendar-picker.uvue', import.meta.url), 'utf8')
-const script = source.split('<script setup lang="ts">')[1].split('</script>')[0]
-function nativeScript(input) {
-  const stack = [true]
-  return input.split('\n').filter(line => {
-    const condition = line.match(/^\s*\/\/ #(ifdef|ifndef) (.+)$/)
-    if (condition) { const enabled = condition[2] !== 'WEB'; stack.push(stack.at(-1) && (condition[1] === 'ifdef' ? enabled : !enabled)); return false }
-    if (/^\s*\/\/ #endif/.test(line)) { stack.pop(); return false }
-    return stack.at(-1)
-  }).join('\n').replace(/^import .* from .*$/m, '')
-}
-const setupScript = stripTypeScriptTypes(nativeScript(script))
-
+// Execute actual SDK Vue mount/unmount and watchers. No invented App resize APIs.
+// Timers and async rectangles remain controlled inputs; this is not native UI.
 function picker(options = {}) {
-  let clock = 0, nextId = 0
-  const timers = new Map(), events = [], unmounts = []
-  const props = { modelValue: '2027-01-18', ...options }
-  const scope = {
-    canFitCalendarPair, getCalendarPopupPlacement,
-    defineProps: () => props,
-    withDefaults: (value, defaults) => Object.assign(value, { ...defaults, ...value }),
-    defineOptions: () => {}, defineSlots: () => {}, defineExpose: () => {},
-    defineEmits: () => (name, ...values) => events.push([name, ...values]),
-    useSlots: () => ({}), ref: value => ({ value }),
-    computed: fn => ({ get value() { return fn() } }),
-    nextTick: fn => queueMicrotask(fn), watch: () => {},
-    onMounted: () => {}, onUnmounted: fn => unmounts.push(fn), onBackPress: () => {},
-    uni: { getWindowInfo: () => ({ windowWidth: 375, windowHeight: 900 }), getLocale: () => 'zh-Hans', onWindowResize: () => {}, offWindowResize: () => {} },
-    setTimeout: (fn, ms) => { const id = ++nextId; timers.set(id, { fn, at: clock + ms }); return id },
-    clearTimeout: id => timers.delete(id)
-  }
-  const result = new Function(...Object.keys(scope), setupScript + '\nreturn {open,close,onConfirmClick,onViewModelValueUpdate,onViewRangeStartUpdate,onViewRangeEndUpdate,onRangeChange,measurePopupContent,contentRef,popupRef,bodyRef,read:()=>({opened:isOpened.value,active:active.value,selected:selectedDate.value,start:rangeStart.value,end:rangeEnd.value,height:measuredContentHeight})}')(...Object.values(scope))
-  return {
-    ...result, events,
-    async tick(ms = 0) {
-      await Promise.resolve()
-      const end = clock + ms
-      while (true) {
-        const due = [...timers].filter(([, value]) => value.at <= end).sort((a, b) => a[1].at - b[1].at)[0]
-        if (!due) break
-        const [id, value] = due; timers.delete(id); clock = value.at; value.fn(); await Promise.resolve()
-      }
-      clock = end; await Promise.resolve()
-    },
-    unmount() { unmounts.forEach(fn => fn()) },
-    pending: () => timers.size
-  }
+  const p = mountPicker(options, 'app', 'app-android', false)
+  assert.deepEqual(p.errors, [], 'mounted hooks must execute without errors')
+  return p
 }
 
 test('confirm keeps draft private, cancel restores it, and repeated confirm submits once', async () => {

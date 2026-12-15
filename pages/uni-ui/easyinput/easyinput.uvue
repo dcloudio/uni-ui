@@ -374,19 +374,20 @@ defineExpose({
 	}
 
 	.slot-prefix,
-.slot-suffix {
-		padding: 0 8px;
+	.slot-suffix {
 		font-size: 13px;
 		color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
 	}
 
 	.slot-prefix {
+		padding: 0 8px 0 0;
 		border-right-width: 1px;
 		border-right-style: solid;
 		border-right-color: var(--uni-border, #e5e5e5);
 	}
 
 	.slot-suffix {
+		padding: 0 0 0 8px;
 		border-left-width: 1px;
 		border-left-style: solid;
 		border-left-color: var(--uni-border, #e5e5e5);

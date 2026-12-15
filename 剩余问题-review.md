@@ -11,15 +11,16 @@
 
 | 编号 | 组件或范围 | 当前状态 | 主要问题 |
 | --- | --- | --- | --- |
-| B01 | NumberBox | 已复现，未修复 | Web输入区尺寸及颜色定制未生效 |
+| B01、B11 | NumberBox | Web已修复；原生待验 | 外观层兼容及旧blur覆盖步进修复，Web input-class职责已明确 |
+| B12 | CalendarPicker / DataPickerView | Android实际挂载修复已验 | 非Web错误全局监听改页面onResize；旋转/多端事件仍待专项实测 |
 | B02 | RefreshBox | 已复现，未修复 | Web默认显示刷新提示，不能下拉刷新 |
 | B03、F02 | IndexBar | 暗色故障已复现；键盘入口未完成 | Android根class定制；Web键盘入口 |
 | B04、H01 | CalendarView | 用户选择保持接口、暂留字色限制 | B04候选不实施；历史render告警；异步点击竞态已修复 |
 | F01、B10 | CalendarPicker | Web布局/末行操作通过；原生待验 | 独立宽度、净宽排布、短屏滚动及SDK空指示器命中修复 |
-| B05 | EasyInput | 已复现，未修复 | Web定制15px字号仍为14px |
+| B05 | EasyInput | Web已修复；原生待验 | 值区外观层兼容、autoHeight与编辑保护、合并图及交叉复审完成 |
 | B06 | ComboBox（现代） | Web已修复；原生待验 | 同职责Web滚动宿主兼容，定制2px边框真实生效 |
 | H04 | Combox（旧兼容） | 规范与兼容策略待定 | 固定色、尺寸圆角、弹层层级及遮罩光标 |
-| B07 | DataCheckbox | 待复现 | 动态属性修改后的状态class刷新 |
+| B07 | DataCheckbox | 逻辑/Web已修复；原生待验 | 动态派生、限额禁用及原生Space单次提交 |
 | B08 | DataPicker | 本地逻辑/Web已修复；原生待验 | 字符串/异步数据路径回显；云回写回归已修复、真实云待验 |
 | B09、H04 | DragCell | 待复核；拍平策略待定 | 普通项鼠标排序、插槽/手柄容器flatten |
 | H05 | Forms / FormItem | 部分完成，仍有欠账 | 旧校验器中文默认文案、API与slot示例 |
@@ -51,6 +52,8 @@
 - 需要决定：是否允许为了Web原生input的样式承载增加局部容器；要求组件层兼容还是等待宿主/编译链修复；保留哪些旧版本/平台兼容边界。
 
 **Review 决策：** 待填写（优先级、允许修改范围、预期行为和验收平台）。
+
+**2026-12-15更新（替代上述历史待实施状态）：** 已按[NumberBox方案](组件精修/NumberBox精修方案-review.md)有条件路线NB-C1达标合入。仅Web新增1个值区外观容器，input-class在Web定制该容器，其余平台仍原input。默认96×26，32px/80px、字号/颜色及边框padding已实际验证。另修B11旧故障：输入7后pointerdown步进8被blur7撤回；仅Web用2个非响应标量及1个input监听保护当次已接受步进，blur原对象保留，新输入/焦点重置，无测量/计时器。修前真实Web失败及数值断言成立，修后15项、独立Web加减/后续编辑/裁剪/键盘复验通过。原生/IME/系统主题与性能未验。
 
 ## 2. RefreshBox / B02 / 已复现 / Web Vapor
 
@@ -122,6 +125,8 @@
 
 **Review 决策：** 待填写（优先级、允许修改范围、预期行为和验收平台）。
 
+**2026-12-15更新（替代上述历史待实施状态）：** EI-C1已独立验证并合入，Web value-class与input-class改为定制同一个值区外观容器，真实input/textarea仍是唯一编辑器；placeholder-class原通道不迁移。15/18px、尺寸/色彩/边框padding、autoHeight随内容与宽度重排均已实际验证，12项源码保护及独立交叉复审通过。4张前后合并图已在修正隔离发布字体路径后全部重拍，完整工程原无该资源缺口。公开API名称及运行script不变，但外部类承载职责变化明确写在必要文档。真实IME/App/MP/系统主题未验。
+
 ## 7. ComboBox（现代组件）/ B06 / Web已修复，原生待验
 
 源码：[组件文件](uni_modules/uni-combobox/components/uni-combobox/uni-combobox.uvue)。
@@ -157,6 +162,8 @@
 - 需要决定：先只登记，或允许独立状态逻辑复现/修复；不作为已确认样式回归。
 
 **Review 决策：** 待填写（优先级、允许修改范围、预期行为和验收平台）。
+
+**2026-12-15更新（替代上述历史疑点状态）：** 已复现并修复mode/icon/disabled/min/max动态派生链路，保存源禁用并从当前selected重算，不清空source默认与无父回写选择。28项回归及实际Web状态/限额、Label Enter、原生Space每次update/change一次通过；四模式节点0增删，公开API及事件参数保持。default/tag内部8px纵向留白重新分配以与Forms首行对齐，组高不变；仅部分margin覆盖的旧定制可能叠加默认top，详见专案。App/MP、真实云与系统主题/性能边界仍保留。
 
 ## 10. DataPicker / B08 / 本地回显已修复，真实云和原生待验
 
@@ -257,3 +264,10 @@
 | 公共样式清理是否继续 | 待填写 |
 
 决定确认后，再按编号更新[统一台账](bug.md)并安排实施。
+
+
+## 18. 本轮追加问题 / B12与样式反馈 / 2026-12-15
+
+B12已修：CalendarPicker和DataPickerView在非Web调用App不支持的全局on/offWindowResize，改为页面onResize并保留原尺寸/异步保护。新增13项SDK Vue真实挂卸回归修前均失败于缺失API，修后完整225项通过；Android官方CLI直达两正式示例页，实际挂载无该异常。DataPicker仍未关联真实云；旋转、原生事件分发/移除、其他原生平台仍待专项实测。
+
+两处本轮样式反馈亦已修：Forms卡片区域增加既有语义背景与左右12px留白；CalendarView信息端点28→5px、纯数字16px半圆保持。8张本轮当前失败状态前后合图与成本见[总入口第18节](组件精修/组件精修方案-review.md#18-2026-12-15-用户追加review日历圆角app报错与卡片分组)。无新节点、公开API或全局CSS，未重启B03或B04候选。

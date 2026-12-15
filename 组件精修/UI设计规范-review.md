@@ -116,6 +116,15 @@
 
 控件文字使用自然行高加垂直布局居中，不用每个文字的line-height硬等于32/44px来承载多行文本。数字日期可以按其固定标记自身高度居中。增加字号/系统字体缩放后不能裁字；附文与label不靠负margin对齐。
 
+### 4.1 2026-12-15 字体反馈核查（阶段2）
+
+- 本仓库没有声明正文 `-apple-system, HelveticaNeue`。该规则来自当前官方 Web SDK 的 `@dcloudio/uni-h5/style/framework/uvue-vapor.css` 第7–10行，VDOM的uvue.css也有同类声明；不是此次组件精修引入。组件中的uni-icon及UniIconsFontFamily用于图标，不能随正文讨论一并删除。
+- 真实IAB/Mac、相同14px/20px、同一英文数字样本：现声明宽256.55px，去掉后回到浏览器初始字体的样本宽270.92px，system-ui/sans-serif候选267.61px。该隔离对照说明本机写与不写存在度量差异；computed font-family只表示请求族，不能据此断言每个字符实际来自哪个字体。没有据这次Web实验声称Windows或App结果一致。
+- 不将“非Apple设备”当作一律无效的判据：具体字体不可用时会按可用字体与浏览器fallback处理；删除整个声明也不保证得到同一无衬线系统字体。[MDN font-family](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-family)建议保留generic fallback。若后续要改善Web系统字体栈，应作为SDK层或独立全局方案验证，当前不在组件内叠加全局覆盖来删除SDK声明。
+- Geist是可选的拉丁文字/数字设计字体，不是组件精致感的必要依赖；中英文混排、行高、范围形状、分隔间距和字重仍需分别修复。不要因为参考shadcn就默认引入。除字体文件体积，还需检查包内格式、文字覆盖、加载时机、字体切换造成的几何变化及各平台支持。[Vercel Geist](https://vercel.com/font)；[uni-app x font-family](https://doc.dcloud.net.cn/uni-app-x/css/font-family.html)当前列出Android仅TTF/OTF且不支持WOFF2/可变字体，App字体fallback与Web也有差异，不能把一个WOFF2当全平台完整方案。
+- 参考事实补充：[Tailwind官方font-family](https://tailwindcss.com/docs/font-family)当前默认font-sans仍是系统字体fallback栈，可由主题配置替换；不能把某个shadcn站点或模板采用Geist概括成“Tailwind全平台默认使用Geist”。
+- 当前处理：维持第4节系统字体原则，正文字体/SDK/依赖/公共CSS均不增加或删除；继续局部排版与已证缺陷修复。已发现连接的Android设备，既有uni-app x工程重新运行编译/同步/启动成功，但尚未完成原生字体A/B对照；没有以Web或CSS解析冒充原生实测，也未据缺少原生证据删除字体。
+
 ## 5. 间距尺度与使用关系
 
 基本间距采用4px尺度：`0 / 4 / 8 / 12 / 16 / 24 / 32 / 48`。`1/2px`用于描边/焦点/细调，`6px`只保留有明确结构理由的密集关系，不把现有26px等组件功能尺寸误判为间距违规。
@@ -329,13 +338,13 @@ E1拟统一三个公共示例类的字号/行高，详见第22节；E1未批准�
 
 | 组件/目录 | 共同规则与重点 | 保留差异 / 当前状态 |
 | --- | --- | --- |
-| `uni-easyinput` | field、字体、图标、错误/禁用/焦点、前后缀 | 眼睛24px；B05字号定制单独定位；待专案 |
-| `uni-forms` / `uni-forms-item` | label、值区、帮助/错误、段间距、对齐 | 保留公开布局与校验能力；待专案 |
-| `uni-data-checkbox` | 24px同行标记、自然label、选中/禁用、button/tag/list模式 | 模式形状不同，不能都套field；B07动态状态待复现；待专案 |
-| `uni-number-box` | 文字/禁用/按键状态、定制验证 | 保留26px紧凑默认；B01不靠增高默认修复；待专案 |
-| `uni-combobox` | field、32/44px菜单、内留白、勾列、键盘 | [已有首批方案](ComboBox精修方案-review.md)，B06另验 |
+| `uni-easyinput` | field、字体、图标、禁用/焦点、left/right插槽 | [第二批已实施](EasyInput精修方案-review.md)；眼睛24px，B05 Web已修复；没有新增readonly/错误状态API，Web外部类外观职责迁移已告知 |
+| `uni-forms` / `uni-forms-item` | label、值区、帮助/错误、段间距、对齐 | [第二批已实施](Forms精修方案-review.md)；首行锚定、独立错误列和数字0宽度修复；空宽仍各项自然列，FM02只实验未合入 |
+| `uni-data-checkbox` | 24px同行标记、自然label、选中/禁用、button/tag/list模式 | [第二批已实施](DataCheckbox精修方案-review.md)；保留模式差异，B07及原生Space重复提交已修复；default/tag内部纵向留白重新分配 |
+| `uni-number-box` | 文字/禁用/按键状态、定制验证 | [第二批已实施](NumberBox精修方案-review.md)；保留26px紧凑默认，B01 Web已修复，另修B11旧blur覆盖步进 |
+| `uni-combobox` | field、32/44px菜单、内留白、勾列、键盘 | [已有首批方案](ComboBox精修方案-review.md)，B06 Web已修复，原生待验 |
 | `uni-combox` | 目标采用共同颜色/field/弹层职责 | 旧兼容组件，迁移/废弃策略待确认，不随现代组件静默改API |
-| `uni-data-picker` / `uni-data-picker-view` | field、级联tab、40/44px候选、空错加载、等宽dropdown | [已有首批方案](DataPicker精修方案-review.md)，B08先复现 |
+| `uni-data-picker` / `uni-data-picker-view` | field、级联tab、40/44px候选、空错加载、等宽dropdown | [已有首批方案](DataPicker精修方案-review.md)，B08本地/Web已修复，真实云与原生待验 |
 | `uni-calendar-view` | 标记、导航、字体、稳定网格、范围与附文 | [已有首批方案](CalendarView精修方案-review.md)，B04保留 |
 | `uni-calendar-picker` | field、内容宽度、确认/预览、短屏与安全区 | [已有首批方案](CalendarPicker精修方案-review.md)，B10/F01真实几何验收 |
 | `uni-rate` | 图标/数值/禁用/只读与可触摸目标 | 星形和评分语义保留；待专案 |

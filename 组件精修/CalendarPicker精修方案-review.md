@@ -1,7 +1,7 @@
 # CalendarPicker 完整精修方案
 
 > 临时方案文档：本轮组件修改完成后，删除“组件精修”目录及其中全部方案；需长期保留的变更说明同步到对应模块正式文档或问题台账。
-> 状态：用户于2026-12-14明确授权 CP01–CP08 / B10 / F01 按G0执行；代码与5张实际合并图已完成；Web显示/滚动已验，B10末行点击仍有SDK遮挡，原生/系统主题未验。依赖 [CalendarView方案](CalendarView精修方案-review.md)；总入口：[组件精修方案](组件精修方案-review.md)。基线 `2209b12`。
+> 当前阶段2已完成：2026-12-15按合并dev后的`3fb5465`修复范围field分隔符距离、示例预览蓝线及中段#222，完成真实亮暗/窄屏联调与4张合并图，见末尾。历史2209b12/370bd2c记录仅供追溯，B10后续Web末行点击已补验，原生/系统主题仍未验。独占CalendarPicker，不改CalendarView/公共文件；EasyInput/NumberBox阶段3已获正式授权，随后按两份专案执行。
 > 本轮最新：基线 `370bd2c`，用户已授权遗留修复；打开中range宽度修复及DataPicker只读交叉复审完成，详见文末。早期未修/待确认记录按历史保留；原生与系统主题仍未验。
 
 全库设计基准见 [UI设计规范](UI设计规范-review.md)。本文保留首批G0的具体范围；若另行批准G1色彩包，先同步本方案配色和焦点映射，再实施，不自动增加公共改动。
@@ -202,3 +202,61 @@ CP04 的有效内容宽已扣除容器边框、外内距；252/280px是单月内
 - CalendarPicker：组件uni-calendar-picker.uvue；tools/tests/web-fixture.mjs及新增range-width.test.mjs；本专案；效果图07。
 - ComboBox：组件uni-combobox.uvue；新增tools/tests/scroll.test.mjs；人工测试注意.md；ComboBox既有专案；效果图05。
 - 共10个文件（含2张合并图），无页面/README/全局/依赖/公开接口改动。工作树包含其他窗口的并行改动，未操作其文件或Git状态。
+
+
+## 2026-12-15 阶段2：今早review反馈（基线3fb5465）
+
+- 授权与范围：继续复用本窗口，用户明确授权修复范围field的to分隔符距日期过远、范围示例预览底边蓝线；只写CalendarPicker归属，CalendarView范围样式由窗口1处理，当前不启动阶段3。源码快照已保存`/private/tmp/calendar-picker-review-3fb5465-20261215/source-3fb5465.tar`，before工程由该提交读取，避免混入并发更改。
+- 已确认源码线索：范围两段日期均复用`.uni-value-default { flex:1 }`，会把field剩余空间分摊到日期盒；蓝线反馈为“自定义确认范围”的`.custom-preview { border-top-color:var(--uni-primary-color) }`，组件`.cp-footer`默认本为`--uni-separator`灰线。继续采真实Web矩形/匹配规则验证，不能只凭源码核销。
+- 最小候选：范围日期增加内部状态类，默认自然宽+可收缩而不增长，范围外层仍填满field并保留箭头位置/省略；示例仅撤销custom-preview的主色边框覆盖，保留该公开类、背景/文字定制与组件外部类职责。JS/props/events/methods/slots、弹层测量/短屏/动态模式/焦点/关闭生命周期均不改；模板节点增删0，仅既有日期Text加类，CSS局部修改，无观察器/监听/测量/异步工作新增。
+- 正在做：官方Web Vapor隔离before构建及实际重现，完成后再实施并同条件亮暗/窄屏合并图。README预计不需要修改。
+
+- 补充授权：同一“自定义确认范围”示例的`.custom-range`原为`--uni-secondary-bg`，dark解析为#222，是独立于CalendarView默认dark .18的示例根因。保留range-class传递与该示例，将light改为rgba(0,122,255,.16)、dark改为rgba(64,156,255,.36)，与CalendarView窗口稳定后的示例颜色保持一致（默认dark为.3）。CalendarView默认连续形状/半圆和dark .3由窗口1完成，本窗口只读；稳定后再复制其稳定文件到隔离after联调，最终明确区分两组改动归属。
+- 已复现/已实现：官方5.42 Web 1024×800范围首日期盒464.77px、to位置x493.77，默认flex为1 1 0%；custom-preview顶边light rgb(0,122,255)/dark rgb(64,156,255)，默认footer为rgb(231,231,232)。组件仅既有两个Text加内部cp-range-value类、flex改0 1 auto，范围容器min-width0；示例撤销蓝色顶边覆盖并调整中段透明蓝，JS/节点新增0。34/34原有Node回归、六平台SFC/脚本/模板及App CSS解析通过，after官方Web构建通过；继续真实Web复验/图像。
+
+- 联调进度：只读CalendarView专案14.2–14.4已完成稳定交付，已将其稳定组件文件复制到隔离after；仓库CalendarView文件未写。after截图将注明“含CalendarView阶段2稳定样式”，默认连续/半圆/dark .3归窗口1，CalendarPicker示例浅蓝.16/暗蓝.36及预览灰线归本窗口。before仍来自3fb5465快照。
+
+### 阶段2完成记录（2026-12-15）
+
+- 实际变更：`uni_modules/uni-calendar-picker/components/uni-calendar-picker/uni-calendar-picker.uvue`（两个既有日期Text加cp-range-value、范围容器min-width0、日期flex从增长改自然宽可收缩）；`pages/uni-ui/calendar-picker/calendar-picker.uvue`（custom-preview不再覆盖默认灰线、custom-range浅蓝.16/暗蓝.36）；本方案；下列4张合并PNG。README/changelog/测试/公开接口/依赖/公共CSS未改，未切分支/暂存/提交/推送。
+- JS新增/修改/删除0；节点新增/删除/替换0；仅两个现有Text加内部类。CSS决定已有flex布局，不新增测量/RO/watch/监听/异步工作；既有短屏、实测净宽、动态模式、焦点/关闭生命周期未重写。value-class/result-text-class仍落原日期Text，range-separator-class/preview-result-class/range-class职责和传递保留。示例不删类、不用deep/inline/important掩盖。
+- 实际Web读数：1024px首日期由464.77px缩为73.17px，to的x从493.77变102.17，日期盒至分隔符仍4px；箭头与field边界不变。390px、320px的两个日期及15px主色value-class均无截断，320px range内宽246px，文档宽320px；6种场景field均32px。中/英/法及定制分隔符、禁用文字、空值均保留。完整示例真实单选17日后field回显2026-12-17并正常关闭；范围取消打开1/关闭1/change0。
+- 默认与示例根因分开核对：默认footer实算light rgb(231,231,232)/dark rgb(56,56,59)原本就是灰线；custom-preview原主动改蓝，撤销后继承同一灰线，背景rgb(51,51,51)与主色预览字定制保留。custom-range原dark rgb(34,34,34)，现实算rgba(64,156,255,.36)，light为rgba(0,122,255,.16)。默认范围经窗口1稳定联调实算dark .3/light .12，连续/半圆属CalendarView改动，不将其归作本窗口代码。
+- 双月/窄屏联调：1024×800弹层560宽，固定12月/1月、入住/离店与预览完整；390×740 sheet实际629px（85%），内容视口540px，footer底边740，主题切换不改这些几何。after仅在隔离工程读入窗口1稳定CalendarView，仓库该模块未写；截图标明联合样式。
+- 验证通过：官方5.42 Web Vapor before/after均成功；34/34既有Node回归通过；组件+完整示例h5/Android/iOS/Harmony/微信/支付宝SFC/TS模板预处理及App CSS解析通过；本范围diff空白检查通过。Node模拟几何/静态解析不代替真机。
+- 未验：本窗口未连接Android/iOS/Harmony/微信/支付宝设备、uni-automator、真实软键盘/系统主题或原生滚动性能。亮暗图仅隔离产物激活/停用既有dark规则，不改颜色值，不冒称系统主题。主调度重新运行Android已成功的信息不作为本窗口全部环境验收。
+- 最终合并图（同数据/尺寸/主题/状态，左3fb5465右阶段2，单图/测量JSON已清理）：
+  - [08 范围分隔符·宽屏亮暗](效果对比/CalendarPicker/08-3fb5465-范围分隔符-宽屏亮暗.png)
+  - [09 范围分隔符·窄屏亮暗](效果对比/CalendarPicker/09-3fb5465-范围分隔符-窄屏亮暗.png)
+  - [10 自定义范围与预览·宽屏亮暗](效果对比/CalendarPicker/10-3fb5465-自定义范围与预览-宽屏亮暗.png)
+  - [11 自定义范围与预览·窄屏亮暗](效果对比/CalendarPicker/11-3fb5465-自定义范围与预览-窄屏亮暗.png)
+- 已恢复IAB viewport并关闭自己的标签，50718本机临时服务关闭；未动其他窗口服务。阶段2本窗口交付完成，按主调度正式授权继续阶段3NumberBox→EasyInput，不扩大CalendarPicker修改。
+
+## 2026-12-15 App页面resize挂载报错修复授权与证据
+
+- 用户本轮明确授权修复App运行报错，不扩大视觉/API重构。当前CP非Web分支在mounted/unmounted调用App不存在的uni.on/offWindowResize；DataPickerView同类路径一并修复。失败源码冻结于`/private/tmp/cpdp-native-resize-20261215-before/`，两文件保持改前原字节。CP SHA256 `8bedcf87210ea9e389b9086542830073d0507590728ff9a0ac41c3c1ce2b981d`，DP `6cb851fd0df7c9ce8bd7148c0c93846c5762411f0f38bc2399c41502737e0e10`。
+- 官方[窗口API](https://doc.dcloud.net.cn/uni-app-x/api/window.html)明确App无全局resize监听、应使用页面onResize；[页面生命周期](https://doc.dcloud.net.cn/uni-app-x/page.html)的onResize最低版本低于CP5.35/DP5.33现声明（支付宝5.31）。组合式组件可监听所在页面生命周期，不再用ifndef WEB推定uni API可用。
+- 拟逐文件最小增量：CP仅将非Web的挂载/卸载全局监听改为setup的页面onResize，原onNativeWindowResize及打开/关闭/测量代次保护保留；DP对应替换路径宽度监听，保留mounted首读与pathDisposed/测量版本。CSS、节点、公开API/全局样式/依赖增量0，不增加timer轮询或typeof吞错。
+- 必补真实回归：官方预处理非Web完整setup，用SDK Vue实际挂载/卸载与真实watch/nextTick；uni对象故意没有App不支持的API。原lifecycle测试跳过mounted并提供假API漏检，需消除该盲点；新增resize及关闭/卸载不写回/不遗留工作断言。正在建立修前失败，随后修后六平台静态与官方Web构建；不操作IDE/设备，Android实际进入页面由主调度验证。
+### 本轮稳定结果
+
+- 生产改动仅CP上列2行→1行`onResize(onNativeWindowResize)`，DP同类6行→3行；CP测量函数/关闭/卸载保护、DP首次mounted测量/代次/pathDisposed逻辑逐字保留。CSS/模板/节点/公开API/全局/依赖新增0，未加typeof吞错或timer轮询；由页面生命周期承接原每实例一个resize回调，不再申请不存在的全局监听。
+- 修前失败已重新用最终测试装载冻结源码确认：13项失败，错误明确是实际mounted/unmounted执行时的`uni.onWindowResize is not a function`与`uni.offWindowResize is not a function`。日志`/private/tmp/cpdp-native-resize-20261215-before/failing-tests.log`；非setup缺依赖/ReferenceError，不再提供假uni API。
+- 新增`native-fixture.mjs`用官方预处理完整setup及SDK Vue createRenderer/onMounted/onUnmounted/watch/nextTick，`native-resize.test.mjs`7项覆盖Android/iOS/Harmony/微信/支付宝的预处理挂载/卸载，以及实际处理器的resize重测、关闭中/后/卸载、过期Promise与定时器清理。旧lifecycle4项改用该fixture，原事务用例全部保留并通过。DP新增6项与对应Web路径测试预处理修正另见其方案。
+- 平台边界写明：Node宿主只负责投递页面事件，矩形与时钟为显式受控输入，不宣称App原生渲染或框架页事件绑定已运行。特意在unmount后保留并投递旧回调，验证CP的isOpened/closing与既有代次保护、DP的pathDisposed足以拒绝后续工作；不通过替身自动删回调伪造清理成功。页面生命周期归属交由框架，不再有组件申请的uni全局监听需要off。App实际生命周期分发/页面销毁由主调度设备复核，本窗口未操作IDE/设备。
+- CP+DP相关完整回归87/87通过（原74+新增13）；两源文件×六平台官方预处理/SFC script/template/App CSS解析通过（含已有外部CSS展开）。官方Web Vapor5.42隔离构建成功，日志`/private/tmp/cpdp-native-resize-20261215-after/build.log`；Web官方预处理输出与冻结修前源码忽略空白后完全相同，故不新增无差异截图或重拍既有图。
+- 本轮文件清单：CP组件、DP View组件；CP tools的native-fixture/native-resize新文件与lifecycle.test替换装载器；DP tools的native-resize新文件与path-observer.test官方预处理器替换（避免手写条件过滤漏CRLF）；两既有专案和两模块人工注意。README未改。`git diff --check`已核对，无提交/推送，无临时浏览器标签/服务新增。实现已稳定，交主调度Android进入页面与旋转/退出验证。
+
+### 2026-12-15 只读交叉复审：Forms卡片与CV信息布局圆角
+
+- 结论：**本轮两项局部CSS补丁未发现阻塞问题**。按各自“本轮当前失败状态”冻结源码核对，而非把3fb5465至今的全部精修混算为本轮增量；未写对方源文件、未操作IDE/设备。此轮只追加本节复审记录。
+- Forms：逐字对照`/private/tmp/forms-card-current-20261215/baseline-source.uvue`，`pages/uni-ui/forms/form-item.uvue:387`的`.card-block`仅增加padding-left/right各12px与既有`--uni-page-include-card-group-bg`背景。模板/script逐字相同；Forms/FormItem组件也与该失败快照相同。浅色衬底#f2f2f7与白卡拉开层次，暗色#191919与#222卡面保持差异；圆角卡/矩形组、分隔线、显式标签及真实input保留。已目视检查新图Forms07/08（320/768px亮暗）：卡片恢复、输入与分隔未裁切、下方无关选择器未被背景包住，没有横向溢出迹象。外部类与slot承载没有改动；本轮JS/节点/全局增量0，成本仅现有容器背景绘制与padding布局。
+- CV：逐字对照`/private/tmp/cv-info-radius-20261215/frozen/uni_modules/uni-calendar-view/components/uni-calendar-view/uni-calendar-view.uvue`，当前生产仅信息布局start两左角/end两右角/single简写共5处28px→5px；完整template/script与其余CSS逐字相同。纯数字16px规则、中段100%直角连接、默认亮暗蓝层、尺寸/行高/焦点规则均未变。没有新增模板条件、节点、JS、测量/监听/异步/全局变量，公开接口和条件编译不变。
+- 已逐张目视检查CalendarView13–18六张新合并图：390附文/入住离店、320附文/首尾slot、1024信息块与纯数字、同日/单端/跨月、CP默认sheet及双月dropdown。信息端点5/0与中段连续，纯数字16半圆保留；亮暗、宽窄与CP默认表面无新断带或几何裁切，slot仍在原day-slot显示。外部类仍绑定原day-cell/文字/标签节点；五处圆角仍为原同名单类选择器，无内联/important或新优先级，调用方覆盖通道未迁移、未被封闭。
+- 未结束单端：按用户本轮明确选择，保持既有rangePos=1的起点形状，**外侧5、内侧0**；只有同日rangePos=4才四角5。图16与源码一致。这是保留语义，不是新增阻塞bug；不建议实施旧专案15.3的一处模板分支候选，不扩大本轮CSS-only范围。
+- 本只读结论依据实际生产diff、冻结快照及已生成真实Web合并图；不把对方Web图/静态日志当新完成的原生验收。暗色为隔离规则预览，App/MP圆角裁切、物理触摸、系统主题仍按原未验边界，由主调度实际设备复核。没有创建标签/服务、额外截图或测试报告。
+
+
+### 主调度Android实际挂载复验（2026-12-15）
+
+官方HBuilderX CLI在连接Redmi上以pagePath直达正式CalendarPicker示例，16:24:31日志进入页面，21实例挂载后无TypeError、Vue mounted警告或缺失resize API异常；编译/同步/启动成功。日志`/private/tmp/calendar-review-android-20261215.log`。随后停止该测试并继续DataPicker/FormItem页面，最后恢复同项目界面调试；无启动页面配置残留。最终全库工具225/225、完整Web构建与8组件公开声明对照通过。此处只核销实际挂载，旋转/原生resize分发与多端视觉仍未据此宣称通过。

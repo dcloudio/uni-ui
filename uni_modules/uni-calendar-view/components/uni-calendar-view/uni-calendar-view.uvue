@@ -70,6 +70,7 @@
 						day.isSelected && !day.isDisabled ? 'day-selected' : '',
 						day.rangePos == 1 && !day.isDisabled ? (props.compact == 2 ? 'day-range-start-wrap-cp' : 'day-range-start-wrap') : '',
 						day.rangePos == 2 && !day.isDisabled ? (props.compact == 2 ? 'day-range-end-wrap-cp' : 'day-range-end-wrap') : '',
+						day.rangePos == 4 && !day.isDisabled ? 'day-range-single-wrap' : '',
 						day.isSelected && !day.isDisabled ? props.daySelectedClass : '',
 						day.day > 0 && !day.isDisabled ? 'day-clickable' : ''
 					]">
@@ -116,10 +117,6 @@
 						:tabindex="index == swiperCurrent && day.day > 0 && day.date == activeDate && !day.isDisabled ? 0 : -1"
 						<!-- #endif -->
 						:class="[props.compact == 1 ? 'day-hit-cp' : '', day.day > 0 && !day.isDisabled ? 'day-clickable' : '']">
-						<view v-if="rangeStart.length > 0 && rangeEnd.length > 0 && !day.isDisabled && (day.rangePos == 1 || day.rangePos == 2)"
-							flatten class="day-range-bridge day-range"
-							:class="[day.rangePos == 1 ? 'day-range-bridge-start' : 'day-range-bridge-end', props.compact == 1 ? 'day-range-bridge-cp' : '']"
-							style="position: absolute;" />
 						<text flatten class="day-text day-mark" style="position: relative;" :class="[
 							props.dayClass,
 							day.day == 0 ? 'day-empty' : '',
@@ -129,6 +126,9 @@
 							day.rangePos == 3 && !day.isDisabled ? 'day-range day-range-normal' : '',
 							day.rangePos == 3 && !day.isDisabled ? props.rangeClass : '',
 							day.isSelected && !day.isDisabled ? 'day-selected' : '',
+							day.rangePos == 1 && !day.isDisabled ? 'day-range-start-text' : '',
+							day.rangePos == 2 && !day.isDisabled ? 'day-range-end-text' : '',
+							day.rangePos == 4 && !day.isDisabled ? 'day-range-single-text' : '',
 							day.isSelected && !day.isDisabled ? props.daySelectedClass : '',
 							day.isDisabled ? 'day-disabled' : ''
 						]">{{ day.day > 0 ? day.day : '' }}</text>
@@ -2143,16 +2143,7 @@ defineExpose({
 	color: #ffffff;
 }
 .day-range { background-color: rgba(0, 122, 255, 0.12); }
-.day-range-normal { width: 100%; border-radius: 0; }
 .day-range-wrap { border-radius: 0; }
-.day-range-bridge {
-	top: 6px;
-	bottom: 6px;
-	width: 50%;
-}
-.day-range-bridge-cp { top: 4px; bottom: 4px; }
-.day-range-bridge-start { right: 0; }
-.day-range-bridge-end { left: 0; }
 .day-range-start-wrap,
 .day-range-start-wrap-cp {
 	border-top-left-radius: 5px;
@@ -2167,6 +2158,7 @@ defineExpose({
 	border-top-right-radius: 5px;
 	border-bottom-right-radius: 5px;
 }
+.day-range-single-wrap { border-radius: 5px; }
 .day-slot {
 	width: 100%;
 	height: 14px;
@@ -2186,11 +2178,11 @@ defineExpose({
 .day-hit,
 .day-cell,
 .year-month-arrow { outline: none; }
+.day-hit { border-radius: 5px; }
 .day-clickable:focus-visible,
 .year-month-arrow:focus-visible {
 	outline: 2px solid var(--uni-primary-color, #007aff);
 	outline-offset: -2px;
-	border-radius: 5px;
 }
 /* 活动焦点与蓝色已选标记分离，轮廓不依赖低对比透明色。 */
 .day-cell.day-selected:focus-visible { outline-color: var(--uni-page-bg, #ffffff); }
@@ -2218,14 +2210,29 @@ defineExpose({
 	.day-hit-cp { padding-top: 2px; padding-bottom: 2px; }
 	.day-cell-cp { height: 48px; }
 	.day-mark { width: 28px; height: 28px; line-height: 28px; }
-	.day-range-bridge { top: 4px; bottom: 4px; }
-	.day-range-bridge-cp { top: 2px; bottom: 2px; }
 	/* 七等分格保留命中空间，普通日期的反馈收在标记内，保留行列留白。 */
 	.day-hit.day-clickable:hover .day-mark:not(.day-selected):not(.day-range),
 	.day-cell.day-clickable:not(.day-selected):not(.day-range):hover,
 	.year-month-arrow:hover { background-color: var(--uni-hover-bg, rgba(0, 0, 0, 0.04)); }
 }
 /* #endif */
+/* 范围用整列宽度拼接；放在鼠标标记尺寸之后，避免28px单选规则切断中段。 */
+.day-range-normal,
+.day-range-start-text,
+.day-range-end-text,
+.day-range-single-text {
+	width: 100%;
+	border-radius: 0;
+}
+.day-range-start-text {
+	border-top-left-radius: 16px;
+	border-bottom-left-radius: 16px;
+}
+.day-range-end-text {
+	border-top-right-radius: 16px;
+	border-bottom-right-radius: 16px;
+}
+.day-range-single-text { border-radius: 16px; }
 @media (prefers-color-scheme: dark) {
 	.year-month-arrow,
 	.week-item,
@@ -2236,7 +2243,7 @@ defineExpose({
 	.day-extra-disabled { color: var(--uni-disabled-text, rgba(255, 255, 255, 0.4)); }
 	.day-selected { background-color: var(--uni-primary-color, #409cff); color: #ffffff; }
 	.day-selected-text { color: #ffffff; }
-	.day-range { background-color: rgba(64, 156, 255, 0.18); }
+	.day-range { background-color: rgba(64, 156, 255, 0.3); }
 	/* #ifdef WEB */
 	.day-clickable:focus-visible,
 	.year-month-arrow:focus-visible { outline-color: var(--uni-primary-color, #409cff); }

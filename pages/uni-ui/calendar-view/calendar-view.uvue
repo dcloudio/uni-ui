@@ -862,7 +862,12 @@
 
 	/* 范围选择 externalClass */
 	.custom-range {
-		background-color: var(--uni-secondary-bg);
+		background-color: rgba(0, 122, 255, 0.16);
+	}
+	@media (prefers-color-scheme: dark) {
+		.custom-range {
+			background-color: rgba(64, 156, 255, 0.36);
+		}
 	}
 
 	.custom-range-label {

@@ -5,17 +5,14 @@ const path = require('node:path')
 const { stripTypeScriptTypes } = require('node:module')
 const sdk = path.join(process.env.UNI_HBUILDERX_PLUGINS || '/Applications/HBuilderX-Dev.app/Contents/HBuilderX/plugins', 'uniapp-cli-vite/node_modules')
 const vue = require(path.join(sdk, 'vue'))
+const { preprocess } = require(path.join(sdk, '@dcloudio/uni-cli-shared/lib/preprocess'))
+const { initScopedPreContext } = require(path.join(sdk, '@dcloudio/uni-cli-shared/dist/preprocess/context'))
 const component = process.env.DATA_PICKER_PATH_SOURCE || path.resolve(__dirname, '../../../uni_modules/uni-data-picker-x/components/uni-data-picker-view/uni-data-picker-view.uvue')
 const source = fs.readFileSync(component, 'utf8')
 const block = source.slice(source.indexOf('  const pathView = '), source.indexOf('  function isNodeSelected('))
 function webOnly(input) {
-  const stack = [true]
-  return input.split('\n').filter(line => {
-    const match = line.match(/^\s*\/\/ #(ifdef|ifndef) (.+)$/)
-    if (match) { const active = match[2] === 'WEB'; stack.push(stack.at(-1) && (match[1] === 'ifdef' ? active : !active)); return false }
-    if (/^\s*\/\/ #endif/.test(line)) { stack.pop(); return false }
-    return stack.at(-1)
-  }).join('\n')
+  const context = { ...initScopedPreContext('h5', undefined, 'h5', true).preUVueContext, uniVersion: 5.42, VUE3_VAPOR: true }
+  return preprocess(input, context, { type: 'js' })
 }
 function fixture() {
   const observers = [], mounts = [], unmounts = [], scope = vue.effectScope()

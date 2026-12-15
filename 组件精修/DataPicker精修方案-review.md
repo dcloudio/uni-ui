@@ -199,3 +199,20 @@ DataPickerView已有 `picker-view-loading` 插槽，DataPicker触发区有 `pick
 - 确认：配置/生命周期代次与同月提交顺序分离；同月两次范围点击保留起点/终点且事件两次；父同值回写不替换月份对象/不误废弃同月后击；切月/跳月/picker/swiper/离开再回、配置/禁用、卸载/失败均使旧结果无法提交。旧月份Promise未返回时，新月份仍可提交。每点击只有原一次矩形读数，无新增轮询/重试/计时器/测量；原焦点/RO链路保留。
 - 未发现可报告的确定新缺陷。边界：失效仅断开提交尾链，不取消底层矩形Promise；若同月首读永不完成，后续同月提交按顺序等待（没有新超时策略）。当前SDK Web无挂起证据，不能据此虚构bug；原生挂起、实际连续触摸与性能仍待对应环境。B04仍保留未修，不把fixture候选算新增公开API。
 - 本窗口清理完成：临时单图/编译结果JSON删除，仅新增3张最终合并PNG；本窗口IAB临时标签已关闭、viewport reset、随机服务已停止，未动98225/HBuilderX/5173/5174。未暂存/提交/推送。可交主调度统一联调与最终review。
+
+## 2026-12-15 DataPickerView同类App resize错误修复
+
+- 用户授权与CP同批最小修复：当前view在非Web mounted/unmounted调用uni.on/offWindowResize，App不存在，支付宝也不能从ifndef WEB推定支持。改前源码及SHA256见CalendarPicker本轮记录，冻结目录`/private/tmp/cpdp-native-resize-20261215-before/`。
+- 推荐改为setup注册受支持的页面onResize(syncPathWidth)，保留mounted首次读取、Web ResizeObserver及原pathDisposed/代次/失败保护。仅本view生命周期监听方式变更；无API/节点/CSS/测量次数策略/轮询新增，README不用改。
+- 正在补官方非Web预处理+SDK Vue真实mounted/unmount回归：uni不提供不存在API，覆盖路径尺寸变化、卸载和未完成Promise拒绝写回。修前必须由实际mounted调用抛错失败；修后相关回归、六平台静态及官方Web构建，真机由主调度复核。
+### 本轮稳定结果
+
+- 已实施：仅移除mounted/unmounted中的uni.on/offWindowResize，非Web setup注册`onResize(syncPathWidth)`；首轮mounted测量、Web ResizeObserver、ref变化时重绑与pathDisposed/测量版本/失败处理保持。无模板/CSS/公开API/节点/全局/依赖增量，不新增定时器/测量策略/观察器；README不改。
+- 新增`tools/uni-data-picker/tests/native-resize.test.mjs`6项：使用实际完整View setup与实际useDataPicker，经官方五种非Web平台预处理、SDK Vue真实mounted/unmounted/watch/nextTick执行，uni对象无不支持的resize API。修前源码准确失败在on/offWindowResize TypeError，修后平台挂卸、resize触发当前路径读数、卸载旧回调和迟到Promise不写回均通过。页面事件为测试宿主投递，保留卸载后旧回调验证原guard，不把测试宿主当原生自动解绑证据；实际平台分发/销毁仍由主调度设备确认。
+- 现有`path-observer.test.cjs`仅把手写Web条件过滤替换为官方预处理器，修正混合CRLF条件指令漏识别造成的测试装载错误；原4个Web RO用例全部保留，未用no-op onResize掩盖漏过滤。与CP全部87项相关回归通过；两文件六平台静态检查与官方Web构建通过。Web预处理输出和改前源码忽略空白后完全一致，无新视觉差异图。
+- 文件：本View、tools的native-resize新文件/path-observer预处理修正（复用CP native-fixture仅测试工具）、本专案与模块人工注意。证据与日志位于CP同批`/private/tmp/cpdp-native-resize-20261215-before/`及`...-after/`。本窗口未操作IDE/设备，未动其他模块/全局或提交/推送；实现稳定，可交主调度实际Android进入页面验证。
+
+
+### 主调度Android实际挂载复验（2026-12-15）
+
+官方HBuilderX CLI以pagePath直达正式DataPicker示例，16:27:42日志进入页面，编译/同步/启动及DataPickerView实际挂载无缺失resize API、TypeError或Vue mounted异常。日志`/private/tmp/data-picker-review-android-20261215.log`。页面仍有两条未关联uniCloud服务空间提示，未关联或修改真实云，不能核销真实云验收。临时CLI任务已停止，原界面调试恢复；旋转/多端原生生命周期事件仍待专项实测。

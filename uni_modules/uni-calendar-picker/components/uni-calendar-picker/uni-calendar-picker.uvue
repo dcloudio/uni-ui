@@ -10,11 +10,11 @@
 			<slot :start="committedStart" :end="committedEnd" :text="displayText">
 				<view class="uni-field-default" :class="props.fieldClass">
 					<view v-if="hasBothRangeValues" class="cp-result-range" flatten>
-						<text flatten class="uni-value-default"
+						<text flatten class="uni-value-default cp-range-value"
 							:class="[props.resultTextClass, props.valueClass, props.disabled ? 'uni-value-disabled' : '']">{{ committedStart }}</text>
 						<text flatten class="cp-range-separator"
 							:class="[props.rangeSeparatorClass, props.disabled ? 'uni-value-disabled' : '']">{{ rangeSeparatorText }}</text>
-						<text flatten class="uni-value-default"
+						<text flatten class="uni-value-default cp-range-value"
 							:class="[props.resultTextClass, props.valueClass, props.disabled ? 'uni-value-disabled' : '']">{{ committedEnd }}</text>
 					</view>
 					<text v-else flatten class="uni-value-default"
@@ -1683,8 +1683,7 @@ function onNativeWindowResize() {
 	buildPopupStyle()
 	nextTick(() => queueContentMeasurement())
 }
-onMounted(() => uni.onWindowResize(onNativeWindowResize))
-onUnmounted(() => uni.offWindowResize(onNativeWindowResize))
+onResize(onNativeWindowResize)
 // #endif
 
 function resetDrag() {
@@ -2610,9 +2609,14 @@ defineExpose({
 	/* 范围模式下分开渲染首尾日期与分隔文字，便于分别定制样式 */
 	.cp-result-range {
 		flex: 1;
+		min-width: 0;
 		flex-direction: row;
 		align-items: center;
 		overflow: hidden;
+	}
+
+	.cp-range-value {
+		flex: 0 1 auto;
 	}
 
 	.cp-range-separator {

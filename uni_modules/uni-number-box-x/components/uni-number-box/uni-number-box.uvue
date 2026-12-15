@@ -15,6 +15,20 @@
 		<!-- Chrome 133版本上有点击响应慢的bug，为规避bug在条件编译中使用 @pointerdown-->
 			<view flatten class="uni-numbox__icon-line" :class="[iconClass, minusDisabled ? 'uni-numbox__icon-line--disabled' : '']"></view>
 		</view>
+		<!-- #ifdef WEB -->
+		<view class="uni-numbox__input" :class="[inputClass, disabled ? 'uni-numbox__input--disabled' : '']">
+		<input
+			class="uni-numbox__native-input"
+			:disabled="disabled"
+			:type="step < 1 ? 'digit' : 'number'"
+			v-model="inputValue"
+			@input="onInput"
+			@focus="onFocus"
+			@blur="onBlur"
+		/>
+		</view>
+		<!-- #endif -->
+		<!-- #ifndef WEB -->
 		<input
 			class="uni-numbox__input"
 			:class="[inputClass, disabled ? 'uni-numbox__input--disabled' : '']"
@@ -24,6 +38,7 @@
 			@focus="onFocus"
 			@blur="onBlur"
 		/>
+		<!-- #endif -->
 		<view
 			class="uni-numbox__btn uni-numbox__plus"
 			:class="[btnClass, plusDisabled ? 'uni-numbox__btn--disabled' : '']"
@@ -65,7 +80,7 @@
  * @property {Number} step 步长，每次点击改变的间隔大小，默认值 1，支持小数
  * @property {Boolean} disabled 是否禁用，默认值 false
  * @property {String} btnClass 按钮自定义样式类
- * @property {String} inputClass 输入框自定义样式类
+ * @property {String} inputClass 输入区域自定义样式类，Web定制外观区域，其余平台定制输入框
  * @property {String} iconClass 图标自定义样式类
  * @event {Function} change 值改变时触发，参数为当前值
  * @event {Function} focus 输入框聚焦时触发
@@ -197,7 +212,7 @@ type Props = {
 	 */
 	btnClass?: string.ClassString,
 	/**
-	 * @description 输入框的自定义样式类
+	 * @description 输入区域的自定义样式类；Web作用于外观区域，其余平台作用于输入框
 	 * @default ""
 	 * @uniPlatform {
 	 *   "app": {
@@ -318,6 +333,22 @@ const emit = defineEmits<{
 // 内部输入值
 const inputValue = ref<string>('')
 
+// #ifdef WEB
+let inputFocused = false
+let steppedInput : string | null = null
+
+// pointerdown 先于原生 blur；只保护本次焦点内已提交的步进。
+const rememberStepInput = () : void => {
+	if (inputFocused && steppedInput == null) {
+		steppedInput = inputValue.value
+	}
+}
+
+const onInput = () : void => {
+	steppedInput = null
+}
+// #endif
+
 // 获取小数精度
 const getDecimalScale = () : number => {
 	let scale = 1
@@ -391,6 +422,9 @@ const onMinus = () : void => {
 	}
 
 	const newValue = value / scale
+	// #ifdef WEB
+	rememberStepInput()
+	// #endif
 	inputValue.value = formatValue(newValue)
 	emitChange(newValue)
 }
@@ -416,6 +450,9 @@ const onPlus = () : void => {
 	}
 
 	const newValue = value / scale
+	// #ifdef WEB
+	rememberStepInput()
+	// #endif
 	inputValue.value = formatValue(newValue)
 	emitChange(newValue)
 }
@@ -442,7 +479,15 @@ const onPlusKeydown = (event : KeyboardEvent) : void => {
 
 // 失焦事件
 const onBlur = (event : UniInputBlurEvent) : void => {
+	// #ifdef WEB
+	const staleStepBlur = steppedInput != null && event.detail.value == steppedInput
+	inputFocused = false
+	steppedInput = null
+	// #endif
 	emit('blur', event)
+	// #ifdef WEB
+	if (staleStepBlur) return
+	// #endif
 
 	let value = parseFloat(event.detail.value)
 	if (isNaN(value)) {
@@ -462,6 +507,10 @@ const onBlur = (event : UniInputBlurEvent) : void => {
 
 // 聚焦事件
 const onFocus = (event : UniInputFocusEvent) : void => {
+	// #ifdef WEB
+	inputFocused = true
+	steppedInput = null
+	// #endif
 	emit('focus', event)
 }
 
@@ -577,6 +626,19 @@ initValue()
 }
 
 /* #ifdef WEB */
+.uni-numbox__input { box-sizing: border-box; }
+.uni-numbox__native-input {
+	width: 100%;
+	height: 100%;
+	min-width: 0;
+	min-height: 0;
+	padding: 0;
+	border-width: 0;
+	background-color: transparent;
+	font-size: inherit;
+	color: inherit;
+	text-align: inherit;
+}
 .uni-numbox__btn--disabled,
 .uni-numbox__input--disabled {
 	cursor: default;
@@ -591,15 +653,23 @@ initValue()
 	/* #endif */
 }
 
+/* Web承载层保留禁用前景优先级，避免调用页文字色覆盖禁用语义。 */
+.uni-numbox__input.uni-numbox__input--disabled {
+	color: var(--uni-disabled-text, rgba(60, 60, 67, 0.3));
+}
+.uni-numbox__btn:not(.uni-numbox__btn--disabled):active {
+	box-shadow: inset 0 0 0 100vmax var(--uni-primary-focus, rgba(0, 122, 255, 0.35));
+}
+
 .uni-numbox__btn:not(.uni-numbox__btn--disabled):focus-visible,
-.uni-numbox__input:not(.uni-numbox__input--disabled):focus-visible {
+.uni-numbox__input:not(.uni-numbox__input--disabled):focus-within {
 	/* #ifdef uniVersion <5.41 */
 	outline: 2px solid rgba(0, 122, 255, 0.35);
 	/* #endif */
 	/* #ifdef uniVersion >=5.41 */
 	outline: 2px solid var(--uni-primary-focus, rgba(0, 122, 255, 0.35));
 	/* #endif */
-	outline-offset: 2px;
+	outline-offset: -2px;
 }
 /* #endif */
 
@@ -660,8 +730,15 @@ initValue()
 		/* #endif */
 	}
 
+	.uni-numbox__input.uni-numbox__input--disabled {
+	    color: var(--uni-disabled-text, rgba(255, 255, 255, 0.4));
+	}
+	.uni-numbox__btn:not(.uni-numbox__btn--disabled):active {
+	    box-shadow: inset 0 0 0 100vmax var(--uni-primary-focus, rgba(64, 156, 255, 0.45));
+	}
+
 	.uni-numbox__btn:not(.uni-numbox__btn--disabled):focus-visible,
-	.uni-numbox__input:not(.uni-numbox__input--disabled):focus-visible {
+	.uni-numbox__input:not(.uni-numbox__input--disabled):focus-within {
 		/* #ifdef uniVersion <5.41 */
 		outline-color: rgba(64, 156, 255, 0.45);
 		/* #endif */

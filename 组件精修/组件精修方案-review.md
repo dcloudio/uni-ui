@@ -1,9 +1,9 @@
 # 组件精修方案 Review 总入口
 
-> 临时方案文档：本轮组件修改完成后，删除“组件精修”目录及其中全部方案；需长期保留的变更说明同步到对应模块正式文档或问题台账。
-> 状态：首批日历与DataPicker精修已由用户提交为370bd2c。用户授权继续推进，并明确复用原来的3个窗口、不创建新窗口；当前先处理第14节已知遗留。公共G1/E1/A1与新增公开接口仍未批准。
+> **最新状态（2026-12-15用户追加review修复）**：卡片分组恢复、信息日历28→5px小圆角、CalendarPicker/DataPickerView的App resize挂载异常均已修复，详见第18节。225项回归、完整Web构建及Android直达具体示例页挂载通过；本轮新增8张合并图。第17节的212项与27张图为上一轮交付记录，不能代替本轮结果。生产精修改动未提交、未推送。
 
-> 最新状态：370bd2c后的4项遗留修复已完成，111项回归、原3窗口交换只读复审及主调度统一Web联调通过。用户已选择“保持现有接口，暂留该限制”，B04候选不加入正式组件。第14节为当前结论，第9–13节为前批记录。未暂存、提交或推送。
+> 临时方案文档：整轮精修验收完成后，按用户要求删除“组件精修”目录；当前保留方案和合并图供review。需长期保留的用法或限制仅同步到对应模块正式文档，遗留问题同步台账。
+> 第1–15节保留早期方案与历史验收记录，其中“仅方案、未实施、待授权”不代表当前状态。用户已明确授权三阶段推进，不重复申请已列实现许可；新增公开接口、G1/E1/A1与全局字体替换仍未批准，B04按用户决定保持现有接口及限制。
 
 进展更新（2026-12-14）：用户确认“UI验证问题不大”，明确要求开始其他组件并开启多窗口同步任务。ComboBox已由用户提交为`2209b12`；[查看默认亮暗对照](效果对比/ComboBox/01-默认状态-亮暗对比.png)。当前窗口作为主调度，按第9节拆分3个窗口，沿用首件风格与仅合并图交付模板。
 
@@ -26,7 +26,7 @@
 | [DataPicker / DataPickerView](DataPicker精修方案-review.md) | 触发器、级联路径、候选、加载/空/错误态、弹层 | 级联层次、行密度、等宽弹层、回显与真实云状态 |
 | [ComboBox](ComboBox精修方案-review.md) | 现代组合框、输入插槽、菜单、键盘、焦点 | 内嵌高亮、选中与活动态分离、菜单高度同步 |
 
-首批专案共四组、五个公开组件；全库共同规则见新增UI设计规范。其余组件也按该设计基准与明确例外审查，后续补齐各自变更清单。旧 `uni-combox-x` 不包含在现代 ComboBox 方案中。EasyInput、Forms、DataCheckbox 等其余组件当前没有获得实施授权。
+首批专案共四组、五个公开组件；全库共同规则见新增UI设计规范。其余组件也按该设计基准与明确例外审查，后续补齐各自变更清单。旧 `uni-combox-x` 不包含在现代 ComboBox 方案中。第二批EasyInput、NumberBox、Forms/FormItem、DataCheckbox现已进入方案编写，业务实施等待方案review确认，详见第15节。
 
 新增全库规范不是“其他组件照搬首批菜单”，也不代表已经统一。其G1可读性色彩包、E1示例排版包与A1三处规范文字候选独立review；未确认时首批G0仍维持公共CSS零增删改，原D01–D10不会被静默改写。
 
@@ -443,3 +443,155 @@ DataPicker内部同步约定已明确告知：既有loadData函数增加可选�
 现有day-selected-class在信息布局负责整块日期背景/边框，直接迁到数字会丢旧职责，父子重复又双画；通用inherit不满足App兼容。推荐候选是在保留旧类的同时新增可选`day-selected-text-class`，只作用选中且未禁用的日期数字，默认空不改外观；附文/标签仍原类。精确声明/两处模板落点/层叠冲突和实际图见[CalendarView专案13.1](CalendarView精修方案-review.md#131-可选新接口实验仅临时fixture不是生产变更)及[候选合并图](效果对比/CalendarView/07-B04-可选字色接口-fixture候选.png)。仅fixture构建与静态跨端通过，实际App/MP叠加未验；同特异性仍按样式层叠，不能声称新类强制覆盖旧类。
 
 候选没有加入生产API，B04不核销。完成其他授权修复和复审后，按D08向用户单独确认，用户明确选择“保持现有接口，暂留该限制”：本轮不采用新字色接口，B04按决定保留，不再追加实现。真实云服务未关联、原生设备未取得实际运行证据，触摸/惯性/安全区/系统主题/冷打开与30次切月性能继续未验。本轮保留原三个窗口，未创建任何新窗口/子代理，未暂存、提交或推送。
+
+## 15. 第二批：表单基础组件完整方案（基线68ca5b0）
+
+用户在确认下一步工作计划后要求“继续推进”。按既定“先完整方案→用户review→并行实施”顺序，当前仅编写方案和核对现状。主调度核对68ca5b0及干净工作区，继续复用原3个窗口，不创建替代窗口或子代理。
+
+| 原窗口 | 本批职责 | 唯一可写方案 | 当前阶段 |
+| --- | --- | --- | --- |
+| 窗口1（原CalendarView） | Forms与FormItem：标签布局、说明/错误、必填与整表间距 | [Forms方案](Forms精修方案-review.md) | 完整方案与CSS/测量备选已完成 |
+| 窗口2（原CalendarPicker） | EasyInput与NumberBox：输入比例/图标、紧凑步进器及B01/B05定制定位 | [EasyInput方案](EasyInput精修方案-review.md)、[NumberBox方案](NumberBox精修方案-review.md) | 完整方案已完成，另只读审阅跨组职责/节点账 |
+| 窗口3（原DataPicker） | DataCheckbox：现有四模式、单/多选、长文字、禁用及B07动态状态 | [DataCheckbox方案](DataCheckbox精修方案-review.md) | 完整方案及B07六类实证已完成 |
+| 当前主调度 | 共同职责、跨组取舍、文档review与统一审批入口 | 本入口及UI规范中的对应状态 | 已汇总复核，等待用户review |
+
+每个公开组件须有具体编号和逐文件清单，列明现状→目标、默认视觉与故障修复、JS/CSS必要性、公开行为、节点替换/增删及异步/测量成本、验证矩阵、截图交付、README必要性。不能仅引用“按统一规范”，也不能把静态疑点当成已复现Bug。全局CSS按G0新增/修改/删除均0；G1/E1/A1不随本批自动实施。
+
+共同职责已核对：FormItem拥有标签、description和错误区域；label至field间距由FormItem负责，field内部留白/图标操作区由EasyInput负责。EasyInput现有API没有readonly/errorMessage/error-state，left/right插槽不是prefixIcon/suffixIcon属性；不凭通用设计规范造新接口或自动错误联动。Forms默认errShowType仍toast，自动对齐也不能通过示例写死统一label-width伪装；显式label-width/position/align职责须保留并在方案中说明。
+
+NumberBox保持26px紧凑默认，不靠统一增高修复B01；B01/B05逐组件核对，不因B06已修就认定同一根因。DataCheckbox保留default/list/button/tag的既有区别、原生checkbox/radio能力及24px同行角色，B07先核对动态props/类/可选性/绑定值，再决定必要JS。原B04按用户决定保留，不在本批重新启动。
+
+本阶段组件、样式、示例、测试、README、依赖和配置全部只读；临时实验只能在各自隔离fixture，不合回业务。最终方案由主调度检查完整性与跨组冲突后统一交用户review，确认前不启动组件实现。后续截图仍只保留最终合并PNG，临时单图/测量JSON即用即删。
+
+### 15.1 四份完整方案与推荐范围
+
+| 方案 / 公开组件 | 建议实施重点 | 必须看清的行为与节点成本 |
+| --- | --- | --- |
+| [Forms / FormItem](Forms精修方案-review.md) | 标签14/20、说明/错误12/18；长标签不挤没值区、无标签不空缩进、toast前后几何稳定；错误优先CSS控件列同起线 | 首行锚定改变旧整列居中；left无错误通常+1布局View，保护显式content-class几何可能需+2；有错误时删除旧row/main/spacer可净减少。top自定义label slot另+1分组，border时删除旧分隔View。toast常态左右各1px预留边框需接受。 |
+| [EasyInput](EasyInput精修方案-review.md) | 保留32px/5px/8px、眼睛24/操作30，完善独立操作反馈、槽留白与多行；B05字号定制按EI-C1有条件修复 | 推荐先隔离验证，再达标合入；仅Web最多+1值区承载View，真实input/textarea仍是编辑器；value-class/input-class承载职责迁移明确告知，autoHeight/输入法/焦点不保则回退，不能只修字号就宣称兼容。 |
+| [NumberBox](NumberBox精修方案-review.md) | 保留默认96×26、加减图形与数值模型；完善按下/键盘焦点；B01的32px/80px/颜色定制按NB-C1有条件修复 | 推荐先隔离验证，再达标合入；仅Web+1值区承载View，input-class职责迁移但保留唯一真实input；不以增高默认或居中旧26px输入伪修复。 |
+| [DataCheckbox](DataCheckbox精修方案-review.md) | 四模式各自比例、自然标签与长文、右勾留位、选中禁用；修B07 mode/icon/disabled/min/max动态状态 | 模板节点增删替换0；一批标量props变更O(N)派生重算，源禁用与限额禁用分开，保留当前selected而不重建/裁剪绑定值。默认/tag末行8px内留白计组高，外gap16之外可见净距可能24，须按实际组盒联调。 |
+
+四份均已逐项列旧值→新目标、文件/选择器/处理器、JS与CSS必要性、公开契约、删除/新增/替换节点、条件编译与工作量、测试与同条件合并图矩阵、README必要性。推荐方案不新增公开props/events/methods/slots/externalClasses，不修改最低SDK或依赖；内部承载/布局行为变化不因API名称不变而隐去。
+
+### 15.2 建议一次review确认的边界
+
+1. **默认视觉沿用首件语言**：普通控件保留既有primary-focus及2px向内操作焦点；实色primary强化仅可选，不作为推荐默认。DataCheckbox蓝底已选button/tag的page-bg内圈是有明确可见性职责的模式例外，需按主题/定制背景核对。
+2. **Forms错误对齐优先CSS路线A**：接受首行32px锚定及最多+2个必要布局View，保留content-class只控制原slot区域；错误是兄弟，不直塞body扩大职责。A1不满足显式高度等门槛才用已列A2，达标后可在本次已批准范围合入，无需重复确认。若用户明确要求完整旧垂直居中，才选择B按需本行测量，不同时维护两套默认路线。
+3. **B01/B05推荐有条件兼容路线C1**：本次可一次批准隔离验证及所列Web+1节点/外部类迁移，门槛全部成立后合入；不成立则保留原宿主并明确问题未修，不使用私有SDK协议、样式复制测量或新增依赖扩大修复。并非“等SDK”为默认推进路线。
+4. **共享标签自动列FM02只先独立验证**：空label-width改为整组共享列会改变默认语义，dirty标准项+2/required项+3临时测量节点，100项最多300；先完成可测性与性能候选，不默认随普通CSS批次合入。有真实可审结果后再决定新默认语义，显式width/position/align始终优先。错误起线不依赖该方案，也不靠示例写死统一宽度。
+5. **DataCheckbox保持值与交互契约**：展示/限额变化只重算派生状态；source.selected初显、父未即时回写的新选择不能清空，限额收紧不裁剪已有绑定值；原生checkbox/radio、四模式形状、事件参数与次数保留。末行8px代价明确review，不在Forms普遍减8或新增JS测行。
+
+以上是建议批准范围，当前尚无第二批业务实施授权。全局CSS计划仍新增0/修改0/删除0，G1/E1/A1未并入；任何超出已列公共契约/节点上限/最低SDK的变化先提供具体增量，不把可选路线自动当作全部已批准。
+
+### 15.3 本阶段实际完成与验证边界
+
+- 当前基线68ca5b0。三原窗口完成源码/JSDoc/README/示例/测试核对，以及原样模块的官方5.42 Web Vapor隔离构建和实际Web before调查；没有after实现，不生成伪造前后图。
+- B01/B05已在当前基线独立复现：32px按钮旁输入仍26px、声明80px仍40px、15px仍14px，分别核对实际宿主/scope/匹配规则，不因B06同类表现就自动定因/套修法。
+- Forms实际复现长标签值区被压为0、自然标签错误不跟值区起线、toast状态导致横移/变窄/增高、无标签仍缩进8px；FM02/首行路线/迁移候选尚未实现或验收。
+- DataCheckbox真实源码+SDK Vue调度完成15个观察场景，实际Web复现mode/icon/disabled样式滞后及动态min/max越界；观察日志不是未来修复全部通过。主调度补充的source默认/无父回写保护已进入修复与测试清单。
+- 主调度已审读全部四份方案并复核跨组职责。原窗口2另只读审查Forms/DataCheckbox，发现“16px是组盒外间距、DataCheckbox内部末行8px另计”的表述差异，已统一到Forms的FI06/VX01及本入口。焦点默认、content-class隔离、节点账与O(N)更新成本亦核对。
+- 本次仓库变化仅组件精修目录内的4份新方案和3份既有公共文档；源码/样式/示例/测试/README/配置未改，未重跑与文档无关的上一批111项测试，也不把第14节结果转为第二批已验收。临时标签/viewport/服务与测量JSON已按各组记录清理，用户自行提交。
+
+## 16. 2026-12-15 三阶段推进与剩余任务
+
+### 16.1 第一阶段：dev合并（已完成）
+
+- 已切回`codex/ui-style-unification`，以`3fb5465`记录本地合并，未推送精修分支。六个冲突文件逐项解决：两份DataPicker CSS和allform完全保留精修版；三份导航/TabBar示例保留精修CSS与窄屏/暗色排版，接入dev的对齐字段、窗口数据和侧栏即时滑动说明。导航/TabBar生产逻辑与工具测试接入dev，既有Calendar/ComboBox/DataPicker bug修复不回退。
+- 同步图标字体static路径、角标z-index修复和backarrow版本/既有使用文档更新。**全局CSS唯一变更**：删除旧`.uni-label { width:105px; }`，是上游修复硬编码标签宽；未改其他公共选择器或token。
+- 17份现有工具测试共145项通过，合并涉及7个SFC六平台预处理/TS/模板及CSS语法通过；追加allform后8个SFC也通过。保留精修CSS与allform源码逐字对照通过。HBuilderX既有Android任务在合并期间热编译曾记录冲突文本错误，重新运行当前无冲突源码后编译、同步和启动均成功；未为缓存中的旧报错更改业务源码。
+- 昨晚7份方案内容已用stash apply恢复，备份`c40de409`仍保留。dev/alpha远端不随本轮精修继续修改。
+
+### 16.2 第二阶段：今早review反馈（已完成本轮修复）
+
+| 项目 | 当前处理 | 下一步 / 未验 |
+| --- | --- | --- |
+| 范围断续与首尾半圆 | 已修复鼠标规则把49px范围格覆盖为28px的层叠顺序，恢复纯日期连续中段及端点外半圆，附文/标签/插槽分别保护 | Web亮暗规则、紧凑三模式、跨周/月、相邻/单日、320px与事件保护已核对；原生圆角仍待实机 |
+| 中段灰黑/不明显 | 默认dark范围蓝层增强；示例custom-range撤销secondary-bg，改淡蓝选中层 | 默认与定制范围已分别核验，有亮暗实际前后合并图 |
+| to分隔符过远 | 两个已有日期Text改自然宽，range容器允许收缩，保留窄屏省略 | 1024/390/320px、中英法、单选/空值/禁用/定制及双月/短屏已回归 |
+| 预览栏底线蓝色 | 已删除示例custom-preview的主色边框覆盖，恢复组件separator灰线 | 保留背景/文字定制演示，亮暗及窄屏合并图已核对 |
+| Geist/字体声明 | 主调度：已定位Web SDK来源并完成本机14px对照，结论写UI规范4.1 | 不引入字体、不修改SDK/公共CSS；原生字体对照仍未完成，不声称已测 |
+
+### 16.3 第三阶段：第二批组件（已实施，最终收尾见第17节）
+
+- Forms/FormItem：按现有方案先完成局部字号/间距、长标签防挤压、无标签空缩进、错误与值区对齐、toast前后几何稳定及真实定制保护。优先CSS控件列路线，不改变校验器/注册/异步事件；清楚列出节点变化。FM02整组自动列涉及空宽默认语义和最多300个临时测量节点，当前仅独立验证，不直接合入新默认。
+- EasyInput/NumberBox：保留既有输入/清除/密码/焦点/数值行为和已确认尺寸，完成局部精修；B01/B05按C1先隔离验证。仅Web最多+1承载层、外部类职责变化必须明确记录；全部编辑/autoHeight/几何门槛不成立则保留原宿主与未修问题，不用私有SDK协议或额外测量扩大范围。
+- DataCheckbox：四模式G0与B07动态状态修复；不清空source.selected或父级未回写的内部选择，不通过限制变化裁剪已有绑定值；源禁用与限额禁用分开。
+- 收尾：三原窗口只读交叉评审、主调度统一联调、运行相关回归；所有组件保留修改前后亮暗/窄屏合并PNG，单图/JSON即用即删。README仅必要用法/职责/限制更正；接口、节点、全局CSS、行为、性能和未验项逐项告知。
+
+剩余长期边界：B04新选中字色接口不加入；G1/E1/A1未实施；真实云、iOS/Harmony/小程序与性能/系统大字/软键盘的完整运行仍需对应环境，不能用Web隔离图或静态检查替代。
+
+调度更新：第二阶段生产代码与145项回归已通过，CalendarView合并图已审阅，CalendarPicker双月/定制/窄屏联调及合并图收尾继续进行。三个原窗口已正式接入第三阶段：窗口1负责Forms/FormItem，窗口2先完成CalendarPicker收尾再推进NumberBox/EasyInput，窗口3负责DataCheckbox。阶段2日历script均与3fb5465逐字一致。当前没有新增公开接口或全局字体改动；本轮功能修复/精修源码保持未提交，只有第一阶段合并提交3fb5465。
+
+第二阶段收尾：CalendarView新增5张、CalendarPicker新增4张实际前后合并图，主调度已查看浅色/暗色范围与分隔符/窄屏预览对照，符合恢复连续中段、首尾半圆、淡蓝与灰线目标。CP完成1024/390/320px、中英法、15px定制、空/禁用、双月/85% sheet及提交/取消行为回归；CV完成三compact×纯日期/附文/标签/插槽、跨周/月、单日/相邻及键盘/禁用。完整结果与未验边界见两专案，原生圆角/真实系统主题和字体对照不冒称通过。
+
+## 17. 2026-12-15 恢复后的最终结果与review入口
+
+本轮三阶段均已落到可review的代码与实际图。继续复用原三个窗口，没有新建窗口；三窗口各自完成归属实现及只读交叉复核，主调度完成完整工程联调与最终检查。下表按相对`3fb5465`的实际增量列账，早期候选和已撤回实现不计入完成。
+
+### 17.1 每个组件改了什么，以及明确的代价
+
+| 组件 / 专案 | 实际修改与必要行为变化 | JS、节点及性能成本 |
+| --- | --- | --- |
+| [CalendarView](CalendarView精修方案-review.md) | 纯日期范围填满日期格，恢复连续中段、端点外半圆；附文/标签/插槽分别保护；dark默认蓝层增强，示例撤销灰黑中段 | script与基线一致；范围完整时最多删除2个bridge View，无新测量/监听；单日及单选形状保护。B04接口不加 |
+| [CalendarPicker](CalendarPicker精修方案-review.md) | 两个日期Text自然宽，to靠近日期且窄屏可收缩；示例预览灰线、定制范围淡蓝 | script不变、节点增删0；默认日历宽度与dropdown规则不扩大到其他picker |
+| [Forms / FormItem](Forms精修方案-review.md) | 标签14/20、说明/错误12/18；长自然标签有上限，无标签不缩进；错误对齐控件列；正常/toast预留同一边框几何，边框间留4px。左侧按32px首行锚定，长description不再整列居中；数字0标签宽度真实为0px | 删除旧错误缩进computed、修3处0与空串比较；校验/注册/模型逻辑不改。left常态+2布局View，有错误时净0或少1/2；top内置+0，label slot+1分组，border删1分隔View。无新增watch/测量/异步，FM02探针未合入 |
+| [EasyInput](EasyInput精修方案-review.md) | 修B05字号及外观定制；操作图标独立hover/按下/内焦点，去掉整行聚焦时全部图标变蓝；autoHeight由真实textarea撑高；示例槽留白收敛 | script不变。仅Web+1外观View，唯一真实input/textarea不替换；无新监听/测量/RO/定时器。Web value-class/input-class作用外观区域，不能再依赖input标签选择器或宿主专有伪类；placeholder保留原通道 |
+| [NumberBox](NumberBox精修方案-review.md) | 修B01定制尺寸/字号；默认96×26保留；按下与向内焦点。另修B11：输入7点加得到8，不再被随后blur7撤回；普通blur仍按旧规则提交/裁剪，不做全面事件去重 | 仅Web+1外观View；input-class职责迁移同样明确。新Web逻辑为2个非响应标量、1个input监听，各次处理O(1)，保留blur原对象；新输入/聚焦清快照。无新测量/计时器，非Web模板与运行逻辑保持基线 |
+| [DataCheckbox](DataCheckbox精修方案-review.md) | 四模式比例/长文/禁用/右勾；修B07动态状态与限额、原生Space重复提交。default内部margin改4/4，tag改2/6，与Forms首行中心对齐 | 模板节点增删0；一条合并标量props监听从当前selected重算O(N)，每项保存源禁用布尔，保留source预选与无父回写选择。无新云请求/测量/计时器；限额收紧不裁剪绑定值。默认总高不变，但仅覆盖部分margin的定制会与新top组合，不能承诺任意定制总高不变 |
+
+布局View有实际布局/内存成本，flatten不等于零成本。两输入组件的Web外部类承载职责迁移是兼容变化，已在JSDoc及必要README原句告知。README仅三模块涉及必要用法/职责/限制更正，未写整改账、测试结果或随批次更新根README。Forms额外纠正原文将border误写为item可覆盖的问题。
+
+**公共范围：**本轮精修以`3fb5465`为基线，`uni-spec.css/common/uni.css/App.uvue/manifest.json/pages.json/AGENTS.md`与依赖均零改动，无公开props/events/methods/slots新增、无最低SDK提升。dev合并独立接入的唯一公共CSS删除仍是旧`.uni-label { width:105px; }`4行；没有新全局字体、Geist、reset或主题token。原正文声明来源及字体实测见UI规范4.1，原生字体A/B仍待验。
+
+### 17.2 实际验证与图片
+
+- 21份工具测试共**212/212**通过：原有145项，加Forms12、DataCheckbox28、EasyInput12、NumberBox15。使用真实组件源码、官方预处理及SDK Vue调度；不将Node处理器回归当作浏览器几何证明。最终日志`/private/tmp/refinement-final-tests-20261215.log`。
+- 7个公开组件的props/defaults/emits/expose/externalClasses及Props类型AST对照通过。此项证明声明未改，不能代替上表已明确的外部类与布局行为审查。
+- 14个组件/示例文件×Web、Android、iOS、Harmony、微信、支付宝六平台预处理、script/template及App CSS解析通过；这属于静态检查，不是六平台实机运行。
+- 官方5.42 Web Vapor完整before/最终after工程构建成功，最终after日志`/private/tmp/refinement-unified-3fb-20261215/after-build.log`。完整示例Forms/allform、EasyInput、NumberBox、DataCheckbox及本轮日历分别完成实际Web联调，检查动态值/定制/焦点/溢出及事件。Android既有任务重新编译、同步和启动成功；原生视觉/输入法不据此标通过。
+- Forms与输入组件只读交叉复审追加真实pointerdown→blur组合，独立复现B11旧版失败，再验证最终源码加/减8/6、后续编辑、空值回退、上下限裁剪及Enter/Space。修前回归装载器曾先报缺onInput，已更正为仅旧版缺省处理；重跑准确失败于`7 ≠ 8`，不能以装载失败当有效修前证据。
+- 本轮新增**27张实际前后合并PNG**：[CalendarView 5张](效果对比/CalendarView)、[CalendarPicker 4张](效果对比/CalendarPicker)、[Forms 6张](效果对比/Forms)、[EasyInput 4张](效果对比/EasyInput)、[NumberBox 2张](效果对比/NumberBox)、[DataCheckbox 6张](效果对比/DataCheckbox)。旧轮合并图保留，效果对比目录没有单图或JSON。暗色隔离图明确标已有dark规则预览，不冒称系统主题切换。
+- EasyInput隔离发布子路径曾漏重写CSS无引号font URL，造成图标字体404；完整项目没有该缺口。已修隔离发布资源路径，4张图的before/after全部重拍，眼睛/清除可见；主调度复核窄屏单行/多行及更新后的Checkbox图。旧缺字图不充当原版视觉。单图/测量JSON用后清理，原三窗口临时服务和标签各自关闭。
+- 最终`git diff --check`通过。共享工作区未暂存、未提交、未推送；仅第一阶段合并为本地提交。恢复用stash备份仍保留，已经apply过，不再次恢复；dev/alpha不随本批修改。
+
+前次单处理器回归没有覆盖真实pointerdown→blur组合，是B11遗漏的具体原因。本次补上源码组合回归与独立浏览器交叉验证，并保留修前失败证据；不能由此声称不存在任何未验环境问题。
+
+### 17.3 还剩什么，以及下一阶段顺序
+
+本批已证实且纳入范围的问题已修，未把全库验收或未批准路线计作完成。统一清单见[剩余问题台账](../剩余问题-review.md)和[bug编号表](../bug.md)。
+
+1. **明确故障**：B02 RefreshBox在当前Web Vapor缺刷新消费链路，下一步先核对SDK能力/可支持路线并做最小实际复现，不能仅隐藏默认提示；B03 IndexBar暗色根类故障按用户决定继续暂停。
+2. **需复核或决定支持范围**：B09 DragCell普通项排序；Collapse的Ref读取；ExpandableText inline实现/键盘入口；旧Combox兼容策略；TimeFormat固定字号/颜色例外。分别复现并形成逐文件方案后推进，不凭疑点直接改行为。
+3. **保留的明确决策**：B04保持现接口及字色限制；FM02共享自然标签列只有独立10/50/100项实验，未加入默认组件；G1/E1/A1、全局字体替换及新公开API均未实施。需要这些变化时先提供可审具体增量。
+4. **运行验证债务**：真实云服务、iOS/Harmony/小程序、原生字体A/B、触摸/IME/软键盘、安全区/系统主题/大字体及原生性能；Android编译启动成功不抵消这些缺口。Forms旧校验器中文默认文案和部分API/slot示例债务亦保留。
+5. **其余视觉组件**：按照UI规范适用矩阵继续逐组件完整方案和实施，不把“规范统一”解释为所有组件已精修。当前方案/合并图继续供review，整轮验收后再按用户要求删除临时目录。
+
+## 18. 2026-12-15 用户追加review：日历圆角、App报错与卡片分组
+
+用户先要求分析日历截图与462行App日志，随后补充卡片分组消失并明确“开始修复”。本节记录相对本轮开始时当前工作区的补丁，原三窗口继续使用，无新窗口、提交或推送。
+
+### 18.1 已修复与实际成本
+
+| 问题 | 根因与实际修改 | 影响边界 |
+| --- | --- | --- |
+| 卡片分组看不见 | 容器及输入未丢，浅色页面与白色卡片同色，缺少区域衬底。在`pages/uni-ui/forms/form-item.uvue`原card-block增加`--uni-page-include-card-group-bg`背景及左右12px padding，共3条CSS | 仅这个卡片示例；原圆角/分组/标题/分隔线/输入保留，亮暗均使用已有语义变量。模板、JS、节点、全局和README增量0；320px卡片264px/输入可用158px，无横向溢出 |
+| 带附文/入住离店的大半圆 | 上轮将整信息格扩大成28px圆头，宽屏整列形成长胶囊。本轮CV五处CSS28→5px：起点外侧小圆角/连接侧0，终点反向，同日四角5 | 纯数字Text分支16px半圆及连续淡蓝保持；高度、日期/标签/slot、脚本和节点不动。未完成单端沿原起点语义外5/内0，不另加模板条件；B04接口与限制保留 |
+| CalendarPicker App大批报错 / B12 | 21实例在非Web mounted调用App不存在的`uni.onWindowResize`，卸载还有对应off调用；同样错误存在DataPickerView。CP两行改为setup的`onResize(onNativeWindowResize)`；DP删除全局订阅/退订，改为`onResize(syncPathWidth)` | 原尺寸处理器、首次路径测量、关闭/卸载和过期异步保护保持；没有typeof吞错、轮询或新增timer。CSS、模板、节点、公开API及全局增量0；Web预处理输出与本轮before一致 |
+
+前轮Android验证只到编译/首页启动，未进入CalendarPicker；原生命周期测试跳过mounted并伪造App没有的API。这是本次遗漏的具体检查缺口，不以编译成功或旧212绿测抵消。新夹具使用官方预处理及SDK Vue真实mounted/unmounted/watch/nextTick，App模拟对象刻意不提供缺失API，修前13项准确失败、修后通过。尺寸数据及页面事件投递仍是受控测试，不宣称其等于原生布局或系统事件分发。
+
+### 18.2 本轮验证和截图
+
+- **23份工具测试225/225通过**，即上一轮212+本次13项；CP旧4项生命周期用例改用实际挂卸夹具，事务用例保留。最终日志`/private/tmp/calendar-review-final-tests-20261215.log`。Forms窗口独立重跑相关21项并核对修前13项确实失败；CP窗口只读复审卡片3条CSS与CV五处圆角及全部8张新合图，未发现阻塞问题。
+- **实际Android挂载补验**：官方HBuilderX5.42 CLI在已连接Redmi上按pagePath分别直达`calendar-picker/calendar-picker`、`data-picker/data-picker`、`forms/form-item`。16:24:31、16:27:42、16:29:50日志实际进入对应页，均编译/同步/启动成功，无TypeError或Vue mounted异常。CalendarPicker21个实例不再报缺失resize API。日志分别为`/private/tmp/calendar-review-android-20261215.log`、`data-picker-review-android-20261215.log`、`forms-card-review-android-20261215.log`。
+- DataPicker真实页仍有两条“应用未关联服务空间”提示，这是现有云环境限制；不关联服务、不改线上数据，不把缺失全局API修好当作真实云验收。
+- 8个组件公开声明AST对照通过；原14文件×6平台静态检查及CP/DP两个源文件（含外部CSS展开）×6平台检查通过。官方完整Web最终构建成功，日志`/private/tmp/calendar-review-web-final-20261215.log`；静态平台通过不等于六平台实际运行。
+- CV真实Web101对状态比较通过：72对三宽度/两主题/三compact/四内容模式、21对同日/单端/跨月、8对CalendarPicker嵌入。几何/中段/纯数字端点保持，信息端点为5px。卡片实际Web320/768px明暗、输入/Tab及无溢出通过。
+- 本轮新增**8张最终合并PNG**，before均为本轮当前失败状态，避免用旧3fb5465掩盖新增反馈：[Forms 07窄屏](效果对比/Forms/07-当前失败基线-卡片分组-窄屏明暗.png)、[08宽屏](效果对比/Forms/08-当前失败基线-卡片分组-宽屏明暗.png)；CalendarView新增13–18，覆盖[附文/标签390](效果对比/CalendarView/13-当前版-附文与入住离店-390亮暗.png)、[320插槽](效果对比/CalendarView/14-当前版-窄屏附文与插槽-320亮暗.png)、[宽屏/纯数字](效果对比/CalendarView/15-当前版-宽屏信息块与纯数字.png)、[特殊状态](效果对比/CalendarView/16-当前版-同日单端与跨月亮暗.png)、[sheet](效果对比/CalendarView/17-当前版-Picker标签sheet亮暗.png)、[dropdown](效果对比/CalendarView/18-当前版-Picker标签dropdown亮暗.png)。历史合图不覆盖，临时单图/JSON用后删除。
+
+### 18.3 剩余验证与环境恢复
+
+本次已证挂载异常和两处样式反馈已修。Android横竖屏/多窗口真实resize事件分发、组件移除后的系统事件、原生圆角/拍平/触摸以及iOS/Harmony/小程序实际运行仍待专项验证；本次实际进入页面的证据仅核销挂载错误，不扩大成这些项目已通过。原第17.3节其余全库待办仍有效。
+
+仅停止本项目在该Redmi上的旧调试实例以完成三次指定页面测试，未动其他项目/设备。临时CLI任务已停止，随后用官方`--ui true`恢复同项目原界面调试运行；未写指定页面到`.hbuilderx/launch.json`或修改pages/manifest。三窗口自己的服务/标签及单图/测量数据已清理，主调度未新增Web服务。全局CSS、字体、依赖和最低SDK均未变；本轮没有新增README修改，精修代码仍由用户review及提交。

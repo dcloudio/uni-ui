@@ -10,7 +10,6 @@
 		<uni-data-checkbox
 			v-model="sexValue"
 			:localdata="sex"
-			label-class="demo-inline-label"
 			label-selected-class="test-zero-selected"
 			@update:modelValue="onUpdate"
 			@change="onChange"
@@ -26,7 +25,6 @@
 			v-model="sexMultiValue"
 			:localdata="hobby"
 			multiple
-			label-class="demo-inline-label"
 			text-class="test-dynamic-text"
 			@update:modelValue="onMultiUpdate"
 			@change="onMultiChange"
@@ -80,7 +78,6 @@
 			:localdata="hobbyMore"
 			:max="3"
 			multiple
-			label-class="demo-inline-label"
 		/>
 		<text class="uni-log">当前值：{{ JSON.stringify(sexMultiMaxValue) }}</text>
 	</view>
@@ -97,7 +94,6 @@
 			disabled
 			empty-text="暂无可选数据"
 			empty-text-class="demo-empty-text"
-			label-class="demo-inline-label"
 			label-selected-class="test-default-selected"
 		/>
 		<text class="uni-log">当前值：{{ JSON.stringify(disabledValues) }}</text>
@@ -170,6 +166,37 @@
 		<text class="uni-log">当前值：{{ compatValue }}</text>
 	</view>
 
+
+	<view class="demo-section">
+		<text class="uni-h4">长标签：四种模式</text>
+		<text class="uni-info">标签保持自然宽度，长内容完整换行；按钮仍是连续分段，Tag 独立排列。</text>
+		<uni-data-checkbox v-model="longValue" :localdata="longOptions" />
+		<uni-data-checkbox v-model="longValue" :localdata="longOptions" mode="list" icon="right" />
+		<uni-data-checkbox id="test-long-button" v-model="longValue" :localdata="longOptions" mode="button" />
+		<uni-data-checkbox v-model="longValues" :localdata="longOptions" mode="tag" multiple />
+	</view>
+
+	<view class="demo-section">
+		<text class="uni-h4">动态切换：模式、标记、禁用与数量限制</text>
+		<text class="uni-info">在同一组候选上切换；调整上限不会删除已有选择，禁用项继续保留原值。</text>
+		<view class="btn-row">
+			<button size="mini" @click="cycleDynamicMode">切换模式</button>
+			<button size="mini" @click="toggleDynamicIcon">切换标记</button>
+			<button size="mini" @click="dynamicDisabled = !dynamicDisabled">切换禁用</button>
+			<button size="mini" @click="dynamicMin = dynamicMin === 0 ? 1 : 0">最少0/1项</button>
+			<button size="mini" @click="dynamicMax = dynamicMax === 1 ? 3 : 1">最多1/3项</button>
+		</view>
+		<uni-data-checkbox v-model="dynamicValues" :localdata="dynamicOptions" multiple
+			:mode="dynamicMode" :icon="dynamicIcon" :disabled="dynamicDisabled" :min="dynamicMin" :max="dynamicMax"
+			label-class="test-dynamic-label" text-class="test-config-text" label-selected-class="test-config-selected"
+			@update:modelValue="dynamicUpdates++" @change="dynamicChanges++" />
+		<text class="uni-log test-config-log">{{ JSON.stringify({mode: dynamicMode, icon: dynamicIcon, disabled: dynamicDisabled, min: dynamicMin, max: dynamicMax, value: dynamicValues, updates: dynamicUpdates, changes: dynamicChanges}) }}</text>
+		<text class="uni-info">单向传值：数据预选项；切换展示方式仍保留当前选择。</text>
+		<uni-data-checkbox :model-value="sourceDefaultsValue" :localdata="sourceDefaultsOptions" multiple
+			:mode="dynamicMode" :icon="dynamicIcon" :disabled="dynamicDisabled" :min="dynamicMin" :max="dynamicMax"
+			label-selected-class="test-source-preserved" />
+	</view>
+
 	<view class="demo-section">
 		<text class="uni-h4">云端数据与方法</text>
 		<text class="uni-info">不传 localdata 并设置 collection 后使用 uniCloud 数据，可通过 field、where、orderby、分页、树形等参数查询。需关联服务空间。</text>
@@ -232,6 +259,38 @@ const disabledOptions = [
 	{ text: '不可用', value: 'unavailable', disabled: true },
 	{ text: '普通选项', value: 'available' }
 ]
+
+const longOptions = [
+	{ text: '短标签', value: 'short' },
+	{ text: '阅读与运动 Reading and sports：较长的文字会自然换行，保持标记与第一行对齐。', value: 'long' },
+	{ text: 'AnticonstitutionnellementLongUnbroken0123456789', value: 'word' }
+]
+const longValue = ref('short')
+const longValues = ref(['short'])
+const dynamicOptions = [{ text: '阅读', value: 'a' }, { text: '运动', value: 'b' }, { text: '源禁用', value: 'c', disabled: true }]
+const dynamicValues = ref(['a'])
+const dynamicMode = ref('default')
+const dynamicIcon = ref('left')
+const dynamicDisabled = ref(false)
+const dynamicMin = ref(0)
+const dynamicMax = ref(3)
+const dynamicUpdates = ref(0)
+const dynamicChanges = ref(0)
+const sourceDefaultsValue = []
+const sourceDefaultsOptions = [{ text: '默认选择', value: 'a', selected: true }, { text: '其他选项', value: 'b' }]
+function cycleDynamicMode() {
+	const modes = ['default', 'list', 'button', 'tag']
+	dynamicMode.value = modes[(modes.indexOf(dynamicMode.value) + 1) % modes.length]
+}
+function toggleDynamicIcon() { dynamicIcon.value = dynamicIcon.value === 'left' ? 'right' : 'left' }
+// 页面自动化复用实际展示属性；不直接改候选内部状态。
+function setDynamicConfig(config : any) {
+	if (config.mode != null) dynamicMode.value = config.mode
+	if (config.icon != null) dynamicIcon.value = config.icon
+	if (config.disabled != null) dynamicDisabled.value = config.disabled
+	if (config.min != null) dynamicMin.value = config.min
+	if (config.max != null) dynamicMax.value = config.max
+}
 
 const sexValue = ref(0)
 const sexMultiValue = ref([1])
@@ -318,6 +377,7 @@ const useAlternateMap = () => {
 }
 
 defineExpose({
+	setDynamicConfig,
 	clearDisabledValues,
 	updateFirstHobby,
 	useAlternateMap
@@ -357,11 +417,6 @@ page {
 	border-color: var(--uni-border, #e5e5e5);
 	border-radius: var(--uni-field-border-radius, 5px);
 	overflow: hidden;
-}
-
-.demo-inline-label {
-	margin-right: 20px;
-	margin-bottom: 8px;
 }
 
 .demo-tag-label {

@@ -2,6 +2,15 @@
 	<view class="demo-section intro-section">
 		<text class="uni-info">查看表单项的标签字号、宽度、对齐、说明和行尾箭头。</text>
 	</view>
+	<view class="demo-section">
+		<text class="uni-h4">自然标签</text>
+		<text class="uni-info">不指定标签宽度时按内容布局，长标签自然换行；需要整组固定对齐时显式设置 label-width。</text>
+		<uni-forms>
+			<uni-forms-item label="姓名" required><input class="field" placeholder="请输入姓名" /></uni-forms-item>
+			<uni-forms-item label="公司名称" description="用于填写工作信息"><input class="field" placeholder="请输入公司名称" /></uni-forms-item>
+			<uni-forms-item><input class="field" placeholder="没有标签的控件" /></uni-forms-item>
+		</uni-forms>
+	</view>
 
 	<view class="card-block demo-section">
 		<text class="uni-h4 card-heading">卡片</text>
@@ -48,7 +57,7 @@
 
 	<view class="demo-section">
 		<text class="uni-h4">字号</text>
-		<text class="uni-info">左侧标签不写字号，应和「默认字号」一样大。标签在上方时固定 14px。</text>
+		<text class="uni-info">左侧和顶部标签默认均为 14px，也可通过 label-class 单独定制。</text>
 		<view class="sample-row">
 			<text class="sample-name">默认字号</text>
 			<text class="sample-default">标签</text>
@@ -104,7 +113,7 @@
 
 	<view class="demo-section">
 		<text class="uni-h4">垂直对齐</text>
-		<text class="uni-info">标签和右侧控件在同一行里垂直居中。有说明时，说明在标签下方，这一列仍和控件居中。</text>
+		<text class="uni-info">标签和箭头对齐控件首行。说明留在标签下方，多行控件自然展开，错误显示在控件下方。</text>
 		<uni-forms border>
 			<uni-forms-item label="用户名">
 				<view class="trail">
@@ -377,7 +386,10 @@
 
 	.card-block {
 		padding-top: 16px;
+		padding-left: 12px;
+		padding-right: 12px;
 		padding-bottom: 8px;
+		background-color: var(--uni-page-include-card-group-bg);
 	}
 
 	.card-heading {

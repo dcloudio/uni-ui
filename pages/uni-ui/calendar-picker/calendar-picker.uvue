@@ -586,7 +586,7 @@
 	}
 
 	.custom-range {
-		background-color: var(--uni-secondary-bg);
+		background-color: rgba(0, 122, 255, 0.16);
 	}
 
 	/* 范围首尾选中态：整格铺满、不加圆角，交给组件内置的首尾单侧圆角，与 range-class 连成整条 */
@@ -601,7 +601,6 @@
 
 	/* 确认模式预览区自定义样式 */
 	.custom-preview {
-		border-top-color: var(--uni-primary-color);
 		background-color: var(--uni-modal-secondary-bg);
 	}
 
@@ -656,6 +655,9 @@
 	}
 	/* #endif */
 	@media (prefers-color-scheme: dark) {
+		.custom-range {
+			background-color: rgba(64, 156, 255, 0.36);
+		}
 		page {
 			background-color: var(--uni-page-bg, #191919);
 		}
