@@ -1,5 +1,5 @@
 <template>
-  <text class="uni-link__anchor" style="text-decoration-line: underline" @click="openURL"
+  <text class="uni-link__anchor" @click="openURL"
     <!-- #ifdef WEB -->
     :tabindex="'0'"
     @keydown="onKeydown"
@@ -291,6 +291,7 @@
 
 <style>
 	.uni-link__anchor {
+		text-decoration-line: underline;
 		color: var(--uni-link, #007aff);
 	  align-self: flex-start;
 		padding: 1px;

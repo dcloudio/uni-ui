@@ -507,14 +507,14 @@
 
 <style>
 	.uni-expandable-text-default-trigger-class {
-		color: var(--uni-link, #007aff);
+		color: var(--uni-link, #556699);
 		padding: 4px 4px 4px 1px;
 		/* 适当扩大点击区域。左边扩的少，因为扩了左边，会导致左边换行对不齐*/
 	}
 
 	@media (prefers-color-scheme: dark) {
 		.uni-expandable-text-default-trigger-class {
-			color: var(--uni-link, #409cff);
+			color: var(--uni-link, #7d90aa);
 		}
 	}
 

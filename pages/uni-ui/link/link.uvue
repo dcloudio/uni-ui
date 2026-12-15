@@ -8,11 +8,20 @@
 
   <view class="demo-section">
     <text class="uni-h4">样式定制：20px 文字</text>
-    <text class="uni-info">通过组件 class 定制文字大小，链接颜色沿用规范；打开方式保持默认。</text>
+    <text class="uni-info">通过组件 class 定制文字大小，取消默认的颜色和下划线。</text>
     <uni-link href="https://doc.dcloud.net.cn/uni-app-x/" class="custom-link" @error="onError">
       查看 uni-app x 文档
     </uni-link>
   </view>
+
+	<view class="demo-section">
+	  <!-- #ifdef !APP -->
+	  <text class="uni-h4">文字和uni-link嵌套整体换行</text>
+	  <text class="uni-info">文本限宽换行，中间插入uni-link</text>
+		<!-- TODO :App平台嵌套会报错 -->
+		<text style="width: 200px;">请仔细阅读 <uni-link href="https://doc.dcloud.net.cn/uni-app-x/">隐私协议</uni-link>、<uni-link href="https://doc.dcloud.net.cn/uni-app-x/">用户协议</uni-link>，确保您已充分理解并同意相关条款。</text>
+		<!-- #endif -->
+	</view>
 
   <view class="demo-section">
     <text class="uni-h4">href</text>
@@ -108,8 +117,9 @@
   }
 
   .custom-link {
-    color: var(--uni-link, #007aff);
+    color: var(--uni-text,#000);
     font-size: 20px;
+		text-decoration-line: none;
   }
 
   @media (prefers-color-scheme: dark) {
@@ -118,7 +128,7 @@
     }
 
     .custom-link {
-      color: var(--uni-link, #409cff);
+      color: var(--uni-text, #d1d1d1);
     }
   }
 </style>
