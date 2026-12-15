@@ -1,0 +1,97 @@
+<template>
+  <text class="heading">RefreshBox · B02宿主能力最小复现</text>
+  <text class="note">7f01007 / 官方Web Vapor；先下拉，再检查事件和条数。程序按钮仅检验提示状态。</text>
+  <view class="controls">
+    <button size="mini" @click="mode = 'legacy'">官方slot写法</button>
+    <button size="mini" @click="mode = 'named'">具名插槽对照</button>
+    <button size="mini" @click="mode = 'bare'">原生提示对照</button>
+    <button size="mini" @click="longList = !longList">切换长列表</button>
+    <button size="mini" @click="events = []">清空事件</button>
+  </view>
+  <text class="mode">接线：{{ mode }} · refreshing={{ refreshing }} · distance={{ distance }} · count={{ count }}</text>
+  <scroll-view v-if="mode == 'legacy'" class="host legacy" direction="vertical"
+    :refresher-enabled="true" :refresher-triggered="refreshing" refresher-default-style="none"
+    :refresher-threshold="45" :refresher-max-drag-distance="200"
+    @refresherpulling="pull" @refresherrefresh="refresh" @refresherrestore="restore" @refresherabort="abort"
+    @scroll="recordScroll">
+    <view v-for="i in longList ? 20 : 3" :key="i" class="item"><text>item-{{ i }}</text></view>
+    <uni-refresh-box ref="box" slot="refresher" :pulling-distance="distance" :refreshing="refreshing"
+      :threshold="threshold" :pulling-text="customText ? '继续下拉' : undefined"
+      :loosing-text="customText ? '释放更新' : undefined" :loading-text="emptyText ? '' : undefined"
+      complete-text="已完成" loading-class="custom-loading" text-class="custom-text">
+      <template v-if="customSlot" #loading="{ state }"><text class="slot-state">自定义图形 {{ state }}</text></template>
+    </uni-refresh-box>
+  </scroll-view>
+  <scroll-view v-if="mode == 'named'" class="host named" direction="vertical"
+    :refresher-enabled="true" :refresher-triggered="refreshing" refresher-default-style="none"
+    :refresher-threshold="45" :refresher-max-drag-distance="200"
+    @refresherpulling="pull" @refresherrefresh="refresh" @refresherrestore="restore" @refresherabort="abort">
+    <view v-for="i in longList ? 20 : 3" :key="i" class="item"><text>item-{{ i }}</text></view>
+    <template #refresher><uni-refresh-box :pulling-distance="distance" :refreshing="refreshing" /></template>
+  </scroll-view>
+  <scroll-view v-if="mode == 'bare'" class="host bare" direction="vertical"
+    :refresher-enabled="true" :refresher-triggered="refreshing" refresher-default-style="none"
+    :refresher-threshold="45" :refresher-max-drag-distance="200"
+    @refresherpulling="pull" @refresherrefresh="refresh" @refresherrestore="restore" @refresherabort="abort">
+    <view v-for="i in longList ? 20 : 3" :key="i" class="item"><text>item-{{ i }}</text></view>
+    <view slot="refresher" class="bare-indicator"><text>独立原生View刷新提示</text></view>
+  </scroll-view>
+  <text class="events">refresher事件：{{ events.join(' | ') }}</text>
+  <text class="scroll-events">普通scroll事件：{{ scrollEvents }}</text>
+  <view class="controls">
+    <button size="mini" @click="distance = 24">距离24</button>
+    <button size="mini" @click="distance = 45">距离45</button>
+    <button size="mini" @click="distance = 46">距离46</button>
+    <button size="mini" @click="distance = 0">距离归零</button>
+    <button size="mini" @click="refreshing = true">程序开始</button>
+    <button size="mini" @click="refreshing = false">程序结束</button>
+    <button size="mini" @click="restart">结束并立即重启</button>
+    <button size="mini" @click="customText = !customText">切换文案</button>
+    <button size="mini" @click="customSlot = !customSlot">切换loading槽</button>
+    <button size="mini" @click="emptyText = !emptyText">清空loading文字</button>
+    <button size="mini" @click="threshold = threshold == 45 ? 80 : 45">阈值45/80</button>
+  </view>
+  <text class="exposed">公开状态：{{ box?.currentState }} · 阈值{{ threshold }}</text>
+  <text class="restart-state">重启即时状态：{{ restartState }}</text>
+</template>
+<script setup lang="ts">
+const mode = ref('legacy')
+const distance = ref(0)
+const refreshing = ref(false)
+const threshold = ref(45)
+const count = ref(3)
+const longList = ref(false)
+const customText = ref(false)
+const customSlot = ref(false)
+const emptyText = ref(false)
+const box = ref<any>(null)
+const restartState = ref(-1)
+const events = ref<string[]>([])
+const scrollEvents = ref(0)
+function pull(e : RefresherEvent) { distance.value = e.detail.dy; events.value.push('pull:' + e.detail.dy) }
+function refresh() { refreshing.value = true; count.value += 5; events.value.push('refresh') }
+function restore() { distance.value = 0; events.value.push('restore') }
+function abort() { distance.value = 0; events.value.push('abort') }
+function recordScroll() { scrollEvents.value++ }
+async function restart() {
+  refreshing.value = false
+  await nextTick()
+  refreshing.value = true
+  await nextTick()
+  restartState.value = box.value?.currentState ?? -1
+}
+</script>
+<style>
+page { padding: 16px; box-sizing: border-box; background-color: var(--uni-page-bg); }
+.heading { font-size: 18px; color: var(--uni-text); }
+.note,.mode,.events,.scroll-events,.exposed { margin-top: 10px; font-size: 13px; line-height: 20px; color: var(--uni-secondary-text); white-space: pre-wrap; }
+.controls { flex-direction: row; flex-wrap: wrap; margin-top: 10px; }
+.controls button { margin: 0 8px 8px 0; }
+.host { height: 180px; margin-top: 12px; border: 1px solid var(--uni-border); box-sizing: border-box; }
+.item { height: 30px; padding-left: 12px; justify-content: center; }
+.item text { font-size: 14px; color: var(--uni-text); }
+.bare-indicator { height: 30px; width: 100%; align-items: center; justify-content: center; }
+.custom-loading { border-color: var(--uni-primary-color); }
+.custom-text { color: var(--uni-primary-color); }
+.slot-state { font-size: 12px; color: var(--uni-primary-color); }
+</style>

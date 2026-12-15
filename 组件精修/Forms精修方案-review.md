@@ -1,5 +1,7 @@
 # Forms / FormItem 第二批精修完整方案
 
+> **最新批次已冻结：基线7f01007的H05与常用API示例完成，新增20项测试、Forms合计32项通过，原225保护保留；交付与只读ExpandableText复审见第19.3–20节。** 下方3fb5465阶段为既有记录，不作为本批before。
+
 > **当前阶段：2026-12-15已恢复并完成阶段3收尾，6张最终合并图及临时材料清理完成；DataCheckbox、EasyInput/NumberBox只读交叉复核完成。NumberBox已证编辑竞态由对方修复后，本窗口针对当前正式源码SHA追加只读复验通过（第16.1节），未写对方代码。** 当前源码基线`3fb5465`，实际仓库`uni-ui-x-release`。用户/主调度第16节授权FI局部视觉与布局bug、优先CSS控件列A、保留content-class宿主；A1不满足门槛才A2，最多+2层。FM02仅独立可测/成本候选，不改空label-width默认。下方68ca5b0方案与待选记录作为历史，不再据此重复询问整体实施许可。G0全局CSS新增0/修改0/删除0，G1/E1/A1未批准。不创建窗口/子代理，不暂存、提交或推送。
 
 依据：当前AGENTS.md；[UI规范](UI设计规范-review.md)第2.1/11/19.1/20/22节；[总入口](组件精修方案-review.md)第14/15节。参考用户指定的[shadcn Combobox](https://ui.shadcn.com/docs/components/radix/combobox)的留白、文字层次与稳定状态方法，不移植其主题、DOM、代码、像素或额外功能。保留uni-ui品牌蓝、现有图标与跨端职责。已确认ComboBox/日历/DataPicker是完成度参照，Forms不套菜单外壳。
@@ -426,3 +428,78 @@ FI05选择常驻透明边框以避免叠层节点、outline/阴影兼容风险�
 ### 主调度本轮Android入口复验（2026-12-15）
 
 官方HBuilderX CLI指定`pages/uni-ui/forms/form-item`，16:29:50正式页实际进入，编译/同步/启动成功，无TypeError或Vue mounted警告；日志`/private/tmp/forms-card-review-android-20261215.log`。这证明页面挂载，不把CLI日志当原生卡片像素/输入法验收；卡片层次的前后证据来自本轮两张真实Web明暗合图。临时CLI任务已停止并恢复原界面调试；源码及三条局部CSS未再更改。
+
+## 19. 新批次：H05旧校验文案国际化与既有API示例（基线7f01007）
+
+用户已提交7f01007并授权继续本批正确性/既有示例工作，不重启FM02或共享标签新默认。已用git archive冻结该提交完整工程到`/private/tmp/forms-h05-7f01007-20261215/before/`，不纳入其他窗口新增改动。仅写uni-forms-x、pages/forms、tools/uni-forms、本专案/人工注意/本模块合并图；不改公共台账/总入口、全局CSS/SDK/API/依赖，不切分支/暂存/提交/推送或操作IDE/设备。
+
+### 19.1 当前事实与本批逐文件最小方案（先记录，再实施）
+
+- 重新读剩余问题第12节与实际7f源码：locale.ts已有五语/未知英文的通用兜底和modal标题；validation.ts真正调用LegacyValidator.validateUpdate，其默认required/type/length/number/pattern/enum等仍来自validate.js中文表，不是仅文档漏写。静态SchemaValidator.message是现有消息入口，构造器捕获该对象；不需重写vendor规则/正则/算法。Forms会按字段规则引用和label缓存实例，消息更新需同时处理语言变化，不让缓存保留上次语言。
+- 重新核对示例，不沿用旧覆盖数字：当前validation页已有validate Promise/整表callback、validateField Promise、全量clearValidate，以及大量业务自定义errorMessage；styles实际已有left/right标签，center只写在介绍列表中。FormItem六公开方法、具名label slot、项rules/触发/显式错误false仍无直观实例；modal/bind、setRules/setValue、keepItem、指定字段callback/清除/重置分支需补。已有Valibot/异步/嵌套/三方接入示例保持。
+
+| 编号/文件 | 为何必要、拟改什么 | 行为/JS/CSS/节点与成本 |
+| --- | --- | --- |
+| FH01 `components/locale.ts` | 在现有locale解析下提供旧规则消息字典，覆盖简繁英法拉丁、未知回英文，保留占位符和简中现有语义。 | 仅文案数据/内部读取函数，0节点/CSS/监听；不新增公开locale prop。 |
+| FH02 `components/validation.ts`、`uni-forms.uvue` | 经SchemaValidator.message现有入口给新实例传当前语言表；字段缓存增加语言表身份判定。不能只改通用兜底或全局静态表而让已缓存实例失效。 | 仅旧校验适配和缓存失效条件；规则/trigger/显式errorMessage优先、模型/Schema异步代次/Valibot不重写。新增常数时间身份比较；语言变化时按原缓存方式重建，不每次输入重建全部字段。validate.js预计0改动。 |
+| FH03 `pages/forms/validation.uvue` | 在既有完整校验页补集中、可理解的实际API场景：modal/bind、动态规则、setValue、keepItem、字段callback/指定names清除重置；行rules/labelAlign/触发/errorMessage/label slot及项方法。 | 增加示例状态/操作和必要FormItem/说明/按钮，沿用现有分段与控件样式，不造新组件能力/默认样式。逐个按钮有可观察结果，不靠自动调用内部实例。具体节点账按最终模板列；组件运行节点0新增。 |
+| FH04 `tools/uni-forms/tests/` | 完整真实SFC setup+SDK Vue注册/调度执行，建立7f必填文案修前失败与修后通过；覆盖规则类别、显式覆盖、动态语言/规则、异步与兼容API。 | 不置空watch，不把函数镜像或模块文案输出当整组件。原12项与共享225保护保留。 |
+| FH05 README/人工注意/本专案/合并图 | README仅当需说明默认文案随应用语言/业务文案不自动翻译时最小一段；人工说明补原生多语言与新增示例检查。 | 不例行加入内部节点/像素/测试章节；真实Web完整组件明暗/窄屏多语与正常/错误/自定/动态规则，差异仅保留合并PNG，单图/测量JSON删。 |
+
+FH05补充：本批完整Web五语已实测后，`package.json`原`i18n: x`最小更正为`√`，仅修正能力声明，不改版本、engines、依赖或平台声明。
+
+### 19.2 兼容取舍与验收顺序
+
+- 常用公开API及非废弃分支本批补实际示例；`value/model`废弃兼容属性、`submit`废弃方法和`reset`别名不堆用户按钮，保留真实测试保护并在需要处用最短兼容说明。不能为覆盖数字而教用户采用废弃调用。
+- 按现状→有效失败回归→最小消息接入/缓存→完整组件Web多语→示例实际操作→原225回归/六平台静态/合并图清理推进。原始业务errorMessage、自定义函数返回文本与Schema issue原文优先，不能自动翻译使用者文本。未知locale仅内置文案回英文；不承诺任意业务label可翻译。
+- 默认表面/尺寸/节点/全局CSS均不重画；新增视觉方案超出既有G0时单列候选不实施。App/MP/IME/系统主题与原生性能未在本窗口核销，主调度设备工作不介入。正在建立完整组件的修前失败证据，具体实现与结果随后追加。
+
+### 19.3 本批实现、示例取舍及成本（已冻结）
+
+- H05已修：locale.ts新增完整旧规则语言表，经原SchemaValidator.message入口供新实例捕获；uni-forms仅在字段缓存原rules/label条件外增加语言表身份，语言改变后下次校验重建相应缓存。不会原地改已有实例消息对象，异步校验开始后即使另一表单改语言，其结果仍保留本次捕获文案。未新增语言监听/响应式翻译或自动重跑已显示错误。
+- `validate.js`与7f01007逐字一致，旧类型/规则顺序/格式化/空值/数值转换/自定义回调优先级未改；errorMessage仍优先于内置文案，业务回调/Schema返回原文按原契约保留。Valibot、Standard Schema转换写回、异步代次与注册/模型协议未重写，无新公开API或依赖。简中消息沿用原值，繁中、英文、法文、拉丁文及未知英文回退均覆盖旧消息键和占位符。
+- 正式示例仅在既有validation页追加两个场景，不动主入口/卡片页或全局排版：表单bind、modal、center标签/行right覆盖、动态setRules/null恢复、setValue、validate keepItem、validateField callback、指定names clearValidate/resetFields；表单项具名label slot、rules/blur、显式错误字符串/false及六公开方法均有实际接入。不是只在说明中列API名。
+- 常用Form方法6/6有实际示例，reset别名/废弃submit和value/model由真实兼容测试保护，未加推荐废弃写法的按钮。FormItem六方法均有ref或原生事件调用。原Valibot、异步/嵌套、整表callback和三方接入示例保留；本批没有把原覆盖数字照抄成验收结论。
+- 组件模板/CSS/布局层新增0；组件JS仅语言表接入和缓存身份判断，无新测量/观察器/定时器/事件监听。五张稳定消息表常驻模块内存，每次旧规则校验增加当前应用语言读取/常数时间比较；同语言缓存继续复用，切语言时按原字段缓存方式重建，不每次输入重建全组。
+- 示例静态模板新增37个元素（含1个不渲染的具名slot template）：5个有职责View（2段/2按钮区/1原生输入外观区）、9个Text、2个Forms、4个FormItem、3个EasyInput、1个原生input、12个常用操作/状态按钮。组件宿主会展开，不能称37个原生节点：实际Web初始DOM在uni-page-body内137→217（+80），原生编辑器6→10，FormItem8→12。新增4字段有实际注册、校验和组件布局成本，无原生性能通过声明；组件默认每实例节点不增加。
+- README只补一段默认文案语言/业务文案职责；package.json只把已实测能力声明i18n由x改√，不改版本/engines/依赖/平台。人工注意补多语/新增示例/兼容边界，不加入用户README实现表。
+
+### 19.4 真实验证与交付材料
+
+- 新增`locale.test.cjs`16项与`api.test.cjs`4项，共**20项**，共用真实SFC setup/SDK Vue provide/inject/mounted/watch/nextTick夹具`fixture.cjs`；原layout.test.cjs12项未改，Forms共**32/32通过**。完整组件状态与事件断言覆盖语言/缓存/规则类别/占位符、业务消息、动态规则、并行异步实例、Schema原文，以及keepItem/callback/names/alias/废弃兼容；不以模块字典输出替代组件。
+- 有效修前证据：早期同套9项在7f模块4通过/5失败；最终测试入口再次对7f指定英文必填用例，准确失败于`Name必填 !== Name is required`，不是缺新helper/装载错误。日志分别`locale-before.log`、`final-before-required.log`。修后日志`forms-tests.log`；均在`/private/tmp/forms-h05-7f01007-20261215/`。
+- 原225保护未减少：原相关组件191项+本批19项在23文件运行**210/210**（`shared-tests.log`），其余原Icons/NavBar保护**34/34**（`original-other-protections.log`），合计**244/244**。这次核对后未按最后调度重复跑共享225。ExpandableText新6项属root，不混计成本窗口新增19项。
+- 官方5.42 Web Vapor隔离before/after均Build complete；本批Form/FormItem/正式validation页及locale/validation TS在Web、Android、iOS、Harmony、微信、支付宝真实预处理/TS/模板/App CSS静态检查通过。TS文件按脚本解析，不当CSS解析；日志`static-check.log`。没有以此核销原生运行。
+- 完整Web：同数据下简繁英法拉丁与zz未知回退分别实际setLocale→完整Form注册/validate→错误Text；每次真实validate事件1次。非中文required/length修前中文、修后本语，Business copy不变；六种语言有效值均返回PASS且0错误。相同动态八位规则下法文→英文不改rules仍更新文案；320px暗色法文换行完整且无横向溢出。语言选择仅隔离fixture提供，不新增生产locale API。
+- 正式示例实际操作：setValue写UNI-2026；整表结果保留recordId且包含Note；Code=ab时动态六位规则报错、setRules(null)恢复后callback通过；仅重置Code保留自定Note；bind清空Code出现当前法文默认错；modal标题Avertissement、内容Code est obligatoire；项setValue(Ada)/setRules五位/validate/恢复/clear、原生onFieldChange/onFieldBlur及errorMessage=false均正常。labelAlign实算center；320/768无横向溢出、控制台无error/warn。原生input的SDK占位由单独节点绘制，CUA使用实际编辑器操作，没有通过属性推断输入成功。
+- 最终仅新增四张实际合并PNG：
+  - [09 英法拉丁默认文案](效果对比/Forms/09-7f01007-默认文案-英法拉丁.png)
+  - [10 简繁与英文回退](效果对比/Forms/10-7f01007-默认文案-简繁与回退.png)
+  - [11 暗色窄屏动态规则](效果对比/Forms/11-7f01007-动态规则-暗色窄屏.png)
+  - [12 正式API示例明暗窄屏](效果对比/Forms/12-7f01007-既有API示例-明暗窄屏.png)
+- 09–11使用同数据/语言/尺寸/状态、左7f右本批；12为正式同页均滚至底部，明确展示已有场景→新增API场景，不假装新增内容在before已存在。四图已目视核对，18张临时单图删除，无测量JSON/截图README/重复报告。暗色仅隔离产物既有dark规则，不改颜色值，不称系统主题。
+
+### 19.5 冻结文件与未验边界
+
+- 实际运行源码冻结SHA256：locale.ts `065dff7a076daff17bb2670e2d759399e9a102d7b02fa2d6ae6e6d98d73ffff5`；validation.ts `f4e9459018db716c1d7fb162bb4417e0b6ce6624bcec56eb5acb6aa6becde267`；uni-forms.uvue `a58c18d478b3b13156d5b06485a86e150ded84a66333bdd13d5588e115decd98`；正式validation.uvue `17f9db22c7142598f9081a3b1c1b4a7ab59acf1459b5fc9b698a6fa3e4aa79cb`。最终与已构建after逐字一致。
+- 除这4个运行文件，正式文件仅README最小段/package i18n一值/人工注意、本专案、3个tools文件、4张图。共15文件。FormItem、common.ts、旧校验器、卡片页及两份公共CSS与7f逐字一致；没有改公共台账/其他窗口文件，未切分支/暂存/提交/推送。
+- 本窗口独立IAB标签6/7均关闭，viewport恢复；54801/session91646服务停止，无本窗口环境遗留。隔离源码/配置/必要构建与测试日志保留供review，不保留临时截图/测量JSON。
+- **未验/保留边界**：本批未操作App/MP设备、IDE/uni-automator、真实系统语言/软键盘/大字与原生性能；这些由后续真实环境验收。已显示的错误不自动随切语言重跑，下一次校验读取当前语言；业务label与业务返回不自动翻译。FM02仍不合入，所有公共API/旧规则算法与Valibot契约保持。没有本窗口已知未完成生产实现。
+
+### 19.6 主复审补充：factory静态消息表不残留（最终冻结）
+
+- 已按主复审最小封装：先按原逻辑克隆safeRules，在同步`new Constructor(safeRules)`附近临时设置当前语言表，try/finally恢复原Constructor.message。RuleValidator已捕获的实例表不变，旧默认/直接vendor使用不被污染；不改vendor，不包装validate/validateUpdate。
+- 新增1项真实factory回归（包含在locale16项中）：构造后静态对象身份仍为原对象；本次法文实例报Name est obligatoire；随后直接new Vendor报原Name必填。修前模块冻结`factory-before/`，同套用例准确失败于静态表reference equality（`factory-before.log`）；修后本模块32/32全过（`forms-final-factory-tests.log`），未重跑共享225。
+- validation.ts最终SHA更新为`f4e9459018db716c1d7fb162bb4417e0b6ce6624bcec56eb5acb6aa6becde267`，其他3个运行文件SHA不变；after隔离源码已同步。六平台定向静态再次通过（`static-check-final.log`），官方Web Vapor定向构建见`after/build-final-factory.log`。此保护正常Forms可达规则输出不变，不重拍无视觉变化的4张合并图。
+- 正常Forms适配先构造当前字段schema，再以相同key调用validateUpdate，vendor静态defaultInvalid非法字段分支不在正常调用路径；本批**不声称整个vendor所有私有/直接调用入口已国际化**。静态私有非法字段提示保留原vendor默认，按窗口3可达性结论保留边界，不扩大vendor改写。当前累计新增20项（16国际化/factory+4API），原12不变，Forms共32。
+
+## 20. 本批只读交叉复审ExpandableText（root归属）
+
+**结论：当前增量无确定阻塞问题。** 核对正式源码SHA256=`b68cf6850191d0e6f26cf31d9e23ece1d452a38f08b3835fb6ee23616d8ae87e`，只读组件/示例/旧页面测试/新增state.test.cjs，未改对方文件或测量链。
+
+- 键盘只绑定原触发Text的Web分支；tabindex=0、role=button、aria-expanded跟随isExpanded。Enter/Space先preventDefault，再在非repeat时调用既有toggle；未加keyup/root第二个toggle或人工click派发。组件内部没有额外父keydown处理器，因此未引入内部冒泡双切换；没有stopPropagation，保留外部正常事件传播。真实宿主是否合成点击/Space滚动与650ms长按由root已完成浏览器证据负责，本窗口不把Node handler调用当该证据。
+- 外部triggerClass仍只在原Text一次，未迁移/复制职责；focus-visible为既有primary-focus 2px内轮廓和4px局部圆角，明暗fallback明确，只在Web生效。节点/持续工作新增0、只有一个无状态handler，无测量/RO/异步链重构。show-collapse=false隐藏触发器的原条件保持，inline原暂不支持范围未扩/未删API。
+- 独立官方五平台预处理后，Android/iOS/Harmony/微信/支付宝**整份输出忽略空白与7f一致**，不只是处理器字符串相同。公开props/events/methods与原生模板/CSS路径未因键盘增量改变。
+- 新6项实际运行6/6通过；同套加载本窗口冻结7f源码4通过/2失败，准确为false!=true及0!=2的键盘状态/默认行为断言，没有ReferenceError。实际SDK Vue挂载/调度、原方法幂等/事件顺序、动态props、空文本、五语与显式标签保护保留；几何refs为空的Node夹具不证明溢出测量或真实Tab路径。日志`expandable-review-after.log`、`expandable-review-before.log`位于本批Forms隔离目录，未重复跑共享225。
+- 旧页面测试等实际正文`.test-default-text`正确匹配示例text-class；四动态按钮限定`.test-dynamic-actions button`，不再把页面其他公开方法按钮计入该分区。只新增测试定位class，无样式匹配或节点变化。没有把页面自动化代码改正当作已连接uni-automator运行通过。
+- 本窗口只补源码/调度/原生预处理交叉证据；root提供的真实Tab/Enter/Space/长按/不滚页及动态宽度/方法验收不冒称由本窗口再次操作。App/MP实际运行、系统主题/原生性能仍未核销；未发现需要求root改源码的问题。

@@ -83,6 +83,7 @@
 		validateStandardSchema
 	} from '../validation'
 	import type { StandardSchemaRun } from '../validation'
+	import { getUniFormLegacyMessages } from '../locale'
 	import { getUniFormLocaleMessages } from '../locale'
 
 	defineOptions({
@@ -402,6 +403,7 @@
 	})
 	const lastPopupMessage = ref<string>('')
 	let legacyRulesSource: UniFormRules | null = null
+	let legacyMessageSource: any = null
 	let legacyValidators: any = {}
 	let legacyValidatorRules: any = {}
 	let legacyValidatorLabels: any = {}
@@ -412,6 +414,7 @@
 
 	function clearLegacyValidatorCache(): void {
 		legacyRulesSource = null
+		legacyMessageSource = null
 		legacyValidators = {}
 		legacyValidatorRules = {}
 		legacyValidatorLabels = {}
@@ -488,9 +491,11 @@
 
 	function getLegacyValidator(name: UniFormPath): any {
 		const rules = effectiveRules.value
-		if (legacyRulesSource !== rules) {
+		const messages = getUniFormLegacyMessages()
+		if (legacyRulesSource !== rules || legacyMessageSource !== messages) {
 			clearLegacyValidatorCache()
 			legacyRulesSource = rules
+			legacyMessageSource = messages
 		}
 		const key = pathKey(name)
 		const fieldGroup = getFieldRules(name)

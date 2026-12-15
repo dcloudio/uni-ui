@@ -255,6 +255,12 @@ const loadingRef = ref<UniElement | null>(null)
 const resetting = ref(false)
 // 标记是否正在归位中（从刷新结束到完全收起）
 const restoring = ref(false)
+let completeTimer : ReturnType<typeof setTimeout> | null = null
+
+function clearCompleteTimer() {
+  if (completeTimer != null) clearTimeout(completeTimer)
+  completeTimer = null
+}
 
 // 状态：0-下拉中 1-松手可刷新 2-刷新中 3-刷新完成 4-归位中（不显示文字）
 const currentState = computed((): number => {
@@ -294,14 +300,25 @@ const tipText = computed((): string => {
 
 // 监听外部 refreshing 变化
 watch((): boolean => props.refreshing, (newVal: boolean, oldVal: boolean) => {
+  clearCompleteTimer()
+  if (newVal) {
+    resetting.value = false
+    restoring.value = false
+    return
+  }
   if (!newVal && oldVal) {
     // 外部结束刷新，显示完成状态
     resetting.value = true
     restoring.value = true
-    setTimeout(() => {
+    completeTimer = setTimeout(() => {
+      completeTimer = null
       resetting.value = false
     }, 300)
   }
+})
+
+onUnmounted(() => {
+  clearCompleteTimer()
 })
 
 // 监听 pullingDistance 变化

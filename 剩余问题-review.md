@@ -1,11 +1,13 @@
 # 剩余问题 Review 与决策清单
 
-- **整理日期：** 2026-12-10。
-- **代码基线：** `019da50` — `style(examples): 完善示例窄屏排版与明暗配色`。
+- **更新日期：** 2026-12-15。
+- **当前推进基线：** `7f01007`；`019da50`为早期台账基线，正文保留历史调查。
 - **用途：** 逐组件确认问题，确定修复原则、优先级、兼容边界和验收方式。
 - **统一台账：** [bug.md](bug.md) 第四节；本文件用于review，相关决定确认后再同步台账。
 
 > 原台账24个编号包括确定故障、功能缺口、待确认疑点、已核销历史项和验证债务，不能理解成24个确定Bug。已撤回或未采用的候选不算完成。
+
+> 本批分派与完成/待验/保留决定见[推进任务清单](组件精修/推进任务清单.md)。用户已要求继续推进既有问题，旧节中的“待填写”保留为历史，不能据此重复申请已列正确性修复许可；新增公开接口、支持策略及新的视觉改造仍按完整方案review处理。
 
 ## 阅读索引
 
@@ -13,7 +15,7 @@
 | --- | --- | --- | --- |
 | B01、B11 | NumberBox | Web已修复；原生待验 | 外观层兼容及旧blur覆盖步进修复，Web input-class职责已明确 |
 | B12 | CalendarPicker / DataPickerView | Android实际挂载修复已验 | 非Web错误全局监听改页面onResize；旋转/多端事件仍待专项实测 |
-| B02 | RefreshBox | 已复现，未修复 | Web默认显示刷新提示，不能下拉刷新 |
+| B02 | RefreshBox | 已定位SDK缺能力，仍未修 | 官方文档/源码/真实事件一致；新手势宿主需单独review，RF06计时器已修，归B13独立验收 |
 | B03、F02 | IndexBar | 暗色故障已复现；键盘入口未完成 | Android根class定制；Web键盘入口 |
 | B04、H01 | CalendarView | 用户选择保持接口、暂留字色限制 | B04候选不实施；历史render告警；异步点击竞态已修复 |
 | F01、B10 | CalendarPicker | Web布局/末行操作通过；原生待验 | 独立宽度、净宽排布、短屏滚动及SDK空指示器命中修复 |
@@ -22,10 +24,10 @@
 | H04 | Combox（旧兼容） | 规范与兼容策略待定 | 固定色、尺寸圆角、弹层层级及遮罩光标 |
 | B07 | DataCheckbox | 逻辑/Web已修复；原生待验 | 动态派生、限额禁用及原生Space单次提交 |
 | B08 | DataPicker | 本地逻辑/Web已修复；原生待验 | 字符串/异步数据路径回显；云回写回归已修复、真实云待验 |
-| B09、H04 | DragCell | 待复核；拍平策略待定 | 普通项鼠标排序、插槽/手柄容器flatten |
-| H05 | Forms / FormItem | 部分完成，仍有欠账 | 旧校验器中文默认文案、API与slot示例 |
-| H02 | Collapse | 待复核 | 公开is_open的Ref读取与布尔展示 |
-| F02、F03 | ExpandableText | 支持范围待定 | 键盘入口、inline接口与实现不一致 |
+| B09、H04 | DragCell | 已修状态/异步缺陷，完整真实长按待验 | 30项回归与手柄实际操作通过；slot/handle宿主有职责，保留 |
+| H05 | Forms / FormItem | 多语/常用API及静态默认恢复已完成 | 五语/英文回退与显式文案保持；原生/系统语言待验 |
+| H02 | Collapse | Web疑点核销，生产0改 | 实际父ref读取boolean；原生读取仍待验 |
+| F02、F03 | ExpandableText | Web键盘已修；inline原限制保留 | 真实Tab/Enter/Space与repeat通过；非Web逐字保持 |
 | V02 | TimeFormat | 样式例外待定 | 固定12px/#999的性能和可读性依据 |
 | H07、V01、V03、V04、主线26 | 跨组件与公共 | 规则/验收范围待定 | 外部类双声明、旧SDK、公共清理、真机和测试 |
 | H03、H06、H08 | 已处理或保留的历史项 | 见第17节 | 避免重复安排修复 |
@@ -66,6 +68,8 @@
 - 需要决定：升级具备能力的SDK、组件内做Web兼容，或明确Web暂不支持。涉及手势/事件/状态复位，超出纯样式。
 
 **Review 决策：** 待填写（优先级、允许修改范围、预期行为和验收平台）。
+
+本批追加独立修复B13/RF06：完成期重启刷新回到state2，清除旧完成timer，卸载不留timer；修前两项失败、修后本组8项通过，实际Web程序状态通过。CSS/模板/API不改；不因此核销B02，详见RefreshBox专案。
 
 ## 3. IndexBar / B03、F02 / Android暗色故障与Web键盘缺口
 
@@ -177,62 +181,41 @@
 
 **Review 决策：** 本地路径和Web列表定制已修复；真实云、原生/小程序手势与性能仍待实测，未增加公开透传接口。
 
-## 11. DragCell / B09、H04 / 普通项拖动未通过与拍平评估
+## 11. DragCell / B09、H04 / 逻辑已修，完整真实长按待验
 
-源码：[组件文件](uni_modules/uni-drag-cell/components/uni-drag-cell/uni-drag-cell.uvue)。
+本批已修提前松手timer、阈值取消、捕获/取消回滚、过期测量、卸载/配置变更、同长度父更新及删除id维护。30项真实源码+SDK Vue回归修前4过26败、修后全过；Android/微信预处理28过2个Web-only跳过，不是真机。窗口2独立只读复审无阻塞，补充取消/回写/id保护通过。
 
-- 原页与修改页都能长按普通项激活，但一次真实鼠标移动并松手后顺序未变；手柄排序和删除通过。
-- 未确定是鼠标事件操作链、拖动条件还是排序逻辑，不凭一次操作认定全部拖动功能损坏。
-- 另有drag-cell-slot-content、drag-cell-item-inner未flatten的历史规范疑点；这些节点承担插槽/拖动职责，不能未经影响核对直接拍平。
-- 需要决定：普通项鼠标拖动是否必须支持并单独复现；拍平是硬性要求还是允许拖动/插槽功能例外。
+实际Web手柄排序2/3/1/4、拖动删除，更新/变更各1次；320/390/1024与两主题外观未变。CUA快速drag未满足350ms静止长按，不能将其视为普通排序通过或确定算法故障。完整普通长按、物理触摸/滚动、原生/MP和性能仍待验；既有Web item禁pan限制如实说明。slot、handle定位和transform节点保留，不机械flatten。
 
-**Review 决策：** 待填写（优先级、允许修改范围、预期行为和验收平台）。
+详见[DragCell专案](组件精修/DragCell精修方案-review.md)。生产CSS/节点/API/全局增量0；此次JS承担现有正确性保护，不把B09所有平台核销。
 
-## 12. Forms / FormItem / H05 / 国际化与示例覆盖
+## 12. Forms / FormItem / H05 / 多语和常用API示例已完成
 
-源码：[组件文件](uni_modules/uni-forms-x/components/uni-forms/uni-forms.uvue)。
+真实整组件已复现英语/法语/拉丁语默认仍中文，现通过既有message入口提供简繁英法拉丁五语与未知英文回退，语言表变化使字段缓存失效。业务显式errorMessage、异步自定错误、Schema输出保持原文，旧规则算法与Valibot未改。工厂仅在同步构造期间设置语言表，finally恢复vendor原静态默认；规则实例保持捕获的本语表。私有非法字段分支仍沿vendor原默认，正常Forms路径不传未知字段。
 
-已完成：旧颜色变量替换，通用错误兜底/弹窗标题国际化，七类external class有示例，Valibot legacy-only与transform不写回说明已纠正；不再列为未实现。
+正式validation页补setValue/setRules、keepItem/callback/指定names、modal/center/bind、FormItem六方法/行级规则/errorMessage=false/label slot。废弃value/model/submit与reset别名只做兼容测试，不新增一排旧接口按钮。新增国际化15/API4/静态默认恢复1项，共20项；Forms共32项以及完整Web六语言/动态规则/有效提交/正式示例操作通过，见[Forms专案第19节](组件精修/Forms精修方案-review.md)。原生App/MP、系统语言、软键盘和性能仍未验。
 
-仍有三类欠账：
+**Review边界：** 本批现有正确性/示例修复已授权；FM02共享标签默认仍未批准，不以本批名义加入。公开API/全局CSS/SDK无修改，README仅必要语言职责说明，包i18n元数据对应修正。
 
-1. 国际化：旧validate.js中文默认错误仍在实际调用链，模块定向输出Name必填；业务显式errorMessage能覆盖。非中文整组件运行未验。需要决定是否改旧打包校验器、迁移到统一locale，或维持兼容边界。
-2. Forms演示：缺errShowType=modal、labelAlign=center、validateTrigger=bind；setRules、setValue未显式调用；reset别名、废弃submit未示范。属性value/model为废弃兼容项也未示范。validate的keepItem、validateField callback、clearValidate/resetFields指定names等分支未完整展示。
-3. FormItem演示：缺字段自身rules、行级labelAlign、行级validateTrigger、errorMessage（含false隐藏）实例；setRules/setValue/onFieldChange/onFieldBlur/validate/clearValidate六方法无显式ref调用；具名label slot无示范。
+## 13. Collapse / H02 / Web疑点核销
 
-覆盖数字是Forms属性名9/11、FormItem14/18，Forms显式方法4/8、FormItem0/6；只表示示例覆盖，不表示方法未实现或失效。需要决定示例展示全部公开API，还是聚焦常用接口并将废弃/别名留兼容文档；是否集中在测试页而非继续增加用户示例按钮。
+冻结7f真实组件经父ref输出DOM，typeof is_open为boolean，初始false、正常开关/重复打开/disabled与change次数符合契约。openOrClose只改内容，不改is_open/change是既有说明，不改成新语义。正式示例没有读取is_open，旧“展示错误”不能直接当当前故障。
 
-**Review 决策：** 待填写（优先级、允许修改范围、预期行为和验收平台）。
+生产0修改，无假before/after。App/MP公开Ref读取和完整手风琴组合仍待验，见[Collapse专案](组件精修/Collapse精修方案-review.md)。
 
-## 13. Collapse / H02 / 示例读取展开状态待确认
+## 14. ExpandableText / F02、F03 / Web键盘已修，inline原限制保留
 
-源码：[组件文件](uni_modules/uni-collapse-x/components/uni-collapse-item/uni-collapse-item.uvue)。
+仅现有block trigger在Web补Tab、button/aria-expanded、Enter/Space、repeat保护与局部focus-visible。真实Tab、Enter、Space、按住650ms、change各一次且不滚页通过；6项真实源码/Vue回归修前4过2败、修后全过。五种非Web输出逐字不变；节点/API/全局0新增。
 
-- 内部is_open为ref并对外暴露；历史问题是示例通过组件ref读取时是否拿到Ref对象、是否正确显示布尔值。
-- 尚未证实展开/收起故障，也不能静态假设所有平台会同样自动解包。
-- 需要决定只修示例读取方式，还是统一公开状态约定；应先取得运行结果再动API。
+inline模板仍未实现，README本来已明确暂不支持；保留prop及限制，不解除注释冒充跨端实现。未来要实现，须另核对嵌套Text、截断/测量和App/MP策略。旧自动化选择器已改为现有正文/动态按钮区，正式页只加1个定位class；uni-automator runner未运行，不用Node回归冒称端到端通过。
 
-**Review 决策：** 待填写（优先级、允许修改范围、预期行为和验收平台）。
+详见[ExpandableText专案](组件精修/ExpandableText精修方案-review.md)及两张实际亮暗合并图。
 
-## 14. ExpandableText / F02、F03 / 键盘入口与inline支持范围
+## 15. TimeFormat / V02 / 完整方案待review，生产未改
 
-源码：[组件文件](uni_modules/uni-expandable-text/components/uni-expandable-text/uni-expandable-text.uvue)。
+已完成真实源码、三个隔离字号/颜色候选和背景读数；建议保留12px元数据密度，仅#999改为既有次级文字角色并删除未经量化的性能断言。浅白背景对比2.85:1→5.97:1；14px会影响窄行换行，作为另选路线。品牌蓝背景反例说明仍需调用方定前景。
 
-- 默认展开/收起trigger为可点击text，缺有效键盘聚焦入口和Enter/Space处理；只补pointer/hover不会补齐键盘行为。
-- 当前仍声明inline属性；inline=true模板分支的正文和trigger处于注释，活动分支只剩空text。此处是当前源码静态事实，未执行inline=true运行验收，不能只表述为“示例没有启用”。
-- 需要决定实现inline、公开标明暂不支持还是调整公开接口；若实现，需面对嵌套text、测量、截断及App/MP表现。删除API是兼容性决策，不会自行实施。
-- 既有自动化还在等待不存在的.expandable-text-node，预期4按钮但页有7（部分平台8）；属于V04测试漂移，不应改回产品迎合旧测试。
-
-**Review 决策：** 待填写（优先级、允许修改范围、预期行为和验收平台）。
-
-## 15. TimeFormat / V02 / 固定样式例外的依据与可读性
-
-源码：[组件文件](uni_modules/uni-time-format/components/uni-time-format/uni-time-format.uvue)。
-
-- 默认固定12px/#999，源码注释以性能与背景适应性解释未采用透明度文字变量；尚无原生性能量化证明。
-- 已保留例外，没有把它判成已确认性能Bug。需决定继续保留、映射规范角色，或先做性能/对比验证。
-
-**Review 决策：** 待填写（优先级、允许修改范围、预期行为和验收平台）。
+200实例挂载/更新时间只是冒烟，不证明App透明文字性能。原生绘制/内存量化和系统主题未验，不能以性能注释永久豁免可读性，也不能以Web图断言零成本。完整逐文件方案和候选合图见[TimeFormat方案](组件精修/TimeFormat精修方案-review.md)，待视觉review后实施。
 
 ## 16. 跨组件与公共规则，单独决策
 
@@ -271,3 +254,10 @@
 B12已修：CalendarPicker和DataPickerView在非Web调用App不支持的全局on/offWindowResize，改为页面onResize并保留原尺寸/异步保护。新增13项SDK Vue真实挂卸回归修前均失败于缺失API，修后完整225项通过；Android官方CLI直达两正式示例页，实际挂载无该异常。DataPicker仍未关联真实云；旋转、原生事件分发/移除、其他原生平台仍待专项实测。
 
 两处本轮样式反馈亦已修：Forms卡片区域增加既有语义背景与左右12px留白；CalendarView信息端点28→5px、纯数字16px半圆保持。8张本轮当前失败状态前后合图与成本见[总入口第18节](组件精修/组件精修方案-review.md#18-2026-12-15-用户追加review日历圆角app报错与卡片分组)。无新节点、公开API或全局CSS，未重启B03或B04候选。
+
+
+## 19. 下一队列方案与新增定向证据
+
+用户已明确UI精致化为主线，非阻塞功能台账不再作为视觉推进前置。Rate、Link、BadgeView、FabButton四份完整方案已放`组件精修/`并分配给原窗口，正在制作隔离视觉候选，见[当前视觉分派](组件精修/推进任务清单.md)。本阶段生产0改动，不把新方案当已精修完成。
+
+Rate只读模式忽略modelValue、越界初值方向键输出越界，以及Link小程序none回退未发README承诺error，已有实际源码处理器级证据，尚不等于Web/小程序实际运行结论；逐项最小候选在对应方案。Badge的0×wrap×slot、旧Fab事件与示例监听等仍按静态疑点处理，先复现再定因，不扩成无证据整改。视觉与支持策略按用户原约定review后实施。

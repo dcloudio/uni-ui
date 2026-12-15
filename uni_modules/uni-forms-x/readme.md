@@ -181,6 +181,8 @@ const rules = {
 | validateFunction | Function | 自定义校验 |
 | validateExpr | Function | 返回 `false` 时失败，提示使用 `errorMessage` |
 
+未设置 `errorMessage` 时，内置校验提示跟随应用语言，支持简体/繁体中文、英语、法语和拉丁语，其他语言回退英文。业务提供的标签、`errorMessage`、自定义校验和 Schema 返回的文案不自动翻译。
+
 | format | 说明 |
 | --- | --- |
 | string / password | 字符串，`password` 为字符串类型的兼容别名 |

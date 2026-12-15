@@ -11,14 +11,15 @@
 			@pointerdown="onItemTouchStart($event, index)"
 			@pointermove="onItemTouchMove($event, index)"
 			@pointerup="onItemTouchEnd($event, index)"
-			@pointercancel="onItemTouchEnd($event, index)"
+			@pointercancel="onItemTouchCancel($event, index)"
+			@lostpointercapture="onItemTouchCancel($event, index)"
 			:tabindex="'0'"
 			<!-- #endif -->
 			<!-- #ifndef WEB -->
 			@touchstart="onItemTouchStart($event, index)"
 			@touchmove.stop="onItemTouchMove($event, index)"
 			@touchend="onItemTouchEnd($event, index)"
-			@touchcancel="onItemTouchEnd($event, index)"
+			@touchcancel="onItemTouchCancel($event, index)"
 			<!-- #endif -->
 			>
 			<view class="drag-cell-item-inner">
@@ -32,12 +33,13 @@
 					<!-- #ifdef WEB -->
 					@pointerdown="onHandleTouchStart($event, index)"
 					@pointerup="onHandleTouchEnd($event, index)"
-					@pointercancel="onHandleTouchEnd($event, index)"
+					@pointercancel="onHandleTouchCancel($event, index)"
+					@lostpointercapture="onHandleTouchCancel($event, index)"
 					<!-- #endif -->
 					<!-- #ifndef WEB -->
 					@touchstart="onHandleTouchStart($event, index)"
 					@touchend="onHandleTouchEnd($event, index)"
-					@touchcancel="onHandleTouchEnd($event, index)"
+					@touchcancel="onHandleTouchCancel($event, index)"
 					<!-- #endif -->
 					>
 					<!-- 此处item、index参数除传递参数之外，还会激活编译到小程序的scopedSlot特殊处理逻辑，使外部使用时能正常循环创建插槽内容。需要注意的是使用此插槽是也需要声明参数来激活特殊逻辑 -->
@@ -292,12 +294,20 @@
 	const deleteBarHeight = 56
 
 	let touchVersion = 0
+	let unmounted = false
+	let currentTouchContext: TouchContext | null = null
+	// #ifdef WEB
+	let pointerTarget: HTMLElement | null = null
+	let activePointerId = -1
+	// #endif
 
 	class TouchContext {
 		index : number
 		version : number
-		constructor(index : number) {
+		inputId : number
+		constructor(index : number, inputId : number) {
 			this.index = index
+			this.inputId = inputId
 			this.version = touchVersion
 		}
 	}
@@ -434,6 +444,11 @@
 	}
 
 	const resetDragState = () => {
+		touchVersion++
+		currentTouchContext = null
+		// #ifdef WEB
+		releasePointer()
+		// #endif
 		clearLongPressTimer()
 		dragging.value = false
 		activeIndex.value = -1
@@ -490,12 +505,13 @@
 
 
 
-	function measureLayouts() : Promise<void> {
+	function measureLayouts(version : number) : Promise<void> {
 		if (instance == null || instance.proxy == null) {
 			return Promise.resolve()
 		}
 		const query = uni.createSelectorQuery().in(instance.proxy)
 		query.select('.drag-cell').boundingClientRect((rect) => {
+			if (unmounted || version != touchVersion) return
 			if (rect != null) {
 				const containerRect = rect as NodeInfo
 				let top = containerRect.top != null ? containerRect.top : 0
@@ -512,6 +528,7 @@
 			}
 		})
 		query.selectAll('.drag-cell-item').boundingClientRect((rects) => {
+			if (unmounted || version != touchVersion) return
 			const nextLayouts : ItemLayout[] = []
 			if (rects != null) {
 				const rectList = rects as NodeInfo[]
@@ -545,12 +562,9 @@
 	}
 
 	const syncFromModel = () => {
-		if (dragging.value) {
-			return
-		}
+		resetDragState()
 		innerList.value = props.modelValue != null ? props.modelValue.slice() : []
 		itemIds.value = buildIdList(innerList.value.length)
-		resetDragState()
 	}
 
 	const emitChange = () => {
@@ -558,12 +572,17 @@
 		emit('change', innerList.value)
 	}
 
-	watch(() : number => {
-		const list = props.modelValue
-		return list != null ? list.length : -1
-	}, (_newLength : number) => {
-		syncFromModel()
-	})
+	// Track array identity, length and order without traversing arbitrary slot item objects.
+	watch(() => props.modelValue != null ? props.modelValue.slice() : [], (nextList) => {
+		let unchanged = nextList.length == innerList.value.length
+		for (let i = 0; unchanged && i < nextList.length; i++) {
+			if (nextList[i] !== innerList.value[i]) unchanged = false
+		}
+		if (!unchanged) syncFromModel()
+	}, { flush: 'sync' })
+	watch(() => [columnCount.value, handleModeEnabled.value, showClose.value, showAppendSlot.value], () => {
+		resetDragState()
+	}, { flush: 'sync' })
 
 	const getWebWindowTopOffset = () : number => {
 		// #ifdef WEB
@@ -653,8 +672,7 @@
 	}
 
 	const cancelPendingPress = () => {
-		clearLongPressTimer()
-		pendingIndex.value = -1
+		resetDragState()
 	}
 
 	const setDragContext = (index : number, clientX : number, clientY : number) => {
@@ -691,7 +709,7 @@
 	}
 
 	function beginDrag(index : number, clientX : number, clientY : number) : void {
-		if (layouts.value.length != innerList.value.length || index >= layouts.value.length) {
+		if (unmounted || index < 0 || layouts.value.length != innerList.value.length || index >= layouts.value.length) {
 			cancelPendingPress()
 			return
 		}
@@ -711,8 +729,8 @@
 	}
 
 	const beginHandleDrag = (context : TouchContext, clientX : number, clientY : number) => {
-		measureLayouts().then(() => {
-			if (context.version !== touchVersion) {
+		measureLayouts(context.version).then(() => {
+			if (unmounted || context.version !== touchVersion) {
 				return
 			}
 			setDragContext(context.index, clientX, clientY)
@@ -744,15 +762,14 @@
 	}
 
 	const scheduleLongPress = (context : TouchContext, clientX : number, clientY : number) => {
-		const currentTouchVersion = touchVersion
 		clearLongPressTimer()
 		pendingIndex.value = context.index
 		startTouchX.value = clientX
 		startTouchY.value = clientY
 		longPressTimer = setTimeout(() => {
 			longPressTimer = 0
-			measureLayouts().then(() => {
-				if (touchVersion !== context.version) {
+			measureLayouts(context.version).then(() => {
+				if (unmounted || touchVersion !== context.version) {
 					return
 				}
 				setDragContext(context.index, clientX, clientY)
@@ -798,7 +815,7 @@
 			nextList.splice(currentActiveIndex, 1)
 			resetDragState()
 			innerList.value = nextList
-			itemIds.value = itemIds.value.splice(currentActiveIndex, 1)
+			itemIds.value.splice(currentActiveIndex, 1)
 			emitChange()
 			return
 		}
@@ -824,104 +841,116 @@
 		return event
 		// #endif
 		// #ifndef WEB
+		const context = currentTouchContext
+		if (context != null) {
+			for (let i = 0; i < event.touches.length; i++) {
+				if (event.touches[i].identifier == context.inputId) return event.touches[i]
+			}
+		}
 		return event.touches[0]
 		// #endif
 	}
 
-	// #ifdef WEB
-	let pointerCaptured = false
-	const capturePointer = (event : PointerEvent) : boolean => {
-		if (event.isPrimary != true) {
-			return false
-		}
-		const target = event.currentTarget as HTMLElement
-		target.setPointerCapture(event.pointerId)
-		return true
+	const getInputId = (event : DragInputEvent) : number => {
+		// #ifdef WEB
+		return event.pointerId
+		// #endif
+		// #ifndef WEB
+		return event.touches[0].identifier
+		// #endif
 	}
 
-	const releasePointer = (event : PointerEvent) : boolean => {
-		if (event.isPrimary != true) {
+	const ownsInput = (event : DragInputEvent, index : number, ending : boolean = false) : boolean => {
+		const context = currentTouchContext
+		if (context == null || context.index != index || unmounted) return false
+		// #ifdef WEB
+		return event.pointerId == context.inputId
+		// #endif
+		// #ifndef WEB
+		const points = ending ? event.changedTouches : event.touches
+		for (let i = 0; i < points.length; i++) {
+			if (points[i].identifier == context.inputId) return true
+		}
+		return false
+		// #endif
+	}
+
+	// #ifdef WEB
+	const capturePointer = (event : PointerEvent) : boolean => {
+		if (event.isPrimary != true || event.button != 0) return false
+		const target = event.currentTarget as HTMLElement
+		try {
+			target.setPointerCapture(event.pointerId)
+			pointerTarget = target
+			activePointerId = event.pointerId
+			return true
+		} catch (_error) {
 			return false
 		}
-		const target = event.currentTarget as HTMLElement
-		target.releasePointerCapture(event.pointerId)
-		return true
+	}
+
+	const releasePointer = () => {
+		const target = pointerTarget
+		const pointerId = activePointerId
+		pointerTarget = null
+		activePointerId = -1
+		if (target != null) {
+			try {
+				if (target.hasPointerCapture(pointerId)) target.releasePointerCapture(pointerId)
+			} catch (_error) {
+				// The host may already have released capture after cancellation or removal.
+			}
+		}
 	}
 	// #endif
 
-	let currentTouchContext: TouchContext | null = null
+	const canStartInput = (event : DragInputEvent, index : number) : boolean => {
+		if (unmounted || currentTouchContext != null || index < 0 || index >= innerList.value.length) return false
+		// #ifdef WEB
+		return capturePointer(event)
+		// #endif
+		// #ifndef WEB
+		return event.touches.length == 1
+		// #endif
+	}
+
 	const onItemTouchStart = (event : DragInputEvent, index : number) => {
-		if (handleModeEnabled.value == true) {
-			return
-		}
-		if (dragging.value == true) {
-			return
-		}
-		currentTouchContext = new TouchContext(index)
+		if (handleModeEnabled.value || !canStartInput(event, index)) return
+		currentTouchContext = new TouchContext(index, getInputId(event))
 		const touch = getDragPoint(event)
 		scheduleLongPress(currentTouchContext!, touch.clientX, touch.clientY)
 	}
 
 	const onItemTouchMove = (event : DragInputEvent, index : number) => {
+		if (!ownsInput(event, index)) return
 		const touch = getDragPoint(event)
-		if (dragging.value == true) {
-			// #ifdef WEB
-			if (!pointerCaptured && capturePointer(event) != true) {
-				pointerCaptured = true
-				return
-			}
-			// #endif
-			event.preventDefault()
-			if (index != activeIndex.value) {
-				return
-			}
-			moveDrag(touch.clientX, touch.clientY)
-		}
+		if (dragging.value) event.preventDefault()
+		moveDrag(touch.clientX, touch.clientY)
 	}
 
-	const onItemTouchEnd = (_event : any, index : number) => {
-		if (currentTouchContext && currentTouchContext!.index === index) {
-			touchVersion++
-			currentTouchContext = null
-		}
-		if (index != activeIndex.value) {
-			return
-		}
-		// #ifdef WEB
-		if (releasePointer(event) != true) {
-			pointerCaptured = false
-			return
-		}
-		// #endif
-		if (dragging.value == true) {
-			finishDrag()
-		}
+	const onItemTouchEnd = (event : DragInputEvent, index : number) => {
+		if (!ownsInput(event, index, true)) return
+		if (dragging.value) finishDrag()
+		else resetDragState()
+	}
+
+	const onItemTouchCancel = (event : DragInputEvent, index : number) => {
+		if (ownsInput(event, index, true)) resetDragState()
 	}
 
 	const onHandleTouchStart = (event : DragInputEvent, index : number) => {
-		if (handleModeEnabled.value != true) {
-			return
-		}
-		// #ifdef WEB
-		if (capturePointer(event) != true) {
-			return
-		}
-		// #endif
+		if (!handleModeEnabled.value || !canStartInput(event, index)) return
 		const touch = getDragPoint(event)
-		currentTouchContext = new TouchContext(index)
+		currentTouchContext = new TouchContext(index, getInputId(event))
 		beginHandleDrag(currentTouchContext!, touch.clientX, touch.clientY)
 	}
 
-	const onHandleTouchEnd = (_event : any, index : number) => {
-		if(currentTouchContext && currentTouchContext!.index === index) {
-			touchVersion++
-			currentTouchContext = null
-		}
-		if (dragging.value == true) {
-			finishDrag()
-			return
-		}
-		cancelPendingPress()
+	const onHandleTouchEnd = (event : DragInputEvent, index : number) => {
+		onItemTouchEnd(event, index)
+	}
+
+	const onHandleTouchCancel = (event : DragInputEvent, index : number) => {
+		onItemTouchCancel(event, index)
 	}
 
 	const getHandleClass = (index : number) : string => {
@@ -990,6 +1019,11 @@
 		return 'width: auto;'
 	}
 
+
+	onBeforeUnmount(() => {
+		unmounted = true
+		resetDragState()
+	})
 
 	onMounted(() => {
 		itemIds.value = buildIdList(innerList.value.length)

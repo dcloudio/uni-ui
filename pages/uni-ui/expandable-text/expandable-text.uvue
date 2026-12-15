@@ -54,7 +54,7 @@
 	<view class="demo-section">
 		<text class="uni-h4">动态内容与宽度</text>
 		<text class="uni-info">依次缩短正文、把默认例缩到 100px、把定制例从 100px 加宽到 180px，观察展开动作何时出现或隐藏；重置可恢复原始内容和宽度。</text>
-		<view class="button-row">
+		<view class="button-row test-dynamic-actions">
 			<button class="demo-button" @click="changeArticleText">缩短文字</button>
 			<button class="demo-button" @click="changeDynamicStyle">缩小默认宽度</button>
 			<button class="demo-button" @click="changeDynamicWidth">加宽定制宽度</button>

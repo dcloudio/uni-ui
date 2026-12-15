@@ -1,6 +1,6 @@
 # 组件精修方案 Review 总入口
 
-> **最新状态（2026-12-15用户追加review修复）**：卡片分组恢复、信息日历28→5px小圆角、CalendarPicker/DataPickerView的App resize挂载异常均已修复，详见第18节。225项回归、完整Web构建及Android直达具体示例页挂载通过；本轮新增8张合并图。第17节的212项与27张图为上一轮交付记录，不能代替本轮结果。生产精修改动未提交、未推送。
+> **最新主线纠偏（2026-12-15）**：用户明确主要需求是精致化UI，上批过多聚焦功能/Bug偏离目标。当前原3窗口分别制作Rate/Link、RefreshBox/TimeFormat、BadgeView/FabButton真实视觉候选，主调度按比例、留白、层次、边框/阴影和状态观感审图。候选先隔离预览，按原方案review流程实施；功能回归回到视觉交付的质量保护，现有非阻塞Bug不作为推进主线。最新分派见[推进任务清单顶部](推进任务清单.md)，第19节保留上一批功能收尾证据，不作为本轮视觉完成度。
 
 > 临时方案文档：整轮精修验收完成后，按用户要求删除“组件精修”目录；当前保留方案和合并图供review。需长期保留的用法或限制仅同步到对应模块正式文档，遗留问题同步台账。
 > 第1–15节保留早期方案与历史验收记录，其中“仅方案、未实施、待授权”不代表当前状态。用户已明确授权三阶段推进，不重复申请已列实现许可；新增公开接口、G1/E1/A1与全局字体替换仍未批准，B04按用户决定保持现有接口及限制。
@@ -595,3 +595,44 @@ NumberBox保持26px紧凑默认，不靠统一增高修复B01；B01/B05逐组件
 本次已证挂载异常和两处样式反馈已修。Android横竖屏/多窗口真实resize事件分发、组件移除后的系统事件、原生圆角/拍平/触摸以及iOS/Harmony/小程序实际运行仍待专项验证；本次实际进入页面的证据仅核销挂载错误，不扩大成这些项目已通过。原第17.3节其余全库待办仍有效。
 
 仅停止本项目在该Redmi上的旧调试实例以完成三次指定页面测试，未动其他项目/设备。临时CLI任务已停止，随后用官方`--ui true`恢复同项目原界面调试运行；未写指定页面到`.hbuilderx/launch.json`或修改pages/manifest。三窗口自己的服务/标签及单图/测量数据已清理，主调度未新增Web服务。全局CSS、字体、依赖和最低SDK均未变；本轮没有新增README修改，精修代码仍由用户review及提交。
+
+
+## 19. 7f01007后的并行推进与统一验收（2026-12-15）
+
+上一轮已由用户提交为7f01007。本轮从干净工作区复用原3窗口，当前分支仍codex/ui-style-unification；不替用户暂存、提交或推送。最新完成、排队和保留决定统一见[推进任务清单](推进任务清单.md)，问题按[剩余台账](../剩余问题-review.md)与bug.md更新，不再把旧“待填写”当成已授权正确性修复的许可阻塞。
+
+### 19.1 本批完成
+
+| 范围 | 最终行为与证据 | 成本 / 保留边界 |
+| --- | --- | --- |
+| Forms H05 | 五语默认旧规则错误、未知英文回退、切语言缓存失效；业务/Schema原文优先保持。常用API/rules/slot/modal/center/bind示例落地。新增20项保护，实际Web六语言/动态规则/有效提交/正式示例通过 | 五张稳定消息表，缓存身份常数比较；factory仅同步构造时换表并finally恢复vendor静态默认，vendor算法不改。组件节点/CSS不变；示例+4字段，模板+37元素（含1不渲染template），实际Web DOM+80，有真实注册和布局成本 |
+| DragCell B09相关 | 提前松手/移动取消、指针身份与捕获、取消回滚、异步测量/卸载/配置保护、同长度父更新及id删除修复；30项修前4过26败、修后全过。真实手柄排序/删除各update/change1次 | CSS/节点/API不变；模型浅拷贝监听O(N)、无深遍历，guard常数成本，无每move新增测量。完整350ms静止长按后真实拖动/物理触摸未验，不能全部核销B09；保留slot/handle宿主及既有Web禁pan边界 |
+| ExpandableText F02 / V04 | 现有block trigger仅Web可Tab，button/aria-expanded，Enter/Space一次且repeat不重复，局部焦点轮廓。真实键盘/不滚页/长按650ms通过，6项修前4过2败、修后全过；旧测试定位最小更新 | 节点0新增、无新测量/watch/timer；Web每trigger一个keydown。非Web源码输出与基线逐字保持；inline仍按原README暂不支持，旧uni-automator runner未运行 |
+| Collapse H02 | 实际父ref读到boolean，初始/开关/重复打开/disabled及change符合契约，Web疑点核销 | 生产0改，不修本来正确的公开接口；openOrClose只改显示的旧约定保持。原生读取及完整手风琴组合待验 |
+| RefreshBox RF06 / B13 | 独立完成态重启/卸载timer故障已修：重开清旧任务立即state2，正常3→4→0，销毁无残余。2项修前精准失败，本组8项通过，实际Web程序状态通过 | 唯一300ms句柄/O(1)清理，无CSS/模板/节点/API变化。这不是手势支持：B02当前SDK缺链路仍未修，RF01/RF04新视觉仅方案 |
+| 下一队列方案 | TimeFormat已有真实隔离候选；[Rate](Rate精修方案-review.md)/[Link](Link精修方案-review.md)与[BadgeView](BadgeView精修方案-review.md)/[FabButton](FabButton精修方案-review.md)完整逐文件方案已齐 | 新视觉须先review再实施；全局CSS/字体/token/依赖/SDK/最低版本均0修改，保留shadcn精细方法而非照抄 |
+
+交叉复审：窗口1→ExpandableText、窗口2→DragCell、窗口3→Forms，主调度再核对源码与最终增量；无已知阻塞回归。Forms私有vendor非法字段分支仍沿原静态默认，正常适配器schema/data使用相同规范化key，不传未知字段；不宣称整个vendor已改为实例化多语言。
+
+### 19.2 最终统一验收
+
+- 28份工具测试289/289通过，原225项完整保留：Forms20、DragCell30、ExpandableText6、RefreshBox8为本批新增64项。最终日志`/private/tmp/interaction-tail-7f01007-20261215/final-all-tests.log`。受控timer/selector与真实Vue调度不替代物理输入/DOM布局/性能。
+- 官方HBuilderX5.42完整Web Vapor最终Build complete，`final-build.log`。实际构建的after与所有8个本批改动生产SFC/TS逐字一致；未修改真实全局入口或发布产物。
+- 7个SFC×6平台预处理/TS/模板检查与App CSS解析通过；5个组件公开声明AST以及六平台元素树/slot名称与7f一致。`final-static.cjs`、`final-api.cjs`、`final-node-audit.cjs`在上述私有验证目录。只证明语法/声明/结构，不称六端运行已通过。
+- 2026-12-15官方CLI当前未检测到设备，本轮不新增原生实机通过声明。上一轮Android三页实际挂载证据仍有效但范围不扩；原生/MP触摸、IME/软键盘、系统主题/字体、大数据性能、真实云仍按V01–V04排队。
+- 局部CSS只ExpandableText Web焦点样式；模块README只必要的语言/提示宿主/触摸滚动职责更正。无全局CSS/字体/接口/依赖/SDK变更；已移除一处无关CalendarView文档空行清理差异。
+
+### 19.3 合并图、方案与遗留
+
+本批效果仅保留10张新合并PNG：Forms09–12、DragCell01–03、ExpandableText01–02、RefreshBox01。RefreshBox图是两条**均未修**的路线对照，不是成功after。TimeFormat一张隔离候选在[方案预览](方案预览/TimeFormat/01-12px与文字角色-亮暗候选.png)，生产未改。临时单图/测量JSON用后删除，自己的标签/服务收尾，不停止用户IDE任务。
+
+优先待办：B02官方宿主能力或另审Web手势容器路线；DragCell完整真实长按/触摸；新四组件及TimeFormat/RefreshBox视觉方案review；其后Backarrow/FilePicker/NavBar/TabBar/Sidebar/Marquee等完整精修与旧测试漂移。B03暂停、B04保持旧接口、FM02共享标签仅实验、G1/E1/A1与全局字体替换未批准，均不自动重启。
+
+
+## 20. 用户纠偏后的视觉主线（2026-12-15）
+
+本轮以实际UI改善为交付：同一真实组件、相同数据/尺寸/主题/状态原版与候选，对比默认比例、图文基线、内外留白、表面层次、边框/阴影、选中/hover/焦点反馈以及长内容的完整度。当前原三个窗口制作隔离视觉候选，不继续把功能问题调查当主体。每组交付先给图和三项主要视觉改善，再给准确CSS/必要模板改动及成本；测试只在支持结论时报告。
+
+Rate/Link保留评分/行内链接形态，RefreshBox/TimeFormat保留提示/元信息身份，BadgeView/FabButton保留小徽标/圆形触屏按钮。参考shadcn的精细方法，保留uni-ui现有品牌色和组件能力，不为显著差异强行更换主题、字体或角色。若候选收益有限如实说明，不把改几个像素自动算成精修完成。
+
+新增视觉仍遵守用户原review流程：先具体方案及真实候选，再落生产；现有功能补丁保持当前状态，不回滚也不追加。仅影响当次视觉实现/展示或由视觉修改引发的故障纳入当次修复，其余留台账。G0全局新增/修改/删除0；如果确实需要公共CSS，先逐文件说明要新增、修改、删除什么及影响面，不能用局部示例覆盖掩盖默认。

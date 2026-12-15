@@ -16,7 +16,11 @@
 			>
 			{{ text }}
 		</text>
-		<text v-if="showTrigger && (!isExpanded || props.showCollapse)" class="uni-expandable-text-default-trigger-class" :class="triggerClass" @click="toggle">
+		<text v-if="showTrigger && (!isExpanded || props.showCollapse)" class="uni-expandable-text-default-trigger-class" :class="triggerClass" @click="toggle"
+			<!-- #ifdef WEB -->
+			tabindex="0" role="button" :aria-expanded="isExpanded" @keydown="onTriggerKeydown"
+			<!-- #endif -->
+			>
 			{{ isExpanded ? collapseText : expandText}}
 		</text>
 		<!--
@@ -311,6 +315,16 @@
 		emit('update:expanded', isExpanded.value) // 补上双向绑定触发，保证外部同步
 	}
 
+	// #ifdef WEB
+	/** 通过键盘操作现有展开动作；Space不滚页，长按不反复切换。 */
+	function onTriggerKeydown(event : KeyboardEvent) {
+		if (event.key == 'Enter' || event.key == ' ') {
+			event.preventDefault()
+			if (!event.repeat) toggle()
+		}
+	}
+	// #endif
+
 	/**
 		 * 重新检查文本是否超出折叠行数。小程序端需要由外部主动调用。（支持通过参数区分触发来源）
 		 * @sources
@@ -511,6 +525,16 @@
 
 	.uni-expandable-text-default-trigger-class:hover {
 		text-decoration: underline;
+	}
+	.uni-expandable-text-default-trigger-class:focus-visible {
+		outline: 2px solid var(--uni-primary-focus, rgba(0, 122, 255, 0.35));
+		outline-offset: -2px;
+		border-radius: 4px;
+	}
+	@media (prefers-color-scheme: dark) {
+		.uni-expandable-text-default-trigger-class:focus-visible {
+			outline-color: var(--uni-primary-focus, rgba(64, 156, 255, 0.45));
+		}
 	}
 	/* #endif */
 
