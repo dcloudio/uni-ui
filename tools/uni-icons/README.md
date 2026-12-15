@@ -305,8 +305,8 @@ npm run icons:ci
 
 `npm run icons:build` 会同时更新：
 
-- `uni_modules/uni-icons-x/components/uni-icons/uniicons.ttf`
-- `uni_modules/uni-icons-x/components/uni-icons/uniicons.woff2`
+- `uni_modules/uni-icons-x/static/uniicons.ttf`
+- `uni_modules/uni-icons-x/static/uniicons.woff2`
 - `uni_modules/uni-icons-x/components/uni-icons/icons.ts`
 - `uni_modules/uni-icons-x/components/uni-icons/uni-icons.css`：分平台字体族和旋转渲染类
 - `uni_modules/uni-icons-x/components/uni-icons/uni-icons.uvue`：Unicode 直显和字体源结构

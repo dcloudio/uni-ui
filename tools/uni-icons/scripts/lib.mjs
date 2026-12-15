@@ -19,9 +19,10 @@ export const svgDir = path.join(toolsDir, 'svg')
 export const manifestPath = path.join(toolsDir, 'manifest.json')
 export const baselinePath = path.join(toolsDir, 'compatibility-baseline.json')
 export const componentDir = path.join(rootDir, 'uni_modules', 'uni-icons-x', 'components', 'uni-icons')
+export const fontDir = path.join(rootDir, 'uni_modules', 'uni-icons-x', 'static')
 export const outputPaths = {
-	ttf: path.join(componentDir, 'uniicons.ttf'),
-	woff2: path.join(componentDir, 'uniicons.woff2'),
+	ttf: path.join(fontDir, 'uniicons.ttf'),
+	woff2: path.join(fontDir, 'uniicons.woff2'),
 	iconsTs: path.join(componentDir, 'icons.ts'),
 	iconCss: path.join(componentDir, 'uni-icons.css'),
 	component: path.join(componentDir, 'uni-icons.uvue'),
@@ -666,8 +667,8 @@ function validateGeneratedComponent(componentSource) {
 		componentSource.includes(GENERATED_START) ||
 		componentSource.includes(GENERATED_END) ||
 		componentSource.includes('.uni-icon-arrow-') ||
-		!componentSource.includes("src: url('./uniicons.woff2') format('woff2');") ||
-		!componentSource.includes("src: url('./uniicons.ttf');")
+		!componentSource.includes("src: url('../../static/uniicons.woff2') format('woff2');") ||
+		!componentSource.includes("src: url('../../static/uniicons.ttf');")
 	) {
 		throw new Error('Generated uni-icons.uvue has an invalid font-face or render-class structure.')
 	}
