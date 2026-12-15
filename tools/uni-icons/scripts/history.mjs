@@ -5,9 +5,9 @@ import {
 	baselinePath,
 	buildAssets,
 	collectMappings,
-	componentDir,
 	manifestPath,
 	normalizeSvg,
+	outputPaths,
 	readJson,
 	sha256,
 	svgDir,
@@ -64,7 +64,7 @@ async function captureSourceState() {
 	for (const glyph of manifest.glyphs) {
 		svgSources[glyph.file] = await readFile(path.join(svgDir, glyph.file), 'utf8')
 	}
-	const font = await readFile(path.join(componentDir, 'uniicons.woff2'))
+	const font = await readFile(outputPaths.woff2)
 	return {
 		manifest,
 		baseline,

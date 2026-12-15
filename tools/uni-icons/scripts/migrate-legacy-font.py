@@ -18,7 +18,7 @@ from fontTools.misc.transform import Transform
 ROOT = Path(__file__).resolve().parents[3]
 TOOLS_DIR = ROOT / "tools" / "uni-icons"
 COMPONENT_DIR = ROOT / "uni_modules" / "uni-icons-x" / "components" / "uni-icons"
-FONT_PATH = COMPONENT_DIR / "uniicons.ttf"
+FONT_PATH = ROOT / "uni_modules" / "uni-icons-x" / "static" / "uniicons.ttf"
 COMPONENT_PATH = COMPONENT_DIR / "uni-icons.uvue"
 SVG_DIR = TOOLS_DIR / "svg"
 MANIFEST_PATH = TOOLS_DIR / "manifest.json"

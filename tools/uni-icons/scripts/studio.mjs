@@ -8,7 +8,7 @@ import {
 	baselinePath,
 	collectMappings,
 	collectRenderMappings,
-	componentDir,
+	fontDir,
 	generateAssets,
 	manifestPath,
 	normalizeSvg,
@@ -169,7 +169,7 @@ async function loadState() {
 		manifest = await readJson(manifestPath)
 		baseline = await readJson(baselinePath)
 		await validateManifest(manifest, baseline)
-		font = await readFile(path.join(componentDir, 'uniicons.woff2'))
+		font = await readFile(outputPaths.woff2)
 	}
 	const lockedCodepoints = new Set(baseline.glyphCodepoints)
 	const renderMappings = {
@@ -365,7 +365,7 @@ const server = createServer(async (request, response) => {
 		}
 		if (request.method === 'GET' && url.pathname === '/font/uniicons.woff2') {
 			if (draft?.previewFont) send(response, 200, draft.previewFont, 'font/woff2')
-			else await serveStatic(response, componentDir, 'uniicons.woff2')
+			else await serveStatic(response, fontDir, 'uniicons.woff2')
 			return
 		}
 		if (request.method === 'GET' && url.pathname.startsWith('/svg/')) {

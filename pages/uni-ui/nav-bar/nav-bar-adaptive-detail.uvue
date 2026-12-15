@@ -27,6 +27,8 @@
     <text class="uni-log result">{{ result }}</text>
     <button class="demo-button" @click="goBack">返回上一级自适应页面</button>
     <text class="uni-h4">当前窗口</text>
+    <text class="uni-info description">侧栏对齐宽度（alignedWidth）{{ alignedWidth == null ? '未提供' : alignedWidth + 'px' }}。</text>
+    <text class="uni-info description">标题对齐高度（alignedHeight）{{ alignedHeight == null ? '未提供' : alignedHeight + 'px' }}。</text>
     <text class="uni-log snapshot">{{ snapshot }}</text>
     <view v-for="item in 8" :key="item" class="scroll-row">
       <text class="uni-h4" flatten>二级页面内容 {{ item }}</text>
@@ -40,6 +42,8 @@
   import { resolveNavLayout } from '@/uni_modules/uni-nav-bar-x/components/uni-nav-bar/nav-layout'
 
   const windowInfo = shallowRef<NavWindow | null>(null)
+  const alignedWidth = computed(() => windowInfo.value?.iosOcclusion?.alignedWidth ?? null)
+  const alignedHeight = computed(() => windowInfo.value?.iosOcclusion?.alignedHeight ?? null)
   const showCount = ref(0)
   const resizeCount = ref(0)
   const result = ref('尚未点击本页操作按钮')
@@ -75,7 +79,8 @@
     const info = uni.getWindowInfo() as unknown as NavWindow
     windowInfo.value = info
     snapshot.value = JSON.stringify({ windowWidth: info.windowWidth, windowHeight: info.windowHeight,
-      safeAreaInsets: info.safeAreaInsets, reservedRegions: info.reservedRegions ?? [] })
+      safeAreaInsets: info.safeAreaInsets, cutoutArea: info.cutoutArea ?? [],
+      iosOcclusion: info.iosOcclusion ?? null, division: info.division ?? [] })
   }
   function recordAction(name: string) {
     clicks++

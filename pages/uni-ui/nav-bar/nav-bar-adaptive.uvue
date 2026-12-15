@@ -36,6 +36,8 @@
     <text class="uni-h4">窗口数据</text>
     <text class="uni-info description">窗口 {{ windowWidth }} × {{ windowHeight }}；保留区域 {{ regions.length }} 个；onResize {{ resizeCount }} 次。</text>
     <text class="uni-info description">支持系统保留区域的设备会在下方列出区域信息。</text>
+    <text class="uni-info description">侧栏对齐宽度（alignedWidth）{{ alignedWidth == null ? '未提供' : alignedWidth + 'px' }}。</text>
+    <text class="uni-info description">标题对齐高度（alignedHeight）{{ alignedHeight == null ? '未提供' : alignedHeight + 'px' }}。</text>
     <text class="uni-log snapshot">{{ snapshot }}</text>
     <text class="uni-h4">滚动时的导航栏效果</text>
     <text class="uni-info description">滚动下方浅色内容块，观察导航材质下的背景变化。</text>
@@ -53,7 +55,7 @@
 </template>
 
 <script setup lang="ts">
-  import type { NavWindow, NavRegion } from '@/uni_modules/uni-nav-bar-x/components/uni-nav-bar/nav-layout'
+  import type { NavWindow, NavRect } from '@/uni_modules/uni-nav-bar-x/components/uni-nav-bar/nav-layout'
   import { resolveNavLayout } from '@/uni_modules/uni-nav-bar-x/components/uni-nav-bar/nav-layout'
   const forceTop = ref(false)
   const twoActions = ref(true)
@@ -61,13 +63,15 @@
   const hideBack = ref(false)
   const showRegions = ref(false)
   const result = ref('尚未点击操作按钮')
-  const regions = ref<NavRegion[]>([])
+  const regions = ref<{ type: string; rect: NavRect }[]>([])
   const snapshot = ref('')
   const windowWidth = ref(0)
   const windowHeight = ref(0)
   const resizeCount = ref(0)
   const showCount = ref(0)
   const windowInfo = shallowRef<NavWindow | null>(null)
+  const alignedWidth = computed(() => windowInfo.value?.iosOcclusion?.alignedWidth ?? null)
+  const alignedHeight = computed(() => windowInfo.value?.iosOcclusion?.alignedHeight ?? null)
   const defaultContentTop = 'calc(var(--status-bar-height, 0px) + 44px)'
   const contentInsets = computed(() => {
     const info = windowInfo.value
@@ -106,11 +110,21 @@
     windowInfo.value = info
     windowWidth.value = info.windowWidth
     windowHeight.value = info.windowHeight
-    regions.value = Array.isArray(info.reservedRegions) ? info.reservedRegions : []
+    const cutouts = info.cutoutArea ?? []
+    const divisions = info.division ?? []
+    const occlusion = info.iosOcclusion ?? null
+    regions.value = cutouts.map(rect => ({
+      type: 'cutoutArea',
+      rect: { left: rect.left, top: rect.top, width: rect.right - rect.left, height: rect.bottom - rect.top }
+    })).concat(divisions.map(rect => ({ type: 'division', rect })))
+    if (occlusion != null) {
+      regions.value.push({ type: 'iosOcclusion', rect: { left: occlusion.left, top: occlusion.top,
+        width: occlusion.right - occlusion.left, height: occlusion.bottom - occlusion.top } })
+    }
     contentOffsetY.value = info.windowTop ?? 0
     const data = { windowWidth: info.windowWidth, windowHeight: info.windowHeight,
       windowTop: info.windowTop, statusBarHeight: info.statusBarHeight, safeAreaInsets: info.safeAreaInsets,
-      reservedRegions: regions.value, screenCornerMetrics: info.screenCornerMetrics ?? null }
+      cutoutArea: cutouts, iosOcclusion: occlusion, division: divisions, screenCornerMetrics: info.screenCornerMetrics ?? null }
     snapshot.value = JSON.stringify(data)
   }
   function countAction(name: string) {

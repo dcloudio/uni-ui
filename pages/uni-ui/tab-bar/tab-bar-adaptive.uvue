@@ -14,6 +14,8 @@
 						<view class="tab-demo-content" :style="{ paddingLeft: (12 + sideInsetLeft) + 'px', paddingRight: (12 + sideInsetRight) + 'px' }">
 							<text class="uni-h4 demo-heading">{{ tab.title }}</text>
 							<text class="uni-info demo-info">切换选项卡，调整底栏位置，观察内容和侧栏的自适应布局。</text>
+							<text class="uni-info demo-info">侧栏对齐宽度（alignedWidth）{{ alignedWidth == null ? '未提供' : alignedWidth + 'px' }}。</text>
+							<text v-if="alignedWidth != null && placement == 'auto' && !showMidButton" class="uni-info demo-info">按住侧栏图标后可立即上下滑动，在目标标签上松手切换。持续按住时，侧栏会展开显示标题。</text>
 							<button class="demo-button" @click="placement = placement == 'auto' ? 'bottom' : 'auto'">{{ placement == 'auto' ? '固定底栏' : '恢复自适应' }}</button>
 							<button class="demo-button" v-if="tabs.length == 4" @click="showMidButton = !showMidButton">{{ showMidButton ? '移除中间按钮' : '添加中间按钮' }}</button>
 							<button class="demo-button" @click="overlay = !overlay">{{ overlay ? '给 TabBar 留出内容空间' : '内容延伸到玻璃背后' }}</button>
@@ -43,7 +45,10 @@
 </template>
 
 <script setup lang="ts">
+import type { TabWindow } from '@/uni_modules/uni-tab-bar/components/uni-tab-bar/tab-layout'
+
 const activeIndex = ref(0)
+const alignedWidth = ref<number | null>(null)
 const placement = ref<'auto' | 'bottom'>('auto')
 const overlay = ref(false)
 const showMidButton = ref(false)
@@ -58,6 +63,15 @@ function removeLastTab(): void {
 	if (activeIndex.value == tabs.value.length - 1) activeIndex.value = 0
 	tabs.value.pop()
 }
+
+function readWindow(): void {
+	const info = uni.getWindowInfo() as unknown as TabWindow
+	alignedWidth.value = info.iosOcclusion?.alignedWidth ?? null
+}
+
+onReady(readWindow)
+onShow(readWindow)
+onResize(readWindow)
 </script>
 
 <style>
