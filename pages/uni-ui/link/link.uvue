@@ -10,12 +10,16 @@
       查看 uni-app x 文档
     </uni-link>
 
-	  <!-- #ifdef !APP -->
 	  <text class="uni-h4">文字和uni-link嵌套整体换行</text>
 	  <text class="uni-info">文本限宽换行，中间插入uni-link</text>
 		<!-- TODO :App平台嵌套会报错 -->
-		<text style="width: 200px;">请仔细阅读 <uni-link href="https://doc.dcloud.net.cn/uni-app-x/">隐私协议</uni-link>、<uni-link href="https://doc.dcloud.net.cn/uni-app-x/">用户协议</uni-link>，确保您已充分理解并同意相关条款。</text>
-		<!-- #endif -->
+		<text style="width: 200px;">
+			<text>请仔细阅读</text>
+			<uni-link href="https://doc.dcloud.net.cn/uni-app-x/">隐私协议</uni-link>
+			<text>、</text>
+			<uni-link href="https://doc.dcloud.net.cn/uni-app-x/">用户协议</uni-link>
+			<text>，确保您已充分理解并同意相关条款。</text>
+		</text>
 
     <text class="uni-h4">href</text>
     <uni-link href="https://uniapp.dcloud.net.cn" @error="onError">点击打开 href 配置的地址</uni-link>
