@@ -45,7 +45,7 @@
     "vapor": "√"
   },
   "uni_modules": {
-    "dependencies": [],
+    "dependencies": ["uni-backarrow-circle"],
     "encrypt": [],
     "platforms": {
       "cloud": {

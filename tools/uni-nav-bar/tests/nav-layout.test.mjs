@@ -62,6 +62,28 @@ test('Duo 内外屏使用同一规则消费标题对齐高度', () => {
   }
 })
 
+test('Duo 侧边模式使用窗口返回的导航栏高度，并兼容旧基座', () => {
+  for (const navigationBarHeight of [undefined, 44, 82]) {
+    const layout = resolveNavLayout({ ...expanded, navigationBarHeight }, true, 44, 88)
+    assert.equal(layout.placement, 'right')
+    assert.equal(layout.minHeaderHeight, 82)
+  }
+
+  const info = {
+    ...expanded,
+    safeAreaInsets: { ...expanded.safeAreaInsets, top: 6 },
+    navigationBarHeight: 84,
+    iosOcclusion: { ...expanded.iosOcclusion, alignedHeight: 68 }
+  }
+  const layout = resolveNavLayout(info, true, 44, 88)
+  assert.equal(layout.minHeaderHeight, 90)
+  near(layout.titleTop + 22, 56)
+
+  const shared = resolveNavLayout({ ...portrait, navigationBarHeight: 0 }, true, 44, 88)
+  assert.equal(shared.sharedTopRow, true)
+  assert.equal(shared.minHeaderHeight, 82)
+})
+
 test('旧基座或无效标题对齐高度沿用原布局', () => {
   for (const info of [folded, expanded, portrait, rotated]) {
     const original = resolveNavLayout(info, true, 44, 88)
