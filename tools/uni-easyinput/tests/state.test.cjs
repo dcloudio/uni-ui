@@ -168,3 +168,21 @@ test('keyboard height event is forwarded without replacing the native payload', 
   assert.equal(instance.events[0][1], event)
   instance.dispose()
 })
+
+// Explicit user requirement; no new keyboard action is introduced.
+test('modifier combinations do not clear, toggle password or prevent default', async () => {
+  const instance = mount({ modelValue: 'secret', type: 'password', passwordIcon: true, clearable: true })
+  let prevented = 0
+  for (const flag of ['ctrlKey', 'altKey', 'shiftKey', 'metaKey']) {
+    for (const key of ['Enter', ' ']) {
+      instance.onEyeKeydown({ key, [flag]: true, preventDefault() { prevented++ } })
+      instance.onClearKeydown({ key, [flag]: true, preventDefault() { prevented++ } })
+    }
+  }
+  await nextTick()
+  assert.equal(instance.currentValue.value, 'secret')
+  assert.equal(instance.passwordVisible.value, false)
+  assert.deepEqual(instance.events, [])
+  assert.equal(prevented, 0)
+  instance.dispose()
+})

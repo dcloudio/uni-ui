@@ -1,73 +1,54 @@
 <template>
   <text class="uni-info">链接可在内置 webview 或外部浏览器中打开；打开失败时按回退配置处理，error 事件显示在页面底部。</text>
 
-  <view class="demo-section">
     <text class="uni-h4">基础用法</text>
     <uni-link href="https://uniapp.dcloud.net.cn" @error="onError">https://uniapp.dcloud.net.cn</uni-link>
-  </view>
 
-  <view class="demo-section">
     <text class="uni-h4">样式定制：20px 文字</text>
     <text class="uni-info">通过组件 class 定制文字大小，取消默认的颜色和下划线。</text>
     <uni-link href="https://doc.dcloud.net.cn/uni-app-x/" class="custom-link" @error="onError">
       查看 uni-app x 文档
     </uni-link>
-  </view>
 
-	<view class="demo-section">
 	  <!-- #ifdef !APP -->
 	  <text class="uni-h4">文字和uni-link嵌套整体换行</text>
 	  <text class="uni-info">文本限宽换行，中间插入uni-link</text>
 		<!-- TODO :App平台嵌套会报错 -->
 		<text style="width: 200px;">请仔细阅读 <uni-link href="https://doc.dcloud.net.cn/uni-app-x/">隐私协议</uni-link>、<uni-link href="https://doc.dcloud.net.cn/uni-app-x/">用户协议</uni-link>，确保您已充分理解并同意相关条款。</text>
 		<!-- #endif -->
-	</view>
 
-  <view class="demo-section">
     <text class="uni-h4">href</text>
     <uni-link href="https://uniapp.dcloud.net.cn" @error="onError">点击打开 href 配置的地址</uni-link>
-  </view>
 
-  <view class="demo-section">
     <text class="uni-h4">target="_self"（默认）</text>
     <uni-link href="https://uniapp.dcloud.net.cn" target="_self" @error="onError">
       在内置 webview 中打开
     </uni-link>
-  </view>
 
-  <view class="demo-section">
     <text class="uni-h4">target="_blank"</text>
     <text class="uni-info">APP 使用 openSchema 插件，小程序回退到内置 webview 打开，Web 打开新页签</text>
     <uni-link href="https://uniapp.dcloud.net.cn" target="_blank" @error="onError">
       使用外部浏览器打开
     </uni-link>
-  </view>
 
-  <view class="demo-section">
     <text class="uni-h4">blank-fallback="copy-link-modal"</text>
     <uni-link href="https://uniapp.dcloud.net.cn" target="_blank" blank-fallback="copy-link-modal" @error="onError">
       打开失败时复制链接并弹框提示
     </uni-link>
-  </view>
 
-  <view class="demo-section">
     <text class="uni-h4">blank-fallback="none"</text>
     <text class="uni-info">使用外部浏览器打开失败时不回退，直接触发 error 事件</text>
     <uni-link href="https://uniapp.dcloud.net.cn" target="_blank" blank-fallback="none" @error="onError">
       不回退，打开失败时触发 error 事件
     </uni-link>
-  </view>
 
-  <view class="demo-section">
     <text class="uni-h4">失败示例（error 事件）</text>
     <text class="uni-info">空 href 会触发 error，不打开网页。Web 可用 Tab 置焦，按 Enter 或空格操作。</text>
     <uni-link href="" @error="onError">空链接（触发 error）</uni-link>
-  </view>
 
-  <view class="demo-section">
     <text class="uni-h4">最近事件</text>
     <text class="uni-log">{{ data.lastEvent }}</text>
-  </view>
+
 </template>
 
 <script setup lang="ts">
@@ -91,31 +72,6 @@
 </script>
 
 <style>
-  page {
-    padding: 12px 16px 24px;
-    box-sizing: border-box;
-    background-color: var(--uni-page-bg, #ffffff);
-  }
-
-  .demo-section {
-    width: 100%;
-    min-width: 0;
-    margin-bottom: 20px;
-    box-sizing: border-box;
-  }
-
-  .uni-info {
-    line-height: 20px;
-  }
-
-  .uni-log {
-    width: 100%;
-    line-height: 18px;
-    box-sizing: border-box;
-    white-space: pre-wrap;
-    word-break: break-all;
-  }
-
   .custom-link {
     color: var(--uni-text,#000);
     font-size: 20px;
@@ -123,9 +79,6 @@
   }
 
   @media (prefers-color-scheme: dark) {
-    page {
-      background-color: var(--uni-page-bg, #191919);
-    }
 
     .custom-link {
       color: var(--uni-text, #d1d1d1);

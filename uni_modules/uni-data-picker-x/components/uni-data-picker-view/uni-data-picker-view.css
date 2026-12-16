@@ -165,7 +165,7 @@
   cursor: pointer;
 }
 
-.selected-node-item:not(.selected-node-item--disabled):focus {
+.selected-node-item:not(.selected-node-item--disabled):focus-visible {
   border-bottom-color: var(--uni-primary-color, #007aff);
 }
 
@@ -175,8 +175,7 @@
 
 .selected-node-item:not(.selected-node-item--disabled):focus-visible,
 .list-item:not(.list-item--disabled):focus-visible {
-  outline: 2px solid var(--uni-primary-color, #007aff);
-  outline-offset: -2px;
+  box-shadow: inset 0 0 0 2px var(--uni-primary-color, #007aff);
 }
 
 .loading-cover {
@@ -221,10 +220,10 @@
   /* #ifdef WEB */
   .selected-node-item:not(.selected-node-item--disabled):focus-visible,
   .list-item:not(.list-item--disabled):focus-visible {
-    outline-color: var(--uni-primary-color, #409cff);
+    box-shadow: inset 0 0 0 2px var(--uni-primary-color, #409cff);
   }
 
-  .selected-node-item:not(.selected-node-item--disabled):focus {
+  .selected-node-item:not(.selected-node-item--disabled):focus-visible {
     border-bottom-color: var(--uni-primary-color, #409cff);
   }
 

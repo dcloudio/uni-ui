@@ -14,7 +14,7 @@ uni-calendar-picker 用于从页面触发区打开日历弹层选择日期，支
 
 弹层在手机端（App、小程序，含宽屏与 Pad）统一从底部升起；仅 Web 宽屏（宽度大于 700px）弹层锚定在触发区下方展示，空间不足时自动改到触发区上方。
 
-范围选择展示两个日历，按可用空间横排或上下排。
+范围选择时有两个日历视图，宽屏时横排、窄屏时竖排。
 
 组件默认为点击日期就关闭弹层。如果设置 confirm 属性，则会显示确定按钮。
 
@@ -28,7 +28,7 @@ uni-calendar-picker 用于从页面触发区打开日历弹层选择日期，支
   - 微信小程序下同名插槽只允许出现一个，组件会按当前展示月份把范围首尾插槽自动路由到对应日历，翻月改变归属后标签自动跟随。
   - Web 宽屏弹层自动锚定触发区、避让视口边缘并限制最大高度。
   - 选择完成后的自动关闭；确认模式（`confirm`）下的底部预览、确定/取消按钮与内置五种语言按钮文案。
-  - 弹层内容过高时，支持内部滚动。
+  - 窄屏范围模式在空间足够时缩小日期单元格高度，同时完整展示两个日历。
 - 使用者负责：
   - 通过 `v-model` 绑定单日日期，或通过 `v-model:range-start`、`v-model:range-end` 绑定范围首尾。
   - 传入 `placeholder`、`title`、首尾标签文字等所有界面文案；组件不包含固定文案。
@@ -85,7 +85,7 @@ function onRangeChange(value : any) {
 
 范围模式下：
 
-- 弹层内的两个日历共享同一份首尾日期，因此都能完整显示整条区间。
+- 弹层内上下排列两个日历（宽屏左右排列），两者共享同一份首尾日期，因此都能完整显示整条区间。
 - 可以在一个日历中依次点选开始和结束，也可以在第一个日历选开始、第二个日历选结束。
 - 两个日历的年月互不联动，可以各自翻月；切换月份不会改变已选区间。
 - `change` 只在开始与结束日期同时存在时触发，参数为 `{ start, end }`；选完结束日期后自动关闭。开启 `confirm` 后改为点击确定才提交并关闭。
@@ -207,30 +207,6 @@ function onChange(value : any) {
 </uni-calendar-picker>
 ```
 
-## 默认触发区样式
-
-默认触发区通过 `field-class` 定制整框，通过 `value-class` 定制已选日期，通过 `placeholder-class` 定制空值文字。范围模式下，`value-class` 分别作用于开始和结束日期，分隔文字仍由 `range-separator-class` 定制。
-
-```html
-<uni-calendar-picker
-  v-model="selectedDate"
-  placeholder="请选择日期"
-  field-class="my-field"
-  value-class="my-value"
-  placeholder-class="my-placeholder"
-/>
-```
-
-`result-text-class` 保留兼容：它继续作用于原来的文字节点，包含空值时的占位文字。新接口 `value-class` 仅作用于有值文字；两者同时传入时，已选日期同时应用两种类，冲突样式遵循 CSS 级联。
-
-使用 `field-class="uni-bare"` 或根节点 `class="uni-bare"` 可得到透明、无边框的触发区，Web 置焦时也不显示焦点边框。无需页面另外定义 `.uni-bare`。边框、填充、最小高度、内边距和圆角均使用公共规范变量。
-
-```html
-<uni-calendar-picker v-model="selectedDate" placeholder="请选择日期" field-class="uni-bare" />
-```
-
-`disabled` 禁止点击和键盘打开选择层；已选日期、范围分隔符和箭头使用禁用前景色，空值保持占位文字色。默认插槽替换触发区内容后，插槽内部外观由使用者负责。
-
 ## 自动关闭与关闭方式
 
 - 默认情况下，单日选择后、范围首尾都选好后自动关闭弹层。
@@ -238,40 +214,18 @@ function onChange(value : any) {
 - 手机端可下拉弹层关闭；Web 端支持 `Esc` 关闭，触发区支持 `Enter`、空格、`ArrowDown` 打开。
 - 组件实例提供 `open()`、`close()`、`clearRange()` 方法。`clearRange()` 在范围模式下清空首尾日期，在单选模式下清空选中日期。
 
-### 弹层模式与操作样式
-
-Web 窗口宽度大于 700px 时使用普通下拉，恰好 700px 仍为底部弹层。下拉使用 dropdown 表面、规范边框/圆角与阴影，z-index 为 150；不显示遮罩、不锁住页面滚动。点击外部关闭时保留外部控件焦点，Esc、关闭、取消或确定后返回打开前的焦点。
-
-其他场景使用视口高度 85% 的 bottom sheet，z-index 为 200、遮罩为 199；内部内容超高时滚动。
-
-```html
-<uni-calendar-picker confirm v-model="date"
-  pop-class="shared-popup" dropdown-class="desktop-popup" bottom-sheet-class="mobile-popup"
-  cancel-class="cancel-action" cancel-text-class="cancel-label"
-  confirm-class="confirm-action" confirm-text-class="confirm-label" />
-```
-
-`pop-class` 与当前模式的 class 同时应用；`cancel-class` 继续作用于操作容器。新增文字类用于定制内层 text，避免依赖跨组件后代选择器。定位、层级和 sheet 高度由组件负责。确认模式仍只在点确定时提交；取消、外点、Esc 和下拉关闭均丢弃未确认值。`popupopened` 在面板挂载后触发，`popupclosed` 在关闭并卸载后触发。
-
-日历下拉弹层的宽度独立于触发区宽度。
-
 ## 区域与外部样式类对照
 
 | 区域 | 外部样式类 |
 | --- | --- |
 | 触发区（含触发文字与箭头容器） | `field-class` |
-| 触发区已选日期文字 | `value-class`（兼容 `result-text-class` 的原有行为） |
+| 触发区结果文字 | `result-text-class` |
 | 触发区占位文字 | `placeholder-class` |
 | 触发区右侧箭头 | `arrow-class` |
 | 范围首尾日期分隔文字 | `range-separator-class` |
-| 全部模式的弹层面板 | `pop-class`（保持兼容） |
-| Web 宽屏下拉面板 | `dropdown-class` |
-| 底部弹层面板 | `bottom-sheet-class` |
+| 弹层面板 | `pop-class` |
 | 遮罩 | `mask-class` |
-| 关闭/取消操作容器 | `cancel-class`（保持兼容） |
-| 取消文字 | `cancel-text-class` |
-| 确定操作容器 | `confirm-class` |
-| 确定文字 | `confirm-text-class` |
+| 关闭按钮（确认模式下为取消文字） | `cancel-class` |
 | 确认模式底部预览区 | `preview-result-class` |
 | 确认模式预览文字 | `preview-result-text-class` |
 | 日历年月标题 | `year-month-class` |
@@ -285,7 +239,7 @@ Web 窗口宽度大于 700px 时使用普通下拉，恰好 700px 仍为底部�
 
 说明：
 
-- 表格未列出的区域（如弹层标题、日期附加文字）当前不对外开放样式定制。
+- 表格未列出的区域（如弹层标题、确定按钮文字、日期附加文字）当前不对外开放样式定制。
 - 组件内部用于定位、布局的属性（如位置、尺寸、层级）不允许通过外部样式类覆盖，替换时请勿携带此类属性。
 
 ## 注意事项与限制
@@ -293,9 +247,9 @@ Web 窗口宽度大于 700px 时使用普通下拉，恰好 700px 仍为底部�
 - 组件不包含固定业务文案。`placeholder`、`title`、首尾标签以及快捷选项文字均需使用者传入，以便自行国际化；仅确认模式的确定、取消按钮文字内置五种语言，无需传入。
 - `range` 模式下忽略 `v-model`，请改用 `v-model:range-start`、`v-model:range-end`。
 - 范围选择不校验区间内部是否存在禁用日期；若业务要求区间连通，请使用 `min-date`、`max-date` 约束可选范围。
-- 范围双月按可用空间横排或上下排；内容过高时，可在弹层内滚动。
+- 手机端范围模式在窄屏且空间足够时，会自动缩小日期单元格高度并同时完整展示两个日历（弹层高度提升至 98%）；空间不足或使用范围首尾标签、`day-extras` 时保持滚动布局。
 - 使用范围标签插槽时，建议同时提供 `range-start`、`range-end` 两个插槽；只提供其中一个时，另一端不会回退到文案属性，而是显示空标签。若只需要一端自定义、另一端使用文案，请直接使用 `uni-calendar-view`。
 - 范围模式下的两个日历初始月份分别为：第一个日历依次取开始日期、结束日期所在月，都为空时取今天所在月；第二个日历优先取结束日期所在月（与开始月相同或结束日期为空时取开始月的下一个月）。之后两者独立翻月。
 - 弹层关闭时会卸载内部日历，再次打开时按当前已选日期重新计算初始月份。
 
-App 蒸汽模式不支持祖先后代选择器，去边框请使用 `field-class="uni-bare"`。根节点 `class="uni-bare"` 的祖先规则仅编译到 Web/小程序。
+默认触发区可通过 `value-class` 定制已选日期、`placeholder-class` 定制占位文字；`result-text-class` 保留原有作用。范围双月按可用空间横排或上下排，内容过高时在弹层内滚动。

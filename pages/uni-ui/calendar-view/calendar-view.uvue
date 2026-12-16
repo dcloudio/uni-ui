@@ -1,156 +1,113 @@
 <template>
-	<text class="uni-info">将日历嵌入页面，支持单日与范围选择、月份切换和日期附加信息。</text>
+	<!-- 基础用法 -->
+	<text class="uni-h4">基础用法</text>
+	<text class="uni-info">v-model 双向绑定选中日期，点击左右箭头、滑动日历或点击年月选择月份。</text>
+	<view class="test-basic-calendar-wrap">
+		<uni-calendar-view v-model="data.basicDate" @change="onBasicChange" @month-change="onBasicMonthChange" />
+	</view>
+	<text class="uni-log">选中日期：{{ data.basicDate }}</text>
+	<text class="uni-log">最近事件：{{ data.lastEvent }}</text>
 
-	<view class="demo-section">
-		<!-- 基础用法 -->
-		<text class="uni-h4">基础用法</text>
-		<text class="uni-info">点击日期选择，左右箭头、滑动或点击年月切月；Web方向键移动，Enter确认。</text>
-		<view class="test-basic-calendar-wrap">
-			<uni-calendar-view v-model="data.basicDate" @change="onBasicChange" @month-change="onBasicMonthChange" />
-		</view>
-		<text class="uni-log">选中日期：{{ data.basicDate }}</text>
-		<text class="uni-log">最近事件：{{ data.lastEvent }}</text>
+	<!-- 自定义样式 -->
+	<text class="uni-h4">自定义样式（externalClass）</text>
+	<text class="uni-info">同时使用
+		year-month-class、year-month-arrow-class、week-class、week-item-class、day-class、day-selected-class 定制外观。今天默认高亮，可通过
+		today-class 覆盖。</text>
+	<uni-calendar-view v-model="data.styleDate" year-month-class="custom-year-month" year-month-arrow-class="custom-arrow"
+		week-class="custom-week" week-item-class="custom-week-item" day-class="custom-day"
+		day-selected-class="custom-day-selected" today-class="custom-today" />
+	<text class="uni-log">选中日期：{{ data.styleDate }}</text>
+
+	<!-- 日期范围 -->
+	<text class="uni-h4">可选日期范围</text>
+	<text class="uni-info">通过 min-date、max-date 限制可选范围，超出范围的日期置灰且不可点击。示例范围为今天起 30 天。</text>
+	<uni-calendar-view :model-value="data.rangeDate" :min-date="minDate" :max-date="maxDate" @change="onRangeChange" />
+	<text class="uni-log">选中日期：{{ data.rangeDate }}</text>
+
+	<!-- 节假日 -->
+	<text class="uni-h4">节假日高亮</text>
+	<text class="uni-info">通过 holidays 传入节假日日期列表，命中的日期以橙色显示。</text>
+	<uni-calendar-view v-model="data.holidayDate" date="2026-10-01" :holidays="holidays" @change="onHolidayChange" />
+	<text class="uni-log">选中日期：{{ data.holidayDate }}</text>
+
+	<!-- 日期上下方文字 -->
+	<text class="uni-h4">日期上下方文字（以下以万年历为例）</text>
+	<text class="uni-info">通过 day-extras
+		在日期数字上方、下方显示节日、节气、农历等文字。示例按当前显示月份前后各一个月动态生成数据：农历、节气、节日由算法生成（支持任意年份），中国法定节假日通过单独数据按年追加。切换月份时整体替换数组，组件自动刷新。上方、下方文字样式由
+		day-top-class、day-bottom-class 定制，单元格样式由 day-wrap-class 定制。</text>
+	<uni-calendar-view v-model="data.extraDate" :day-extras="dayExtras" @month-change="onExtrasMonthChange"
+		day-wrap-class="custom-day-wrap" today-class="custom-today" day-top-class="custom-day-top"/>
+	<text class="uni-log">选中日期：{{ data.extraDate }}</text>
+	<text class="uni-log">当前 day-extras 覆盖范围：{{ extrasRangeText }}</text>
+
+	<!-- 一周起始日 -->
+	<text class="uni-h4">一周起始日</text>
+	<text class="uni-info">week-start 可指定一周起始日，-1 表示按语言自动适配。星期标题行固定显示。</text>
+	<view class="option-row">
+		<text v-for="(item, index) in weekStartOptions" :key="index" class="option-item"
+			:class="item.value == data.weekStartMode ? 'option-item--active' : ''"
+			@click="onWeekStartSelect(item.value)">{{ item.label }}</text>
+	</view>
+	<view class="test-weekStart-calendar-wrap">
+		<uni-calendar-view v-model="data.weekStartDate" :week-start="data.weekStartMode" />
+	</view>
+	<text class="uni-log">选中日期：{{ data.weekStartDate }}</text>
+
+	<!-- 国际化 -->
+	<text class="uni-h4">国际化</text>
+	<text class="uni-info">内置 17 种语言的月份名称和星期缩写，不传 locale 时跟随系统语言。点击下方语言切换查看效果。</text>
+	<view class="locale-list">
+		<text v-for="(item, index) in localeOptions" :key="item.value" class="locale-item"
+			:class="index == data.localeIndex ? 'locale-item--active' : ''"
+			@click="onLocaleSelect(index)">{{ item.label }}</text>
+	</view>
+	<uni-calendar-view v-model="data.localeDate" :locale="activeLocale" />
+	<text class="uni-log">当前语言：{{ localeOptions[data.localeIndex].label }}</text>
+
+	<!-- 日期范围选择 -->
+	<text class="uni-h4">日期范围选择（range）</text>
+	<text class="uni-info">开启 range 后通过 v-model:range-start、v-model:range-end
+		双向绑定首尾日期：首次点击设置开始日期，再次点击设置结束日期。首尾标签可使用 range-start-label、range-end-label 文案，也可使用同名插槽自定义；中间区间样式通过
+		range-class 定制。</text>
+	<uni-calendar-view ref="viewRangeCalendarRef" range v-model:range-start="data.viewRangeStart"
+		v-model:range-end="data.viewRangeEnd" range-start-label="入住" range-end-label="离店"
+		range-class="custom-range" range-label-class="custom-range-label" :min-date="minDate" :max-date="maxDate"
+		@range-change="onViewRangeChange" />
+	<text class="uni-log">范围：{{ data.viewRangeStart.length > 0 ? data.viewRangeStart : '未选择' }} ~ {{ data.viewRangeEnd.length > 0 ? data.viewRangeEnd : '未选择' }}</text>
+	<view class="button-row">
+		<button class="demo-btn" size="mini" @click="onSetRange">设置范围</button>
+		<button class="demo-btn" size="mini" @click="onClearViewRange">清空范围</button>
+		<button class="demo-btn" size="mini" @click="onReadViewRange">读取范围</button>
 	</view>
 
-	<view class="demo-section">
-		<text class="uni-h4">固定日期与紧凑模式</text>
-		<text class="uni-info">固定2027年1月，周日起始六行网格。切换选中状态保持行高，周末不自动高亮。</text>
-		<view class="test-six-row-calendar-wrap">
-			<uni-calendar-view v-model="fixedDate" date="2027-01" :week-start="0" :holidays="['2027-01-01']" @change="fixedChangeCount++" />
-		</view>
-		<text class="uni-info">compact=1：纯日期紧凑布局。</text>
-		<uni-calendar-view v-model="fixedDate" date="2027-01" :week-start="0" :compact="1" />
-		<text class="uni-info">compact=2：附文与范围标签使用完整信息区。</text>
-		<uni-calendar-view range v-model:range-start="fixedRangeStart" v-model:range-end="fixedRangeEnd" date="2027-01"
-			:compact="2" :day-extras="fixedExtras" range-start-label="入住" range-end-label="离店" />
-		<text class="uni-log">固定日期：{{ fixedDate }}；范围：{{ fixedRangeStart }} ~ {{ fixedRangeEnd }}</text>
-	</view>
+	<!-- 范围首尾标签插槽 -->
+	<text class="uni-h4">范围首尾标签插槽</text>
+	<text class="uni-info">通过 range-start、range-end 插槽自定义首尾日期上方的标签，插槽参数包含 date、start、end；插槽优先于文案属性。</text>
+	<uni-calendar-view range v-model:range-start="data.slotRangeStart" v-model:range-end="data.slotRangeEnd">
+		<template #range-start="slotProps">
+			<text class="custom-slot-label custom-slot-start">{{ slotProps.date.length > 0 ? '入' : '' }}</text>
+		</template>
+		<template #range-end="slotProps">
+			<text class="custom-slot-label custom-slot-end">{{ slotProps.date.length > 0 ? '离' : '' }}</text>
+		</template>
+	</uni-calendar-view>
+	<text class="uni-log">范围：{{ data.slotRangeStart.length > 0 ? data.slotRangeStart : '未选择' }} ~ {{ data.slotRangeEnd.length > 0 ? data.slotRangeEnd : '未选择' }}</text>
 
-	<view class="demo-section">
-		<!-- 自定义样式 -->
-		<text class="uni-h4">自定义样式（externalClass）</text>
-		<text class="uni-info">同时使用
-			year-month-class、year-month-arrow-class、week-class、week-item-class、day-class、day-selected-class 定制外观；选中类在纯日期作用于数字标记、附文作用于单元格，内部文字颜色跨布局覆盖仍有已知限制。今天默认高亮，可通过
-			today-class 覆盖。</text>
-		<uni-calendar-view v-model="data.styleDate" year-month-class="custom-year-month" year-month-arrow-class="custom-arrow"
-			week-class="custom-week" week-item-class="custom-week-item" day-class="custom-day"
-			day-selected-class="custom-day-selected" today-class="custom-today" />
-		<text class="uni-log">选中日期：{{ data.styleDate }}</text>
+	<!-- 组件方法 -->
+	<text class="uni-h4">组件方法</text>
+	<text class="uni-info">通过 ref 调用 prevMonth、nextMonth、goToMonth、goToDate、getSelectedDate 等方法控制日历。</text>
+	<view class="button-row">
+		<button class="demo-btn" size="mini" @click="onPrevMonth">上一月</button>
+		<button class="demo-btn" size="mini" @click="onNextMonth">下一月</button>
+		<button class="demo-btn" size="mini" @click="onGoToMonth">跳到 2027-06</button>
+		<button class="demo-btn" size="mini" @click="onJumpDate">跳到 2027-01-15</button>
+		<button class="demo-btn" size="mini" @click="onReadSelected">读取选中日期</button>
 	</view>
-
-	<view class="demo-section">
-		<!-- 日期范围 -->
-		<text class="uni-h4">可选日期范围</text>
-		<text class="uni-info">通过 min-date、max-date 限制可选范围，超出范围的日期置灰且不可点击。示例范围为今天起 30 天。</text>
-		<uni-calendar-view :model-value="data.rangeDate" :min-date="minDate" :max-date="maxDate" @change="onRangeChange" />
-		<text class="uni-log">选中日期：{{ data.rangeDate }}</text>
-	</view>
-
-	<view class="demo-section">
-		<!-- 节假日 -->
-		<text class="uni-h4">节假日高亮</text>
-		<text class="uni-info">通过 holidays 传入节假日日期列表，命中的日期以橙色显示。</text>
-		<uni-calendar-view v-model="data.holidayDate" date="2026-10-01" :holidays="holidays" @change="onHolidayChange" />
-		<text class="uni-log">选中日期：{{ data.holidayDate }}</text>
-	</view>
-
-	<view class="demo-section">
-		<!-- 日期上下方文字 -->
-		<text class="uni-h4">日期上下方文字（以下以万年历为例）</text>
-		<text class="uni-info">通过 day-extras
-			在日期数字上方、下方显示节日、节气、农历等文字。示例按当前显示月份前后各一个月动态生成数据：农历、节气、节日由算法生成（支持任意年份），中国法定节假日通过单独数据按年追加。切换月份时整体替换数组，组件自动刷新。上方、下方文字样式由
-			day-top-class、day-bottom-class 定制，单元格样式由 day-wrap-class 定制。</text>
-		<uni-calendar-view v-model="data.extraDate" :day-extras="dayExtras" @month-change="onExtrasMonthChange"
-			day-wrap-class="custom-day-wrap" today-class="custom-today" day-top-class="custom-day-top"/>
-		<text class="uni-log">选中日期：{{ data.extraDate }}</text>
-		<text class="uni-log">当前 day-extras 覆盖范围：{{ extrasRangeText }}</text>
-	</view>
-
-	<view class="demo-section">
-		<!-- 一周起始日 -->
-		<text class="uni-h4">一周起始日</text>
-		<text class="uni-info">week-start 可指定一周起始日，-1 表示按语言自动适配。星期标题行固定显示。</text>
-		<view class="option-row">
-			<text v-for="(item, index) in weekStartOptions" :key="index" class="option-item"
-				:class="item.value == data.weekStartMode ? 'option-item--active' : ''"
-				@click="onWeekStartSelect(item.value)">{{ item.label }}</text>
-		</view>
-		<view class="test-weekStart-calendar-wrap">
-			<uni-calendar-view v-model="data.weekStartDate" :week-start="data.weekStartMode" />
-		</view>
-		<text class="uni-log">选中日期：{{ data.weekStartDate }}</text>
-	</view>
-
-	<view class="demo-section">
-		<!-- 国际化 -->
-		<text class="uni-h4">国际化</text>
-		<text class="uni-info">内置 17 种语言的月份名称和星期缩写，不传 locale 时跟随系统语言。点击下方语言切换查看效果。</text>
-		<view class="locale-list">
-			<text v-for="(item, index) in localeOptions" :key="item.value" class="locale-item"
-				:class="index == data.localeIndex ? 'locale-item--active' : ''"
-				@click="onLocaleSelect(index)">{{ item.label }}</text>
-		</view>
-		<uni-calendar-view v-model="data.localeDate" :locale="activeLocale" />
-		<text class="uni-log">当前语言：{{ localeOptions[data.localeIndex].label }}</text>
-	</view>
-
-	<view class="demo-section">
-		<!-- 日期范围选择 -->
-		<text class="uni-h4">日期范围选择（range）</text>
-		<text class="uni-info">开启 range 后通过 v-model:range-start、v-model:range-end
-			双向绑定首尾日期：首次点击设置开始日期，再次点击设置结束日期。首尾标签可使用 range-start-label、range-end-label 文案，也可使用同名插槽自定义；中间区间样式通过
-			range-class 定制。</text>
-		<uni-calendar-view ref="viewRangeCalendarRef" range v-model:range-start="data.viewRangeStart"
-			v-model:range-end="data.viewRangeEnd" range-start-label="入住" range-end-label="离店"
-			range-class="custom-range" range-label-class="custom-range-label" :min-date="minDate" :max-date="maxDate"
-			@range-change="onViewRangeChange" />
-		<text class="uni-log">范围：{{ data.viewRangeStart.length > 0 ? data.viewRangeStart : '未选择' }} ~ {{ data.viewRangeEnd.length > 0 ? data.viewRangeEnd : '未选择' }}</text>
-		<view class="button-row">
-			<button class="demo-btn" size="mini" @click="onSetRange">设置范围</button>
-			<button class="demo-btn" size="mini" @click="onClearViewRange">清空范围</button>
-			<button class="demo-btn" size="mini" @click="onReadViewRange">读取范围</button>
-		</view>
-	</view>
-
-	<view class="demo-section">
-		<!-- 范围首尾标签插槽 -->
-		<text class="uni-h4">范围首尾标签插槽</text>
-		<text class="uni-info">通过 range-start、range-end 插槽自定义首尾日期上方的标签，插槽参数包含 date、start、end；插槽优先于文案属性。</text>
-		<uni-calendar-view range v-model:range-start="data.slotRangeStart" v-model:range-end="data.slotRangeEnd">
-			<template #range-start="slotProps">
-				<text class="custom-slot-label custom-slot-start">{{ slotProps.date.length > 0 ? '入' : '' }}</text>
-			</template>
-			<template #range-end="slotProps">
-				<text class="custom-slot-label custom-slot-end">{{ slotProps.date.length > 0 ? '离' : '' }}</text>
-			</template>
-		</uni-calendar-view>
-		<text class="uni-log">范围：{{ data.slotRangeStart.length > 0 ? data.slotRangeStart : '未选择' }} ~ {{ data.slotRangeEnd.length > 0 ? data.slotRangeEnd : '未选择' }}</text>
-	</view>
-
-	<view class="demo-section">
-		<!-- 组件方法 -->
-		<text class="uni-h4">组件方法</text>
-		<text class="uni-info">通过 ref 调用 prevMonth、nextMonth、goToMonth、goToDate、getSelectedDate 等方法控制日历。</text>
-		<view class="button-row">
-			<button class="demo-btn" size="mini" @click="onPrevMonth">上一月</button>
-			<button class="demo-btn" size="mini" @click="onNextMonth">下一月</button>
-			<button class="demo-btn" size="mini" @click="onGoToMonth">跳到 2027-06</button>
-			<button class="demo-btn" size="mini" @click="onJumpDate">跳到 2027-01-15</button>
-			<button class="demo-btn" size="mini" @click="onReadSelected">读取选中日期</button>
-		</view>
-		<uni-calendar-view ref="methodCalendarRef" v-model="data.methodDate" />
-		<text class="uni-log">选中日期：{{ data.methodDate }}</text>
-	</view>
-
+	<uni-calendar-view ref="methodCalendarRef" v-model="data.methodDate" />
+	<text class="uni-log">选中日期：{{ data.methodDate }}</text>
 </template>
 
 <script setup lang="ts">
-	const fixedDate = ref('2027-01-15')
-	const fixedChangeCount = ref(0)
-	const basicChangeCount = ref(0)
-	const fixedRangeStart = ref('2027-01-08')
-	const fixedRangeEnd = ref('2027-01-20')
-	const fixedExtras = [{ date: '2027-01-09', top: '周末', bottom: '活动' }, { date: '2027-01-10', bottom: '预约' }]
 	type LocaleOption = {
 		label : string
 		value : string
@@ -644,7 +601,6 @@
 	}
 
 	function onBasicChange(date : string) {
-		basicChangeCount.value++
 		logEvent(`change：${date}`)
 	}
 
@@ -733,31 +689,6 @@
 </script>
 
 <style>
-	page {
-		padding: 12px 16px 24px;
-		box-sizing: border-box;
-		background-color: var(--uni-page-bg, #ffffff);
-	}
-
-	.uni-info {
-		line-height: 20px;
-	}
-
-	.uni-log {
-		width: 100%;
-		line-height: 18px;
-		box-sizing: border-box;
-		white-space: pre-wrap;
-		word-break: break-all;
-	}
-
-	.demo-section {
-		width: 100%;
-		min-width: 0;
-		margin-bottom: 20px;
-		box-sizing: border-box;
-	}
-
 	.option-row {
 		flex-direction: row;
 		flex-wrap: wrap;
@@ -765,11 +696,11 @@
 	}
 
 	.option-item {
-		margin: 0 8px 8px 0;
-		padding: 6px 12px;
-		border-radius: var(--uni-field-border-radius, 5px);
-		font-size: 14px;
-		color: var(--uni-text);
+		margin-right: 8px;
+		margin-bottom: 8px;
+		padding: 6px 14px;
+		border-radius: 14px;
+		font-size: 12px;
 		background-color: var(--uni-button-fill);
 	}
 
@@ -785,11 +716,11 @@
 	}
 
 	.locale-item {
-		margin: 0 8px 8px 0;
-		padding: 6px 12px;
-		border-radius: var(--uni-field-border-radius, 5px);
-		font-size: 14px;
-		color: var(--uni-text);
+		margin-right: 8px;
+		margin-bottom: 8px;
+		padding: 6px 10px;
+		border-radius: 14px;
+		font-size: 12px;
 		background-color: var(--uni-button-fill);
 	}
 
@@ -801,43 +732,45 @@
 	.button-row {
 		flex-direction: row;
 		flex-wrap: wrap;
-		margin: 8px 0;
+		margin-bottom: 8px;
 	}
 
 	.demo-btn {
-		align-self: flex-start;
-		margin: 0 8px 6px 0;
+		margin-right: 8px;
+		margin-bottom: 8px;
+		font-size: 12px;
 	}
 
 	/* externalClass 自定义样式 */
 	.custom-year-month {
-		font-size: 14px;
+		font-size: 19px;
 		font-weight: bold;
-		color: var(--uni-primary-color);
+		color: #7c3aed;
 	}
 
 	.custom-arrow {
-		font-size: 18px;
-		color: var(--uni-primary-color);
+		font-size: 24px;
+		color: #7c3aed;
 	}
 
 	.custom-week {
-		border-radius: var(--uni-field-border-radius, 5px);
-		background-color: var(--uni-secondary-bg);
+		border-radius: 6px;
+		background-color: #f3e8ff;
 	}
 
 	.custom-week-item {
 		font-weight: bold;
-		color: var(--uni-primary-color);
+		color: #7c3aed;
+		opacity: 1;
 	}
 
 	.custom-day {
-		font-size: 14px;
+		font-size: 15px;
 	}
 
 	.custom-day-selected {
-		border-radius: var(--uni-field-border-radius, 5px);
-		background-color: var(--uni-primary-color);
+		border-radius: 8px;
+		background-color: #7c3aed;
 		color: #ffffff;
 	}
 
@@ -847,31 +780,27 @@
 	}
 
 	.custom-day-wrap {
-		height: 56px;
+		height: 72px;
 	}
 
 	.custom-day-top {
 		font-size: 10px;
-		color: var(--uni-system-orange);
+		color: #ff5500;
 	}
 
 	.custom-day-bottom {
 		font-size: 10px;
 		color: var(--uni-secondary-text, #999999);
+		opacity: 1;
 	}
 
 	/* 范围选择 externalClass */
 	.custom-range {
-		background-color: rgba(0, 122, 255, 0.16);
-	}
-	@media (prefers-color-scheme: dark) {
-		.custom-range {
-			background-color: rgba(64, 156, 255, 0.36);
-		}
+		background-color: rgba(124, 58, 237, 0.16);
 	}
 
 	.custom-range-label {
-		color: var(--uni-primary-color);
+		color: #7c3aed;
 		font-weight: bold;
 	}
 
@@ -892,20 +821,13 @@
 		color: #ffffff;
 	}
 
-	/* #ifdef WEB */
-	.option-item,
-	.locale-item {
-		cursor: pointer;
-	}
-
-	.option-item:not(.option-item--active):hover,
-	.locale-item:not(.locale-item--active):hover {
-		background-color: var(--uni-hover-bg);
-	}
-	/* #endif */
 	@media (prefers-color-scheme: dark) {
-		page {
-			background-color: var(--uni-page-bg, #191919);
+		.custom-range {
+			background-color: rgba(167, 139, 250, 0.28);
+		}
+
+		.custom-range-label {
+			color: #a78bfa;
 		}
 	}
 </style>

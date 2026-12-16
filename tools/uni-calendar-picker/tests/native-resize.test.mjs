@@ -53,7 +53,6 @@ test('closed/closing/unmounted resize cannot restart work or commit stale geomet
   // Also exercise the existing handler guard if a platform delivers an already queued callback.
   p.onNativeWindowResize()
   await p.tick(1000)
-  assert.equal(p.read().opened, false)
   assert.equal(p.pending(), 0)
   assert.deepEqual(p.errors, [])
 })

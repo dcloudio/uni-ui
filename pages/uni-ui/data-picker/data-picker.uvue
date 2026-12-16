@@ -1,153 +1,94 @@
 <template>
-  <text class="uni-info">支持本地数据、云端数据和自定义插槽；下面示例会把 change、nodeclick、popupopened、popupclosed 的触发结果实时显示在页面底部。</text>
-
-  <view class="demo-section">
-    <text class="uni-h4">单列本地数据</text>
-    <text class="uni-info">localdata 传入不含 children 的扁平数组时为单列模式。</text>
-    <uni-data-picker placeholder="请选择城市" popup-title="请选择" tab-placeholder="请选择" :localdata="cityList"
-      field-class="test-picker-field" value-class="test-picker-value" placeholder-class="test-picker-placeholder"
-      v-model="cityValue" @change="onchange" @nodeclick="onnodeclick" @popupopened="onpopupopened"
-      @popupclosed="onpopupclosed"></uni-data-picker>
+  <view class="intro">
+    <text class="page-title">uni-data-picker 级联选择</text>
+    <text class="page-desc">支持本地数据、云端数据和自定义插槽；下面示例会把 change、nodeclick、popupopened、popupclosed 的触发结果实时显示在页面底部。</text>
   </view>
 
-  <view class="demo-section">
-    <text class="uni-h4">多列本地数据</text>
-    <text class="uni-info">树形数组通过 children 逐级展开，选中叶子节点后完成选择。</text>
-    <uni-data-picker placeholder="请选择班级" popup-title="请选择" tab-placeholder="请选择" :localdata="classDataTree"
-      input-class="test-legacy-field" field-class="test-path-field" value-class="test-path-value"
-      v-model="classValue" @change="onchange" @nodeclick="onnodeclick" @popupopened="onpopupopened"
-      @popupclosed="onpopupclosed"></uni-data-picker>
-  </view>
+  <text class="uni-h4">单列本地数据</text>
+  <text class="section-desc">localdata 传入不含 children 的扁平数组时为单列模式。</text>
+  <uni-data-picker placeholder="请选择城市" popup-title="请选择" tab-placeholder="请选择" :localdata="cityList"
+    v-model="cityValue" @change="onchange" @nodeclick="onnodeclick" @popupopened="onpopupopened"
+    @popupclosed="onpopupclosed"></uni-data-picker>
 
-  <view class="demo-section">
-    <text class="uni-h4">短列表与空状态</text>
-    <text class="uni-info">Web 下拉随实际内容贴合；空列表显示已加载空态，不代表云端查询错误。</text>
-    <uni-data-picker class="demo-control" :localdata="shortOptions" placeholder="单个候选" tab-placeholder="请选择" field-class="test-short-field" />
-    <uni-data-picker :localdata="[]" placeholder="打开空列表" tab-placeholder="请选择" field-class="test-empty-field" />
-  </view>
+  <text class="uni-h4">多列本地数据</text>
+  <text class="section-desc">树形数组通过 children 逐级展开，选中叶子节点后完成选择。</text>
+  <uni-data-picker placeholder="请选择班级" popup-title="请选择" tab-placeholder="请选择" :localdata="classDataTree"
+    v-model="classValue" @change="onchange" @nodeclick="onnodeclick" @popupopened="onpopupopened"
+    @popupclosed="onpopupclosed"></uni-data-picker>
 
-  <view class="demo-section">
-    <text class="uni-h4">本地字符串值与异步数据</text>
-    <text class="uni-info">初值先到，点击载入数据后回显完整路径；切换值、无效值及关闭重开时绑定值与显示路径分别保持正确。</text>
-    <view class="button-row">
-      <button class="demo-button test-async-data" size="mini" @click="asyncOptions = classDataTree">载入本地数据</button>
-      <button class="demo-button test-async-value" size="mini" @click="asyncValue = '2-3'">换为2.3班</button>
-      <button class="demo-button test-async-invalid" size="mini" @click="asyncValue = 'missing'">设为无效值</button>
-    </view>
-    <uni-data-picker :localdata="asyncOptions" v-model="asyncValue" placeholder="暂无有效路径" tab-placeholder="请选择" field-class="test-async-field" value-class="test-async-path" />
-    <text class="uni-log">绑定值：{{asyncValue}}</text>
-  </view>
+  <text class="uni-h4">禁用（点击不打开弹层）</text>
+  <uni-data-picker placeholder="禁用状态，不可选择" popup-title="请选择" tab-placeholder="请选择" :localdata="classDataTree"
+    disabled v-model="classValue"></uni-data-picker>
 
-  <view class="demo-section">
-    <text class="uni-h4">禁用（点击不打开弹层）</text>
-    <uni-data-picker class="demo-control" placeholder="禁用状态，不可选择" popup-title="请选择" tab-placeholder="请选择" :localdata="classDataTree"
-      field-class="test-disabled-field" value-class="test-disabled-value" arrow-class="test-disabled-arrow"
-      disabled :model-value="disabledPath"></uni-data-picker>
-    <uni-data-picker placeholder="禁用空值，显示占位文字" :localdata="cityList"
-      field-class="test-disabled-empty-field" placeholder-class="test-disabled-placeholder" disabled></uni-data-picker>
-  </view>
+  <text class="uni-h4">default-props、split 与 ellipsis</text>
+  <text class="section-desc">通过 default-props 映射 name/id 字段，split 自定义层级分隔符，ellipsis 控制已选文字是否省略。</text>
+  <uni-data-picker placeholder="请选择班级" popup-title="请选择" tab-placeholder="请选择" :localdata="mappedTree"
+    :default-props="mappedFields" split=" > " :ellipsis="false" v-model="mappedValue"
+    @change="onchange" @nodeclick="onnodeclick"></uni-data-picker>
 
-  <view class="demo-section">
-    <text class="uni-h4">裸框（uni-bare）</text>
-    <text class="uni-info">field-class、根节点 class 和兼容的 input-class 均支持 uni-bare；组件内置透明、无边框和无焦点边框效果。</text>
-    <uni-data-picker class="demo-control" :localdata="cityList" v-model="cityValue" placeholder="field-class 裸框"
-      field-class="uni-bare test-field-bare"></uni-data-picker>
-    <uni-data-picker :localdata="cityList" v-model="cityValue" placeholder="根节点 class 裸框"
-      class="uni-bare demo-control" field-class="test-root-bare"></uni-data-picker>
-    <uni-data-picker :localdata="cityList" v-model="cityValue" placeholder="input-class 兼容裸框"
-      input-class="uni-bare test-legacy-bare"></uni-data-picker>
-  </view>
-
-  <view class="demo-section">
-    <text class="uni-h4">default-props、split 与 ellipsis</text>
-    <text class="uni-info">通过 default-props 映射 name/id 字段，split 自定义层级分隔符，ellipsis 控制已选文字是否省略。</text>
-    <uni-data-picker placeholder="请选择班级" popup-title="请选择" tab-placeholder="请选择" :localdata="mappedTree"
-      :default-props="mappedFields" split=" > " :ellipsis="false" v-model="mappedValue"
-      @change="onchange" @nodeclick="onnodeclick"></uni-data-picker>
-  </view>
-
-  <view class="demo-section">
-    <text class="uni-h4">长路径：单行省略与完整换行</text>
-    <text class="uni-info">同一条两级路径，上方可切换 ellipsis，下方固定 false；两种显示方式均保留完整节点数据和分隔符。</text>
-    <view class="button-row">
-      <button class="demo-button test-path-ellipsis-toggle" size="mini" @click="longEllipsis = !longEllipsis">{{ longEllipsis ? '切换为完整换行' : '切换为单行省略' }}</button>
-    </view>
-    <text class="uni-info">单行省略（可切换）</text>
-    <uni-data-picker class="demo-control" :localdata="longTree" :model-value="longPath" :ellipsis="longEllipsis"
-      field-class="test-path-ellipsis-field" value-class="test-path-ellipsis-value" @change="onchange" />
-    <text class="uni-info">完整换行</text>
-    <uni-data-picker :localdata="longTree" :model-value="longPath" :ellipsis="false"
-      field-class="test-path-wrap-field" value-class="test-path-wrap-value" @change="onchange" />
-  </view>
-
-  <view class="demo-section">
-    <text class="uni-h4">自定义插槽</text>
-    <text class="uni-info">默认插槽参数为 data（已选节点数组）和 error（云端查询错误）。</text>
-    <uni-data-picker v-slot:default="{ data, error }" title="请选择" :localdata="classDataTree" tab-placeholder="请选择"
-      v-model="classValue">
-      <view class="input-border">
-        <view v-if="error" class="error">
-          <text flatten>{{ error.errMsg }}</text>
-        </view>
-        <view v-else-if="data.length" class="input-selected">
-          <view v-for="(item, index) in data" :key="index" class="selected-item">
-            <text flatten>{{ item.text }}</text>
-          </view>
-        </view>
-        <view v-else><text flatten>请选择</text></view>
+  <text class="uni-h4">自定义插槽</text>
+  <text class="section-desc">默认插槽参数为 data（已选节点数组）和 error（云端查询错误）。</text>
+  <uni-data-picker v-slot:default="{ data, error }" title="请选择" :localdata="classDataTree" tab-placeholder="请选择"
+    v-model="classValue">
+    <view class="input-border">
+      <view v-if="error" class="error">
+        <text flatten>{{ error.errMsg }}</text>
       </view>
-    </uni-data-picker>
-  </view>
+      <view v-else-if="data.length" class="input-selected">
+        <view v-for="(item, index) in data" :key="index" class="selected-item">
+          <text flatten>{{ item.text }}</text>
+        </view>
+      </view>
+      <view v-else><text flatten>请选择</text></view>
+    </view>
+  </uni-data-picker>
 
-  <view class="demo-section">
-    <text class="uni-h4">Cloud 数据（单列）</text>
-    <text class="uni-info">同时不传 self-field 和 parent-field 时为单列模式，可配合 where、orderby、分页与总数查询。</text>
-    <uni-data-picker placeholder="请选择城市" popup-title="请选择城市" tab-placeholder="请选择" collection="opendb-city-china"
-      field="code as value, name as text" where="eq(type, 2)" orderby="value asc" :page-size="50" :page-current="1"
-      :getcount="true" v-model="singleAddress" @change="onchange" @nodeclick="onnodeclick">
-    </uni-data-picker>
-  </view>
+  <text class="uni-h4">Cloud 数据（单列）</text>
+  <text class="section-desc">同时不传 self-field 和 parent-field 时为单列模式，可配合 where、orderby、分页与总数查询。</text>
+  <uni-data-picker placeholder="请选择城市" popup-title="请选择城市" tab-placeholder="请选择" collection="opendb-city-china"
+    field="code as value, name as text" where="eq(type, 2)" orderby="value asc" :page-size="50" :page-current="1"
+    :getcount="true" v-model="singleAddress" @change="onchange" @nodeclick="onnodeclick">
+  </uni-data-picker>
 
-  <view class="demo-section">
-    <text class="uni-h4">Cloud 数据（树形）</text>
-    <text class="uni-info">传入 self-field 与 parent-field 开启树形模式，可配置 gettree、gettreepath、startwith、limitlevel。</text>
-    <uni-data-picker placeholder="请选择地址" popup-title="请选择所在地区" tab-placeholder="请选择" :preload="true"
-      :step-searh="true" self-field="code" parent-field="parent_code" collection="opendb-city-china" orderby="value asc"
-      :page-size="50" field="code as value, name as text, eq(type, 2) as isleaf" :limitlevel="10" v-model="address" @nodeclick="onnodeclick" @change="onchange"
-      @popupopened="onpopupopened" @popupclosed="onpopupclosed">
-    </uni-data-picker>
-  </view>
+  <text class="uni-h4">Cloud 数据（树形）</text>
+  <text class="section-desc">传入 self-field 与 parent-field 开启树形模式，可配置 gettree、gettreepath、startwith、limitlevel。</text>
+  <uni-data-picker placeholder="请选择地址" popup-title="请选择所在地区" tab-placeholder="请选择" :preload="true"
+    :step-searh="true" self-field="code" parent-field="parent_code" collection="opendb-city-china" orderby="value asc"
+    :page-size="50" field="code as value, name as text, eq(type, 2) as isleaf" :limitlevel="10" v-model="address" @nodeclick="onnodeclick" @change="onchange"
+    @popupopened="onpopupopened" @popupclosed="onpopupclosed">
+  </uni-data-picker>
 
-  <view class="demo-section">
-    <text class="uni-h4">其他 datacom 参数</text>
-    <text class="uni-info">groupby、group-field、distinct、foreign-key、page-data、multiple、manual、load-time、page-indistinct 等参数按需传入；未使用的参数不会影响本地数据。</text>
-    <uni-data-picker placeholder="请选择班级" popup-title="请选择" tab-placeholder="请选择" :localdata="classDataTree"
-      groupby="" group-field="" :distinct="false" foreign-key="" page-data="add" :multiple="false" :manual="false"
-      load-time="auto" :page-indistinct="false" :gettreepath="''" v-model="extraValue" @change="onchange"></uni-data-picker>
-  </view>
+  <text class="uni-h4">其他 datacom 参数</text>
+  <text class="section-desc">groupby、group-field、distinct、foreign-key、page-data、multiple、manual、load-time、page-indistinct 等参数按需传入；未使用的参数不会影响本地数据。</text>
+  <uni-data-picker placeholder="请选择班级" popup-title="请选择" tab-placeholder="请选择" :localdata="classDataTree"
+    groupby="" group-field="" :distinct="false" foreign-key="" page-data="add" :multiple="false" :manual="false"
+    load-time="auto" :page-indistinct="false" :gettreepath="''" v-model="extraValue" @change="onchange"></uni-data-picker>
 
-  <view class="demo-section">
-    <text class="uni-h4">externalClass 自定义输入框、弹出框样式</text>
-    <uni-data-picker placeholder="请选择班级" popup-title="请选择" tab-placeholder="请选择" :localdata="classDataTree"
-      v-model="externalClassValue" input-class="demo-picker-input" value-class="demo-picker-value"
-      placeholder-class="demo-picker-placeholder" error-class="demo-picker-error"
-      title-class="demo-picker-title" close-class="demo-picker-close"
-      popup-class="demo-picker-popup" mask-class="demo-picker-mask" @change="onchange"
-      @nodeclick="onnodeclick" @popupopened="onpopupopened" @popupclosed="onpopupclosed"></uni-data-picker>
-  </view>
+  <text class="uni-h4">externalClass 自定义输入框、弹出框样式</text>
+  <uni-data-picker placeholder="请选择班级" popup-title="请选择" tab-placeholder="请选择" :localdata="classDataTree"
+    v-model="externalClassValue" input-class="demo-picker-input" error-class="demo-picker-error"
+    title-class="demo-picker-title" close-class="demo-picker-close"
+    popup-class="demo-picker-popup" mask-class="demo-picker-mask" @change="onchange"
+    @nodeclick="onnodeclick" @popupopened="onpopupopened" @popupclosed="onpopupclosed"></uni-data-picker>
 
-  <view class="demo-section">
-    <text class="uni-h4">弹层模式与边缘定位</text>
-    <text class="uni-info">Web 大于 700px 是下拉，其余是底部弹层。打开后滚动页面或调整窗口，观察位置和限高；靠近底部时下拉向上展开。模式类与兼容 popup-class 同时应用。</text>
-    <uni-data-picker :localdata="classDataTree" v-model="placementValue" popup-title="请选择班级" tab-placeholder="请选择"
-      field-class="test-placement-field" popup-class="test-popup-legacy"
-      dropdown-class="test-popup-dropdown" bottom-sheet-class="test-popup-sheet"
-      mask-class="test-popup-mask" @change="onchange" @popupopened="onpopupopened" @popupclosed="onpopupclosed" />
-  </view>
-
-  <view class="demo-section">
-    <text class="uni-h4">事件结果</text>
-    <text class="uni-log">{{ '最近事件：' + eventState.lastEvent + '\n弹窗状态：' + eventState.popupState + '\nchange：' + eventState.changeValue + '\nnodeclick：' + eventState.nodeClick }}</text>
+  <text class="uni-h4">事件结果</text>
+  <view class="event-panel">
+    <view class="event-row">
+      <text class="event-label">最近事件</text>
+      <text class="event-value">{{ eventState.lastEvent }}</text>
+    </view>
+    <view class="event-row">
+      <text class="event-label">弹窗状态</text>
+      <text class="event-value">{{ eventState.popupState }}</text>
+    </view>
+    <view class="event-row">
+      <text class="event-label">change</text>
+      <text class="event-value">{{ eventState.changeValue }}</text>
+    </view>
+    <view class="event-row">
+      <text class="event-label">nodeclick</text>
+      <text class="event-value">{{ eventState.nodeClick }}</text>
+    </view>
   </view>
 </template>
 
@@ -159,32 +100,16 @@
     nodeClick : string
   }
 
-  const longRootText = '华东研发中心，负责跨平台组件规范、交互一致性与质量保障。'.repeat(4)
-  const longLeafText = '组件样式与回归验收协作小组，负责长文字、边界布局及选择行为检查。'.repeat(4)
-  const longLeaf : Record<string, any> = { text: longLeafText, value: 'long-leaf' }
-  const longRoot : Record<string, any> = { text: longRootText, value: 'long-root', children: [longLeaf] }
-  const longTree : Array<Record<string, any>> = [longRoot]
-  const longPath : Array<Record<string, any>> = [longRoot, longLeaf]
-  const longEllipsis = ref(true)
-
   const address = ref('110101')
   const singleAddress = ref('110101')
   const classValue = ref('1-2')
-  const disabledPath = ref([
-    { text: '1年级', value: '1-0' },
-    { text: '1.2班', value: '1-2' }
-  ])
   const externalClassValue = ref('')
   const mappedValue = ref('1-2')
   const extraValue = ref('1-2')
-  const shortOptions = [{ text: '唯一候选', value: 'only' }]
-  const asyncValue = ref('1-2')
-  const asyncOptions = ref<Array<Record<string, any>>>([])
   const classDataTree = ref(buildClassDataTree())
   const mappedTree = ref(buildMappedTree())
   const cityValue = ref('')
   const cityList = ref(buildCityList())
-  const placementValue = ref('')
   const mappedFields = { text: 'name', value: 'id' }
 
   const eventState = reactive<EventState>({
@@ -307,55 +232,44 @@
 
 <style>
   page {
-    padding: 12px 16px 24px;
-    box-sizing: border-box;
-    background-color: var(--uni-page-bg, #ffffff);
+    padding: 12px;
+    background-color: var(--background-color, #f5f5f5);
   }
 
-  .demo-section {
-    width: 100%;
-    min-width: 0;
-    margin-bottom: 20px;
-    box-sizing: border-box;
+  .intro {
+    padding: 4px;
+    margin-bottom: 12px;
   }
 
-  .uni-info {
+  .page-title {
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--text-color, #333333);
+  }
+
+  .page-desc {
+    margin-top: 6px;
+    font-size: 13px;
     line-height: 20px;
+    color: var(--secondary-text-color, #657180);
   }
 
-  .uni-log {
-    width: 100%;
-    line-height: 18px;
-    box-sizing: border-box;
-    white-space: pre-wrap;
-    word-break: break-all;
-  }
-
-  .demo-control {
+  .section-desc {
+    margin-top: 4px;
     margin-bottom: 8px;
-  }
-
-  .button-row {
-    flex-direction: row;
-    flex-wrap: wrap;
-    margin: 8px 0;
-  }
-
-  .demo-button {
-    margin: 0 8px 6px 0;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--secondary-text-color, #657180);
   }
 
   .input-border {
-    border: 1px solid var(--uni-border, #e5e5e5);
-    min-height: var(--uni-field-min-height, 32px);
-    justify-content: center;
-    border-radius: var(--uni-field-border-radius, 5px);
-    padding: 0 var(--uni-field-padding-left, 8px);
+    border: 1px solid #b3e5fc;
+    border-radius: 5px;
+    padding: 2px 4px;
   }
 
   .input-selected {
     flex-direction: row;
-    flex-wrap: wrap;
     line-height: 2;
   }
 
@@ -364,26 +278,18 @@
   }
 
   .demo-picker-input {
-    background-color: var(--uni-field-fill, #ffffff);
-    border-color: var(--uni-system-green, #34c759);
+    background-color: #f0fdf4;
+    border-color: #22c55e;
     border-radius: 10px;
     padding: 8px 10px;
   }
 
-  .demo-picker-value {
-    font-weight: 600;
-  }
-
-  .demo-picker-placeholder {
-    text-align: right;
-  }
-
   .demo-picker-error {
-    color: var(--uni-system-red, #ff3b30);
+    color: #ea580c;
   }
 
   .demo-picker-title {
-    color: var(--uni-system-green, #34c759);
+    color: #16a34a;
     font-weight: 700;
   }
 
@@ -393,48 +299,61 @@
 
   .demo-picker-popup {
     height: 300px;
-    background-color: var(--uni-sheet-bg, #ffffff);
+    background-color: #f0fdf4;
     border-top-left-radius: 16px;
     border-top-right-radius: 16px;
   }
 
   .demo-picker-mask {
-    background-color: var(--uni-sheet-overlay, rgba(0, 0, 0, 0.3));
+    background-color: rgba(34, 197, 94, 0.25);
+  }
+
+  .event-panel {
+    margin-top: 8px;
+    margin-bottom: 20px;
+    padding: 10px 12px;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 8px;
+    background-color: var(--active-background-color, #f8fafc);
+  }
+
+  .event-row {
+    flex-direction: row;
+    padding: 4px 0;
+  }
+
+  .event-label {
+    width: 76px;
+    font-size: 13px;
+    color: var(--secondary-text-color, #657180);
+  }
+
+  .event-value {
+    flex: 1;
+    font-size: 13px;
+    color: var(--text-color, #0f172a);
   }
 
   @media (prefers-color-scheme: dark) {
-    page {
-      background-color: var(--uni-page-bg, #191919);
-    }
-
-    .uni-info {
-      color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6));
-    }
-
     .input-border {
-      border-color: var(--uni-border, #383838);
+      border-color: rgba(145, 202, 255, 0.4);
     }
 
     .demo-picker-input {
-      background-color: var(--uni-field-fill, #232323);
-      border-color: var(--uni-system-green, #40d878);
+      background-color: #16351f;
+      border-color: #22c55e;
     }
 
     .demo-picker-error {
-      color: var(--uni-system-red, #ff5b5f);
+      color: #ff9c6e;
     }
 
     .demo-picker-title {
-      color: var(--uni-system-green, #40d878);
+      color: #4ade80;
     }
 
     .demo-picker-popup {
-      background-color: var(--uni-sheet-bg, #2c2c2c);
-    }
-
-    .demo-picker-mask {
-      background-color: var(--uni-sheet-overlay, rgba(0, 0, 0, 0.55));
+      background-color: #16351f;
     }
   }
-
 </style>

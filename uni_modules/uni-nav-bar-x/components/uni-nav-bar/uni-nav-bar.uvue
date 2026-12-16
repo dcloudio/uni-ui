@@ -370,6 +370,7 @@
   const back = () => { uni.navigateBack({}) }
   // #ifdef WEB
   function onBackKeydown(event: KeyboardEvent) {
+    if (event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) return
     if (event.key == 'Enter' || event.key == ' ') {
       event.preventDefault()
       back()

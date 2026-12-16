@@ -9,7 +9,7 @@ describe('expandable-text', () => {
 
   beforeEach(async () => {
     page = await program.reLaunch(PAGE_PATH)
-    await page.waitFor('.test-default-text')
+    await page.waitFor('.expandable-text-node')
     await page.waitFor(1000)
   })
 
@@ -31,7 +31,7 @@ describe('expandable-text', () => {
 
   async function tapButton(index) {
     // 示例按钮依次为：缩短文字、缩小默认组件、加宽自定义组件、重置。
-    const buttons = await page.$$('.test-dynamic-actions button')
+    const buttons = await page.$$('button')
     expect(buttons.length).toBe(4)
     await buttons[index].tap()
     await page.waitFor(500)

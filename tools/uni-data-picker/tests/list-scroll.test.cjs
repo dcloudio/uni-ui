@@ -54,7 +54,7 @@ test('path navigation still schedules list scrollTo only after actual Vue nextTi
 
 function dragFixture() {
   const picker = fs.readFileSync(path.resolve(__dirname, '../../../uni_modules/uni-data-picker-x/components/uni-data-picker/uni-data-picker.uvue'), 'utf8')
-  const getter = picker.slice(picker.indexOf('  function getListScrollTop()'), picker.indexOf('  // 统一模式口径'))
+  const getter = picker.slice(picker.indexOf('  function getListScrollTop()'), picker.indexOf('  function isWideScreenPopup()'))
   const drag = picker.slice(picker.indexOf('  function handleDragMove('), picker.indexOf('  function onTitleTouchMove('))
   const scroll = handler('h5'), offsets = [], isWide = vue.ref(false)
   const pickerView = vue.shallowRef({ getScrollTop: scroll.getScrollTop })

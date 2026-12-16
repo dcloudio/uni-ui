@@ -66,7 +66,7 @@
 			ref="popupRef"
 			<!-- #endif -->
 			class="uni-dropdown"
-			:class="[dropdownClass, popupVisible ? 'uni-dropdown--visible' : '']"
+			:class="[dropdownClass, opened ? 'uni-dropdown--visible' : '']"
 			:style="optionsStyle"
 			<!-- #ifndef WEB -->
 			:scroll-into-view="scrollIntoViewId"
@@ -75,7 +75,6 @@
 			<!-- #ifdef WEB -->
 			style="overflow-y: auto;"
 			:aria-hidden="!opened"
-			@mouseleave="onOptionsPointerLeave"
 			<!-- #endif -->
 		>
 			<view class="uni-combobox-pop__content">
@@ -96,9 +95,6 @@
 						index == highlightedIndex ? optionTextHighlightClass : ''
 					]"
 					@click.stop="selectOption(index)"
-					<!-- #ifdef WEB -->
-					@mousemove="onOptionPointerMove(index)"
-					<!-- #endif -->
 				>
 					<text class="uni-combobox-pop__item-text" :class="[optionTextClass, index == highlightedIndex ? optionTextHighlightClass : '']" style="background-color: transparent;" flatten>{{ item }}</text>
 					<text class="uni-combobox-pop__check" :class="[
@@ -275,7 +271,7 @@ type Props = {
 	 */
 	fieldClass? : string.ClassString,
 	/**
-	 * @description 右侧箭头自定义样式类；5.36+ 为内置字体图标，可通过 color、font-size 等定制
+	 * @description 右侧箭头自定义样式类
 	 * @default ""
 	 * @uniPlatform {
 	 *   "app": {
@@ -492,11 +488,8 @@ const defaultOptionHeight = 44
 // #ifdef WEB
 const compactOptionHeight = 32
 // #endif
-const popupBorderHeight = ref(2)
+const popupBorderHeight = 2
 const popupGap = 4
-const popupDuration = 120
-let popupOpenTimer = 0
-let popupCloseTimer = 0
 
 function getOptionHeight() : number {
 	// #ifdef WEB
@@ -514,13 +507,12 @@ function getOptionId(index : number) : string {
 const currentValue = ref<string>(props.modelValue)
 const opened = ref<boolean>(false)
 const popupReady = ref<boolean>(false)
-const popupVisible = ref<boolean>(false)
 const filterEnabled = ref<boolean>(false)
 const highlightedIndex = ref<number>(-1)
 const popupLeft = ref<number>(0)
 const popupTop = ref<number>(0)
 const popupWidth = ref<number>(0)
-const popupHeight = ref<number>(getComboboxPopupHeight(1, getOptionHeight(), popupBorderHeight.value))
+const popupHeight = ref<number>(getComboboxPopupHeight(1, getOptionHeight(), popupBorderHeight))
 const keyboardHeight = ref<number>(0)
 let positionRequestId = 0
 // #ifdef APP
@@ -570,9 +562,6 @@ function findMatchedIndex(list : string[], keyword : string) : number {
 }
 
 function syncHighlight() {
-	// #ifdef WEB
-	highlightByPointer = false
-	// #endif
 	const list = visibleOptions.value
 	if (list.length == 0) {
 		highlightedIndex.value = -1
@@ -581,20 +570,6 @@ function syncHighlight() {
 	const matchedIndex = findMatchedIndex(list, currentValue.value)
 	highlightedIndex.value = matchedIndex
 }
-
-// #ifdef WEB
-function scrollWebOptionIntoView(targetId : string) {
-	const element = popupRef.value as HTMLElement | null
-	const target = document.getElementById(targetId)
-	if (element == null || target == null || !element.contains(target)) return
-	const popupRect = element.getBoundingClientRect()
-	const targetRect = target.getBoundingClientRect()
-	const visibleTop = popupRect.top + element.clientTop
-	const visibleBottom = visibleTop + element.clientHeight
-	if (targetRect.top < visibleTop) element.scrollTop += targetRect.top - visibleTop
-	else if (targetRect.bottom > visibleBottom) element.scrollTop += targetRect.bottom - visibleBottom
-}
-// #endif
 
 function refreshScrollTarget() {
 	const targetId = highlightedIndex.value >= 0 ? getOptionId(highlightedIndex.value) : ''
@@ -618,6 +593,15 @@ function emitValue(value : string) {
 }
 
 function applyPopupRect(rect : DOMRect) {
+	let borderHeight = popupBorderHeight
+	// #ifdef WEB
+	const panel = popupRef.value as HTMLElement | null
+	if (panel != null) {
+		const style = window.getComputedStyle(panel)
+		const measured = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth)
+		if (Number.isFinite(measured)) borderHeight = measured
+	}
+	// #endif
 	const rectTop = rect.top != null ? rect.top : 0
 	const rectLeft = rect.left != null ? rect.left : 0
 	let rectWidth = rect.width != null ? rect.width : 0
@@ -639,7 +623,7 @@ function applyPopupRect(rect : DOMRect) {
 	const windowHeight = window.innerHeight
 	webAnchorTop.value = rectTop
 	// #endif
-	const expectedHeight = getComboboxPopupHeight(visibleOptions.value.length, getOptionHeight(), popupBorderHeight.value)
+	const expectedHeight = getComboboxPopupHeight(visibleOptions.value.length, getOptionHeight(), borderHeight)
 	const placement = getComboboxPopupPlacement(rectTop, rectBottom, windowHeight, expectedHeight)
 
 	popupLeft.value = rectLeft
@@ -734,51 +718,6 @@ function startKeyboardPositionTracking() {
 }
 // #endif
 
-function clearPopupTimers() {
-	if (popupOpenTimer != 0) {
-		clearTimeout(popupOpenTimer)
-		popupOpenTimer = 0
-	}
-	if (popupCloseTimer != 0) {
-		clearTimeout(popupCloseTimer)
-		popupCloseTimer = 0
-	}
-}
-
-function getPopupDuration() : number {
-	// #ifdef WEB
-	if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return 0
-	// #endif
-	return popupDuration
-}
-
-function revealPopup(requestId : number) {
-	popupReady.value = true
-	opened.value = true
-	nextTick(() => {
-		if (isUnmounted || requestId != positionRequestId || !opened.value) return
-		// #ifdef WEB
-		// 使用实际边框厚度；外部类能生效时，2px边框也不会挤掉内容。
-		const element = popupRef.value as HTMLElement | null
-		if (element != null) {
-			const style = window.getComputedStyle(element)
-			const border = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth)
-			if (Number.isFinite(border)) popupBorderHeight.value = border
-		}
-		// #endif
-		updatePosition()
-		refreshScrollTarget()
-		if (popupVisible.value || getPopupDuration() == 0) {
-			popupVisible.value = true
-			return
-		}
-		popupOpenTimer = setTimeout(() => {
-			popupOpenTimer = 0
-			if (!isUnmounted && requestId == positionRequestId && opened.value) popupVisible.value = true
-		}, 16)
-	})
-}
-
 function updatePositionThenOpen() {
 	const requestId = positionRequestId + 1
 	positionRequestId = requestId
@@ -790,7 +729,9 @@ function updatePositionThenOpen() {
 		if (isUnmounted || requestId != positionRequestId) {
 			return
 		}
-		revealPopup(requestId)
+		popupReady.value = true
+		opened.value = true
+		refreshScrollTarget()
 		return
 	}
 	const rectPromise = element.getBoundingClientRectAsync()
@@ -798,7 +739,9 @@ function updatePositionThenOpen() {
 		if (isUnmounted || requestId != positionRequestId) {
 			return
 		}
-		revealPopup(requestId)
+		popupReady.value = true
+		opened.value = true
+		refreshScrollTarget()
 		return
 	}
 	rectPromise.then((rect : DOMRect) => {
@@ -806,7 +749,9 @@ function updatePositionThenOpen() {
 			return
 		}
 		applyPopupRect(rect)
-		revealPopup(requestId)
+		popupReady.value = true
+		opened.value = true
+		refreshScrollTarget()
 	}, (_error : any) => {
 		if (!isUnmounted && requestId == positionRequestId) {
 			closeOptions()
@@ -1051,7 +996,6 @@ function openOptionsWithMode(filter : boolean) {
 	if (props.disabled || isUnmounted) {
 		return
 	}
-	clearPopupTimers()
 	// 在异步测量之前切换，旧实例即使还在定位也会取消展开。
 	const page = instance.proxy!.$page
 	popupPage = page
@@ -1064,13 +1008,8 @@ function openOptionsWithMode(filter : boolean) {
 	// #endif
 	filterEnabled.value = filter
 	syncHighlight()
+	popupReady.value = false
 	startPageInteractionListeners(page)
-	// 输入筛选或淡出中重开复用已挂载面板，不逐字卸载/重建并重复淡入。
-	if (popupReady.value) {
-		positionRequestId += 1
-		revealPopup(positionRequestId)
-		return
-	}
 	updatePositionThenOpen()
 }
 
@@ -1093,22 +1032,7 @@ function closeOptions() {
 	positionMeasureId += 1
 	// #endif
 	opened.value = false
-	popupVisible.value = false
-	if (popupOpenTimer != 0) {
-		clearTimeout(popupOpenTimer)
-		popupOpenTimer = 0
-	}
-	if (isUnmounted || getPopupDuration() == 0) {
-		clearPopupTimers()
-		popupReady.value = false
-		return
-	}
-	if (popupReady.value && popupCloseTimer == 0) {
-		popupCloseTimer = setTimeout(() => {
-			popupCloseTimer = 0
-			if (!opened.value) popupReady.value = false
-		}, popupDuration)
-	}
+	popupReady.value = false
 }
 
 function toggleOptions(event : UniPointerEvent) {
@@ -1213,24 +1137,22 @@ onUnmounted(() => {
 // #endif
 
 // #ifdef WEB
-let highlightByPointer = false
-
-function onOptionPointerMove(index : number) {
-	if (!opened.value) return
-	highlightByPointer = true
-	if (highlightedIndex.value != index) highlightedIndex.value = index
+function scrollWebOptionIntoView(targetId : string) {
+	const element = popupRef.value as HTMLElement | null
+	const target = document.getElementById(targetId)
+	if (element == null || target == null || !element.contains(target)) return
+	const popupRect = element.getBoundingClientRect()
+	const targetRect = target.getBoundingClientRect()
+	const visibleTop = popupRect.top + element.clientTop
+	const visibleBottom = visibleTop + element.clientHeight
+	if (targetRect.top < visibleTop) element.scrollTop += targetRect.top - visibleTop
+	else if (targetRect.bottom > visibleBottom) element.scrollTop += targetRect.bottom - visibleBottom
 }
-
-function onOptionsPointerLeave() {
-	if (highlightByPointer) highlightedIndex.value = -1
-	highlightByPointer = false
-}
-
 function onInputKeydown(event : KeyboardEvent) {
-	if (props.disabled || event.isComposing) {
+	if (event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) return
+	if (props.disabled) {
 		return
 	}
-	highlightByPointer = false
 	const key = event.key as string
 	if (key == 'Escape') {
 		event.preventDefault()
@@ -1263,12 +1185,7 @@ function onInputKeydown(event : KeyboardEvent) {
 		refreshScrollTarget()
 		return
 	}
-	if ((key == 'Enter' || key == ' ') && !inputMode.value && !opened.value) {
-		event.preventDefault()
-		openOptions()
-		return
-	}
-	if ((key == 'Enter' || (key == ' ' && !inputMode.value)) && opened.value && highlightedIndex.value >= 0) {
+	if (key == 'Enter' && opened.value && highlightedIndex.value >= 0) {
 		event.preventDefault()
 		selectOption(highlightedIndex.value)
 	}
@@ -1276,7 +1193,7 @@ function onInputKeydown(event : KeyboardEvent) {
 // #endif
 
 function selectOption(index : number) {
-	if (props.disabled || !opened.value) {
+	if (props.disabled) {
 		return
 	}
 	if (index < 0 || index >= visibleOptions.value.length) {
@@ -1383,6 +1300,11 @@ onBackPress(() : boolean => {
 	}
 	return false
 })
+
+// Web同位滚动宿主挂载后，按external class实际边框重算可见高度。
+// #ifdef WEB
+watch(() => popupRef.value, () => { if (opened.value) updatePosition() }, { flush: 'post' })
+// #endif
 </script>
 
 <style>
@@ -1584,14 +1506,13 @@ onBackPress(() : boolean => {
 	pointer-events: none;
 }
 
-.uni-field-default:not(.uni-field-disabled):not(.uni-bare):not(.uni-combobox__field--bare):focus,
-.uni-field-default:not(.uni-field-disabled):not(.uni-bare):not(.uni-combobox__field--bare):focus-within {
+.uni-field-default:not(.uni-field-disabled):not(.uni-bare):not(.uni-combobox__field--bare):focus-visible,
+.uni-field-default:not(.uni-field-disabled):not(.uni-bare):not(.uni-combobox__field--bare).uni-combobox__field--input:focus-within {
 	border-color: var(--uni-primary-focus, rgba(0, 122, 255, 0.35));
 }
 
 .uni-field-default:not(.uni-field-disabled):not(.uni-bare):not(.uni-combobox__field--bare):not(.uni-combobox__field--input):focus-visible {
-	outline: 2px solid var(--uni-primary-focus, rgba(0, 122, 255, 0.35));
-	outline-offset: -2px;
+	box-shadow: inset 0 0 0 2px var(--uni-primary-color, #007aff);
 }
 
 .uni-dropdown:not(.uni-dropdown--visible) {
@@ -1695,12 +1616,12 @@ onBackPress(() : boolean => {
 
 /* #ifdef WEB */
 @media (prefers-color-scheme: dark) {
-	.uni-field-default:not(.uni-field-disabled):not(.uni-bare):not(.uni-combobox__field--bare):focus,
-	.uni-field-default:not(.uni-field-disabled):not(.uni-bare):not(.uni-combobox__field--bare):focus-within {
+	.uni-field-default:not(.uni-field-disabled):not(.uni-bare):not(.uni-combobox__field--bare):focus-visible,
+	.uni-field-default:not(.uni-field-disabled):not(.uni-bare):not(.uni-combobox__field--bare).uni-combobox__field--input:focus-within {
 		border-color: var(--uni-primary-focus, rgba(64, 156, 255, 0.45));
 	}
 	.uni-field-default:not(.uni-field-disabled):not(.uni-bare):not(.uni-combobox__field--bare):not(.uni-combobox__field--input):focus-visible {
-		outline-color: var(--uni-primary-focus, rgba(64, 156, 255, 0.45));
+		box-shadow: inset 0 0 0 2px var(--uni-primary-color, #409cff);
 	}
 }
 /* #endif */

@@ -1,10 +1,6 @@
 <template>
-	<text class="uni-info">分组表单用卡片承载关联信息，查看基本资料、控件组合和外观选项的展示。</text>
-
-	<view class="demo-section">
-		<text class="uni-h4">基本信息</text>
-		<text class="uni-info">基本资料放在同一组内，右侧展示输入和选择控件。</text>
-		<view class="uni-card">
+	<text class="uni-card-title">基本信息</text>
+	<view class="uni-card">
 		<uni-forms-item label="姓名" label-class="label-class" class="forms-item forms-item-split" >
 			<input placeholder="必填" style="text-align: right;font-size: 14px;"/>
 		</uni-forms-item>
@@ -31,14 +27,10 @@
 			</view>
 		</uni-forms-item>
 	</view>
-	</view>
 
-	<view class="demo-section">
-		<text class="uni-h4">表单控件组合</text>
-		<text class="uni-info">输入与选择控件使用透明裸框，与分组表面融为一体。</text>
-		<view class="uni-card">
+	<view class="uni-card">
 		<uni-forms-item label="easyinput" label-class="label-class" class="forms-item forms-item-split" >
-			<uni-easyinput placeholder="带清除按钮" class="uni-bare" input-class="text-right" placeholder-class="text-right" clearable></uni-easyinput>
+			<uni-easyinput placeholder="带清楚按钮" class="uni-bare" input-class="text-right" placeholder-class="text-right" clearable></uni-easyinput>
 		</uni-forms-item>
 		<uni-forms-item label="combobox" label-class="label-class" class="forms-item forms-item-split" >
 			<uni-combobox placeholder="仅选择，不可输入" 	field-class="uni-bare" placeholder-class="text-right" value-class="text-right" :options="refOptions"></uni-combobox>
@@ -51,12 +43,9 @@
 			</view>
 		</uni-forms-item>
 	</view>
-	</view>
 
-	<view class="demo-section">
-		<text class="uni-h4">外观选项展示</text>
-		<text class="uni-info">light / dark 单选仅展示选项外观，不切换页面主题。</text>
-		<view class="uni-card">
+	<text class="uni-card-title">外观（假的）</text>
+	<view class="uni-card">
 		<uni-forms-item class="forms-item-big-height" >
 			<radio-group name="gender" class="flex-row">
 				<view class="uni-row" style="justify-content: space-evenly;">
@@ -72,10 +61,8 @@
 			</radio-group>
 		</uni-forms-item>
 	</view>
-	</view>
-
-	<view class="uni-row row button-row">
-		<button class="demo-button" size="mini">按钮</button> <button class="demo-button" size="mini" plain>镂空按钮</button>
+	<view class="uni-row row">
+		<button size="mini">按钮</button> <button size="mini" plain>镂空按钮</button>
 	</view>
 </template>
 
@@ -94,97 +81,48 @@
 </script>
 
 <style>
-	page {
-		background-color: var(--uni-page-include-card-group-bg, #f2f2f7);
-		padding: 12px 16px 24px;
-		box-sizing: border-box;
+	page{
+		background-color: var(--uni-page-include-card-group-bg);
+		padding: 8px 16px;
 	}
-
-	.demo-section {
-		width: 100%;
-		min-width: 0;
-		margin-bottom: 20px;
-		box-sizing: border-box;
+	.uni-card-title {
+		margin: 4px 4px 0px 16px;
+		color: var(--uni-secondary-text);
+		font-size: 14px;
 	}
-
-	.uni-info {
-		line-height: 20px;
-	}
-
-	.button-row {
-		flex-wrap: wrap;
-	}
-
-	/* #ifdef WEB */
-
-	.demo-button {
-		cursor: pointer;
-	}
-
-	.demo-button:focus-visible {
-		outline: 2px solid var(--uni-primary-focus, rgba(0, 122, 255, 0.35));
-		outline-offset: -2px;
-	}
-
-	/* #endif */
-
 	.uni-card {
 		margin: 8px 0px;
-		padding: 4px 16px;
-		border-radius: 12px;
-		background-color: var(--uni-card-group-bg, #ffffff);
+	  padding: 4px 16px;
+	  border-radius: 12px;
+	  background-color: var(--uni-card-group-bg, #ffffff);
 	}
-
-	.label-class {
+	.label-class{
 		font-size: 14px;
-		width: 100%;
+		width:100%;
 	}
-
-	.forms-item {
+	.forms-item{
 		padding: 4px 0px;
 		height: 44px;
 		justify-content: center;
 	}
-
-	.forms-item-big-height {
+	.forms-item-big-height{
 		height: 96px;
 		padding: 4px 0px;
 		justify-content: center;
 	}
-
-	.forms-item-split {
-		border-bottom: 0.5px solid var(--uni-separator, #e7e7e8);
+	.forms-item-split{
+		border-bottom: 0.5px solid var(--uni-separator);
 	}
-
-	.text-right {
+	.text-right{
 		text-align: right;
 	}
-
-	.row {
+	.row{
 		/* 垂直居中 */
 		align-items: center;
 		gap: 8px;
 	}
-
 	.uni-bare{
 		background-color: transparent;
 		border: none;
-	}
-
-	@media (prefers-color-scheme: dark) {
-		page {
-			background-color: var(--uni-page-include-card-group-bg, #191919);
-		}
-		.uni-card {
-			background-color: var(--uni-card-group-bg, #222222);
-		}
-		.forms-item-split {
-			border-bottom-color: var(--uni-separator, #38383b);
-		}
-		/* #ifdef WEB */
-		.demo-button:focus-visible {
-			outline-color: var(--uni-primary-focus, rgba(64, 156, 255, 0.45));
-		}
-		/* #endif */
 	}
 </style>

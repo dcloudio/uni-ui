@@ -24,101 +24,6 @@ const selected = p => p.dataList.value.filter(x => x.selected).map(x => x._v)
 const item = (p, i) => p.dataList.value[i]
 function using(t, ...args) { const p = fixture(...args); t.after(p.stop); return p }
 
-test('B07 mode changes replace stale item classes without changing selection or emitting', async t => {
-  const p = using(t)
-  for (const mode of ['list', 'button', 'tag', 'default']) {
-    p.props.mode = mode
-    await vue.nextTick()
-    assert.match(item(p, 0)._labelClass, new RegExp('label--' + mode + '( |$)'))
-    assert.match(item(p, 0)._textClass, new RegExp('text--' + mode + '( |$)'))
-    assert.deepEqual(selected(p), ['a'])
-  }
-  assert.equal(p.events.length, 0)
-})
-test('B07 icon left/right updates the layout class and respects unsupported button/tag modes', async t => {
-  const p = using(t)
-  p.props.icon = 'right'; await vue.nextTick()
-  assert.match(item(p, 0)._labelClass, /label--right-icon/)
-  p.props.icon = 'left'; await vue.nextTick()
-  assert.doesNotMatch(item(p, 0)._labelClass, /label--right-icon/)
-  p.props.icon = 'right'; p.props.mode = 'button'; await vue.nextTick()
-  assert.doesNotMatch(item(p, 0)._labelClass, /label--right-icon/)
-  assert.equal(p.events.length, 0)
-})
-test('B07 disabled updates all classes, blocks operation, retains selected values, then restores', async t => {
-  const p = using(t, { modelValue: ['a', 'c'] })
-  p.props.disabled = true; await vue.nextTick()
-  for (const x of p.dataList.value) {
-    assert.match(x._labelClass, /label--disabled/)
-    assert.match(x._textClass, /text--disabled/)
-    p.optionClick(x)
-  }
-  assert.deepEqual(selected(p), ['a', 'c']); assert.equal(p.events.length, 0)
-  p.props.disabled = false; await vue.nextTick()
-  assert.doesNotMatch(item(p, 0)._labelClass, /label--disabled/)
-  assert.match(item(p, 2)._labelClass, /label--disabled/)
-})
-test('B07 raising min blocks cancellation without clipping or emitting the existing value', async t => {
-  const p = using(t)
-  p.props.min = 1; await vue.nextTick()
-  assert.equal(item(p, 0).disabled, true)
-  p.optionClick(item(p, 0))
-  assert.deepEqual(selected(p), ['a']); assert.equal(p.events.length, 0)
-})
-test('B07 lowering max blocks additions without clipping or emitting', async t => {
-  const p = using(t)
-  p.props.max = 1; await vue.nextTick()
-  assert.equal(item(p, 1).disabled, true)
-  p.optionClick(item(p, 1))
-  assert.deepEqual(selected(p), ['a']); assert.equal(p.events.length, 0)
-})
-test('B07 lowering min unlocks selected options', async t => {
-  const p = using(t, { min: 1 })
-  assert.equal(item(p, 0).disabled, true)
-  p.props.min = 0; await vue.nextTick()
-  assert.equal(item(p, 0).disabled, false)
-  p.optionClick(item(p, 0))
-  assert.deepEqual(selected(p), []); assert.equal(p.events.length, 2)
-})
-test('B07 raising max unlocks only derived disabled options and retains source disabled', async t => {
-  const p = using(t, { max: 1 })
-  assert.equal(item(p, 1).disabled, true)
-  p.props.max = 3; await vue.nextTick()
-  assert.equal(item(p, 1).disabled, false); assert.equal(item(p, 2).disabled, true)
-  p.optionClick(item(p, 1))
-  assert.deepEqual(selected(p), ['a', 'b'])
-})
-for (const [prop, value] of [['mode', 'tag'], ['icon', 'right'], ['disabled', true], ['min', 1], ['max', 1]]) {
-  test(`source.selected survives ${prop} while the external model remains empty`, async t => {
-    const p = using(t, { modelValue: [], localdata: [{ text: '甲', value: 'a', selected: true }, { text: '乙', value: 'b' }] })
-    const list = p.dataList.value
-    p.props[prop] = value; await vue.nextTick()
-    assert.deepEqual(selected(p), ['a']); assert.deepEqual(p.currentValue.value, []); assert.equal(p.events.length, 0)
-    assert.equal(p.dataList.value, list, 'pure display/constraint changes should retain normalized items')
-  })
-  test(`internal choice survives ${prop} without parent model feedback`, async t => {
-    const p = using(t, { modelValue: [] })
-    p.optionClick(item(p, 1))
-    const count = p.events.length, list = p.dataList.value
-    assert.deepEqual(selected(p), ['b'])
-    p.props[prop] = value; await vue.nextTick()
-    assert.deepEqual(selected(p), ['b']); assert.deepEqual(p.currentValue.value, [])
-    assert.equal(p.events.length, count); assert.equal(p.dataList.value, list)
-  })
-}
-test('batched config and external model updates derive constraints from the final model', async t => {
-  const p = using(t)
-  p.props.mode = 'list'; p.props.min = 1; p.props.max = 1; p.props.modelValue = ['b']
-  await vue.nextTick()
-  assert.deepEqual(selected(p), ['b']); assert.equal(item(p, 1).disabled, true); assert.equal(item(p, 0).disabled, true)
-  assert.match(item(p, 1)._labelClass, /label--list/); assert.equal(p.events.length, 0)
-})
-test('initial over-limit values survive a stricter limit; cancellation remains available', async t => {
-  const p = using(t, { modelValue: ['a', 'b'] })
-  p.props.max = 1; await vue.nextTick()
-  assert.deepEqual(selected(p), ['a', 'b']); assert.equal(p.events.length, 0)
-  p.optionClick(item(p, 1)); assert.deepEqual(selected(p), ['a'])
-})
 test('single selection ignores min/max; valid mode-type switches follow external values', async t => {
   const p = using(t, { multiple: false, modelValue: 'b', min: 3, max: 0 })
   assert.deepEqual(selected(p), ['b']); assert.equal(item(p, 0).disabled, false)
@@ -134,12 +39,6 @@ test('data arriving after the model and numeric zero retain their type', async t
   assert.deepEqual(selected(p), ['0'])
   p.optionClick(item(p, 1))
   assert.equal(p.events[0][1], 1); assert.equal(p.events[1][1].detail.data, p.props.localdata[1])
-})
-test('external [] clears source defaults without reapplying them on a display change', async t => {
-  const p = using(t, { modelValue: [], localdata: [{ text: '甲', value: 'a', selected: true }] })
-  assert.deepEqual(selected(p), ['a'])
-  p.props.modelValue = []; await vue.nextTick(); p.props.mode = 'tag'; await vue.nextTick()
-  assert.deepEqual(selected(p), []); assert.equal(p.events.length, 0)
 })
 test('deep localdata and map updates rebuild text and source disabled without mutating raw data', async t => {
   const p = using(t, { localdata: [{ name: '原文', code: 0, label: '新文', id: 'new', disable: true }], map: { text: 'name', value: 'code' }, modelValue: [0] })
@@ -175,27 +74,24 @@ test('keyboard, label-right and native group change retain their separate event 
   p.onOptionKeydown({ key: 'Enter', preventDefault() { prevented++ } }, item(p, 2))
   assert.equal(p.events.length, 6); assert.equal(prevented, 1)
 })
-test('display and constraint updates do not query cloud again or alter public method delegation', async t => {
-  const calls = []
-  const datacom = vue.reactive({ loading: false, errorMessage: '', resData: [], easyGet: () => calls.push('load'), refresh: () => calls.push('refresh'), reset: () => calls.push('clear') })
-  const p = using(t, { localdata: [], collection: 'test' }, { useDatacom: () => datacom })
-  assert.deepEqual(calls, ['load'])
-  datacom.resData = data(); await vue.nextTick()
-  p.props.mode = 'tag'; p.props.icon = 'right'; p.props.min = 1; p.props.max = 2; p.props.disabled = true
-  await vue.nextTick(); assert.deepEqual(calls, ['load'])
-  p.exposed.loadData(); p.exposed.refresh(); p.exposed.clear()
-  assert.deepEqual(calls, ['load', 'load', 'refresh', 'clear'])
-})
 
-test('native control keydown bubbles past the label without a second manual selection', t => {
+test('initial four-mode classes keep visual roles without a new props watcher', t => {
+  for (const mode of ['default', 'list', 'button', 'tag']) {
+    const p = using(t, { mode, icon: 'right' })
+    assert.match(item(p, 0)._labelClass, new RegExp('label--' + mode + '( |$)'))
+    assert.match(item(p, 0)._textClass, new RegExp('text--' + mode + '( |$)'))
+    assert.equal(item(p, 0)._labelClass.includes('label--right-icon'), mode === 'default' || mode === 'list')
+    assert.deepEqual(selected(p), ['a'])
+    assert.deepEqual(p.events, [])
+  }
+})
+test('modifier combinations pass through the option handler unchanged', t => {
   const p = using(t)
-  const native = {}, label = {}
   let prevented = 0
-  p.onOptionKeydown({ key: ' ', target: native, currentTarget: label, preventDefault() { prevented++ } }, item(p, 1))
-  assert.equal(prevented, 0); assert.equal(p.events.length, 0)
-  // The native group change is the only selection route for its own keyboard action.
-  p.change({ detail: { value: ['a', 'b'] } })
-  assert.equal(p.events.length, 2); assert.deepEqual(selected(p), ['a', 'b'])
-  p.onOptionKeydown({ key: 'Enter', target: native, currentTarget: label, preventDefault() { prevented++ } }, item(p, 1))
-  assert.equal(prevented, 1); assert.equal(p.events.length, 4); assert.deepEqual(selected(p), ['a'])
+  for (const flag of ['ctrlKey', 'altKey', 'shiftKey', 'metaKey']) {
+    for (const key of ['Enter', ' ']) p.onOptionKeydown({ key, [flag]: true, preventDefault() { prevented++ } }, item(p, 1))
+  }
+  assert.deepEqual(selected(p), ['a'])
+  assert.deepEqual(p.events, [])
+  assert.equal(prevented, 0)
 })

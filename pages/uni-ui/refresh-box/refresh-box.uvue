@@ -1,7 +1,5 @@
 <template>
   <view style="flex: 1;">
-    <text class="uni-info">分别下拉四个列表，查看默认提示、竖排定制、图标插槽和纯加载图形；刷新完成后列表增加内容。</text>
-    <text class="uni-h4">基础用法：默认刷新提示</text>
     <scroll-view
       style="flex: 1;"
       :refresher-enabled="true"
@@ -26,10 +24,9 @@
         :refreshing="data.refreshing1"
       ></uni-refresh-box> <!-- TODO web只认在组件外层使用slot="refresher"，不支持组件内根元素使用-->
     </scroll-view>
-		<text class="uni-h4">样式定制：竖排提示与加载图形</text>
+		<text class="uni-h4">竖排暗黑自定义文字的下拉设置</text>
 		<scroll-view
-		  style="flex: 1;"
-      class="refresh-surface"
+		  style="flex: 1;background-color: black;"
 		  :refresher-enabled="true"
 		  :refresher-triggered="data.refreshing2"
 		  refresher-default-style="none"
@@ -58,7 +55,7 @@
 				loading-text="奋力加载中..."
 			></uni-refresh-box>
 		</scroll-view>
-		<text class="uni-h4">插槽定制：刷新图标</text>
+		<text class="uni-h4">slot自定义下拉图标</text>
 		<scroll-view
 		  style="flex: 1;"
 		  :refresher-enabled="true"
@@ -97,7 +94,7 @@
 				<!-- <image src="https://web-ext-storage.dcloud.net.cn/hello-uni-app-x/refresh-box-run.gif" style="width:20px;height:20px;"></image> -->
 			</uni-refresh-box>
 		</scroll-view>
-		<text class="uni-h4">样式定制：纯加载图形</text>
+		<text class="uni-h4">无文字，纯loading</text>
 		<scroll-view
 		  style="flex: 1;"
 		  :refresher-enabled="true"
@@ -126,7 +123,6 @@
 				loading-class="loading-big-font"
 		  ></uni-refresh-box>
 		</scroll-view>
-    <text class="uni-log">{{ '列表项数：' + data.listCount1 + ' / ' + data.listCount2 + ' / ' + data.listCount3 + ' / ' + data.listCount4 }}</text>
   </view>
 </template>
 
@@ -255,26 +251,6 @@ defineExpose({
 </script>
 
 <style>
-page {
-  padding: 12px 16px 24px;
-  box-sizing: border-box;
-}
-
-.uni-info {
-  line-height: 20px;
-}
-
-.uni-log {
-  line-height: 18px;
-  white-space: pre-wrap;
-  word-break: break-all;
-  box-sizing: border-box;
-}
-
-.refresh-surface {
-  background-color: var(--uni-secondary-bg, #f2f2f7);
-}
-
 .content-item {
   margin: 5px 10px;
 }
@@ -283,35 +259,17 @@ page {
 }
 
 .loading-dark{
-	border-color: var(--uni-primary-color, #007aff);
+	border-color:white;
 	width: 20px;
 	height: 20px;
 }
 .text-dark{
-	color: var(--uni-primary-color, #007aff);
+	color: white;
 	margin-top: 5px;
 }
 
 .loading-big-font{
 	width: 24px;
 	height: 24px;
-}
-
-@media (prefers-color-scheme: dark) {
-  .uni-info {
-    color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6));
-  }
-
-  .refresh-surface {
-    background-color: var(--uni-secondary-bg, #222222);
-  }
-
-  .loading-dark {
-    border-color: var(--uni-primary-color, #409cff);
-  }
-
-  .text-dark {
-    color: var(--uni-primary-color, #409cff);
-  }
 }
 </style>

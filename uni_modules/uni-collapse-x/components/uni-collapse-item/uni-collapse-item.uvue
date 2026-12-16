@@ -300,7 +300,7 @@
      */
     default(props : {}) : any,
     /**
-     * @description 自定义标题内容，传入后替换默认标题文字；右侧箭头仍由组件绘制
+     * @description 自定义标题区域，传入后替换默认的标题文字与箭头
      * @param {Boolean} open 当前是否展开
      * @param {Boolean} disabled 当前是否禁用
      * @uniPlatform {
@@ -395,6 +395,7 @@
   // #ifdef WEB
   // web 端键盘适配：Enter、Space 切换展开状态，与鼠标点击行为保持一致
   function onTitleKeydown(event : KeyboardEvent) {
+	if (event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) return
     if (props.disabled) {
       return
     }
@@ -495,6 +496,8 @@
 
 <style>
   .uni-collapse-item__title {
+    min-width: 0;
+    overflow: visible;
     flex-direction: row;
     align-items: center;
     padding: 12px 18px;
@@ -514,19 +517,20 @@
     background-color: var(--uni-hover-bg, rgba(0, 0, 0, 0.04));
   }
 
-  .uni-collapse-item__title:not(.uni-collapse-item__title--disabled):focus {
-    outline: 2px solid var(--uni-primary-focus, rgba(0, 122, 255, 0.35));
-    outline-offset: -2px;
+  .uni-collapse-item__title:not(.uni-collapse-item__title--disabled):focus-visible {
+    box-shadow: inset 0 0 0 2px var(--uni-primary-color, #007aff);
   }
   /* #endif */
 
   .uni-collapse-item__title-main {
+    min-width: 0;
     flex: 1;
     flex-direction: row;
     align-items: center;
   }
 
   .uni-collapse-item__title-text {
+    min-width: 0;
     flex: 1;
     font-size: 14px;
     font-weight: 400;
@@ -537,6 +541,8 @@
   }
 
   .down_arrow {
+    flex-shrink: 0;
+    overflow: visible;
     width: 8px;
     height: 8px;
     margin-left: 12px;
@@ -637,8 +643,8 @@
       background-color: var(--uni-hover-bg, rgba(255, 255, 255, 0.06));
     }
 
-    .uni-collapse-item__title:not(.uni-collapse-item__title--disabled):focus {
-      outline-color: var(--uni-primary-focus, rgba(64, 156, 255, 0.45));
+    .uni-collapse-item__title:not(.uni-collapse-item__title--disabled):focus-visible {
+      box-shadow: inset 0 0 0 2px var(--uni-primary-color, #409cff);
     }
     /* #endif */
   }

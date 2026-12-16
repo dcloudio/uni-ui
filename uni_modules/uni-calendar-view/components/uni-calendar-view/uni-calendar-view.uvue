@@ -3,16 +3,10 @@
 	<view style="flex-direction: row" class="year-month-row">
 		<!-- #ifdef uniVersion <5.36 -->
 		<text class="year-month-arrow" :class="props.yearMonthArrowClass"
-			<!-- #ifdef WEB -->
-			tabindex="0" @keydown="onMonthKeydown($event, -1)"
-			<!-- #endif -->
 			@click="prevMonth">‹</text>
 		<!-- #endif -->
 		<!-- #ifdef uniVersion >=5.36 -->
 		<text class="year-month-arrow" :class="props.yearMonthArrowClass"
-			<!-- #ifdef WEB -->
-			tabindex="0" @keydown="onMonthKeydown($event, -1)"
-			<!-- #endif -->
 			@click="prevMonth">{{`\uE601`}}</text>
 		<!-- #endif -->
 		<picker class="year-month-picker" mode="date" :value="pickerValue" fields="month" @change="onPickerChange">
@@ -20,17 +14,11 @@
 		</picker>
 		<!-- #ifdef uniVersion <5.36 -->
 		<text class="year-month-arrow" :class="props.yearMonthArrowClass"
-			<!-- #ifdef WEB -->
-			tabindex="0" @keydown="onMonthKeydown($event, 1)"
-			<!-- #endif -->
-			@click="nextMonth">›</text>
+			@click="prevMonth">›</text>
 		<!-- #endif -->
 		<!-- #ifdef uniVersion >=5.36 -->
 		<text class="year-month-arrow" style="transform: rotate(180deg);" :class="props.yearMonthArrowClass"
-			<!-- #ifdef WEB -->
-			tabindex="0" @keydown="onMonthKeydown($event, 1)"
-			<!-- #endif -->
-			@click="nextMonth">{{`\uE601`}}</text>
+			@click="prevMonth">{{`\uE601`}}</text>
 		<!-- #endif -->
 	</view>
 
@@ -40,27 +28,18 @@
 			:class="props.weekItemClass">{{ item }}</text>
 	</view>
 
-	<!-- 日历主体：三个复用月份、网格事件委托；Web命中格保留焦点，视觉文字拍平。 -->
+	<!-- 日历主体：三个复用月份、网格事件委托；日期命中格和视觉文字拍平。 -->
 	<swiper class="calendar-swiper" auto-height :circular="true" :current="swiperCurrent" :style="swiperStyle" @change="onSwiperChange">
 		<swiper-item v-for="(item, index) in swiperItems" :key="item.key" class="calendar-swiper-item">
 			<view
-				<!-- #ifdef MP || WEB -->
+				<!-- #ifdef MP -->
 				:id="calendarGridIdPrefix + index"
-				<!-- #endif -->
-				<!-- #ifdef WEB -->
-				@keydown="onDayKeydown" @focusin="onDayFocus" @focusout="onDayBlur"
 				<!-- #endif -->
 				class="calendar-grid" :class="index == 0 ? 'calendar-grid-measure' : ''" @click="onCalendarClick">
 				<!-- 需要单元格布局时（day-extras 或范围首尾标签）使用三段式单元格 -->
 				<template v-if="hasCellLayout">
 					<view v-for="(day, dayIndex) in item.days" :key="dayIndex"
-						<!-- #ifndef WEB -->
 						flatten
-						<!-- #endif -->
-						<!-- #ifdef WEB -->
-						:id="calendarGridIdPrefix + index + '-' + (day.day > 0 ? day.date : 'empty-' + dayIndex)" :data-date="day.date"
-						:tabindex="index == swiperCurrent && day.day > 0 && day.date == activeDate && !day.isDisabled ? 0 : -1"
-						<!-- #endif -->
 						class="day-cell" :class="[
 						props.dayWrapClass,
 						props.compact == 2 ? 'day-cell-cp' : '',
@@ -109,13 +88,7 @@
 					<!-- 命中格负责七等分；内边距撑开默认行高，日期Text定制高度仍参与布局。 -->
 					<view v-for="(day, dayIndex) in item.days" :key="dayIndex" class="day-hit"
 						style="position: relative;"
-						<!-- #ifndef WEB -->
 						flatten
-						<!-- #endif -->
-						<!-- #ifdef WEB -->
-						:id="calendarGridIdPrefix + index + '-' + (day.day > 0 ? day.date : 'empty-' + dayIndex)" :data-date="day.date"
-						:tabindex="index == swiperCurrent && day.day > 0 && day.date == activeDate && !day.isDisabled ? 0 : -1"
-						<!-- #endif -->
 						:class="[props.compact == 1 ? 'day-hit-cp' : '', day.day > 0 && !day.isDisabled ? 'day-clickable' : '']">
 						<text flatten class="day-text day-mark" style="position: relative;" :class="[
 							props.dayClass,
@@ -395,7 +368,7 @@ type Props = {
 	 */
 	weekItemClass?: string.ClassString
 	/**
-	 * @description 日期数字Text的自定义样式类；纯日期中自定义高度参与网格行高，附文布局作用于内部数字
+	 * @description 日期单元格的自定义样式类，作用于所有日期
 	 * @default ""
 	 * @uniPlatform {
 	 *   "app": {
@@ -412,7 +385,7 @@ type Props = {
 	 */
 	dayClass?: string.ClassString
 	/**
-	 * @description 选中样式类：普通布局作用于日期标记，附文/标签布局作用于单元格；不承诺跨布局覆盖内部文字颜色
+	 * @description 选中日期的自定义样式类，用于覆盖默认选中样式
 	 * @default ""
 	 * @uniPlatform {
 	 *   "app": {
@@ -616,7 +589,7 @@ type Props = {
 	 */
 	rangeLabelClass?: string.ClassString
 	/**
-	 * @description 紧凑模式：0 = 普通，1 = 纯日期紧凑（Web鼠标32px、触屏40px），2 = 附文紧凑（Web鼠标48px、触屏52px）；普通纯日期为36px/44px，普通附文56px
+	 * @description 紧凑模式：0 = 普通，1 = 纯文本布局紧凑（行高 36px），2 = 三段式单元格布局紧凑（单元格 44px）。用于窄屏下同时完整展示两个日历
 	 * @default 0
 	 * @uniPlatform {
 	 *   "app": {
@@ -1158,16 +1131,13 @@ const initialMonth = resolveInitialMonth()
 const currentYear = ref(initialMonth[0])
 const currentMonth = ref(initialMonth[1])
 
-// #ifdef MP || WEB
+// #ifdef MP
 const calendarGridIdPrefix = 'uni-calendar-grid-' + Math.floor(Math.random() * 1e9) + '-'
 // #endif
 
 const swiperCurrent = ref(1)
 const swiperItems = ref<MonthItem[]>([])
 let lastItemIndex = 1
-let calendarClickRequest = 0
-let calendarClickQueue : Promise<void> = Promise.resolve()
-let calendarUnmounted = false
 
 function isTodayDate(year : number, month : number, day : number) : boolean {
 	const today = new Date()
@@ -1343,7 +1313,6 @@ function initSwiperItems() {
 }
 
 function switchToMonth(targetYear : number, targetMonth : number, targetIndex : number) {
-	invalidateCalendarClicks()
 	const changed = targetYear != currentYear.value || targetMonth != currentMonth.value
 	currentYear.value = targetYear
 	currentMonth.value = targetMonth
@@ -1358,11 +1327,6 @@ function switchToMonth(targetYear : number, targetMonth : number, targetIndex : 
 	swiperItems.value[nextIndex] = makeMonthItem(next[0], next[1])
 
 	lastItemIndex = targetIndex
-	// #ifdef WEB
-	syncActiveDate()
-	// 月份key复用后网格DOM可能替换，重新绑定实际测量节点。
-	nextTick(() => { observeCalendarGrid() })
-	// #endif
 
 	if (changed) {
 		emit('month-change', targetYear, targetMonth)
@@ -1570,7 +1534,6 @@ function goToMonth(year : number, month : number) {
 	if (month < 1 || month > 12) {
 		return
 	}
-	invalidateCalendarClicks()
 	swiperCurrent.value = 1
 	nextTick(() => {
 		switchToMonth(year, month, 1)
@@ -1633,69 +1596,35 @@ function onPickerChange(e : UniPickerChangeEvent) {
 	if (parts == null) {
 		return
 	}
-	invalidateCalendarClicks()
 	swiperCurrent.value = 1
 	nextTick(() => {
 		switchToMonth(parts[0], parts[1], 1)
 	})
 }
 
-function invalidateCalendarClicks() : void {
-	calendarClickRequest += 1
-	// 新月份/布局不等待旧网格仍未完成的读数。
-	calendarClickQueue = Promise.resolve()
-}
-
 async function onCalendarClick(e : UniPointerEvent) : Promise<void> {
-	if (calendarUnmounted) return
-	const request = calendarClickRequest
-	const itemIndex = lastItemIndex
-	const sourceMonth = swiperItems.value[itemIndex]
-	if (sourceMonth == null) return
-	const rangeMode = props.range
-	const minDate = props.minDate
-	const maxDate = props.maxDate
-	const compact = props.compact
-	const cellLayout = hasCellLayout.value
-	const weekStart = effectiveWeekStart.value
-	const clientX = e.clientX
-	const clientY = e.clientY
 	const target = e.currentTarget as UniElement
-	// 同月点击并发读取矩形，按发生顺序提交，保留重叠范围点击的起点/终点。
-	const rectangle = target.getBoundingClientRectAsync()!.catch(() => null)
-	const complete = calendarClickQueue.then(async () : Promise<void> => {
-		const rect = await rectangle
-		// 读数只属于点击发生时的月份/布局；切月、刷新或卸载后不再提交。
-		if (calendarUnmounted || request != calendarClickRequest || itemIndex != lastItemIndex ||
-			sourceMonth != swiperItems.value[lastItemIndex] || rangeMode != props.range ||
-			minDate != props.minDate || maxDate != props.maxDate || compact != props.compact ||
-			cellLayout != hasCellLayout.value || weekStart != effectiveWeekStart.value) return
-		if (rect == null || rect.width <= 0 || rect.height <= 0) {
-			return
-		}
-		const cellWidth = rect.width / 7
-		const cellHeight = rect.height / 6
-		const col = Math.floor((clientX - rect.left) / cellWidth)
-		const row = Math.floor((clientY - rect.top) / cellHeight)
-		if (col < 0 || col > 6 || row < 0 || row > 5) {
-			return
-		}
-		const index = row * 7 + col
-		const currentItem = swiperItems.value[lastItemIndex]
-		if (currentItem == null) {
-			return
-		}
-		const dayInfo = currentItem.days[index]
-		if (dayInfo == null || dayInfo.day == 0 || dayInfo.isDisabled) {
-			return
-		}
-		// #ifdef WEB
-		activeDate.value = dayInfo.date
-		// #endif
-		selectDate(dayInfo.date)
-	})
-	calendarClickQueue = complete.catch(() => {})
-	await complete
+	const rect = await target.getBoundingClientRectAsync()!
+	if (rect == null || rect.width <= 0) {
+		return
+	}
+	const cellWidth = rect.width / 7
+	const cellHeight = rect.height / 6
+	const col = Math.floor((e.clientX - rect.left) / cellWidth)
+	const row = Math.floor((e.clientY - rect.top) / cellHeight)
+	if (col < 0 || col > 6 || row < 0 || row > 5) {
+		return
+	}
+	const index = row * 7 + col
+	const currentItem = swiperItems.value[lastItemIndex]
+	if (currentItem == null) {
+		return
+	}
+	const dayInfo = currentItem.days[index]
+	if (dayInfo.day == 0 || dayInfo.isDisabled) {
+		return
+	}
+	selectDate(dayInfo.date)
 }
 
 watch(() : string => props.modelValue, (value : string) => {
@@ -1778,132 +1707,6 @@ watch(() : string => props.maxDate, () => {
 	refreshAllMonths()
 })
 
-// #ifdef WEB
-const activeDate = ref('')
-let dayFocusRequest = 0
-
-function calendarDayDate(element : HTMLElement) : string | null {
-	if (element.id.indexOf(calendarGridIdPrefix) != 0) return null
-	const date = element.getAttribute('data-date')
-	return date != null && date.length > 0 ? date : null
-}
-
-function focusedCalendarDay() : HTMLElement | null {
-	if (calendarUnmounted || typeof document == 'undefined') return null
-	const element = document.activeElement as HTMLElement | null
-	return element != null && calendarDayDate(element) != null ? element : null
-}
-
-// 仅延续本实例已有的日期焦点；外部聚焦、主动blur、后续请求和卸载均取消旧请求。
-function restoreDayFocus(previous : HTMLElement | null) : void {
-	const request = ++dayFocusRequest
-	if (previous == null || calendarUnmounted) return
-	const date = activeDate.value
-	if (date.length == 0) {
-		if (document.activeElement == previous) previous.blur()
-		return
-	}
-	const id = calendarGridIdPrefix + lastItemIndex + '-' + date
-	nextTick(() => {
-		if (calendarUnmounted || request != dayFocusRequest || date != activeDate.value || isDateDisabled(date)) return
-		const focused = document.activeElement
-		if (focused != previous && focused != document.body) return
-		const target = document.getElementById(id)
-		if (target != null && target != focused) target.focus({ preventScroll: true })
-	})
-}
-
-function syncActiveDate() : void {
-	const focused = focusedCalendarDay()
-	const prefix = `${currentYear.value}-${padZero(currentMonth.value)}-`
-	if (activeDate.value.indexOf(prefix) == 0 && !isDateDisabled(activeDate.value)) {
-		restoreDayFocus(focused)
-		return
-	}
-	const preferred = props.range ? rangeStart.value : selectedDate.value
-	const today = new Date()
-	const todayKey = toDateKey(today.getFullYear(), today.getMonth() + 1, today.getDate())
-	for (const candidate of [preferred, todayKey]) {
-		if (candidate.indexOf(prefix) == 0 && !isDateDisabled(candidate)) {
-			activeDate.value = candidate
-			restoreDayFocus(focused)
-			return
-		}
-	}
-	activeDate.value = ''
-	const count = new Date(currentYear.value, currentMonth.value, 0).getDate()
-	for (let day = 1; day <= count; day++) {
-		const date = prefix + padZero(day)
-		if (!isDateDisabled(date)) { activeDate.value = date; break }
-	}
-	restoreDayFocus(focused)
-}
-
-function onDayFocus(event : FocusEvent) : void {
-	dayFocusRequest += 1
-	const date = calendarDayDate(event.target as HTMLElement)
-	const prefix = `${currentYear.value}-${padZero(currentMonth.value)}-`
-	if (date != null && date.indexOf(prefix) == 0 && !isDateDisabled(date)) activeDate.value = date
-}
-
-function onDayBlur(event : FocusEvent) : void {
-	// 移除旧月份/布局节点不派发普通blur；主动离开仍连接的日期则取消待恢复焦点。
-	const target = event.target as HTMLElement
-	if (target.isConnected && calendarDayDate(target) != null) dayFocusRequest += 1
-}
-
-function onMonthKeydown(event : KeyboardEvent, offset : number) : void {
-	if (event.key == 'Enter' || event.key == ' ') {
-		event.preventDefault()
-		moveMonth(offset)
-	}
-}
-
-function onDayKeydown(event : KeyboardEvent) : void {
-	// 保留自定义范围插槽中输入/按钮自己的键盘行为。
-	const focused = event.target as HTMLElement
-	const focusedDate = calendarDayDate(focused)
-	const prefix = `${currentYear.value}-${padZero(currentMonth.value)}-`
-	if (focused != document.activeElement || focusedDate == null || focusedDate != activeDate.value ||
-		focusedDate.indexOf(prefix) != 0 || isDateDisabled(focusedDate)) return
-	const parts = parseDateKey(focusedDate)
-	if (parts == null || event.altKey || event.ctrlKey || event.metaKey) return
-	const key = event.key
-	if (key == 'Enter' || key == ' ') {
-		event.preventDefault()
-		selectDate(focusedDate)
-		return
-	}
-	const date = new Date(parts[0], parts[1] - 1, parts[2])
-	if (key == 'ArrowLeft') date.setDate(date.getDate() - 1)
-	else if (key == 'ArrowRight') date.setDate(date.getDate() + 1)
-	else if (key == 'ArrowUp') date.setDate(date.getDate() - 7)
-	else if (key == 'ArrowDown') date.setDate(date.getDate() + 7)
-	else if (key == 'Home' || key == 'End') {
-		const column = (date.getDay() - effectiveWeekStart.value + 7) % 7
-		date.setDate(date.getDate() + (key == 'Home' ? -column : 6 - column))
-	} else if (key == 'PageUp' || key == 'PageDown') {
-		date.setDate(1)
-		date.setMonth(date.getMonth() + (key == 'PageUp' ? -1 : 1))
-		date.setDate(Math.min(parts[2], new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate()))
-	} else return
-	event.preventDefault()
-	let target = toDateKey(date.getFullYear(), date.getMonth() + 1, date.getDate())
-	if (props.minDate.length >= 10 && target < props.minDate) target = props.minDate
-	if (props.maxDate.length >= 10 && target > props.maxDate) target = props.maxDate
-	if (isDateDisabled(target)) return
-	const next = parseDateKey(target)!
-	activeDate.value = target
-	if (next[0] != currentYear.value || next[1] != currentMonth.value) {
-		switchToMonth(next[0], next[1], lastItemIndex)
-	} else {
-		restoreDayFocus(focused)
-	}
-}
-
-watch(() : string => props.modelValue, () => { syncActiveDate() })
-// #endif
-
 const swiperHeight = ref(0)
 
 const swiperStyle = computed<string>(() : string => {
@@ -1933,53 +1736,22 @@ function syncSwiperSize() : void {
 	})
 }
 
-// #ifdef WEB
-let gridResizeObserver : ResizeObserver | null = null
-function observeCalendarGrid() : void {
-	if (gridResizeObserver == null) return
-	gridResizeObserver!.disconnect()
-	const grid = document.getElementById(calendarGridIdPrefix + '0')
-	if (grid != null) gridResizeObserver!.observe(grid)
-}
-// #endif
 onMounted(() => {
 	syncSwiperSize()
-	// #ifdef WEB
-	gridResizeObserver = new ResizeObserver(() => { syncSwiperSize() })
-	observeCalendarGrid()
-	// #endif
 })
 
 watch(() : boolean => hasCellLayout.value, () => {
-	invalidateCalendarClicks()
 	syncSwiperSize()
-	// #ifdef WEB
-	restoreDayFocus(focusedCalendarDay())
-	// #endif
 })
 
 watch(() : number => props.compact, () => {
-	invalidateCalendarClicks()
 	syncSwiperSize()
 })
 /* #endif */
 
-onBeforeUnmount(() => {
-	calendarUnmounted = true
-	invalidateCalendarClicks()
-	// #ifdef WEB
-	dayFocusRequest += 1
-	gridResizeObserver?.disconnect()
-	gridResizeObserver = null
-	// #endif
-})
-
 buildDayExtrasMap()
 buildHolidaySet()
 initSwiperItems()
-// #ifdef WEB
-syncActiveDate()
-// #endif
 
 defineExpose({
 	/**
@@ -2143,7 +1915,12 @@ defineExpose({
 	color: #ffffff;
 }
 .day-range { background-color: rgba(0, 122, 255, 0.12); }
-.day-range-wrap { border-radius: 0; }
+.day-range-wrap {
+	border-top-left-radius: 0;
+	border-bottom-left-radius: 0;
+	border-top-right-radius: 0;
+	border-bottom-right-radius: 0;
+}
 .day-range-start-wrap,
 .day-range-start-wrap-cp {
 	border-top-left-radius: 5px;
@@ -2181,14 +1958,11 @@ defineExpose({
 .day-hit { border-radius: 5px; }
 .day-clickable:focus-visible,
 .year-month-arrow:focus-visible {
-	outline: 2px solid var(--uni-primary-color, #007aff);
-	outline-offset: -2px;
+	box-shadow: inset 0 0 0 2px var(--uni-primary-color, #007aff);
 }
 /* 活动焦点与蓝色已选标记分离，轮廓不依赖低对比透明色。 */
-.day-cell.day-selected:focus-visible { outline-color: var(--uni-page-bg, #ffffff); }
-.day-hit.day-clickable:focus-visible .day-mark:not(.day-selected):not(.day-range) {
-	background-color: var(--uni-hover-bg, rgba(0, 0, 0, 0.04));
-}
+.day-cell.day-selected:focus-visible { box-shadow: inset 0 0 0 2px var(--uni-page-bg, #ffffff); }
+
 .day-mark,
 .day-cell,
 .year-month-arrow {
@@ -2222,13 +1996,20 @@ defineExpose({
 .day-range-end-text,
 .day-range-single-text {
 	width: 100%;
-	border-radius: 0;
+	border-top-left-radius: 0;
+	border-bottom-left-radius: 0;
+	border-top-right-radius: 0;
+	border-bottom-right-radius: 0;
 }
 .day-range-start-text {
 	border-top-left-radius: 16px;
 	border-bottom-left-radius: 16px;
+	border-top-right-radius: 0;
+	border-bottom-right-radius: 0;
 }
 .day-range-end-text {
+	border-top-left-radius: 0;
+	border-bottom-left-radius: 0;
 	border-top-right-radius: 16px;
 	border-bottom-right-radius: 16px;
 }
@@ -2246,8 +2027,8 @@ defineExpose({
 	.day-range { background-color: rgba(64, 156, 255, 0.3); }
 	/* #ifdef WEB */
 	.day-clickable:focus-visible,
-	.year-month-arrow:focus-visible { outline-color: var(--uni-primary-color, #409cff); }
-	.day-cell.day-selected:focus-visible { outline-color: var(--uni-page-bg, #191919); }
+	.year-month-arrow:focus-visible { box-shadow: inset 0 0 0 2px var(--uni-primary-color, #409cff); }
+	.day-cell.day-selected:focus-visible { box-shadow: inset 0 0 0 2px var(--uni-page-bg, #191919); }
 	/* #endif */
 }
 </style>

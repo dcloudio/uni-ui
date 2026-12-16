@@ -30,19 +30,18 @@
 		<!-- 弹层挂到页面根节点，避免祖先 overflow/transform/层叠上下文裁剪或破坏 fixed 与锚定定位 -->
 		<teleport v-if="isOpened" to="page">
 		<!-- 遮罩，宽屏下无过渡动画 -->
-		<view v-if="isOpened && !anchoredMode" class="cp-mask" style="position: fixed; z-index: 199;" :class="[props.maskClass, active ? 'cp-mask-active' : '']"
+		<view v-if="isOpened" class="cp-mask" style="position: fixed; z-index: 199;" :class="[props.maskClass, active ? 'cp-mask-active' : '']"
 			@click="close" />
 
 		<!-- 弹层 -->
 		<view v-if="isOpened" class="cp-popup"
-			:class="[props.popClass, anchoredMode ? props.dropdownClass : props.bottomSheetClass, anchoredMode ? 'cp-popup-dropdown' : 'cp-popup-sheet', active ? 'cp-popup-active' : '', dragTransitionOff ? 'cp-popup-dragging' : '', closingState ? 'cp-popup-closing' : '']"
+			:class="[props.popClass, anchoredMode ? props.dropdownClass : props.bottomSheetClass, anchoredMode ? 'cp-popup-dropdown' : 'cp-popup-sheet', active ? 'cp-popup-active' : '', dragTransitionOff ? 'cp-popup-dragging' : '']"
 			:style="popupStyle" ref="popupRef"
 			<!-- #ifdef WEB -->
 			tabindex="-1"
-			:inert="closingState"
 			<!-- #endif -->
 		>
-			<view v-if="!anchoredMode || props.confirm || props.title.length > 0 || slots['title'] != null" class="cp-header" ref="headerRef" @touchstart="onHeaderTouchStart" @touchmove="onHeaderTouchMove"
+			<view class="cp-header" ref="headerRef" @touchstart="onHeaderTouchStart" @touchmove="onHeaderTouchMove"
 				@touchend="onTouchEnd" @touchcancel="onTouchEnd">
 				<view class="cp-close" style="position: absolute; left: 0; top: 0; bottom: 0; z-index: 2;" :class="[props.cancelClass, props.confirm ? 'cp-close-cancel' : '']" @click="close"
 					<!-- #ifdef WEB -->
@@ -201,7 +200,7 @@
 import { getCalendarPopupPlacement, canFitCalendarPair } from './uni-calendar-picker-layout'
 /**
  * 日历选择器
- * @description 点击触发区弹出日历弹层，支持单日选择与首尾日期范围选择；手机端（含宽屏与 Pad）统一为底部弹层，Web 宽屏（宽度大于 700px）为锚定触发区的弹层，支持返回键与下拉关闭
+ * @description 点击触发区弹出日历弹层，支持单日选择与首尾日期范围选择；手机端（含宽屏与 Pad）统一为底部弹层，Web 宽屏（宽度不小于 700px）为锚定触发区的弹层，支持返回键与下拉关闭
  * @uniPlatform {
  *   "app": {
  *     "android": {"unixVaporVer": "5.35"},
@@ -1230,7 +1229,7 @@ const rangeSeparatorText = computed<string>(() : string => {
 	return pickerLocaleMessages.value.separator
 })
 
-// 紧凑弹层模式：0 = 普通，1 = 纯日期紧凑，2 = 附文紧凑；密度由CalendarView按输入方式适配。
+// 紧凑弹层模式：0 = 普通，1 = 纯文本紧凑（单元格 36），2 = 三段式紧凑（单元格 44）
 const compactMode = ref(0)
 
 // 宽屏布局状态：App 与小程序的 @media 不支持宽度媒体特性，改用运行时计算并在打开时固定
@@ -1455,9 +1454,6 @@ const isOpened = ref(false)
 const active = ref(false)
 const anchoredMode = ref(false)
 const popupRef = ref<UniElement | null>(null)
-let opening = false
-let closing = false
-const closingState = ref(false)
 const contentRef = ref<UniElement | null>(null)
 const bodyRef = ref<UniElement | null>(null)
 const headerRef = ref<UniElement | null>(null)
@@ -1467,24 +1463,13 @@ let measuredContentHeight = 0
 let measuredChromeHeight = 0
 let sheetDensityResolved = false
 let contentRequestId = 0
+let contentDisposed = false
 let contentTimer : ReturnType<typeof setTimeout> | null = null
 let contentSettleTimer : ReturnType<typeof setTimeout> | null = null
 // #ifdef WEB
 let contentObserver : ResizeObserver | null = null
 // #endif
-let openedEventSent = false
-let activationTimer : ReturnType<typeof setTimeout> | null = null
-let animationTimer : ReturnType<typeof setTimeout> | null = null
-let closeTimer : ReturnType<typeof setTimeout> | null = null
 
-function clearPopupTimers() {
-	if (activationTimer != null) clearTimeout(activationTimer)
-	if (animationTimer != null) clearTimeout(animationTimer)
-	if (closeTimer != null) clearTimeout(closeTimer)
-	activationTimer = null
-	animationTimer = null
-	closeTimer = null
-}
 const popupStyle = ref('')
 const dragTransitionOff = ref(false)
 
@@ -1506,7 +1491,6 @@ if (webUseAnchorPositioning) {
 // #endif
 
 const POPUP_DURATION = 250
-const DROPDOWN_DURATION = 120
 const DRAG_CLOSE_THRESHOLD = 60
 // 宽屏弹层宽度（px）：单日历与双日历
 const WIDE_POPUP_WIDTH_SINGLE = 280
@@ -1541,7 +1525,27 @@ let wideTriggerTop = 0
 // 锚定定位请求序号，用于丢弃过期的异步测量结果
 let positionRequestId = 0
 
-// 双月排布使用自己的实际内容宽度，不复用窗口断点。
+// 宽屏阈值（px）：达到该宽度后范围选择使用左右横排布局，Web 宽屏同时改为锚定弹层
+
+
+// 是否使用锚定触发区的弹层：仅 Web 宽屏使用；App 与小程序（含宽屏、Pad）统一从底部弹出
+function isAnchoredPopup() : boolean {
+	// #ifdef WEB
+	return uni.getWindowInfo().windowWidth > 700
+	// #endif
+	// #ifndef WEB
+	return false
+	// #endif
+}
+
+// 宽屏弹层始终使用紧凑单元格，使弹层贴合内容、更紧凑：
+// 三段式布局（day-extras / 范围首尾标签）用 44px 单元格，纯文本布局用 36px 行高
+// 窄屏范围选择时，按可用空间选择紧凑模式；空间不足时返回 0 保持滚动布局
+function computeCompactMode() : number {
+	return anchoredMode.value || (props.range && !sheetDensityResolved) ? (hasCellLayout.value ? 2 : 1) : 0
+}
+
+const SHEET_POPUP_HEIGHT = 85
 function isMouseCalendar() : boolean {
 	// #ifdef WEB
 	return window.matchMedia('(hover: hover) and (pointer: fine)').matches
@@ -1555,19 +1559,6 @@ function updateCalendarLayout(contentWidth : number) {
 	isWideLayout.value = props.range && canFitCalendarPair(contentWidth, isMouseCalendar())
 }
 
-// 是否使用锚定触发区的弹层：仅 Web 宽屏使用；App 与小程序（含宽屏、Pad）统一从底部弹出
-function isAnchoredPopup() : boolean {
-	// #ifdef WEB
-	return uni.getWindowInfo().windowWidth > 700
-	// #endif
-	// #ifndef WEB
-	return false
-	// #endif
-}
-
-// 底部弹层固定高度，百分比；紧凑计算与实际布局共用
-const SHEET_POPUP_HEIGHT = 85
-// 只用于首帧挂载前；稳定位置与滚动高度随后由自有容器的实际尺寸接管。
 function fallbackContentHeight() : number {
 	const mouse = isMouseCalendar()
 	const navigation = mouse ? 32 : 44
@@ -1579,10 +1570,6 @@ function fallbackContentHeight() : number {
 	return month * (props.range && !isWideLayout.value ? 2 : 1) + (props.range && !isWideLayout.value ? 16 : 0) + 16
 }
 
-function computeCompactMode() : number {
-	return anchoredMode.value || (props.range && !sheetDensityResolved) ? (hasCellLayout.value ? 2 : 1) : 0
-}
-
 function getPopupTargetHeight() : number {
 	const header = !anchoredMode.value || props.confirm || props.title.length > 0 || slots['title'] != null ? 44 : 0
 	return (measuredContentHeight > 0 ? measuredContentHeight : fallbackContentHeight()) +
@@ -1590,7 +1577,7 @@ function getPopupTargetHeight() : number {
 }
 
 function queueContentMeasurement() {
-	if (!isOpened.value || closing) return
+	if (contentDisposed || !isOpened.value || !active.value) return
 	contentRequestId++
 	if (contentTimer != null) clearTimeout(contentTimer)
 	contentTimer = setTimeout(() => {
@@ -1603,10 +1590,10 @@ function measurePopupContent() {
 	const content = contentRef.value
 	const popup = popupRef.value
 	const body = bodyRef.value
-	if (!isOpened.value || closing || content == null || popup == null || body == null) return
+	if (contentDisposed || !isOpened.value || !active.value || content == null || popup == null || body == null) return
 	const request = ++contentRequestId
 	Promise.all([content.getBoundingClientRectAsync(), popup.getBoundingClientRectAsync(), body.getBoundingClientRectAsync()]).then((rects) => {
-		if (request != contentRequestId || !isOpened.value || closing) return
+		if (contentDisposed || request != contentRequestId || !isOpened.value || !active.value) return
 		const contentRect = rects[0]
 		const popupRect = rects[1]
 		const bodyRect = rects[2]
@@ -1634,17 +1621,8 @@ function measurePopupContent() {
 	})
 }
 
-// #ifdef WEB
-function bindContentObserver() {
-	if (contentObserver == null) return
-	contentObserver.disconnect()
-	for (const element of [contentRef.value, headerRef.value, footerRef.value]) {
-		if (element != null) contentObserver.observe(element as HTMLElement)
-	}
-}
-// #endif
-
 function startContentWatch() {
+	if (contentDisposed || !isOpened.value || !active.value) return
 	queueContentMeasurement()
 	// #ifdef WEB
 	contentObserver?.disconnect()
@@ -1671,10 +1649,19 @@ function stopContentWatch() {
 	contentObserver = null
 	// #endif
 }
+// #ifdef WEB
+function bindContentObserver() {
+	if (contentObserver == null) return
+	contentObserver.disconnect()
+	for (const element of [contentRef.value, headerRef.value, footerRef.value]) {
+		if (element != null) contentObserver.observe(element as HTMLElement)
+	}
+}
+// #endif
 
 // #ifndef WEB
 function onNativeWindowResize() {
-	if (!isOpened.value || closing) return
+	if (contentDisposed || !isOpened.value || !active.value) return
 	measuredContentHeight = 0
 	measuredChromeHeight = 0
 	sheetDensityResolved = false
@@ -1750,7 +1737,7 @@ function buildPopupStyle() {
 		// #ifndef WEB
 		style += buildMeasuredPopupStyle()
 		// #endif
-		style += 'z-index: 150;'
+		style += 'z-index: 200;'
 	} else {
 		// 紧凑模式只调整日期单元格，不改变规范规定的底部弹层高度。
 		style = 'position: fixed; left: 0; right: 0; top: auto; bottom: 0; height: ' + SHEET_POPUP_HEIGHT.toString() + '%; z-index: 200; border-width: 0;'
@@ -1817,29 +1804,12 @@ function applyWidePopupRect(rect : DOMRect | null) {
 }
 
 function openPopupNow() {
-	opening = false
 	buildPopupStyle()
 	isOpened.value = true
 	nextTick(() => {
-		if (!isOpened.value || closing) return
-		// 先挂载初始透明/位移状态，再激活动画。
-		startContentWatch()
-		activationTimer = setTimeout(() => {
-			activationTimer = null
-			if (!isOpened.value || closing) return
+		if (isOpened.value) {
 			active.value = true
-			animating = !anchoredMode.value
-			if (animating) {
-				animationTimer = setTimeout(() => { animating = false; animationTimer = null }, POPUP_DURATION)
-			}
-			// #ifdef WEB
-			const panel = popupRef.value as HTMLElement | null
-			const entry = panel?.querySelector('[tabindex="0"], button, input') as HTMLElement | null
-			;(entry ?? panel)?.focus({ preventScroll: true })
-			// #endif
-		}, 20)
-		openedEventSent = true
-		emit('popupopened')
+		}
 	})
 }
 
@@ -1852,14 +1822,10 @@ function openWide() {
 		const rectPromise = element.getBoundingClientRectAsync()
 		if (rectPromise != null) {
 			rectPromise.then((rect : DOMRect) => {
-				if (requestId != positionRequestId || !opening || props.disabled || !anchoredMode.value) {
+				if (requestId != positionRequestId || isOpened.value) {
 					return
 				}
 				applyWidePopupRect(rect)
-				openPopupNow()
-			}).catch(() => {
-				if (requestId != positionRequestId || !opening || props.disabled) return
-				applyWidePopupRect(null)
 				openPopupNow()
 			})
 			return
@@ -1878,14 +1844,10 @@ function repositionWide() {
 		const rectPromise = element.getBoundingClientRectAsync()
 		if (rectPromise != null) {
 			rectPromise.then((rect : DOMRect) => {
-				if (requestId != positionRequestId || !isOpened.value || closing || !anchoredMode.value) {
+				if (requestId != positionRequestId || !isOpened.value) {
 					return
 				}
 				applyWidePopupRect(rect)
-				buildPopupStyle()
-			}).catch(() => {
-				if (requestId != positionRequestId || !isOpened.value || closing || !anchoredMode.value) return
-				applyWidePopupRect(null)
 				buildPopupStyle()
 			})
 			return
@@ -1900,23 +1862,20 @@ let resizeWatchActive = false
 
 // 打开期间监听窗口尺寸：跨过宽屏阈值时在锚定浮层与底部弹层之间切换
 function onWindowResize() {
-	if ((!isOpened.value && !opening) || closing) {
+	if (!isOpened.value || !active.value) {
 		return
 	}
-	measuredContentHeight = 0
-	measuredChromeHeight = 0
-	sheetDensityResolved = false
-	anchoredMode.value = isAnchoredPopup()
-	syncWebScrollLock()
 	// 形态切换时结束进行中的拖拽位移，避免残留偏移覆盖新的定位样式
 	resetDrag()
 	curOffset = 0
 	dragTransitionOff.value = false
+	measuredContentHeight = 0
+	measuredChromeHeight = 0
+	sheetDensityResolved = false
+	anchoredMode.value = isAnchoredPopup()
 	updateCalendarLayout((anchoredMode.value ? (props.range ? WIDE_POPUP_WIDTH_RANGE : WIDE_POPUP_WIDTH_SINGLE) - 2 : uni.getWindowInfo().windowWidth) - 16)
 	compactMode.value = computeCompactMode()
-	queueContentMeasurement()
-	if (anchoredMode.value) {
-		if (opening) { openWide(); return }
+	if (isAnchoredPopup()) {
 		// 宽屏：重新测量触发区，更新锚定定位与弹层高度
 		repositionWide()
 		return
@@ -1924,15 +1883,7 @@ function onWindowResize() {
 	// 窄屏：作废挂起的宽屏测量，清除锚定状态并交回底部弹层默认样式
 	positionRequestId++
 	widePopupReady = false
-	if (opening) { openPopupNow(); return }
 	buildPopupStyle()
-}
-
-function onViewportScroll(event : Event) {
-	if (!anchoredMode.value || !isOpened.value || closing) return
-	const target = event.target
-	if (target instanceof Node && (popupRef.value as HTMLElement | null)?.contains(target)) return
-	repositionWide()
 }
 
 function startResizeWatch() {
@@ -1941,7 +1892,6 @@ function startResizeWatch() {
 	}
 	resizeWatchActive = true
 	window.addEventListener('resize', onWindowResize)
-	window.addEventListener('scroll', onViewportScroll, true)
 }
 
 function stopResizeWatch() {
@@ -1950,7 +1900,6 @@ function stopResizeWatch() {
 	}
 	resizeWatchActive = false
 	window.removeEventListener('resize', onWindowResize)
-	window.removeEventListener('scroll', onViewportScroll, true)
 }
 // #endif
 
@@ -1966,83 +1915,70 @@ function clearDragStyle() {
 }
 
 function open() {
-	if (isOpened.value || opening || props.disabled) return
-	clearPopupTimers()
-	opening = true
-	closing = false
-	closingState.value = false
-	measuredContentHeight = 0
-	measuredChromeHeight = 0
-	active.value = false
-	openedEventSent = false
-	sheetDensityResolved = false
-	anchoredMode.value = isAnchoredPopup()
+	if (isOpened.value) {
+		return
+	}
 	// #ifdef WEB
-	const focused = document.activeElement as HTMLElement | null
-	focusBeforeOpen = focused != null && focused != document.body ? focused : anchorRef.value as HTMLElement | null
+	startWebScrollLock()
 	startResizeWatch()
-	syncWebScrollLock()
 	// #endif
 	resetDrag()
 	resetCalendarMonths()
 	bodyScrollTop = 0
 	committed = false
+	measuredContentHeight = 0
+	measuredChromeHeight = 0
+	sheetDensityResolved = false
+	anchoredMode.value = isAnchoredPopup()
 	updateCalendarLayout((anchoredMode.value ? (props.range ? WIDE_POPUP_WIDTH_RANGE : WIDE_POPUP_WIDTH_SINGLE) - 2 : uni.getWindowInfo().windowWidth) - 16)
 	compactMode.value = computeCompactMode()
-	if (anchoredMode.value) { openWide(); return }
-	openPopupNow()
+	if (isAnchoredPopup()) {
+		// 宽屏：锚定触发区展示，无过渡动画
+		openWide()
+		emit('popupopened')
+		return
+	}
+	buildPopupStyle()
+	isOpened.value = true
+	nextTick(() => {
+		animating = true
+		setTimeout(() => {
+			if (!isOpened.value) {
+				animating = false
+				return
+			}
+			active.value = true
+			setTimeout(() => {
+				animating = false
+			}, POPUP_DURATION)
+		}, 20)
+	})
+	emit('popupopened')
 }
 
 function close() {
-	requestClose(true)
-}
-
-function requestClose(restoreFocus : boolean) {
-	if (closing) {
-		// #ifdef WEB
-		if (!restoreFocus) restoreFocusOnClose = false
-		// #endif
+	if (!isOpened.value || !active.value) {
 		return
 	}
-	if (!isOpened.value && !opening) return
-	// #ifdef WEB
-	restoreFocusOnClose = restoreFocus
-	// #endif
 	positionRequestId++
-	opening = false
-	clearPopupTimers()
-	closing = true
-	closingState.value = true
-	stopContentWatch()
-	const wasNotified = openedEventSent
-	const delay = active.value ? (anchoredMode.value ? DROPDOWN_DURATION : POPUP_DURATION) : 0
-	animating = delay > 0
+	animating = true
 	clearDragStyle()
 	active.value = false
-	closeTimer = setTimeout(() => {
-		closeTimer = null
+	const delay = isAnchoredPopup() ? 0 : POPUP_DURATION + 50
+	setTimeout(() => {
 		animating = false
 		resetDrag()
-		if (props.confirm && !committed) restoreCommittedValues()
+		if (props.confirm && !committed) {
+			restoreCommittedValues()
+		}
 		committed = false
 		isOpened.value = false
 		widePopupReady = false
-		closing = false
-		closingState.value = false
 		// #ifdef WEB
 		stopWebScrollLock()
 		stopResizeWatch()
-		const focused = document.activeElement
-		const focusInPopup = focused == null || focused == document.body || focused == document.documentElement ||
-			(popupRef.value as HTMLElement | null)?.contains(focused) == true
-		if (restoreFocusOnClose && focusInPopup && !props.disabled && focusBeforeOpen?.isConnected) {
-			focusBeforeOpen.focus({ preventScroll: true })
-		}
-		restoreFocusOnClose = false
-		focusBeforeOpen = null
 		// #endif
-		if (wasNotified) emit('popupclosed')
-		openedEventSent = false
+		emit('popupclosed')
 	}, delay)
 }
 
@@ -2070,7 +2006,6 @@ function onTriggerClick() {
 }
 
 function onViewModelValueUpdate(date : string) {
-	if (closing || !isOpened.value || props.disabled) return
 	selectedDate.value = date
 	if (props.confirm) {
 		return
@@ -2082,7 +2017,6 @@ function onViewModelValueUpdate(date : string) {
 }
 
 function onViewRangeStartUpdate(date : string) {
-	if (closing || !isOpened.value || props.disabled) return
 	rangeStart.value = date
 	if (props.confirm) {
 		return
@@ -2092,7 +2026,6 @@ function onViewRangeStartUpdate(date : string) {
 }
 
 function onViewRangeEndUpdate(date : string) {
-	if (closing || !isOpened.value || props.disabled) return
 	rangeEnd.value = date
 	if (props.confirm) {
 		return
@@ -2102,7 +2035,6 @@ function onViewRangeEndUpdate(date : string) {
 }
 
 function onRangeChange(start : string, end : string) {
-	if (closing || !isOpened.value || props.disabled) return
 	if (start.length == 0 || end.length == 0) {
 		return
 	}
@@ -2119,7 +2051,6 @@ function onRangeChange(start : string, end : string) {
 
 // 确认模式点击确定：提交当前选择并关闭弹层；选择与已提交值一致时不重复触发
 function onConfirmClick() {
-	if (closing || !isOpened.value || props.disabled) return
 	if (props.range) {
 		const start = rangeStart.value
 		const end = rangeEnd.value
@@ -2239,30 +2170,8 @@ function onTouchEnd(_e : TouchEvent) {
 }
 
 // #ifdef WEB
-let focusBeforeOpen : HTMLElement | null = null
-let restoreFocusOnClose = false
-
-function onOutsidePointerDown(event : Event) {
-	if (!isOpened.value && !opening) return
-	const target = event.target
-	if (!(target instanceof Node)) return
-	if ((popupRef.value as HTMLElement | null)?.contains(target) || (anchorRef.value as HTMLElement | null)?.contains(target)) return
-	if (closing) {
-		// inert可能使浏览器把焦点暂退到body；仅主动外点或外部控件获焦才撤销回焦。
-		if (event.type != 'focusin' || (target != document.body && target != document.documentElement)) restoreFocusOnClose = false
-		return
-	}
-	if (!anchoredMode.value) return
-	// 外点不抢走使用者正在点击的其他控件的焦点。
-	requestClose(false)
-}
-
-function syncWebScrollLock() {
-	if (!anchoredMode.value) startWebScrollLock()
-	else stopWebScrollLock()
-}
-
 function onTriggerKeydown(event : KeyboardEvent) {
+	if (event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) return
 	const key = event.key as string
 	if (!isOpened.value && (key == 'Enter' || key == ' ' || key == 'ArrowDown')) {
 		event.preventDefault()
@@ -2272,22 +2181,9 @@ function onTriggerKeydown(event : KeyboardEvent) {
 
 // Esc 关闭通过全局监听处理，保证切换月份等操作导致焦点离开弹层后仍能关闭
 function onDocumentKeydown(event : KeyboardEvent) {
-	if (!isOpened.value && !opening) {
+	if (event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) return
+	if (!isOpened.value) {
 		return
-	}
-	if (event.key == 'Tab' && !anchoredMode.value && !closing) {
-		const panel = popupRef.value as HTMLElement | null
-		if (panel != null) {
-			const targets = Array.from(panel.querySelectorAll('[tabindex="0"], button, input, select, textarea, a[href]')).filter((node) => (node as HTMLElement).getClientRects().length > 0) as HTMLElement[]
-			const first = targets[0]
-			const last = targets[targets.length - 1]
-			if (first == null) { event.preventDefault(); panel.focus({ preventScroll: true }) }
-			else if (event.shiftKey && (document.activeElement == first || !panel.contains(document.activeElement))) {
-				event.preventDefault(); last.focus({ preventScroll: true })
-			} else if (!event.shiftKey && (document.activeElement == last || !panel.contains(document.activeElement))) {
-				event.preventDefault(); first.focus({ preventScroll: true })
-			}
-		}
 	}
 	if (event.key == 'Escape') {
 		event.preventDefault()
@@ -2296,6 +2192,7 @@ function onDocumentKeydown(event : KeyboardEvent) {
 }
 
 function onCloseKeydown(event : KeyboardEvent) {
+	if (event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) return
 	const key = event.key as string
 	if (key == 'Enter' || key == ' ') {
 		event.preventDefault()
@@ -2304,6 +2201,7 @@ function onCloseKeydown(event : KeyboardEvent) {
 }
 
 function onConfirmKeydown(event : KeyboardEvent) {
+	if (event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) return
 	const key = event.key as string
 	if (key == 'Enter' || key == ' ') {
 		event.preventDefault()
@@ -2318,7 +2216,7 @@ let lockTouchReady = false
 
 // 判断事件目标向上最近的纵向滚动容器在指定方向（deltaY 正数向下）是否还能滚动
 function canScrollVertically(target : EventTarget | null, deltaY : number) : boolean {
-	if (!(target instanceof Element) || !(popupRef.value as HTMLElement | null)?.contains(target)) {
+	if (!(target instanceof Element)) {
 		return false
 	}
 	let node : Element | null = target
@@ -2412,50 +2310,14 @@ function stopWebScrollLock() {
 
 onMounted(() => {
 	document.addEventListener('keydown', onDocumentKeydown, true)
-	document.addEventListener('pointerdown', onOutsidePointerDown, true)
-	document.addEventListener('focusin', onOutsidePointerDown, true)
 })
 
 onUnmounted(() => {
 	document.removeEventListener('keydown', onDocumentKeydown, true)
-	document.removeEventListener('pointerdown', onOutsidePointerDown, true)
-	document.removeEventListener('focusin', onOutsidePointerDown, true)
 	stopWebScrollLock()
 	stopResizeWatch()
-	restoreFocusOnClose = false
-	focusBeforeOpen = null
 })
-
-// 只在条件节点挂载/替换时重绑，不在每次测量或样式更新时disconnect。
-watch(() => [contentRef.value, headerRef.value, footerRef.value], () => {
-	if (!isOpened.value || closing) return
-	bindContentObserver()
-	queueContentMeasurement()
-}, { flush: 'post' })
 // #endif
-
-onUnmounted(() => {
-	stopContentWatch()
-	positionRequestId++
-	opening = false
-	isOpened.value = false
-	active.value = false
-	clearPopupTimers()
-})
-
-watch(() => [props.range, props.confirm, props.title, props.dayExtras, props.rangeStartLabel, props.rangeEndLabel, props.locale, props.weekStart], () => {
-	if (!isOpened.value || closing) return
-	sheetDensityResolved = false
-	compactMode.value = computeCompactMode()
-	nextTick(() => queueContentMeasurement())
-})
-watch(() => [firstMonth.value, secondMonth.value, compactMode.value, isWideLayout.value], () => {
-	nextTick(() => queueContentMeasurement())
-})
-
-watch(() : boolean => props.disabled, (disabled : boolean) => {
-	if (disabled) requestClose(false)
-})
 
 // #ifndef WEB
 onBackPress(() => {
@@ -2483,14 +2345,6 @@ function clearRange() {
 }
 
 watch(() : boolean => props.range, () => {
-	if ((isOpened.value || opening) && !closing && anchoredMode.value) {
-		// 模式切换即废弃旧内容尺寸并重算外壳宽度；横竖排布仍只由content实测决定。
-		contentRequestId++
-		measuredContentHeight = 0
-		measuredChromeHeight = 0
-		if (opening) openWide()
-		else repositionWide()
-	}
 	if (props.range) {
 		rangeStart.value = normalizeDate(props.rangeStart)
 		rangeEnd.value = normalizeDate(props.rangeEnd)
@@ -2548,13 +2402,38 @@ defineExpose({
 	 */
 	clearRange
 })
+
+watch(() => active.value, (visible : boolean) => {
+	if (visible) nextTick(() => { if (active.value) startContentWatch() })
+	else stopContentWatch()
+})
+onUnmounted(() => { contentDisposed = true; stopContentWatch() })
+watch(() => [props.range, props.confirm, props.title, props.dayExtras, props.rangeStartLabel, props.rangeEndLabel, props.locale, props.weekStart], () => {
+	if (!isOpened.value || !active.value) return
+	measuredContentHeight = 0
+	measuredChromeHeight = 0
+	sheetDensityResolved = false
+	compactMode.value = computeCompactMode()
+	if (anchoredMode.value) repositionWide()
+	nextTick(() => queueContentMeasurement())
+})
+watch(() => [firstMonth.value, secondMonth.value, compactMode.value, isWideLayout.value], () => {
+	nextTick(() => queueContentMeasurement())
+})
+// #ifdef WEB
+watch(() => [contentRef.value, headerRef.value, footerRef.value], () => {
+	if (!isOpened.value || !active.value) return
+	bindContentObserver()
+	queueContentMeasurement()
+}, { flush: 'post' })
+// #endif
 </script>
 
 <style>
 	.uni-calendar-picker {
 		width: 100%;
 		min-width: 0;
-		flex-shrink: 1;
+		flex-shrink: 0;
 	}
 
 	.uni-down-arrow-iconfont{
@@ -2673,11 +2552,6 @@ defineExpose({
 		transition-duration: 0ms;
 	}
 
-	/* #ifdef WEB */
-	.cp-popup-closing {
-		pointer-events: none;
-	}
-	/* #endif */
 
 	.cp-header {
 		flex-shrink: 0;
@@ -2803,7 +2677,7 @@ defineExpose({
 
 	.cp-preview-text {
 		font-size: 14px;
-		color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
+		color: var(--uni-text, #000000);
 		flex: 1;
 		text-align: center;
 	}
@@ -2846,7 +2720,7 @@ defineExpose({
 		pointer-events: none;
 	}
 
-	.uni-calendar-picker:not(.uni-bare) .cp-trigger:not(.uni-field-disabled):focus .uni-field-default:not(.uni-bare) {
+	.uni-calendar-picker:not(.uni-bare) .cp-trigger:not(.uni-field-disabled):focus-visible .uni-field-default:not(.uni-bare) {
 		border-color: var(--uni-primary-focus, rgba(0, 122, 255, 0.35));
 	}
 
@@ -2859,9 +2733,9 @@ defineExpose({
 		background-color: var(--uni-primary-color);
 	} */
 
-	.cp-close:focus,
-	.cp-confirm-action:focus {
-		background-color: var(--uni-hover-bg, rgba(0, 0, 0, 0.04));
+	.cp-close:focus-visible,
+	.cp-confirm-action:focus-visible {
+		box-shadow: inset 0 0 0 2px var(--uni-primary-color, #007aff);
 	}
 
 	.cp-confirm-action {
@@ -2902,8 +2776,7 @@ defineExpose({
 	.cp-popup-dropdown.cp-popup-active { opacity: 1; }
 	.cp-popup-dropdown .cp-body { flex: none; flex-shrink: 1; }
 	.uni-calendar-picker:not(.uni-bare) .cp-trigger:not(.uni-field-disabled):focus-visible .uni-field-default:not(.uni-bare) {
-		outline: 2px solid var(--uni-primary-focus, rgba(0, 122, 255, 0.35));
-		outline-offset: -2px;
+		box-shadow: inset 0 0 0 2px var(--uni-primary-color, #007aff);
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.cp-popup, .cp-mask { transition-duration: 0ms; }
@@ -2940,7 +2813,7 @@ defineExpose({
 		}
 
 		/* #ifdef WEB */
-		.uni-calendar-picker:not(.uni-bare) .cp-trigger:not(.uni-field-disabled):focus .uni-field-default:not(.uni-bare) {
+		.uni-calendar-picker:not(.uni-bare) .cp-trigger:not(.uni-field-disabled):focus-visible .uni-field-default:not(.uni-bare) {
 			border-color: var(--uni-primary-focus, rgba(64, 156, 255, 0.45));
 		}
 		/* #endif */
@@ -2949,8 +2822,8 @@ defineExpose({
 		.cp-close-line { background-color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6)); }
 		/* #endif */
 		.uni-close,
-		.cp-cancel-text,
-		.cp-preview-text { color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6)); }
+		.cp-cancel-text { color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6)); }
+		.cp-preview-text { color: var(--uni-text, #d1d1d1); }
 		.cp-confirm-text { color: var(--uni-primary-color, #409cff); }
 		.cp-mask { background-color: var(--uni-sheet-overlay, rgba(0, 0, 0, 0.55)); }
 		.cp-popup { background-color: var(--uni-sheet-bg, #2c2c2c); }
@@ -2962,9 +2835,9 @@ defineExpose({
 			border-color: var(--uni-border, #383838);
 			box-shadow: 0 4px 12px var(--uni-popover-shadow, rgba(0, 0, 0, 0.28));
 		}
-		.cp-close:focus,
-		.cp-confirm-action:focus {
-			background-color: var(--uni-hover-bg, rgba(255, 255, 255, 0.06));
+		.cp-close:focus-visible,
+		.cp-confirm-action:focus-visible {
+		box-shadow: inset 0 0 0 2px var(--uni-primary-color, #007aff);
 		}
 		/* #endif */
 	}

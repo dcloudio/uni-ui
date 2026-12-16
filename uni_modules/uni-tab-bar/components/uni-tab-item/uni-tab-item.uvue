@@ -129,6 +129,7 @@ function handleClick() : void {
 // #ifdef WEB
 // 键盘操作：Enter/Space 等价于点击
 function onKeydown(event : KeyboardEvent) : void {
+	if (event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) return
 	const key = event.key as string
 	if (key == 'Enter' || key == ' ') {
 		event.preventDefault()

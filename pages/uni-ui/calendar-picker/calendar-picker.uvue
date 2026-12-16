@@ -1,230 +1,158 @@
 <template>
-	<text class="uni-info">通过弹出日历选择单个日期或日期范围，支持日期限制、快捷选项和自定义显示。</text>
+	<!-- 基础用法（单选） -->
+	<text class="uni-h4">基础用法（单选）</text>
+	<text class="uni-info">点击触发区弹出日历，选择日期后自动关闭弹层。placeholder、title 文案均由使用者传入，组件不含内置文案；本示例不使用任何外部样式类。</text>
+	<uni-calendar-picker v-model="data.basicDate" placeholder="请选择日期" title="选择日期" @change="onSingleChange"
+		@popupopened="onPopupOpened" @popupclosed="onPopupClosed" />
+	<text class="uni-log">单选值：{{ data.basicDate.length > 0 ? data.basicDate : '未选择' }}</text>
 
-	<view class="demo-section">
-		<!-- 基础用法（单选） -->
-		<text class="uni-h4">基础用法（单选）</text>
-		<text class="uni-info">点击触发区弹出日历，选择日期后自动关闭弹层。本例保留默认触发区与无标题的下拉，组件不含固定业务文案；标题与确认模式见后续示例。</text>
-		<uni-calendar-picker v-model="data.basicDate" placeholder="请选择日期" @change="onSingleChange"
-			@popupopened="onPopupOpened" @popupclosed="onPopupClosed" />
-		<text class="uni-log">单选值：{{ data.basicDate.length > 0 ? data.basicDate : '未选择' }}</text>
-	</view>
+	<!-- 自定义样式（单选） -->
+	<text class="uni-h4">自定义样式（单选）</text>
+	<text class="uni-info">通过 externalClass 定制单选外观：field-class 触发区、result-text-class 结果文字、placeholder-class 占位文字、arrow-class
+		右侧箭头、pop-class 弹层、mask-class 遮罩、cancel-class 关闭按钮、day-class 日期、day-selected-class 选中态。</text>
+	<uni-calendar-picker v-model="data.styleDate" placeholder="自定义样式" title="自定义样式"
+		field-class="custom-field" result-text-class="custom-result-text" placeholder-class="custom-placeholder"
+		arrow-class="custom-picker-arrow" pop-class="custom-pop" mask-class="custom-mask" cancel-class="custom-cancel"
+		day-class="custom-day" day-selected-class="custom-selected" @change="onSingleChange" />
+	<text class="uni-log">单选值：{{ data.styleDate.length > 0 ? data.styleDate : '未选择' }}</text>
 
-	<view class="demo-section">
-		<!-- 自定义样式（单选） -->
-		<text class="uni-h4">自定义样式（单选）</text>
-		<text class="uni-info">通过 externalClass 定制单选外观：field-class 触发区、value-class 已选日期文字、placeholder-class 占位文字、arrow-class
-			右侧箭头、pop-class 弹层、mask-class 遮罩、cancel-class 关闭按钮、day-class 日期、day-selected-class 选中态。</text>
-		<uni-calendar-picker v-model="data.styleDate" placeholder="自定义样式" title="自定义样式"
-			field-class="custom-field" value-class="custom-result-text" placeholder-class="custom-placeholder"
-			arrow-class="custom-picker-arrow" pop-class="custom-pop" mask-class="custom-mask" cancel-class="custom-cancel"
-			day-class="custom-day" day-selected-class="custom-selected" @change="onSingleChange" />
-		<text class="uni-log">单选值：{{ data.styleDate.length > 0 ? data.styleDate : '未选择' }}</text>
-	</view>
+	<!-- 时间戳返回值 -->
+	<text class="uni-h4">时间戳返回值</text>
+	<text class="uni-info">returnType 为 timestamp 时，v-model、update 事件与 change 事件的日期值均为毫秒时间戳；传入值同时支持 YYYY-MM-DD
+		字符串和毫秒时间戳。</text>
+	<uni-calendar-picker v-model="data.timestampDate" returnType="timestamp" placeholder="请选择日期" title="选择日期"
+		@change="onTimestampChange" />
+	<text class="uni-log">时间戳：{{ data.timestampDate > 0 ? data.timestampDate.toString() : '未选择' }}</text>
 
-	<view class="demo-section">
-		<!-- 时间戳返回值 -->
-		<text class="uni-h4">时间戳返回值</text>
-		<text class="uni-info">returnType 为 timestamp 时，v-model、update 事件与 change 事件的日期值均为毫秒时间戳；传入值同时支持 YYYY-MM-DD
-			字符串和毫秒时间戳。</text>
-		<uni-calendar-picker v-model="data.timestampDate" returnType="timestamp" placeholder="请选择日期" title="选择日期"
-			@change="onTimestampChange" />
-		<text class="uni-log">时间戳：{{ data.timestampDate > 0 ? data.timestampDate.toString() : '未选择' }}</text>
-	</view>
+	<!-- 范围选择 -->
+	<text class="uni-h4">范围选择</text>
+	<text class="uni-info">开启 range 后弹层内上下排列两个日历，共享同一份区间数据，可在一个日历中依次选择首尾，也可分别在两个日历中选择。开始和结束日期都选中后自动关闭并触发
+		change；range-start-label、range-end-label 为首尾日期上方的标签文案；本示例不使用任何外部样式类。</text>
+	<uni-calendar-picker range v-model:range-start="data.rangeStart" v-model:range-end="data.rangeEnd"
+		placeholder="请选择入住和离店日期" title="选择日期范围" range-start-label="入住" range-end-label="离店"
+		@change="onRangeChange" @update:range-start="onRangeStartUpdate" @update:range-end="onRangeEndUpdate" />
+	<text class="uni-log">范围：{{ rangeText(data.rangeStart, data.rangeEnd) }}</text>
 
-	<view class="demo-section">
-		<!-- 范围选择 -->
-		<text class="uni-h4">范围选择</text>
-		<text class="uni-info">开启 range 后弹层内展示两个月份，共享同一份区间数据，可在一个日历中依次选择首尾，也可分别在两个日历中选择。开始和结束日期都选中后自动关闭并触发
-			change。本例保留默认日期布局；首尾标签与附文见后续示例。</text>
-		<uni-calendar-picker range v-model:range-start="data.rangeStart" v-model:range-end="data.rangeEnd"
-			placeholder="请选择入住和离店日期"
-			@change="onRangeChange" @update:range-start="onRangeStartUpdate" @update:range-end="onRangeEndUpdate" />
-		<text class="uni-log">范围：{{ rangeText(data.rangeStart, data.rangeEnd) }}</text>
-	</view>
+	<!-- 自定义样式（范围） -->
+	<text class="uni-h4">自定义样式（范围）</text>
+	<text class="uni-info">范围模式下可继续使用 year-month-class 年月标题、year-month-arrow-class 翻月箭头、week-class 星期行、week-item-class
+		星期项、range-class 区间中段、range-label-class 首尾标签、day-selected-class 首尾选中态等外部样式类；首尾选中态铺满整个单元格且不设圆角，由组件内置的首尾单侧圆角与区间中段连成整条。range-separator
+		自定义触发区首尾日期之间的分隔文字，range-separator-class 定制其样式。</text>
+	<uni-calendar-picker range v-model:range-start="data.styledRangeStart" v-model:range-end="data.styledRangeEnd"
+		placeholder="请选择入住和离店日期" title="自定义范围样式" range-start-label="入住" range-end-label="离店"
+		range-separator="至" range-separator-class="custom-range-separator"
+		year-month-class="custom-year-month" year-month-arrow-class="custom-year-arrow" week-class="custom-week"
+		week-item-class="custom-week-item" range-class="custom-range" range-label-class="custom-range-label"
+		day-class="custom-day" day-selected-class="custom-range-selected" @change="onRangeChange" />
+	<text class="uni-log">范围：{{ rangeText(data.styledRangeStart, data.styledRangeEnd) }}</text>
 
-	<view class="demo-section">
-		<text class="uni-h4">六行月份与短屏滚动</text>
-		<text class="uni-info">固定2026年12月 / 2027年1月、周日起始。空间足够时31日完整显示；短屏只滚动日历内容，确认操作与预览保持可用。</text>
-		<uni-calendar-picker range v-model:range-start="sixRowStart" v-model:range-end="sixRowEnd"
-			:week-start="0" field-class="test-calendar-six-row-range-field" @change="onRangeChange" />
-		<uni-calendar-picker range confirm title="确认日期范围" v-model:range-start="sixRowConfirmStart" v-model:range-end="sixRowConfirmEnd"
-			:week-start="0" field-class="test-calendar-six-row-confirm-field" preview-result-class="test-calendar-six-row-preview"
-			@change="onRangeChange" />
-	</view>
+	<!-- 确认模式（单选） -->
+	<text class="uni-h4">确认模式（单选）</text>
+	<text class="uni-info">开启 confirm 后，弹层底部显示已选日期预览，左上角为取消、右上角为确定；点击确定才提交选择并关闭弹层，点取消、遮罩、返回键等关闭方式不会提交选择。确定与取消文字内置简体中文、繁体中文、英文、法文、拉丁文五种语言的国际化；本示例不使用任何外部样式类。</text>
+	<uni-calendar-picker v-model="data.confirmDate" placeholder="请选择日期" title="选择日期" confirm
+		@change="onSingleChange" />
+	<text class="uni-log">单选值：{{ data.confirmDate.length > 0 ? data.confirmDate : '未选择' }}</text>
 
-	<view class="demo-section">
-		<!-- 自定义样式（范围） -->
-		<text class="uni-h4">自定义样式（范围）</text>
-		<text class="uni-info">范围模式下可继续使用 year-month-class 年月标题、year-month-arrow-class 翻月箭头、week-class 星期行、week-item-class
-			星期项、range-class 区间中段、range-label-class 首尾标签、day-selected-class 首尾选中态等外部样式类；首尾选中态铺满整个单元格且不设圆角，由组件内置的首尾单侧圆角与区间中段连成整条。range-separator
-			自定义触发区首尾日期之间的分隔文字，range-separator-class 定制其样式。</text>
-		<uni-calendar-picker range v-model:range-start="data.styledRangeStart" v-model:range-end="data.styledRangeEnd"
-			placeholder="请选择入住和离店日期" title="自定义范围样式" range-start-label="入住" range-end-label="离店"
-			range-separator="至" range-separator-class="custom-range-separator"
-			year-month-class="custom-year-month" year-month-arrow-class="custom-year-arrow" week-class="custom-week"
-			week-item-class="custom-week-item" range-class="custom-range" range-label-class="custom-range-label"
-			day-class="custom-day" day-selected-class="custom-range-selected" @change="onRangeChange" />
-		<text class="uni-log">范围：{{ rangeText(data.styledRangeStart, data.styledRangeEnd) }}</text>
-	</view>
+	<!-- 自定义样式（单选 + 确认模式） -->
+	<text class="uni-h4">自定义样式（单选 + 确认模式）</text>
+	<text class="uni-info">确认模式下可用 preview-result-class 定制底部预览区、preview-result-text-class 定制预览文字，并可同时叠加取消按钮、日期选中态等样式类。</text>
+	<uni-calendar-picker v-model="data.styledConfirmDate" placeholder="自定义确认样式" title="自定义确认样式" confirm
+		preview-result-class="custom-preview" preview-result-text-class="custom-preview-text"
+		cancel-class="custom-cancel" day-selected-class="custom-selected" @change="onSingleChange" />
+	<text class="uni-log">单选值：{{ data.styledConfirmDate.length > 0 ? data.styledConfirmDate : '未选择' }}</text>
 
-	<view class="demo-section">
-		<!-- 确认模式（单选） -->
-		<text class="uni-h4">确认模式（单选）</text>
-		<text class="uni-info">开启 confirm 后，弹层底部显示已选日期预览，左上角为取消、右上角为确定；点击确定才提交选择并关闭弹层，点取消、遮罩、返回键等关闭方式不会提交选择。确定与取消文字支持简体中文、繁体中文、英文、法文和拉丁文。</text>
-		<uni-calendar-picker v-model="data.confirmDate" placeholder="请选择日期" title="选择日期" confirm
-	        field-class="test-calendar-confirm-field" pop-class="test-calendar-pop"
-	        dropdown-class="test-calendar-dropdown" bottom-sheet-class="test-calendar-sheet"
-	        cancel-class="test-calendar-cancel" cancel-text-class="test-calendar-cancel-text"
-	        confirm-class="test-calendar-confirm" confirm-text-class="test-calendar-confirm-text"
-	        @popupopened="onPopupOpened" @popupclosed="onPopupClosed" @change="onSingleChange" />
-		<text class="uni-log">单选值：{{ data.confirmDate.length > 0 ? data.confirmDate : '未选择' }}</text>
-	</view>
+	<!-- 确认模式（范围） -->
+	<text class="uni-h4">确认模式（范围）</text>
+	<text class="uni-info">范围模式下开启 confirm，底部预览区分别显示开始与结束日期，点击确定才提交区间；本示例不使用任何外部样式类。</text>
+	<uni-calendar-picker range v-model:range-start="data.confirmStart" v-model:range-end="data.confirmEnd"
+		placeholder="请选择入住和离店日期" title="选择日期范围" confirm @change="onRangeChange" />
+	<text class="uni-log">范围：{{ rangeText(data.confirmStart, data.confirmEnd) }}</text>
 
-	<view class="demo-section">
-		<!-- 自定义样式（单选 + 确认模式） -->
-		<text class="uni-h4">自定义样式（单选 + 确认模式）</text>
-		<text class="uni-info">确认模式下可用 preview-result-class 定制底部预览区、preview-result-text-class 定制预览文字，并可同时叠加取消按钮、日期选中态等样式类。</text>
-		<uni-calendar-picker v-model="data.styledConfirmDate" placeholder="自定义确认样式" title="自定义确认样式" confirm
-			preview-result-class="custom-preview" preview-result-text-class="custom-preview-text"
-			cancel-class="custom-cancel" day-selected-class="custom-selected" @change="onSingleChange" />
-		<text class="uni-log">单选值：{{ data.styledConfirmDate.length > 0 ? data.styledConfirmDate : '未选择' }}</text>
-	</view>
+	<!-- 自定义样式（范围 + 确认模式） -->
+	<text class="uni-h4">自定义样式（范围 + 确认模式）</text>
+	<text class="uni-info">范围与确认模式可组合使用全部样式类：预览区、首尾标签、区间中段、选中态等可一起定制。</text>
+	<uni-calendar-picker range v-model:range-start="data.styledConfirmStart" v-model:range-end="data.styledConfirmEnd"
+		placeholder="请选择入住和离店日期" title="自定义确认范围" confirm range-start-label="入住" range-end-label="离店"
+		preview-result-class="custom-preview" preview-result-text-class="custom-preview-text"
+		range-class="custom-range" range-label-class="custom-range-label" day-selected-class="custom-range-selected"
+		@change="onRangeChange" />
+	<text class="uni-log">范围：{{ rangeText(data.styledConfirmStart, data.styledConfirmEnd) }}</text>
 
-	<view class="demo-section">
-		<!-- 确认模式（范围） -->
-		<text class="uni-h4">确认模式（范围）</text>
-		<text class="uni-info">范围模式下开启 confirm，底部预览区分别显示开始与结束日期，点击确定才提交区间；本示例不使用任何外部样式类。</text>
-		<uni-calendar-picker range v-model:range-start="data.confirmStart" v-model:range-end="data.confirmEnd"
-			placeholder="请选择入住和离店日期" title="选择日期范围" confirm @change="onRangeChange" />
-		<text class="uni-log">范围：{{ rangeText(data.confirmStart, data.confirmEnd) }}</text>
-	</view>
+	<!-- 范围首尾标签插槽 -->
+	<text class="uni-h4">范围首尾标签插槽</text>
+	<text class="uni-info">通过 range-start、range-end 插槽自定义首尾日期上方的标签内容，插槽参数包含 date、start、end；插槽优先于
+		range-start-label、range-end-label 文案。</text>
+	<uni-calendar-picker range v-model:range-start="data.slotRangeStart" v-model:range-end="data.slotRangeEnd"
+		placeholder="请选择日期范围" title="自定义首尾标签" @change="onRangeChange">
+		<template #range-start="slotProps">
+			<text flatten class="custom-range-slot custom-range-slot-start">{{ slotProps.date.length > 0 ? '入住' : '' }}</text>
+		</template>
+		<template #range-end="slotProps">
+			<text flatten class="custom-range-slot custom-range-slot-end">{{ slotProps.date.length > 0 ? '离店' : '' }}</text>
+		</template>
+	</uni-calendar-picker>
+	<text class="uni-log">范围：{{ rangeText(data.slotRangeStart, data.slotRangeEnd) }}</text>
 
-	<view class="demo-section">
-		<!-- 自定义样式（范围 + 确认模式） -->
-		<text class="uni-h4">自定义样式（范围 + 确认模式）</text>
-		<text class="uni-info">范围与确认模式可组合使用全部样式类：预览区、首尾标签、区间中段、选中态等可一起定制。</text>
-		<uni-calendar-picker range v-model:range-start="data.styledConfirmStart" v-model:range-end="data.styledConfirmEnd"
-			placeholder="请选择入住和离店日期" title="自定义确认范围" confirm range-start-label="入住" range-end-label="离店"
-			preview-result-class="custom-preview" preview-result-text-class="custom-preview-text"
-			range-class="custom-range" range-label-class="custom-range-label" day-selected-class="custom-range-selected"
-			@change="onRangeChange" />
-		<text class="uni-log">范围：{{ rangeText(data.styledConfirmStart, data.styledConfirmEnd) }}</text>
-	</view>
-
-	<view class="demo-section">
-		<!-- 范围首尾标签插槽 -->
-		<text class="uni-h4">范围首尾标签插槽</text>
-		<text class="uni-info">通过 range-start、range-end 插槽自定义首尾日期上方的标签内容，插槽参数包含 date、start、end；插槽优先于
-			range-start-label、range-end-label 文案。</text>
-		<uni-calendar-picker range v-model:range-start="data.slotRangeStart" v-model:range-end="data.slotRangeEnd"
-			placeholder="请选择日期范围" title="自定义首尾标签" @change="onRangeChange">
-			<template #range-start="slotProps">
-				<text flatten class="custom-range-slot custom-range-slot-start">{{ slotProps.date.length > 0 ? '入住' : '' }}</text>
-			</template>
-			<template #range-end="slotProps">
-				<text flatten class="custom-range-slot custom-range-slot-end">{{ slotProps.date.length > 0 ? '离店' : '' }}</text>
-			</template>
-		</uni-calendar-picker>
-		<text class="uni-log">范围：{{ rangeText(data.slotRangeStart, data.slotRangeEnd) }}</text>
-	</view>
-
-	<view class="demo-section">
-		<!-- 快捷选择（标题插槽） -->
-		<text class="uni-h4">快捷选择（标题插槽）</text>
-		<text class="uni-info">通过 title 插槽可在弹层顶部放置快捷选项。示例提供近 7 天、近 30 天、近 90 天、近 365 天、本周、本月、本季度、本年，点击后更新区间并关闭弹层。</text>
-		<uni-calendar-picker ref="quickPickerRef" range v-model:range-start="data.quickStart"
-			v-model:range-end="data.quickEnd" placeholder="请选择日期范围" @change="onRangeChange">
-			<template #title>
-				<scroll-view class="quick-scroll" direction="horizontal" :show-scrollbar="false">
-					<view class="quick-row">
-						<text v-for="(item, index) in quickOptions" :key="index" class="quick-item"
-							@click="onQuickSelect(item.key)">{{ item.label }}</text>
-					</view>
-				</scroll-view>
-			</template>
-		</uni-calendar-picker>
-		<text class="uni-log">范围：{{ rangeText(data.quickStart, data.quickEnd) }}</text>
-	</view>
-
-	<view class="demo-section">
-		<!-- 可选范围、节假日与附加文字 -->
-		<text class="uni-h4">可选范围、节假日与附加文字</text>
-		<text class="uni-info">min-date、max-date 限制可选范围；holidays 高亮节假日；day-extras 在日期上下方显示附加文字；locale、week-start
-			透传给日历，示例指定英文与周一开始。</text>
-		<uni-calendar-picker range v-model:range-start="data.limitedStart" v-model:range-end="data.limitedEnd"
-			placeholder="请选择日期范围" title="可选范围与节假日" :min-date="minDate" :max-date="maxDate"
-			:holidays="holidays" :day-extras="dayExtras" locale="en" :week-start="1" @change="onRangeChange" />
-		<text class="uni-log">范围：{{ rangeText(data.limitedStart, data.limitedEnd) }}</text>
-	</view>
-
-	<view class="demo-section">
-		<!-- 禁用 -->
-		<text class="uni-h4">禁用</text>
-		<text class="uni-info">disabled 禁用触发区，点击不会打开弹层。</text>
-		<uni-calendar-picker v-model="data.disabledDate" placeholder="禁用状态" title="禁用状态"
-			field-class="test-calendar-disabled-empty" placeholder-class="test-calendar-disabled-placeholder" disabled />
-		<text class="uni-log">禁用值：{{ data.disabledDate.length > 0 ? data.disabledDate : '未选择' }}</text>
-	</view>
-
-	<view class="demo-section">
-		<!-- 触发区状态与样式兼容 -->
-		<text class="uni-h4">触发区状态与样式兼容</text>
-		<text class="uni-info">value-class 只控制已选日期文字；result-text-class 保留原有兼容行为。切换禁用后，日期、分隔符和箭头使用禁用前景色。</text>
-		<button class="demo-btn test-calendar-toggle-disabled" size="mini" @click="triggerDisabled = !triggerDisabled">{{ triggerDisabled ? '恢复可选择' : '切换为禁用' }}</button>
-		<uni-calendar-picker v-model="triggerDate" placeholder="请选择日期" :disabled="triggerDisabled"
-			field-class="test-calendar-field" value-class="test-calendar-value" result-text-class="test-calendar-legacy"
-			placeholder-class="test-calendar-placeholder" arrow-class="test-calendar-arrow" />
-		<uni-calendar-picker range :range-start="todayText" :range-end="todayText" :disabled="triggerDisabled"
-			field-class="test-calendar-range-field" value-class="test-calendar-range-value"
-			result-text-class="test-calendar-range-legacy" range-separator-class="test-calendar-separator" range-separator="至" />
-	</view>
-
-	<view class="demo-section">
-		<text class="uni-h4">裸框（uni-bare）</text>
-		<text class="uni-info">field-class 和根节点 class 均支持 uni-bare；浅暗下透明、无边框，Web 置焦后仍保持裸框。</text>
-		<uni-calendar-picker v-model="triggerDate" placeholder="field-class 裸框"
-			field-class="uni-bare test-calendar-field-bare" />
-		<uni-calendar-picker v-model="triggerDate" placeholder="根节点 class 裸框"
-			class="uni-bare" field-class="test-calendar-root-bare" />
-	</view>
-
-	<view class="demo-section">
-		<!-- 默认触发区插槽 -->
-		<text class="uni-h4">默认触发区插槽</text>
-		<text class="uni-info">default 插槽可完全自定义触发区，插槽参数包含 start、end、text。</text>
-		<uni-calendar-picker range v-model:range-start="data.customStart" v-model:range-end="data.customEnd"
-			@change="onRangeChange">
-			<template #default="slotProps">
-				<view class="custom-trigger" flatten>
-					<text class="custom-trigger-label" flatten>日期范围</text>
-					<text class="custom-trigger-text">{{ slotProps.text.length > 0 ? slotProps.text : '点击选择' }}</text>
+	<!-- 快捷选择（标题插槽） -->
+	<text class="uni-h4">快捷选择（标题插槽）</text>
+	<text class="uni-info">通过 title 插槽可在弹层顶部放置快捷选项。示例提供近 7 天、近 30 天、近 90 天、近 365 天、本周、本月、本季度、本年，点击后更新区间并关闭弹层。</text>
+	<uni-calendar-picker ref="quickPickerRef" range v-model:range-start="data.quickStart"
+		v-model:range-end="data.quickEnd" placeholder="请选择日期范围" @change="onRangeChange">
+		<template #title>
+			<scroll-view class="quick-scroll" direction="horizontal" :show-scrollbar="false">
+				<view class="quick-row">
+					<text v-for="(item, index) in quickOptions" :key="index" class="quick-item"
+						@click="onQuickSelect(item.key)">{{ item.label }}</text>
 				</view>
-			</template>
-		</uni-calendar-picker>
-		<text class="uni-log">范围：{{ rangeText(data.customStart, data.customEnd) }}</text>
-	</view>
+			</scroll-view>
+		</template>
+	</uni-calendar-picker>
+	<text class="uni-log">范围：{{ rangeText(data.quickStart, data.quickEnd) }}</text>
 
-	<view class="demo-section">
-		<!-- 组件方法 -->
-		<text class="uni-h4">组件方法</text>
-		<text class="uni-info">通过 ref 调用 open、close、clearRange 方法。</text>
-		<view class="button-row">
-			<button class="demo-btn" size="mini" @click="onOpenPicker">打开弹层</button>
-			<button class="demo-btn" size="mini" @click="onClosePicker">关闭弹层</button>
-			<button class="demo-btn" size="mini" @click="onClearPickerRange">清空范围</button>
-		</view>
-		<uni-calendar-picker ref="methodPickerRef" range v-model:range-start="data.methodStart"
-			v-model:range-end="data.methodEnd" placeholder="请选择日期范围" title="组件方法" />
-		<text class="uni-log">范围：{{ rangeText(data.methodStart, data.methodEnd) }}</text>
-	</view>
+	<!-- 可选范围、节假日与附加文字 -->
+	<text class="uni-h4">可选范围、节假日与附加文字</text>
+	<text class="uni-info">min-date、max-date 限制可选范围；holidays 高亮节假日；day-extras 在日期上下方显示附加文字；locale、week-start
+		透传给日历，示例指定英文与周一开始。</text>
+	<uni-calendar-picker range v-model:range-start="data.limitedStart" v-model:range-end="data.limitedEnd"
+		placeholder="请选择日期范围" title="可选范围与节假日" :min-date="minDate" :max-date="maxDate"
+		:holidays="holidays" :day-extras="dayExtras" locale="en" :week-start="1" @change="onRangeChange" />
+	<text class="uni-log">范围：{{ rangeText(data.limitedStart, data.limitedEnd) }}</text>
 
-	<view class="demo-section">
-		<!-- 事件日志 -->
-		<text class="uni-h4">事件日志</text>
-		<text class="uni-log">{{ data.lastEvent }}</text>
-	</view>
+	<!-- 禁用 -->
+	<text class="uni-h4">禁用</text>
+	<text class="uni-info">disabled 禁用触发区，点击不会打开弹层。</text>
+	<uni-calendar-picker v-model="data.disabledDate" placeholder="禁用状态" title="禁用状态" disabled />
+	<text class="uni-log">禁用值：{{ data.disabledDate.length > 0 ? data.disabledDate : '未选择' }}</text>
 
+	<!-- 默认触发区插槽 -->
+	<text class="uni-h4">默认触发区插槽</text>
+	<text class="uni-info">default 插槽可完全自定义触发区，插槽参数包含 start、end、text。</text>
+	<uni-calendar-picker range v-model:range-start="data.customStart" v-model:range-end="data.customEnd"
+		@change="onRangeChange">
+		<template #default="slotProps">
+			<view class="custom-trigger" flatten>
+				<text class="custom-trigger-label" flatten>日期范围</text>
+				<text class="custom-trigger-text">{{ slotProps.text.length > 0 ? slotProps.text : '点击选择' }}</text>
+			</view>
+		</template>
+	</uni-calendar-picker>
+	<text class="uni-log">范围：{{ rangeText(data.customStart, data.customEnd) }}</text>
+
+	<!-- 组件方法 -->
+	<text class="uni-h4">组件方法</text>
+	<text class="uni-info">通过 ref 调用 open、close、clearRange 方法。</text>
+	<view class="button-row">
+		<button class="demo-btn" size="mini" @click="onOpenPicker">打开弹层</button>
+		<button class="demo-btn" size="mini" @click="onClosePicker">关闭弹层</button>
+		<button class="demo-btn" size="mini" @click="onClearPickerRange">清空范围</button>
+	</view>
+	<uni-calendar-picker ref="methodPickerRef" range v-model:range-start="data.methodStart"
+		v-model:range-end="data.methodEnd" placeholder="请选择日期范围" title="组件方法" />
+	<text class="uni-log">范围：{{ rangeText(data.methodStart, data.methodEnd) }}</text>
+
+	<!-- 事件日志 -->
+	<text class="uni-h4">事件日志</text>
+	<text class="uni-log">{{ data.lastEvent }}</text>
 </template>
 
 <script setup lang="ts">
@@ -284,15 +212,8 @@
 		return new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset)
 	}
 
-	const sixRowStart = ref('2026-12-28')
-	const sixRowEnd = ref('2027-01-04')
-	const sixRowConfirmStart = ref('2026-12-28')
-	const sixRowConfirmEnd = ref('2027-01-04')
-
 	const today = new Date()
 	const todayText = formatDate(today)
-	const triggerDate = ref(todayText)
-	const triggerDisabled = ref(false)
 	const minDate = todayText
 	const maxDate = formatDate(addDays(today, 60))
 
@@ -439,46 +360,21 @@
 </script>
 
 <style>
-	page {
-		padding: 12px 16px 24px;
-		box-sizing: border-box;
-		background-color: var(--uni-page-bg, #ffffff);
-	}
-
-	.uni-info {
-		line-height: 20px;
-	}
-
-	.uni-log {
-		width: 100%;
-		line-height: 18px;
-		box-sizing: border-box;
-		white-space: pre-wrap;
-		word-break: break-all;
-	}
-
-	.demo-section {
-		width: 100%;
-		min-width: 0;
-		margin-bottom: 20px;
-		box-sizing: border-box;
-	}
-
 	.button-row {
 		flex-direction: row;
 		flex-wrap: wrap;
-		margin: 8px 0;
+		margin-bottom: 8px;
 	}
 
 	.demo-btn {
-		align-self: flex-start;
-		margin: 0 8px 6px 0;
+		margin-right: 8px;
+		margin-bottom: 8px;
+		font-size: 12px;
 	}
 
 	/* 快捷选择标题插槽：横向滚动 */
 	.quick-scroll {
 		flex: 1;
-		min-width: 0;
 		flex-direction: row;
 		overflow: hidden;
 	}
@@ -492,11 +388,10 @@
 
 	.quick-item {
 		flex-shrink: 0;
-		color: var(--uni-text);
 		margin-right: 8px;
-		padding: 6px 12px;
-		border-radius: var(--uni-field-border-radius, 5px);
-		font-size: 14px;
+		padding: 4px 10px;
+		border-radius: 12px;
+		font-size: 12px;
 		background-color: var(--uni-button-fill);
 	}
 
@@ -533,133 +428,174 @@
 		flex-direction: row;
 		align-items: center;
 		justify-content: space-between;
-		min-height: var(--uni-field-min-height, 32px);
-		padding: 0px var(--uni-field-padding-left, 8px);
-		box-sizing: border-box;
+		padding: 10px 12px;
 		border-width: 1px;
 		border-style: solid;
-		border-color: var(--uni-primary-color);
-		border-radius: var(--uni-field-border-radius, 5px);
-		background-color: var(--uni-secondary-bg);
+		border-color: #7c3aed;
+		border-radius: 6px;
+		background-color: #f3e8ff;
 	}
 
 	.custom-trigger-label {
-		font-size: 14px;
-		color: var(--uni-secondary-text);
+		font-size: 13px;
+		color: #7c3aed;
 	}
 
 	.custom-trigger-text {
-		flex: 1;
-		min-width: 0;
-		margin-left: 8px;
-		text-align: right;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
 		font-size: 14px;
-		color: var(--uni-primary-color);
+		color: #7c3aed;
 		font-weight: bold;
 	}
 
 	/* externalClass 自定义样式（范围） */
 	.custom-year-month {
-		color: var(--uni-primary-color);
+		color: #7c3aed;
 		font-weight: bold;
 	}
 
 	.custom-year-arrow {
-		color: var(--uni-primary-color);
+		color: #7c3aed;
 	}
 
 	.custom-range-separator {
-		color: var(--uni-primary-color);
+		color: #7c3aed;
 		font-weight: bold;
 	}
 
 	.custom-week {
-		border-radius: var(--uni-field-border-radius, 5px);
-		background-color: var(--uni-secondary-bg);
+		border-radius: 6px;
+		background-color: #f3e8ff;
 	}
 
 	.custom-week-item {
-		color: var(--uni-primary-color);
+		color: #7c3aed;
+		opacity: 1;
 	}
 
 	.custom-range {
-		background-color: rgba(0, 122, 255, 0.16);
+		background-color: rgba(124, 58, 237, 0.16);
 	}
 
 	/* 范围首尾选中态：整格铺满、不加圆角，交给组件内置的首尾单侧圆角，与 range-class 连成整条 */
 	.custom-range-selected {
-		background-color: var(--uni-primary-color);
+		background-color: #7c3aed;
 	}
 
 	.custom-range-label {
-		color: var(--uni-primary-color);
+		color: #7c3aed;
 		font-weight: bold;
 	}
 
 	/* 确认模式预览区自定义样式 */
 	.custom-preview {
-		background-color: var(--uni-modal-secondary-bg);
+		padding: 6px 10px;
+		border-radius: 8px;
+		background-color: #f3e8ff;
 	}
 
 	.custom-preview-text {
-		color: var(--uni-primary-color);
+		color: #7c3aed;
 		font-weight: bold;
 	}
 
 	/* externalClass 自定义样式（单选） */
 	.custom-field {
-		border-color: var(--uni-primary-color);
-		border-radius: var(--uni-field-border-radius, 5px);
+		border-color: #7c3aed;
+		border-radius: 16px;
 	}
 
 	.custom-result-text {
-		color: var(--uni-primary-color);
+		color: #7c3aed;
 		font-weight: bold;
 	}
 
 	.custom-placeholder {
-		color: var(--uni-placeholder-text);
+		color: #a78bfa;
 	}
 
 	.custom-picker-arrow {
-		color: var(--uni-primary-color);
+		color: #7c3aed;
 	}
 
 	.custom-pop {
-		border-color: var(--uni-primary-color);
+		border-top-left-radius: 20px;
+		border-top-right-radius: 20px;
 	}
 
 	.custom-mask {
-		background-color: var(--uni-sheet-overlay);
+		background-color: rgba(0, 0, 0, 0.55);
 	}
 
 	.custom-cancel {
-		background-color: var(--uni-hover-bg);
+		background-color: rgba(124, 58, 237, 0.1);
 	}
 
 	.custom-selected {
-		background-color: var(--uni-primary-color);
-		border-radius: var(--uni-field-border-radius, 5px);
+		background-color: #7c3aed;
+		border-radius: 30px;
 	}
 
 	.custom-day {
 		font-weight: 500;
 	}
 
-	/* #ifdef WEB */
-	.quick-item:hover {
-		background-color: var(--uni-hover-bg);
-	}
-	/* #endif */
 	@media (prefers-color-scheme: dark) {
-		.custom-range {
-			background-color: rgba(64, 156, 255, 0.36);
+		.custom-trigger {
+			background-color: rgba(124, 58, 237, 0.18);
+			border-color: #a78bfa;
 		}
-		page {
-			background-color: var(--uni-page-bg, #191919);
+
+		.custom-trigger-label {
+			color: #a78bfa;
+		}
+
+		.custom-trigger-text {
+			color: #a78bfa;
+		}
+
+		.quick-item {
+			color: #ffffff;
+			background-color: #3b3b3b;
+		}
+
+		.custom-week {
+			background-color: #3b2a55;
+		}
+
+		.custom-week-item {
+			color: #a78bfa;
+		}
+
+		.custom-range {
+			background-color: rgba(124, 58, 237, 0.4);
+		}
+
+		.custom-preview {
+			background-color: #3b2a55;
+		}
+
+		.custom-preview-text {
+			color: #a78bfa;
+		}
+
+		.custom-field {
+			border-color: #a78bfa;
+		}
+
+		.custom-result-text {
+			color: #a78bfa;
+		}
+
+		.custom-placeholder {
+			color: #c4b5fd;
+		}
+
+		.custom-picker-arrow {
+			color: #a78bfa;
+		}
+
+		.custom-range-separator {
+			color: #a78bfa;
 		}
 	}
 </style>

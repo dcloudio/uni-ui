@@ -83,7 +83,7 @@ const value = ref('')
 ```
 
 - `field-class`：非弹出区域（选择框本体）。
-- `arrow-class`：右侧箭头；5.36+ 为内置字体图标，用 `color`、`font-size`、`font-weight` 等定制。独立点击区默认 30px，不随字形大小缩小。旧版边框箭头保留为兼容分支，原先仅设置边框颜色的自定义样式在字体分支需改为 `color`。
+- `arrow-class`：右侧箭头。
 - `dropdown-class`：下拉浮层（滚动容器）。
 - `option-text-class`：候选项文字；也应用于空列表提示。
 - `option-text-highlight-class`：同时作用于高亮选项行和文字，可设置文字颜色、字重和整行背景；文字节点保持透明背景，避免重复叠加背景色。
@@ -91,22 +91,6 @@ const value = ref('')
 - `placeholder-class`：仅在单选模式未选中任何值时应用于占位文字。使用 `input` 插槽时，在插槽内的输入组件上设置 `placeholder-class`。
 
 候选项保留行容器，文字超出时省略，选中对勾独立显示在右侧。浮层的定位、最大高度以及候选项的布局由组件内部控制，外部样式类不应覆盖这些属性。
-
-## 裸框与触发区状态
-
-默认触发区使用公共规范的最小高度、左内边距、圆角、边框和填充变量。右侧箭头有独立的点击区域，使用已有 `--uni-field-icon-size`，默认 30px × 30px；触发区不再重复增加右内边距。
-
-推荐使用 `field-class="uni-bare"` 或根节点 `class="uni-bare"` 设置透明无边框外观，组件内部已处理浅暗色及焦点，无需页面补写 `.uni-bare`。原 `bare` 属性继续支持。
-
-```html
-<uni-combobox :options="options" v-model="value" field-class="uni-bare" placeholder="请选择" />
-```
-
-组件包含触发区与传送到页面的候选层，根节点的 `class`、`style` 等外部属性明确绑定到触发区，不传给候选层。`field-class` 仍可独立定制同一触发区。
-
-Web 普通触发区及插槽输入框置焦时使用公共 `primary-focus` 色；三种裸框用法均无焦点边框。禁用时文字和箭头使用禁用前景，空值保持占位文字色，触发区不显示可点击鼠标手形。插槽输入框自身的颜色和禁用状态由使用者按插槽参数设置。
-
-Web仅选择模式支持Enter/Space展开、上下键移动候选、Enter/Space选择、Esc关闭；使用输入插槽时，空格用于输入。
 
 ## 事件与组件方法
 
@@ -138,7 +122,6 @@ function setValue() {
 ## 注意事项
 
 - 候选项数组变化后需整体替换数组才会刷新过滤结果，原地修改数组元素不会触发。
-- 候选较多时，浮层会限制高度并在内部滚动。
-- 部分Web Vapor环境下，`dropdown-class`的边框宽度定制可能不生效。
+- 候选较多时可在弹层内滚动。
 - 组件已做暗黑适配；通过外部样式类自定义颜色时，请同步考虑暗黑下的可读性。
 - 示例页面路径：`/pages/uni-ui/combobox/combobox.uvue`。

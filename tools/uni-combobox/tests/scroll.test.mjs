@@ -66,7 +66,7 @@ function combo(input = {}, { border = 2, anchorCSS = false, inputMode = false } 
     return { openOptions, closeOptions, onInput, onInputKeydown, anchorRef, popupRef,
       read: () => ({ height: popupHeight.value, top: popupTop.value, style: optionsStyle.value,
         visible: visibleOptions.value, index: highlightedIndex.value, ready: popupReady.value,
-        shown: popupVisible.value, opened: opened.value, value: currentValue.value }) }
+        opened: opened.value, value: currentValue.value }) }
   `)(...Object.values(bindings)))
   c.anchorRef.value = anchor; c.popupRef.value = popup
   const flush = async () => { for (let i = 0; i < 4; i++) await vue.nextTick() }
@@ -105,23 +105,7 @@ for (const anchorCSS of [false, true]) {
   })
 }
 
-test('filtering keeps the open animation, composition and input-space semantics', async () => {
-  const p = combo({ options: ['北京', '上海', '广州'] }, { inputMode: true })
-  try {
-    p.openOptions(); await p.tick(200)
-    p.onInput({ detail: { value: '广' } }); await p.tick()
-    assert.equal(p.read().shown, true)
-    assert.deepEqual(p.read().visible, ['广州'])
-    p.key('Enter', true); p.key(' '); await p.tick()
-    assert.equal(p.read().opened, true)
-    assert.deepEqual(p.events, [['update:modelValue', '广']])
-    p.key('Escape'); await p.tick(200)
-    assert.equal(p.read().ready, false)
-    assert.equal(p.pending(), 0)
-  } finally { p.dispose() }
-})
-
-test('disabled and unmount cancel delayed popup work with no selection', async () => {
+test('disabled and unmount retain dev popup behavior with no selection', async () => {
   const p = combo({ options })
   p.openOptions(); await p.tick(200)
   p.props.disabled = true; await p.tick(200)

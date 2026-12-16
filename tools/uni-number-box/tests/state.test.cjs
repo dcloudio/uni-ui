@@ -26,7 +26,7 @@ function mount(overrides = {}) {
     defineOptions: () => {},
     defineEmits: () => (...args) => events.push(args)
   }
-  const instance = scope.run(() => new Function(...Object.keys(bindings), compiled + '\nreturn { inputValue, minusDisabled, plusDisabled, onMinus, onPlus, onBlur, onFocus, onInput: typeof onInput === "function" ? onInput : () => {}, onMinusKeydown, onPlusKeydown }')(...Object.values(bindings)))
+  const instance = scope.run(() => new Function(...Object.keys(bindings), compiled + '\nreturn { inputValue, minusDisabled, plusDisabled, onMinus, onPlus, onBlur, onFocus, onMinusKeydown, onPlusKeydown }')(...Object.values(bindings)))
   return { ...instance, props, events, dispose: () => scope.stop() }
 }
 
@@ -142,84 +142,18 @@ test('dynamic min/max and disabled update computed availability without submissi
   instance.dispose()
 })
 
-test('focused pointer step survives blur carrying the pre-step input value', () => {
-  for (const [handler, expected] of [['onPlus', 8], ['onMinus', 6]]) {
-    const instance = mount()
-    const focus = { detail: { value: '1' } }
-    const blur = { detail: { value: '7' } }
-    instance.onFocus(focus)
-    instance.inputValue.value = '7'
-    instance[handler]()
-    instance.onBlur(blur)
-    assert.equal(instance.inputValue.value, String(expected))
-    assert.deepEqual(instance.events, [['focus', focus], ['update:modelValue', expected], ['change', expected], ['blur', blur]])
-    assert.equal(instance.events.at(-1)[1], blur)
-    instance.dispose()
+// Explicit user requirement: modifier combinations belong to the browser/host.
+test('modifier combinations pass through both stepper handlers unchanged', () => {
+  const instance = mount({ modelValue: 5 })
+  let prevented = 0
+  for (const flag of ['ctrlKey', 'altKey', 'shiftKey', 'metaKey']) {
+    for (const key of ['Enter', ' ']) {
+      instance.onMinusKeydown({ key, [flag]: true, preventDefault() { prevented++ } })
+      instance.onPlusKeydown({ key, [flag]: true, preventDefault() { prevented++ } })
+    }
   }
-})
-
-test('step blur protection consumes once and later focus/input still clips normally', () => {
-  const instance = mount({ max: 10 })
-  instance.onFocus({ detail: { value: '1' } })
-  instance.inputValue.value = '7'
-  instance.onPlus()
-  instance.onBlur({ detail: { value: '7' } })
-  instance.events.length = 0
-  instance.onFocus({ detail: { value: '8' } })
-  instance.inputValue.value = '25'
-  instance.onInput()
-  const blur = { detail: { value: '25' } }
-  instance.onBlur(blur)
-  assert.equal(instance.inputValue.value, '10')
-  assert.deepEqual(instance.events.slice(1), [['blur', blur], ['update:modelValue', 10], ['change', 10]])
-  instance.dispose()
-})
-
-test('editing after a focused step cancels only its stale blur protection', () => {
-  const instance = mount()
-  instance.onFocus({ detail: { value: '1' } })
-  instance.inputValue.value = '7'
-  instance.onPlus()
-  instance.inputValue.value = '7'
-  instance.onInput()
-  instance.events.length = 0
-  const blur = { detail: { value: '7' } }
-  instance.onBlur(blur)
-  assert.equal(instance.inputValue.value, '7')
-  assert.deepEqual(instance.events, [['blur', blur], ['update:modelValue', 7], ['change', 7]])
-  instance.dispose()
-})
-
-test('parent acknowledgement or external rewrite survives the old blur', async () => {
-  const instance = mount()
-  instance.onFocus({ detail: { value: '1' } })
-  instance.inputValue.value = '7'
-  instance.onPlus()
-  instance.props.modelValue = 8
-  await nextTick()
-  instance.props.modelValue = 9
-  await nextTick()
-  const blur = { detail: { value: '7' } }
-  instance.onBlur(blur)
-  assert.equal(instance.inputValue.value, '9')
-  assert.deepEqual(instance.events.filter(([name]) => name === 'update:modelValue'), [['update:modelValue', 8]])
-  assert.equal(instance.events.at(-1)[1], blur)
-  instance.dispose()
-})
-
-test('multiple accepted steps share the original pending blur; rejected step does not guard', () => {
-  const instance = mount({ max: 10 })
-  instance.onFocus({ detail: { value: '1' } })
-  instance.inputValue.value = '7'
-  instance.onPlus()
-  instance.onPlus()
-  instance.onBlur({ detail: { value: '7' } })
-  assert.equal(instance.inputValue.value, '9')
-  assert.deepEqual(instance.events.filter(([name]) => name === 'change'), [['change', 8], ['change', 9]])
-  instance.onFocus({ detail: { value: '9' } })
-  instance.inputValue.value = '25'
-  instance.onPlus()
-  instance.onBlur({ detail: { value: '25' } })
-  assert.equal(instance.inputValue.value, '10')
+  assert.equal(instance.inputValue.value, '5')
+  assert.deepEqual(instance.events, [])
+  assert.equal(prevented, 0)
   instance.dispose()
 })

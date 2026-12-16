@@ -38,7 +38,7 @@
     },
     "npmurl": "https://www.npmjs.com/package/@dcloudio/uni-ui-x",
     "darkmode": "√",
-    "i18n": "√",
+    "i18n": "x",
     "widescreen": "√",
     "vapor": "√"
   },

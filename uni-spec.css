@@ -22,6 +22,8 @@
   --uni-system-orange: #ff9500;
   /* 错误/危险色（红色，用于删除、报错、严重警告） */
   --uni-system-red: #ff3b30;
+  /* 删除操作的大面积背景色，采用 WeUI 的红色背景角色 */
+  --uni-red-del: #cf5148;
 	/* 浅红 */
 	--uni-system-red-light: #fa5151;
   /* 黄色（多用于评分、待办、需注意提示） */
@@ -47,8 +49,6 @@
   --uni-tertiary-text: rgba(60, 60, 67, 0.6);
   /* 第四级文字（最低权重，用于极弱的辅助说明） */
   --uni-quaternary-text: rgba(60, 60, 67, 0.3);
-  /* 页面中的超链接文字颜色 */
-  --uni-link: #556699;
 	/* Placeholder 颜色 */
 	--uni-placeholder-text: rgba(60, 60, 67, 0.3);
 	/* 禁用文字颜色 */
@@ -180,8 +180,6 @@
     --uni-tertiary-text: rgba(255, 255, 255, 0.4);
     /* 第四级文字 */
     --uni-quaternary-text: rgba(255, 255, 255, 0.24);
-    /* 页面中的超链接文字颜色 */
-    --uni-link: #7d90aa;
     /* Placeholder 颜色 */
     --uni-placeholder-text: rgba(255, 255, 255, 0.35);
 		/* 禁用文字颜色，与三级文字一致 */

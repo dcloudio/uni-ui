@@ -1,7 +1,6 @@
 <template>
 	<text class="uni-info intro">集中查看原生表单控件与 Uni UI 组件，切换状态，对比亮色和暗色主题下的默认外观。</text>
 
-	<view class="demo-section">
 		<text class="uni-h4">演示状态</text>
 		<radio-group class="option-row" @change="onStateChange">
 			<label class="option-item">
@@ -18,9 +17,8 @@
 			</label>
 		</radio-group>
 		<text class="uni-info">{{ stateDescription }}</text>
-	</view>
 
-	<form class="demo-section" @submit="onFormSubmit" @reset="onFormReset">
+	<form @submit="onFormSubmit" @reset="onFormReset">
 		<text class="uni-h4">原生表单控件</text>
 		<text class="uni-info">使用统一的顶部标签布局，保留原生控件的默认外观。</text>
 		<view class="native-form-item">
@@ -116,7 +114,6 @@
 		</view>
 	</form>
 
-	<view class="demo-section">
 		<text class="uni-h4">Uni UI 表单组件</text>
 		<text class="uni-info">与原生控件使用相同的标签布局，各组件保持默认样式。</text>
 		<uni-forms-item label="number-box" label-position="top">
@@ -137,17 +134,14 @@
 		<uni-forms-item label="calendar-picker" label-position="top">
 			<uni-calendar-picker v-model="data.calendarPicker" placeholder="请选择日期" :disabled="isDisabled" />
 		</uni-forms-item>
-	</view>
 
-	<view class="demo-section">
 		<text class="uni-h4">当前表单数据</text>
 		<text class="uni-log">{{ formDataText }}</text>
-	</view>
-	<view class="demo-section">
+
 		<text class="uni-h4">最近一次提交的数据</text>
 		<text class="uni-info">Submit 输出原生 form 收集的数据；上方「当前表单数据」同时展示 Uni UI 组件的绑定值。</text>
 		<text class="uni-log">{{ submittedText.length > 0 ? submittedText : '尚未提交' }}</text>
-	</view>
+
 </template>
 
 <script setup lang="ts">
@@ -480,32 +474,8 @@
 </script>
 
 <style>
-	page {
-		padding: 12px 16px 24px;
-		box-sizing: border-box;
-	}
-
 	.intro {
 		margin-bottom: 12px;
-	}
-
-	.demo-section {
-		width: 100%;
-		min-width: 0;
-		margin-bottom: 20px;
-		box-sizing: border-box;
-	}
-
-	.uni-info {
-		line-height: 20px;
-	}
-
-	.uni-log {
-		width: 100%;
-		line-height: 18px;
-		box-sizing: border-box;
-		white-space: pre-wrap;
-		word-break: break-all;
 	}
 
 	/* 对齐 uni-forms-item 顶部标签的默认排版，原生控件仍直接位于 form 内。 */
@@ -584,7 +554,6 @@ value颜色暗黑下不对
 	calendar-picker
 
 触发器背景色不对
-
 
 disable
 	color颜色不对

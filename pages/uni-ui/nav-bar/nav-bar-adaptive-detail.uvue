@@ -18,21 +18,20 @@
   </uni-nav-bar>
   <scroll-view class="detail-scroll" style="position: absolute;left: 0;right: 0;top: 0;bottom: 0;z-index: 0;"
     :style="{ paddingLeft: contentInsets.left + 'px', paddingRight: contentInsets.right + 'px', paddingTop: contentInsets.top }">
-    <text class="uni-info description">体验独立导航栏页面的跳转与返回，并观察滚动时标题和操作区的显示。</text>
     <text class="uni-h4">二级页面跳转与返回</text>
-    <text class="uni-info description">打开和返回页面时，观察两页导航栏的切换效果。</text>
-    <text class="uni-info description">可在本页折叠、展开或旋转设备后再返回，检查上一级页面是否恢复正确的导航布局。</text>
-    <text class="uni-info description">滚动正文，观察导航栏标题和按钮是否始终可见。</text>
-    <text class="uni-info description">本页已显示 {{ showCount }} 次；onResize {{ resizeCount }} 次。</text>
-    <text class="uni-log result">{{ result }}</text>
-    <button class="demo-button" @click="goBack">返回上一级自适应页面</button>
+    <text class="uni-info">本页使用独立的 uni-nav-bar 实例。观察页面打开动画、返回动画，以及前后两个页面的导航栏是否重叠或残留。</text>
+    <text class="uni-info">可在本页折叠、展开或旋转设备后再返回，检查上一级页面是否恢复正确的导航布局。</text>
+    <text class="uni-info">滚动正文，观察导航栏标题和按钮是否始终可见。</text>
+    <text class="uni-info">本页已显示 {{ showCount }} 次；onResize {{ resizeCount }} 次。</text>
+    <text class="uni-log">{{ result }}</text>
+    <button @click="goBack">返回上一级自适应页面</button>
     <text class="uni-h4">当前窗口</text>
-    <text class="uni-info description">侧栏对齐宽度（alignedWidth）{{ alignedWidth == null ? '未提供' : alignedWidth + 'px' }}。</text>
-    <text class="uni-info description">标题对齐高度（alignedHeight）{{ alignedHeight == null ? '未提供' : alignedHeight + 'px' }}。</text>
-    <text class="uni-log snapshot">{{ snapshot }}</text>
+    <text class="uni-info">侧栏对齐宽度（alignedWidth）{{ alignedWidth == null ? '未提供' : alignedWidth + 'px' }}。</text>
+    <text class="uni-info">标题对齐高度（alignedHeight）{{ alignedHeight == null ? '未提供' : alignedHeight + 'px' }}。</text>
+    <text class="uni-log">{{ snapshot }}</text>
     <view v-for="item in 8" :key="item" class="scroll-row">
       <text class="uni-h4" flatten>二级页面内容 {{ item }}</text>
-      <button class="demo-button" @click="recordAction('正文按钮 ' + item)">点击验证正文交互</button>
+      <button @click="recordAction('正文按钮 ' + item)">点击验证正文交互</button>
     </view>
   </scroll-view>
 </template>
@@ -108,31 +107,14 @@
 
 <style>
   page { height: 100%; padding: 0; }
-  .opaque-navbar { background-color: var(--uni-page-bg, #ffffff); }
+  .opaque-navbar { background-color: var(--uni-page-bg); }
   .adaptive-actions { width: auto; }
-  .detail-scroll {
-    padding-bottom: calc(var(--uni-safe-area-inset-bottom, 0px) + 16px);
-    background-color: var(--uni-page-bg, #ffffff);
-  }
+  .detail-scroll { padding-bottom: calc(var(--uni-safe-area-inset-bottom, 0px) + 16px); }
   .action { width: 44px; height: 44px; align-items: center; justify-content: center; }
   .action-text { font-size: 24px; }
-  .uni-info { line-height: 20px; }
-  .uni-log { width: 100%; box-sizing: border-box; line-height: 18px; }
-  .snapshot { margin-bottom: 16px; }
-  .demo-button { max-width: 100%; white-space: normal; }
   .scroll-row { min-height: 160px; justify-content: center; padding-bottom: 16px; }
-  @media (prefers-color-scheme: dark) {
-    .opaque-navbar { background-color: var(--uni-page-bg, #191919); }
-    .detail-scroll { background-color: var(--uni-page-bg, #191919); }
-  }
-  .uni-log { white-space: pre-wrap; word-break: break-all; }
   /* #ifdef WEB */
-  .action, .demo-button { cursor: pointer; }
-  .action:hover { background-color: var(--uni-hover-bg, rgba(0, 0, 0, 0.04)); }
-  .action:focus-visible { outline: 2px solid var(--uni-primary-focus, rgba(0, 122, 255, 0.35)); outline-offset: -2px; }
-  @media (prefers-color-scheme: dark) {
-    .action:hover { background-color: var(--uni-hover-bg, rgba(255, 255, 255, 0.06)); }
-    .action:focus-visible { outline-color: var(--uni-primary-focus, rgba(64, 156, 255, 0.45)); }
-  }
+  .action { cursor: pointer; }
+  .action:focus-visible { box-shadow: inset 0 0 0 2px var(--uni-primary-color, #007aff); }
   /* #endif */
 </style>

@@ -557,7 +557,7 @@
 	 * @returns 带单位的 CSS 宽度
 	 */
 	function toWidth(value: string | number): string {
-		if (value == null || value === '') {
+		if (value == null || value == '') {
 			return 'auto'
 		}
 		const text = value.toString().trim()
@@ -575,12 +575,12 @@
 	 * @returns 带单位的宽度，或空字符串
 	 */
 	const labelWidthValue = computed<string>(() : string => {
-		if (props.labelWidth !== '') {
+		if (props.labelWidth != '') {
 			return toWidth(props.labelWidth)
 		}
 		if (form != null) {
 			const inheritedWidth = form.getLabelWidth()
-			if (inheritedWidth !== '') {
+			if (inheritedWidth != '') {
 				return toWidth(inheritedWidth)
 			}
 		}

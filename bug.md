@@ -1,5 +1,9 @@
 # uni-ui-x 规范检查与整改记录
 
+> **2026-12-16 当前范围覆盖说明：** 用户要求撤回自行加入的非UI功能，功能对齐最新 `origin/dev=3bab51d`，保留最新修改。下文原“已修复”及测试数字为历史记录，不代表本轮保留。当前结论见[本轮回撤与样式修正](组件精修/本轮回撤与样式修正.md)及[本批测试清单](组件精修/本批手工测试清单.md)。
+>
+> 已回撤：B11 NumberBox blur保护、B07 DataCheckbox派生/动态状态处理、B08 DataPicker本地/云数据补丁、B09 DragCell新拖动状态链、B13/RF06 RefreshBox timer、H05 Forms新国际化/校验接口、CalendarView异步点击保护、F02 ExpandableText新增键盘入口。RefreshBox/IndexBar整组件按dev恢复；不再按旧台账继续修功能。B01/B05/B06外观承载及用户主动报告的B12 App挂载问题可保留；B04继续不加API。未验证平台/真实完整长按不核销。不新增自行发现Bug的修复任务。
+
 依据 `AGENTS.md` 规范，对 `uni_modules` 下组件（含组件源码、readme、`pages/uni-ui` 示例页）逐项检查并整改。
 范围：除未完成的 `uni-date-picker`、`uni-swiper-action` 外的全部组件。
 

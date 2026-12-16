@@ -22,7 +22,6 @@
 			:disabled="disabled"
 			:type="step < 1 ? 'digit' : 'number'"
 			v-model="inputValue"
-			@input="onInput"
 			@focus="onFocus"
 			@blur="onBlur"
 		/>
@@ -333,22 +332,6 @@ const emit = defineEmits<{
 // 内部输入值
 const inputValue = ref<string>('')
 
-// #ifdef WEB
-let inputFocused = false
-let steppedInput : string | null = null
-
-// pointerdown 先于原生 blur；只保护本次焦点内已提交的步进。
-const rememberStepInput = () : void => {
-	if (inputFocused && steppedInput == null) {
-		steppedInput = inputValue.value
-	}
-}
-
-const onInput = () : void => {
-	steppedInput = null
-}
-// #endif
-
 // 获取小数精度
 const getDecimalScale = () : number => {
 	let scale = 1
@@ -422,9 +405,6 @@ const onMinus = () : void => {
 	}
 
 	const newValue = value / scale
-	// #ifdef WEB
-	rememberStepInput()
-	// #endif
 	inputValue.value = formatValue(newValue)
 	emitChange(newValue)
 }
@@ -450,9 +430,6 @@ const onPlus = () : void => {
 	}
 
 	const newValue = value / scale
-	// #ifdef WEB
-	rememberStepInput()
-	// #endif
 	inputValue.value = formatValue(newValue)
 	emitChange(newValue)
 }
@@ -460,6 +437,7 @@ const onPlus = () : void => {
 // #ifdef WEB
 // 减号按钮键盘操作，支持 Enter / Space 触发
 const onMinusKeydown = (event : KeyboardEvent) : void => {
+	if (event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) return
 	const key = event.key as string
 	if (key == 'Enter' || key == ' ') {
 		event.preventDefault()
@@ -469,6 +447,7 @@ const onMinusKeydown = (event : KeyboardEvent) : void => {
 
 // 加号按钮键盘操作，支持 Enter / Space 触发
 const onPlusKeydown = (event : KeyboardEvent) : void => {
+	if (event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) return
 	const key = event.key as string
 	if (key == 'Enter' || key == ' ') {
 		event.preventDefault()
@@ -479,15 +458,7 @@ const onPlusKeydown = (event : KeyboardEvent) : void => {
 
 // 失焦事件
 const onBlur = (event : UniInputBlurEvent) : void => {
-	// #ifdef WEB
-	const staleStepBlur = steppedInput != null && event.detail.value == steppedInput
-	inputFocused = false
-	steppedInput = null
-	// #endif
 	emit('blur', event)
-	// #ifdef WEB
-	if (staleStepBlur) return
-	// #endif
 
 	let value = parseFloat(event.detail.value)
 	if (isNaN(value)) {
@@ -507,10 +478,6 @@ const onBlur = (event : UniInputBlurEvent) : void => {
 
 // 聚焦事件
 const onFocus = (event : UniInputFocusEvent) : void => {
-	// #ifdef WEB
-	inputFocused = true
-	steppedInput = null
-	// #endif
 	emit('focus', event)
 }
 
@@ -627,6 +594,7 @@ initValue()
 
 /* #ifdef WEB */
 .uni-numbox__input { box-sizing: border-box; }
+.uni-numbox__btn { outline: none; }
 .uni-numbox__native-input {
 	width: 100%;
 	height: 100%;
@@ -657,19 +625,15 @@ initValue()
 .uni-numbox__input.uni-numbox__input--disabled {
 	color: var(--uni-disabled-text, rgba(60, 60, 67, 0.3));
 }
-.uni-numbox__btn:not(.uni-numbox__btn--disabled):active {
-	box-shadow: inset 0 0 0 100vmax var(--uni-primary-focus, rgba(0, 122, 255, 0.35));
-}
 
-.uni-numbox__btn:not(.uni-numbox__btn--disabled):focus-visible,
-.uni-numbox__input:not(.uni-numbox__input--disabled):focus-within {
+.uni-numbox__btn:not(.uni-numbox__btn--disabled):focus-visible {
 	/* #ifdef uniVersion <5.41 */
-	outline: 2px solid rgba(0, 122, 255, 0.35);
+	box-shadow: inset 0 0 0 2px #007aff;
 	/* #endif */
 	/* #ifdef uniVersion >=5.41 */
-	outline: 2px solid var(--uni-primary-focus, rgba(0, 122, 255, 0.35));
+	box-shadow: inset 0 0 0 2px var(--uni-primary-color, #007aff);
 	/* #endif */
-	outline-offset: -2px;
+	outline: none;
 }
 /* #endif */
 
@@ -733,17 +697,13 @@ initValue()
 	.uni-numbox__input.uni-numbox__input--disabled {
 	    color: var(--uni-disabled-text, rgba(255, 255, 255, 0.4));
 	}
-	.uni-numbox__btn:not(.uni-numbox__btn--disabled):active {
-	    box-shadow: inset 0 0 0 100vmax var(--uni-primary-focus, rgba(64, 156, 255, 0.45));
-	}
 
-	.uni-numbox__btn:not(.uni-numbox__btn--disabled):focus-visible,
-	.uni-numbox__input:not(.uni-numbox__input--disabled):focus-within {
+	.uni-numbox__btn:not(.uni-numbox__btn--disabled):focus-visible {
 		/* #ifdef uniVersion <5.41 */
-		outline-color: rgba(64, 156, 255, 0.45);
+		box-shadow: inset 0 0 0 2px #409cff;
 		/* #endif */
 		/* #ifdef uniVersion >=5.41 */
-		outline-color: var(--uni-primary-focus, rgba(64, 156, 255, 0.45));
+		box-shadow: inset 0 0 0 2px var(--uni-primary-color, #409cff);
 		/* #endif */
 	}
 	/* #endif */

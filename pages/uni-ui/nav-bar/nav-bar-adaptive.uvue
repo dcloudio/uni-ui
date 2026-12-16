@@ -20,30 +20,28 @@
   </uni-nav-bar>
   <scroll-view class="test-scroll" style="position: absolute;left: 0;right: 0;top: 0;bottom: 0;z-index: 0;"
     :style="{ paddingLeft: contentLeft + 'px', paddingRight: contentRight + 'px', paddingTop: contentTop }">
-    <text class="uni-info description">折叠、展开或旋转设备，查看导航栏在顶部与侧边布局间的自适应效果。</text>
     <text class="uni-h4">布局与交互</text>
-    <text class="uni-info description">普通设备和不支持区域数据的平台使用顶部导航。</text>
-    <text class="uni-info description">按钮之间的空白应可滑动下方内容；返回箭头应正常返回。右侧两个操作会随布局横排或竖排。</text>
-    <text class="uni-log result">{{ result }}</text>
-    <button class="demo-button" @click="openDetail">打开二级自适应导航栏页面</button>
-    <text class="uni-info description">当前页已显示 {{ showCount }} 次。进入二级页面后，使用导航返回按钮或正文返回按钮，检查本页导航栏及滚动位置是否正常。</text>
+    <text class="uni-info">在 iPhone Duo 上，导航按钮会随系统栏布局切换到顶部或侧边。其他设备使用默认的顶部导航栏样式。</text>
+    <text class="uni-info">折叠、展开或旋转设备，观察顶部标题和导航按钮的位置变化。</text>
+    <text class="uni-info">按钮之间的空白应可滑动下方内容；返回箭头应正常返回。右侧两个操作会随布局横排或竖排。</text>
+    <text class="uni-log">{{ result }}</text>
+    <button @click="openDetail">打开二级自适应导航栏页面</button>
+    <text class="uni-info">当前页已显示 {{ showCount }} 次。进入二级页面后，使用导航返回按钮或正文返回按钮，检查本页导航栏及滚动位置是否正常。</text>
     <view class="setting"><text>强制顶部布局</text><switch :checked="forceTop" @change="forceTop = $event.detail.value" /></view>
     <view class="setting"><text>两个操作按钮</text><switch :checked="twoActions" @change="twoActions = $event.detail.value" /></view>
     <view class="setting"><text>长标题</text><switch :checked="longTitle" @change="longTitle = $event.detail.value" /></view>
     <view class="setting"><text>隐藏默认返回按钮</text><switch :checked="hideBack" @change="hideBack = $event.detail.value" /></view>
     <view class="setting"><text>标记系统保留区域</text><switch :checked="showRegions" @change="showRegions = $event.detail.value" /></view>
-    <button class="demo-button" @click="readWindow()">重新读取窗口信息</button>
+    <button @click="readWindow()">重新读取窗口信息</button>
     <text class="uni-h4">窗口数据</text>
-    <text class="uni-info description">窗口 {{ windowWidth }} × {{ windowHeight }}；保留区域 {{ regions.length }} 个；onResize {{ resizeCount }} 次。</text>
-    <text class="uni-info description">支持系统保留区域的设备会在下方列出区域信息。</text>
-    <text class="uni-info description">侧栏对齐宽度（alignedWidth）{{ alignedWidth == null ? '未提供' : alignedWidth + 'px' }}。</text>
-    <text class="uni-info description">标题对齐高度（alignedHeight）{{ alignedHeight == null ? '未提供' : alignedHeight + 'px' }}。</text>
-    <text class="uni-log snapshot">{{ snapshot }}</text>
+    <text class="uni-info">窗口 {{ windowWidth }} × {{ windowHeight }}；保留区域 {{ regions.length }} 个；onResize {{ resizeCount }} 次。</text>
+    <text class="uni-info">侧栏对齐宽度（alignedWidth）{{ alignedWidth == null ? '未提供' : alignedWidth + 'px' }}。</text>
+    <text class="uni-info">标题对齐高度（alignedHeight）{{ alignedHeight == null ? '未提供' : alignedHeight + 'px' }}。</text>
+    <text class="uni-log">{{ snapshot }}</text>
     <text class="uni-h4">滚动时的导航栏效果</text>
-    <text class="uni-info description">滚动下方浅色内容块，观察导航材质下的背景变化。</text>
-    <view v-for="item in 8" :key="item" class="scroll-row" :style="{ backgroundColor: item % 2 == 0 ? '#b2dbc4' : '#dbe9fc' }">
-      <text class="row-text" flatten>滚动内容 {{ item }}</text>
-      <button class="demo-button" @click="countAction('正文按钮 ' + item)">点击验证正文交互</button>
+    <view v-for="item in 8" :key="item" class="scroll-row">
+      <text class="uni-h4" flatten>滚动内容 {{ item }}</text>
+      <button @click="countAction('正文按钮 ' + item)">点击验证正文交互</button>
     </view>
   </scroll-view>
   <template v-if="showRegions">
@@ -155,38 +153,23 @@
 
 <style>
   page { height: 100%; padding: 0; }
-  .opaque-navbar { background-color: var(--uni-page-bg, #ffffff); }
+  .opaque-navbar { background-color: var(--uni-page-bg); }
   .adaptive-actions { width: auto; }
   .test-scroll {
     flex: 1;
     padding-bottom: calc(var(--uni-safe-area-inset-bottom, 0px) + 16px);
-    background-color: var(--uni-page-bg, #ffffff);
   }
   .action { width: 44px; height: 44px; align-items: center; justify-content: center; }
   .action-text { font-size: 24px; }
-  .uni-info { line-height: 20px; }
-  .uni-log { width: 100%; box-sizing: border-box; line-height: 18px; }
-  .snapshot { margin-bottom: 16px; }
-  .demo-button { max-width: 100%; white-space: normal; }
   .setting { flex-direction: row; align-items: center; justify-content: space-between; min-height: 52px; }
-  .scroll-row { min-height: 160px; justify-content: center; padding: 12px; }
-  .row-text { color: #163e2a; margin-bottom: 12px; }
-  .region-marker { border: 1px solid var(--uni-system-orange, #ff9500); z-index: 30; }
-  .marker-label { font-size: 10px; color: var(--uni-text, #000000); background-color: var(--uni-page-bg, #ffffff); }
+  .scroll-row { min-height: 160px; justify-content: center; padding-bottom: 16px; }
+  .region-marker { border: 1px solid #ff5500; z-index: 30; }
+  .marker-label { font-size: 10px; color: #b83300; }
   @media (prefers-color-scheme: dark) {
-    .opaque-navbar { background-color: var(--uni-page-bg, #191919); }
-    .test-scroll { background-color: var(--uni-page-bg, #191919); }
-    .region-marker { border-color: var(--uni-system-orange, #ff9f45); }
-    .marker-label { color: var(--uni-text, #d1d1d1); background-color: var(--uni-page-bg, #191919); }
+    .marker-label { color: #ffb08a; }
   }
-  .uni-log { white-space: pre-wrap; word-break: break-all; }
   /* #ifdef WEB */
-  .action, .demo-button { cursor: pointer; }
-  .action:hover { background-color: var(--uni-hover-bg, rgba(0, 0, 0, 0.04)); }
-  .action:focus-visible { outline: 2px solid var(--uni-primary-focus, rgba(0, 122, 255, 0.35)); outline-offset: -2px; }
-  @media (prefers-color-scheme: dark) {
-    .action:hover { background-color: var(--uni-hover-bg, rgba(255, 255, 255, 0.06)); }
-    .action:focus-visible { outline-color: var(--uni-primary-focus, rgba(64, 156, 255, 0.45)); }
-  }
+  .action { cursor: pointer; }
+  .action:focus-visible { box-shadow: inset 0 0 0 2px var(--uni-primary-color, #007aff); }
   /* #endif */
 </style>

@@ -1,7 +1,7 @@
 <template>
 	<view class="header">
-		<text class="header__title uni-h4">分类导航</text>
-		<text class="header__desc uni-info">点击左侧分类，右侧列表滚动到对应位置；滚动右侧列表，左侧分类自动高亮</text>
+		<text class="header__title">uni-sidebar 侧边滚动导航</text>
+		<text class="header__desc">点击左侧分类，右侧列表滚动到对应位置；滚动右侧列表，左侧分类自动高亮</text>
 		<view class="actions">
 			<button class="action-btn" size="mini" @click="toggleCart">
 				{{ data.cartVisible ? '隐藏购物车' : '显示购物车' }}
@@ -467,36 +467,30 @@
 </script>
 
 <style>
-	page {
+	page{
 		padding: 0px 0px var(--uni-safe-area-inset-bottom) 0px;
-		background-color: var(--uni-page-bg, #ffffff);
 	}
-
 	.header {
 		padding: 12px 16px;
 		flex-direction: column;
 		background-color: var(--uni-secondary-bg, #f2f2f7);
 		border-bottom-width: 1px;
 		border-bottom-style: solid;
-		border-bottom-color: var(--uni-separator, #e7e7e8);
+		border-bottom-color: var(--border-color, #eeeeee);
 	}
 
 	.header__title {
-		margin: 0;
 		font-size: 16px;
 		font-weight: bold;
 	}
 
 	.header__desc {
-		line-height: 20px;
-		margin-bottom: 0;
 		margin-top: 4px;
 		font-size: 12px;
-		color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
+		color: var(--uni-secondary-text, #999999);
 	}
 
 	.actions {
-		flex-wrap: wrap;
 		flex-direction: row;
 		margin-top: 8px;
 	}
@@ -504,18 +498,13 @@
 	.action-btn {
 		margin-right: 8px;
 		font-size: 12px;
-		/* #ifdef WEB */
-		cursor: pointer;
-		/* #endif */
 	}
 
 	/* #ifdef MP */
-
 	/* 小程序（默认 WebView）没有原生分段吸顶能力，右侧列表为独立滚动容器（list-view），
-	 吸顶改用 CSS position: sticky 实现推出式吸顶。
-	 uni-app x 给所有 view 默认加了 overflow: hidden，会破坏 position: sticky，
-	 因此把吸顶标题的所有祖先容器改为 overflow: visible */
-
+	   吸顶改用 CSS position: sticky 实现推出式吸顶。
+	   uni-app x 给所有 view 默认加了 overflow: hidden，会破坏 position: sticky，
+	   因此把吸顶标题的所有祖先容器改为 overflow: visible */
 	.page {
 		overflow: visible;
 	}
@@ -534,7 +523,7 @@
 	.food-list {
 		flex: 1;
 		height: 100%;
-		background-color: var(--uni-tertiary-bg, #ffffff);
+		background-color: var(--uni-tertiary-bg);
 	}
 
 	.section {
@@ -547,11 +536,9 @@
 		top: 0;
 		z-index: 10;
 	}
-
 	/* #endif */
 
 	/* #ifndef MP */
-
 	.body {
 		flex: 1;
 		flex-direction: row;
@@ -564,23 +551,21 @@
 	.food-list {
 		flex: 1;
 		height: 100%;
-		background-color: var(--uni-tertiary-bg, #ffffff);
+		background-color: var(--uni-tertiary-bg);
 	}
-
 	/* #endif */
 
 	.sidebar {
-		background-color: var(--uni-secondary-bg, #f2f2f7);
+		background-color: var(--uni-secondary-bg, #f5f5f5);
 	}
-
 	.sidebar-item {
 		flex-direction: row;
 		align-items: center;
 		justify-content: center;
 		padding: 16px 6px;
 		/* border-bottom-width: 1px;
-		 border-bottom-style: solid;
-		 border-bottom-color: var(--uni-border, #e5e5e5); */
+		border-bottom-style: solid;
+		border-bottom-color: var(--uni-border, #e5e5e5); */
 	}
 
 	.sidebar-item__bar {
@@ -588,7 +573,6 @@
 		left: 0;
 		width: 3px;
 		height: 18px;
-		background-color: var(--uni-primary-color, #007aff);
 	}
 
 	.sidebar-item__text {
@@ -596,26 +580,26 @@
 	}
 
 	.sidebar-item__text--active {
-		color: var(--uni-primary-color, #007aff);
+		color: #ff5500;
 		font-weight: bold;
 	}
 
 	.sidebar-item--active {
-		background-color: var(--uni-tertiary-bg, #ffffff);
+		background-color: var(--uni-tertiary-bg);
 	}
 
 	.group__header {
 		padding: 10px 16px;
-		background-color: var(--uni-secondary-bg, #f2f2f7);
+		background-color: var(--uni-secondary-bg, #f5f5f5);
 		border-bottom-width: 1px;
 		border-bottom-style: solid;
-		border-bottom-color: var(--uni-separator, #e7e7e8);
+		border-bottom-color: var(--uni-border, #e5e5e5);
 	}
 
 	.group__header-text {
 		font-size: 14px;
 		font-weight: bold;
-		color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
+		color: var(--uni-tertiary-text, #999999);
 	}
 
 	.food {
@@ -624,21 +608,21 @@
 		padding: 12px 16px;
 		border-bottom-width: 1px;
 		border-bottom-style: solid;
-		border-bottom-color: var(--uni-separator, #e7e7e8);
+		border-bottom-color: var(--uni-border, #e5e5e5);
 	}
 
 	.food__thumb {
 		width: 48px;
 		height: 48px;
 		border-radius: 6px;
-		background-color: var(--uni-secondary-bg, #f2f2f7);
+		background-color: var(--uni-secondary-bg);
 		align-items: center;
 		justify-content: center;
 	}
 
 	.food__thumb-text {
 		font-size: 18px;
-		color: var(--uni-system-orange, #ff9500);
+		color: #ff5500;
 		font-weight: bold;
 	}
 
@@ -655,13 +639,13 @@
 	.food__desc {
 		margin-top: 4px;
 		font-size: 12px;
-		color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
+		color: var(--uni-secondary-text, #999999);
 	}
 
 	.food__price {
 		font-size: 15px;
 		font-weight: bold;
-		color: var(--uni-system-orange, #ff9500);
+		color: #ff5500;
 	}
 
 	.list-footer {
@@ -672,7 +656,7 @@
 
 	.list-footer__text {
 		font-size: 12px;
-		color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
+		color: var(--uni-secondary-text, #999999);
 	}
 
 	.cart-bar {
@@ -684,7 +668,7 @@
 		background-color: var(--uni-tertiary-bg, #ffffff);
 		border-top-width: 1px;
 		border-top-style: solid;
-		border-top-color: var(--uni-separator, #e7e7e8);
+		border-top-color: var(--uni-border, #eeeeee);
 	}
 
 	.cart-bar__text {
@@ -694,52 +678,6 @@
 	.cart-bar__price {
 		font-size: 16px;
 		font-weight: bold;
-		color: var(--uni-system-orange, #ff9500);
-	}
-
-	@media (prefers-color-scheme: dark) {
-		page {
-			background-color: var(--uni-page-bg, #191919);
-		}
-
-		.header, .sidebar, .group__header, .food__thumb {
-			background-color: var(--uni-secondary-bg, #222222);
-		}
-
-		.header {
-			border-bottom-color: var(--uni-separator, #38383b);
-		}
-
-		.food-list, .sidebar-item--active, .cart-bar {
-			background-color: var(--uni-tertiary-bg, #2c2c2c);
-		}
-
-		.header__desc, .food__desc, .list-footer__text {
-			color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6));
-		}
-
-		.group__header-text {
-			color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6));
-		}
-
-		.sidebar-item__text--active {
-			color: var(--uni-primary-color, #409cff);
-		}
-
-		.sidebar-item__bar {
-			background-color: var(--uni-primary-color, #409cff);
-		}
-
-		.food__thumb-text, .food__price, .cart-bar__price {
-			color: var(--uni-system-orange, #ff9f45);
-		}
-
-		.group__header, .food {
-			border-bottom-color: var(--uni-separator, #38383b);
-		}
-
-		.cart-bar {
-			border-top-color: var(--uni-separator, #38383b);
-		}
+		color: #ff5500;
 	}
 </style>

@@ -1,6 +1,6 @@
 import LegacyValidator from './uni-forms/validate.js'
 import { normalizePath, objectKeys, pathKey } from './common'
-import { getUniFormLegacyMessages, getUniFormLocaleMessages } from './locale'
+import { getUniFormLocaleMessages } from './locale'
 import type {
 	UniFormIssue,
 	UniFormPath,
@@ -152,15 +152,7 @@ export function createLegacyValidator(
 			safeRules[key] = cloneLegacyGroup(source[key])
 		}
 	})
-	// The constructor captures the table synchronously. Restore the vendor's
-	// static default so direct vendor users and private branches stay unchanged.
-	const previousMessages = Constructor.message
-	try {
-		Constructor.message = getUniFormLegacyMessages()
-		return new Constructor(safeRules)
-	} finally {
-		Constructor.message = previousMessages
-	}
+	return new Constructor(safeRules)
 }
 
 /**

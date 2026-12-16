@@ -170,12 +170,16 @@ page{
 
 .uni-info {
   font-size: 12px;
+  line-height: 20px;
   color: var(--uni-secondary-text, #999999);
 	margin-bottom: 8px;
 }
 
 .uni-log{
 	font-size: 12px;
+  line-height: 18px;
+  white-space: pre-wrap;
+  box-sizing: border-box;
   border: 1px solid var(--uni-border, #e5e5e5);
 	border-radius: 4px;
 	background-color: var(--uni-secondary-bg, #f2f2f7);
@@ -191,6 +195,12 @@ page{
     color: var(--uni-text, #d1d1d1);
   }
 }
+
+/* #ifdef WEB */
+.uni-log {
+  word-break: break-all;
+}
+/* #endif */
 
 .uni-common-mb {
   margin-bottom: 15px;

@@ -398,36 +398,26 @@ function buildDataList(value, useSourceSelected = false) {
 		}
 	}
 	const list = []
+	let selectedCount = 0
 	for (let i = 0; i < total; i++) {
 		const source = raw[i]
 		const selected = multiple ? selectedSet.has(source[mapValue]) : value === source[mapValue]
+		if (selected) selectedCount++
 		list.push({
 			_text: source[mapText],
 			_v: String(source[mapValue]),
 			selected: selected,
-			_sourceDisabled: !!(source.disable || source.disabled),
-			disabled: false
+			disabled: !!(source.disable || source.disabled)
 		})
 	}
-	return deriveState(list)
-}
-
-// 展示/限额变化保留当前选中快照；不能用空的外部值重建或沿用旧限额禁用。
-function deriveState(list) {
-	let selectedCount = 0
-	if (props.multiple) {
-		for (let i = 0; i < list.length; i++) {
-			if (list[i].selected) selectedCount++
+	if (multiple) {
+		const min = Number(props.min) || 0
+		const max = props.max === '' ? '' : Number(props.max)
+		for (let i = 0; i < total; i++) {
+			const item = list[i]
+			if (selectedCount <= min && item.selected) item.disabled = true
+			if (max !== '' && selectedCount >= max && !item.selected) item.disabled = true
 		}
-	}
-	const min = Number(props.min) || 0
-	const max = props.max === '' ? '' : Number(props.max)
-	for (let i = 0; i < list.length; i++) {
-		const item = list[i]
-		item.disabled = item._sourceDisabled || (props.multiple && (
-			(selectedCount <= min && item.selected) ||
-			(max !== '' && selectedCount >= max && !item.selected)
-		))
 	}
 	return withClasses(list)
 }
@@ -444,9 +434,6 @@ function setRange(value) {
 watch(() => props.localdata, value => setRange(value), { deep: true, immediate: true })
 watch(currentValue, value => refresh(value))
 watch(() => props.map, () => refresh(currentValue.value), { deep: true })
-watch(() => [props.mode, props.icon, props.disabled, props.min, props.max, props.multiple], () => {
-	deriveState(dataList.value)
-})
 watch(() => datacom.resData, value => {
 	if (Array.isArray(value)) setRange(value)
 }, { deep: true })
@@ -466,12 +453,11 @@ function onLabelClick(item) {
 
 // #ifdef WEB
 function onOptionKeydown(event : KeyboardEvent, item : any) {
+	if (event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) return
 	if (props.disabled || item.disabled) {
 		return
 	}
 	const key = event.key as string
-	// 原生控件的Space由宿主处理，不能冒泡后再切一次；Enter仍由Label补齐。
-	if (key == ' ' && event.target !== event.currentTarget) return
 	if (key == 'Enter' || key == ' ') {
 		event.preventDefault()
 		optionClick(item)
@@ -717,10 +703,9 @@ defineExpose({
 	outline: none;
 }
 .uni-data-checkbox__label:not(.uni-data-checkbox__label--disabled):focus-visible,
-.uni-data-checkbox__label:not(.uni-data-checkbox__label--disabled):focus-within,
 .uni-data-checkbox__label--tag:not(.uni-data-checkbox__label--disabled):focus-visible,
 .uni-data-checkbox__label--button:not(.uni-data-checkbox__label--disabled):focus-visible {
-	box-shadow: inset 0 0 0 2px var(--uni-primary-focus, rgba(0, 122, 255, 0.35));
+	box-shadow: inset 0 0 0 2px var(--uni-primary-color, #007aff);
 }
 .uni-data-checkbox__tag-selected:not(.uni-data-checkbox__label--disabled):focus-visible,
 .uni-data-checkbox__label--button-selected:not(.uni-data-checkbox__label--disabled):focus-visible {
@@ -766,10 +751,9 @@ defineExpose({
 	.uni-data-checkbox__message { color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6)); }
 	/* #ifdef WEB */
 	.uni-data-checkbox__label:not(.uni-data-checkbox__label--disabled):focus-visible,
-	.uni-data-checkbox__label:not(.uni-data-checkbox__label--disabled):focus-within,
 	.uni-data-checkbox__label--tag:not(.uni-data-checkbox__label--disabled):focus-visible,
 	.uni-data-checkbox__label--button:not(.uni-data-checkbox__label--disabled):focus-visible {
-		box-shadow: inset 0 0 0 2px var(--uni-primary-focus, rgba(64, 156, 255, 0.45));
+		box-shadow: inset 0 0 0 2px var(--uni-primary-color, #409cff);
 	}
 	.uni-data-checkbox__tag-selected:not(.uni-data-checkbox__label--disabled):focus-visible,
 	.uni-data-checkbox__label--button-selected:not(.uni-data-checkbox__label--disabled):focus-visible {

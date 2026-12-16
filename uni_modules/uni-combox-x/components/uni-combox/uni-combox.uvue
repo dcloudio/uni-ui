@@ -725,6 +725,7 @@ onUnmounted(() => {
 
 // #ifdef WEB
 function onInputKeydown(event : KeyboardEvent) {
+	if (event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) return
 	if (props.disabled) {
 		return
 	}
@@ -1047,14 +1048,8 @@ onBackPress(() : boolean => {
 	cursor: not-allowed;
 }
 
-.uni-combox__field:focus {
-	border-color: #2979ff;
-	box-shadow: 0 0 0 3px rgba(41, 121, 255, 0.24);
-}
-
-.uni-combox__field--disabled:focus {
-	border-color: #d1d5db;
-	box-shadow: none;
+.uni-combox__field:not(.uni-combox__field--disabled):focus-visible {
+	box-shadow: inset 0 0 0 2px var(--uni-primary-color, #007aff);
 }
 
 .uni-combox__arrow-wrap {
@@ -1120,14 +1115,8 @@ onBackPress(() : boolean => {
 	}
 
 	/* #ifdef WEB */
-	.uni-combox__field:focus {
-		border-color: #2979ff;
-		box-shadow: 0 0 0 3px rgba(41, 121, 255, 0.32);
-	}
-
-	.uni-combox__field--disabled:focus {
-		border-color: rgba(255, 255, 255, 0.18);
-		box-shadow: none;
+	.uni-combox__field:not(.uni-combox__field--disabled):focus-visible {
+		box-shadow: inset 0 0 0 2px var(--uni-primary-color, #409cff);
 	}
 
 	.uni-combox__option-row:hover {

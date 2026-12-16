@@ -320,16 +320,13 @@
 		transform: translateY(-50%);
 		width: 28px;
 		font-size: 11px;
-		color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
+		color: #8C8C8C;
 		text-align: center;
 		line-height: 1.5;
 		z-index: 90;
 	}
 
 	.index-item {
-		/* #ifdef MP-ALIPAY */
-		color: inherit;
-		/* #endif */
 		text-align: center;
 	}
 
@@ -338,17 +335,17 @@
 		right: 50px;
 		width: 50px;
 		height: 50px;
-		background-color: var(--uni-secondary-bg, #f2f2f7);
+		background-color: #ccc;
 		border-radius: 25px 25px 25px 0;
 		transform: rotate(225deg);
 		align-items: center;
 		justify-content: center;
-		z-index: 90;
+		z-index: 91;
 	}
 
 	.indicator-text {
 		font-size: 22px;
-		color: var(--uni-text, #000000);
+		color: #ffffff;
 		text-align: center;
 		transform: rotate(-225deg);
 	}
@@ -361,14 +358,15 @@
 	/* #endif */
 
 	@media (prefers-color-scheme: dark) {
-		.index-text {
-			color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6));
-		}
+		/* .index-text {
+			color: #b0b0b0;
+		} */
 		.indicator {
-			background-color: var(--uni-secondary-bg, #222222);
+			background-color: #353535;
 		}
 		.indicator-text {
-			color: var(--uni-text, #d1d1d1);
+			color: #bbb;
 		}
 	}
+
 </style>

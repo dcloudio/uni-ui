@@ -1,5 +1,5 @@
 <template>
-	<text class="uni-info">浏览图标并点击复制名称，开启“查看图标实现”可查看图标来源和字形信息。</text>
+	<text class="intro-text">图标名称保持不变，组件会根据当前平台自动选择内置字体或扩展字体，并复用可旋转的基础字形。</text>
 
 	<view class="display-toolbar">
 		<text class="display-toolbar-title">查看图标实现</text>
@@ -114,19 +114,13 @@
 </script>
 
 <style>
-	page {
-		padding: 12px 16px 24px;
-		box-sizing: border-box;
-		background-color: var(--uni-page-bg, #ffffff);
-	}
 
-	.uni-info {
-		line-height: 20px;
+	.intro-text {
+		font-size: 14px;
+		line-height: 22px;
 	}
-
 
 	.display-toolbar {
-		flex-wrap: wrap;
 		margin-top: 10px;
 		flex-direction: row;
 		align-items: center;
@@ -135,7 +129,7 @@
 
 	.display-toolbar-title {
 		font-size: 14px;
-		color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
+		color: var(--uni-secondary-text, #333333);
 	}
 
 	.display-mode {
@@ -146,16 +140,18 @@
 	.display-mode-text {
 		margin-right: 8px;
 		font-size: 13px;
-		color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
+		color: var(--uni-secondary-text, #333333);
+	}
+
+	.display-mode-switch {
+		transform: scale(0.7);
 	}
 
 	.icon-section {
-		margin-top: 20px;
+		margin-top: 24px;
 	}
 
 	.icon-content {
-		width: 100%;
-		min-width: 0;
 		margin-top: 8px;
 		flex-direction: row;
 		flex-wrap: wrap;
@@ -163,9 +159,7 @@
 	}
 
 	.icon-item {
-		width: 25%;
-		min-width: 0;
-		flex-shrink: 0;
+		width: 100px;
 		padding: 12px 4px 10px;
 		box-sizing: border-box;
 		flex-direction: column;
@@ -178,20 +172,18 @@
 	}
 
 	/* #ifdef WEB */
-
 	.icon-item:focus-visible {
-		outline: 2px solid var(--uni-primary-focus);
-		outline-offset: -2px;
+		box-shadow: inset 0 0 0 2px var(--uni-primary-color, #007aff);
 	}
 
+	.icon-label {
+		word-break: break-all;
+	}
 
 	/* #endif */
 
 	.icon-label {
 		width: 100%;
-		min-width: 0;
-		white-space: normal;
-		word-break: break-all;
 		margin-top: 8px;
 		font-size: 12px;
 		line-height: 16px;
@@ -218,13 +210,4 @@
 		color: var(--uni-primary-color);
 	}
 
-	@media (prefers-color-scheme: dark) {
-		page {
-			background-color: var(--uni-page-bg, #191919);
-		}
-
-		.display-toolbar-title, .display-mode-text {
-			color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6));
-		}
-	}
 </style>

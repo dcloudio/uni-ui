@@ -148,7 +148,7 @@
 		padding: 0px;
 	}
 	.api-tab-badge-custom {
-		background-color: var(--uni-system-indigo, #5856d6);
+		background-color: #1f6feb;
 		color: #ffffff;
 	}
 
@@ -218,7 +218,6 @@
 	}
 
 	.tab-label {
-		color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
 		font-size: 10px;
 	}
 
@@ -228,20 +227,5 @@
 
 	.blue-dot{
 		background-color: #1f6feb;
-	}
-
-	@media (prefers-color-scheme: dark) {
-		.tab-label {
-			color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6));
-		}
-
-		.tab-label-active,
-		.tab-arrow-icon-active {
-			color: var(--uni-primary-color, #409cff);
-		}
-
-		.api-tab-badge-custom {
-			background-color: var(--uni-system-indigo, #818cff);
-		}
 	}
 </style>

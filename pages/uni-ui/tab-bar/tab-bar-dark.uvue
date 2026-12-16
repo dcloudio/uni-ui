@@ -114,10 +114,6 @@
 		page {
 			background-color: #0f172a;
 			padding: 0px;
-			--uni-text: #f3f7fb;
-			--uni-secondary-text: rgba(255, 255, 255, 0.68);
-			--uni-secondary-bg: #222222;
-			--uni-border: #383838;
 		}
 
 	.first-tab-button {
@@ -178,10 +174,6 @@
 
 	.dark-tab-content {
 		background-color: #111827;
-		--uni-text: #f3f7fb;
-		--uni-secondary-text: rgba(255, 255, 255, 0.68);
-		--uni-secondary-bg: #222222;
-		--uni-border: #383838;
 	}
 
 	.dark-tab-content-home {

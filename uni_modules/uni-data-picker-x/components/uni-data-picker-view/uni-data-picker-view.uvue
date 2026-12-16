@@ -5,10 +5,10 @@
       <view class="selected-node-list">
         <template v-for="(item, index) in dataPicker.selectedNodes">
           <text class="selected-node-item" :id="getTabId(index)" :style="tabMaxWidth > 0 ? 'max-width: ' + tabMaxWidth + 'px;' : ''"
-            :class="[tabItemClass, isInteractionBlocked() ? 'selected-node-item--disabled' : '', index==dataPicker.selectedIndex ? 'selected-node-item-active' : '']"
-            @click="onTabClick(index)"
+            :class="[tabItemClass, index==dataPicker.selectedIndex ? 'selected-node-item-active' : '']"
+            @click="dataPicker.onTabSelect(index)"
             <!-- #ifdef WEB -->
-            :tabindex="isInteractionBlocked() ? '-1' : '0'"
+            tabindex="0"
             @keydown="onTabKeydown($event, index)"
             <!-- #endif -->
           >
@@ -25,15 +25,13 @@
     <scroll-view ref="listView" class="list-view" :class="listClass" @scroll="onListScroll">
     <!-- #endif -->
       <view class="list-content" flatten>
-        <view v-if="dataPicker.loading && dataPicker.currentDataList.length == 0" class="loading-space" flatten></view>
-        <text v-if="dataPicker.loaded && !isInteractionBlocked() && dataPicker.currentDataList.length == 0" class="empty-text" flatten>{{emptyText}}</text>
         <view class="list-item" v-for="(item, index) in dataPicker.currentDataList" :key="index"
-          :class="[listItemClass, !isNodeSelectable(item) ? 'list-item--disabled' : '',
-            isNodeSelectable(item) && index==highlightIndex ? 'list-item--highlight' : '']"
+          :class="[listItemClass, (item['disable'] as boolean) ? 'list-item--disabled' : '',
+            index==highlightIndex ? 'list-item--highlight' : '']"
           @click="onNodeClick(item)"
           <!-- #ifdef WEB -->
-          :tabindex="isNodeSelectable(item) ? '0' : '-1'"
-          @focus="onItemFocus(item, index)"
+          tabindex="0"
+          @focus="highlightIndex = index"
           @blur="highlightIndex = -1"
           @keydown="onItemKeydown($event, item, index)"
           <!-- #endif -->
@@ -190,7 +188,7 @@
     externalClasses: ['tab-item-class', 'list-class', 'list-item-class', 'list-item-text-class', 'list-item-check-class', 'loading-class', 'error-class']
   })
 
-  const dataPicker = useDataPicker(props, props.inDataPicker ? 'popup' : 'view')
+  const dataPicker = useDataPicker(props)
 
   const emit = defineEmits<{
     /**
@@ -286,48 +284,27 @@
     return node != null && item[dataPicker.mappingValueName] == node[dataPicker.mappingValueName]
   }
 
-  const language = (uni.getAppBaseInfo().appLanguage ?? 'en').toLowerCase()
-  function getEmptyText() : string {
-    if (language.indexOf('zh-hant') == 0 || language.indexOf('zh-tw') == 0 || language.indexOf('zh-hk') == 0 || language.indexOf('zh-mo') == 0) return '暫無資料'
-    if (language.indexOf('zh') == 0) return '暂无数据'
-    if (language.indexOf('fr') == 0) return 'Aucune donnée'
-    if (language.indexOf('la') == 0) return 'Nulla data'
-    return 'No data'
-  }
-  const emptyText = getEmptyText()
-
   watch(() => dataPicker.currentDataList, () => {
     highlightIndex.value = -1
   })
 
-  function isInteractionBlocked() : boolean {
-    return dataPicker.loading || dataPicker.error != null
-  }
-
-  function isNodeSelectable(item : Record<string, any>) : boolean {
-    if (isInteractionBlocked() || (item['disable'] as boolean)) {
-      return false
+  function findCurrentIndex() : number {
+    const list = dataPicker.currentDataList
+    const selected = dataPicker.selectedNodes[dataPicker.selectedIndex]
+    if (selected == null) {
+      return -1
     }
-    return true
-  }
-
-  function onTabClick(index : number) {
-    if (!isInteractionBlocked()) {
-      dataPicker.onTabSelect(index)
+    for (let i = 0; i < list.length; i++) {
+      if (list[i][dataPicker.mappingValueName] == selected[dataPicker.mappingValueName]) {
+        return i
+      }
     }
+    return -1
   }
 
   // #ifdef WEB
-  function focusSibling(event : KeyboardEvent, selector : string, index : number) {
-    const current = event.currentTarget as HTMLElement
-    const target = current.parentElement?.querySelectorAll(selector).item(index) as HTMLElement | null
-    target?.focus()
-  }
-
   function onTabKeydown(event : KeyboardEvent, index : number) {
-    if (isInteractionBlocked()) {
-      return
-    }
+    if (event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) return
     const key = event.key as string
     if (key == 'Enter' || key == ' ') {
       event.preventDefault()
@@ -337,45 +314,30 @@
     const total = dataPicker.selectedNodes.length
     if (key == 'ArrowRight') {
       event.preventDefault()
-      const next = Math.min(total - 1, index + 1)
-      dataPicker.onTabSelect(next)
-      focusSibling(event, '.selected-node-item', next)
+      dataPicker.onTabSelect(Math.min(total - 1, index + 1))
     } else if (key == 'ArrowLeft') {
       event.preventDefault()
-      const next = Math.max(0, index - 1)
-      dataPicker.onTabSelect(next)
-      focusSibling(event, '.selected-node-item', next)
+      dataPicker.onTabSelect(Math.max(0, index - 1))
     }
-  }
-
-  function onItemFocus(item : Record<string, any>, index : number) {
-    highlightIndex.value = isNodeSelectable(item) ? index : -1
   }
 
   function onItemKeydown(event : KeyboardEvent, item : Record<string, any>, index : number) {
-    if (isInteractionBlocked()) {
-      return
-    }
+    if (event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) return
     const key = event.key as string
+    const total = dataPicker.currentDataList.length
     if (key == 'Enter' || key == ' ') {
       event.preventDefault()
-      onNodeClick(item)
+      dataPicker.onNodeClick(item)
       return
     }
-    if (key == 'ArrowDown' || key == 'ArrowUp') {
+    if (key == 'ArrowDown') {
       event.preventDefault()
-      const step = key == 'ArrowDown' ? 1 : -1
-      const list = dataPicker.currentDataList
-      let next = index + step
-      while (next >= 0 && next < list.length) {
-        if (isNodeSelectable(list[next])) {
-          highlightIndex.value = next
-          // 焦点与高亮移动到同一候选，随后 Enter/Space 选择当前候选。
-          focusSibling(event, '.list-item', next)
-          return
-        }
-        next += step
-      }
+      const base = highlightIndex.value < 0 ? findCurrentIndex() : highlightIndex.value
+      highlightIndex.value = Math.min(total - 1, Math.max(0, base + 1))
+    } else if (key == 'ArrowUp') {
+      event.preventDefault()
+      const base = highlightIndex.value < 0 ? findCurrentIndex() : highlightIndex.value
+      highlightIndex.value = Math.max(0, (base < 0 ? index : base) - 1)
     }
   }
   // #endif
@@ -408,9 +370,7 @@
   }
 
   const onNodeClick = function (nodeData : Record<string, any>) {
-    if (isNodeSelectable(nodeData)) {
-      dataPicker.onNodeClick(nodeData)
-    }
+    dataPicker.onNodeClick(nodeData)
   }
 
   if (!props.inDataPicker) {
@@ -428,29 +388,13 @@
    * @description 重新加载数据，并可选传入已选节点用于回显
    * @param {Array} selectedPaths 已选节点数组；为空时按当前值回显
    */
-  // @internal 第二参数只用于父Picker同步状态，不属于公开loadData(Array)用法。
-  const loadData = function (selectedPaths: any, pickerState ?: { pending: boolean, error: UniCloudError | null }) {
-    const fromPicker = props.inDataPicker && pickerState != null
-    let paths = selectedPaths
-    if (!fromPicker && paths.length == 0) {
-      const value = dataPicker.dataValue
-      const previous = dataPicker.selectedPaths
-      if (Array.isArray(value)) paths = value
-      else if (previous.length > 0 && previous[previous.length - 1][dataPicker.mappingValueName] == value) paths = previous
+  const loadData = function (selectedPaths: any) {
+    if (selectedPaths.length > 0) {
+      dataPicker.selectedPaths = selectedPaths
     }
-    dataPicker.resetData()
-    if (fromPicker) {
-      dataPicker.error = pickerState!.error
-      dataPicker.loading = pickerState!.pending
-      if (pickerState!.pending || pickerState!.error != null) return
-    }
-    dataPicker.selectedPaths = paths.slice(0)
-    // 公开空参数按当前值恢复；父明确传入的空路径不再反查同一个无效值。
-    if (!fromPicker && paths.length == 0 && dataPicker.isCloudData && dataPicker.hasCloudDataValue) {
-      dataPicker.loadCloudDataPath(() => { dataPicker.loadData() })
-    } else {
-      dataPicker.loadData()
-    }
+    dataPicker.selectedNodes = []
+    dataPicker.selectedPages = []
+    dataPicker.loadData()
   }
 
   /**

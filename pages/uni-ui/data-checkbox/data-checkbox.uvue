@@ -1,234 +1,172 @@
 <template>
-	<text class="uni-info">展示单选、多选、List、Button 和 Tag 模式，依次查看基础用法、状态、样式定制与云端方法。</text>
+	<text class="uni-h4">单选与事件</text>
+	<text class="uni-info">数字 0 作为有效默认值，同时监听 modelValue 和 change。</text>
+	<uni-data-checkbox
+		v-model="sexValue"
+		:localdata="sex"
+		label-class="demo-inline-label"
+		label-selected-class="test-zero-selected"
+		@update:modelValue="onUpdate"
+		@change="onChange"
+	/>
+		<text class="uni-log">当前值：{{ sexValue }} \n
+		最近事件：{{ latestEvent }}</text>
 
-	<view class="demo-section">
-		<text class="uni-h4">基础用法：单选与事件</text>
-		<text class="uni-info">数字 0 作为有效默认值，同时监听 modelValue 和 change。</text>
-		<!-- #ifdef WEB -->
-		<text class="uni-info">键盘可用 Tab 定位选项，按 Enter 或空格选择；禁用项跳过键盘定位。</text>
-		<!-- #endif -->
-		<uni-data-checkbox
-			v-model="sexValue"
-			:localdata="sex"
-			label-selected-class="test-zero-selected"
-			@update:modelValue="onUpdate"
-			@change="onChange"
-		/>
-			<text class="uni-log">当前值：{{ sexValue }} \n
-			最近事件：{{ latestEvent }}</text>
-	</view>
+	<text class="uni-h4">多选与事件</text>
+	<text class="uni-info">支持数组模型和默认选中项。</text>
+	<uni-data-checkbox
+		v-model="sexMultiValue"
+		:localdata="hobby"
+		multiple
+		label-class="demo-inline-label"
+		text-class="test-dynamic-text"
+		@update:modelValue="onMultiUpdate"
+		@change="onMultiChange"
+	/>
+		<text class="uni-log">当前值：{{ JSON.stringify(sexMultiValue) }}\n
+		最近事件：{{ latestMultiEvent }}</text>
 
-	<view class="demo-section">
-		<text class="uni-h4">基础用法：多选与事件</text>
-		<text class="uni-info">支持数组模型和默认选中项。</text>
+	<text class="uni-h4">选择数量限制</text>
+	<text class="uni-info">最多选择 3 项，数据中的 disable 可单独禁用选项。</text>
+	<uni-data-checkbox
+		v-model="sexMultiMaxValue"
+		:localdata="hobbyMore"
+		:max="3"
+		multiple
+		label-class="demo-inline-label"
+	/>
+	<text class="uni-log">当前值：{{ JSON.stringify(sexMultiMaxValue) }}</text>
+
+	<text class="uni-h4">Button 模式</text>
+	<text class="uni-info">mode 为 button 时以分段按钮展示选项。</text>
+	<uni-data-checkbox v-model="buttonValue" mode="button" :localdata="buttonOptions" />
+	<text class="uni-log">当前值：{{ buttonValue }}</text>
+
+	<text class="uni-h4">Tag 模式与字段映射</text>
+	<text class="uni-info">使用 map 映射 name/code 字段，并限制选择 1 至 3 项。超限选项禁用</text>
+	<uni-data-checkbox
+		v-model="tagValue"
+		mode="tag"
+		multiple
+		:localdata="mappedOptions"
+		:map="mappedFields"
+		:min="1"
+		:max="3"
+		label-class="demo-tag-label"
+		text-class="demo-tag-text test-map-text"
+	/>
+	<text class="uni-log">当前值：{{ JSON.stringify(tagValue) }}</text>
+
+	<text class="uni-h4">List 模式默认图标 自定义样式</text>
+	<view class="list-frame">
 		<uni-data-checkbox
-			v-model="sexMultiValue"
+			v-model="listValue"
+			mode="list"
 			:localdata="hobby"
-			multiple
-			text-class="test-dynamic-text"
-			@update:modelValue="onMultiUpdate"
-			@change="onMultiChange"
+			label-class="demo-list-label"
+			label-selected-class="demo-list-selected"
 		/>
-			<text class="uni-log">当前值：{{ JSON.stringify(sexMultiValue) }}\n
-			最近事件：{{ latestMultiEvent }}</text>
 	</view>
 
-	<view class="demo-section">
-		<text class="uni-h4">展示模式：List 右侧对勾</text>
-		<text class="uni-info">默认 List 保持透明背景，选中标记显示在右侧。</text>
-		<view class="list-frame">
-			<uni-data-checkbox
-				v-model="listRightValue"
-				mode="list"
-				icon="right"
-				:localdata="hobby"
-			/>
-		</view>
-	</view>
-
-	<view class="demo-section">
-		<text class="uni-h4">展示模式：Button</text>
-		<text class="uni-info">mode 为 button 时以分段按钮展示选项。</text>
-		<uni-data-checkbox v-model="buttonValue" mode="button" :localdata="buttonOptions" />
-		<text class="uni-log">当前值：{{ buttonValue }}</text>
-	</view>
-
-	<view class="demo-section">
-		<text class="uni-h4">展示模式：Tag 与字段映射</text>
-		<text class="uni-info">使用 map 映射 name/code 字段，并限制选择 1 至 3 项。超限选项禁用</text>
+	<text class="uni-h4">List 模式右侧对勾</text>
+	<view class="list-frame">
 		<uni-data-checkbox
-			v-model="tagValue"
-			mode="tag"
-			multiple
-			:localdata="mappedOptions"
-			:map="mappedFields"
-			:min="1"
-			:max="3"
-			label-class="demo-tag-label"
-			text-class="demo-tag-text test-map-text"
-		/>
-		<text class="uni-log">当前值：{{ JSON.stringify(tagValue) }}</text>
-	</view>
-
-	<view class="demo-section">
-		<text class="uni-h4">状态：选择数量限制</text>
-		<text class="uni-info">最多选择 3 项，数据中的 disable 可单独禁用选项。</text>
-		<uni-data-checkbox
-			v-model="sexMultiMaxValue"
-			:localdata="hobbyMore"
-			:max="3"
-			multiple
-		/>
-		<text class="uni-log">当前值：{{ JSON.stringify(sexMultiMaxValue) }}</text>
-	</view>
-
-	<view class="demo-section">
-		<text class="uni-h4">状态：禁用与选中</text>
-		<text class="uni-info">组合全局 disabled、数据项 disabled、min/max 与 external class。</text>
-		<uni-data-checkbox
-			v-model="disabledValues"
-			multiple
-			:localdata="disabledOptions"
-			:min="1"
-			:max="2"
-			disabled
-			empty-text="暂无可选数据"
-			empty-text-class="demo-empty-text"
-			label-selected-class="test-default-selected"
-		/>
-		<text class="uni-log">当前值：{{ JSON.stringify(disabledValues) }}</text>
-	</view>
-
-	<view class="demo-section">
-		<text class="uni-h4">样式定制：List 标题容器</text>
-		<text class="uni-info">通过 label-class 调整行内边距，label-selected-class 使用规范次级表面色强调选中行。</text>
-		<view class="list-frame">
-			<uni-data-checkbox
-				v-model="listValue"
-				mode="list"
-				:localdata="hobby"
-				label-class="demo-list-label"
-				label-selected-class="demo-list-selected"
-			/>
-		</view>
-	</view>
-
-	<view class="demo-section">
-		<text class="uni-h4">样式定制：List 文字与对勾</text>
-		<text class="uni-info">文字适度强调，选中背景与对勾使用规范表面色和主色。</text>
-		<view class="list-frame">
-			<uni-data-checkbox
-				v-model="listRightValue"
-				mode="list"
-				icon="right"
-				:localdata="hobby"
-				label-class="demo-list-label"
-				text-class="demo-list-text"
-				label-selected-class="demo-list-selected"
-				icon-class="demo-right-icon"
-			/>
-		</view>
-	</view>
-
-	<view class="demo-section">
-		<text class="uni-h4">样式定制：List 左右对齐</text>
-		<text class="uni-info">text-class 控制文字对齐，text-selected-class 只在选中时叠加主色。</text>
-		<view class="list-frame">
-			<uni-data-checkbox
-				v-model="listAlignValue"
-				mode="list"
-				:localdata="alignOptions"
-				label-class="demo-list-label demo-list-align"
-				text-class="demo-list-text-align"
-				label-selected-class="demo-list-selected"
-				text-selected-class="demo-list-text-selected"
-			/>
-		</view>
-	</view>
-
-	<view class="demo-section">
-		<text class="uni-h4">样式定制：选择控件</text>
-		<text class="uni-info">external class 可分别定制原生选择控件与选中态控件。</text>
-		<uni-data-checkbox
-			v-model="controlClassValue"
+			v-model="listRightValue"
+			mode="list"
+			icon="right"
 			:localdata="hobby"
-			multiple
-			checkbox-class="demo-checkbox"
-			checkbox-selected-class="demo-checkbox-selected"
 		/>
-		<text class="uni-log">当前值：{{ JSON.stringify(controlClassValue) }}</text>
 	</view>
 
-	<view class="demo-section">
-		<text class="uni-h4">兼容用法：value</text>
-		<text class="uni-info">不使用 v-model 时，可通过 value 传入当前值，并监听 update:modelValue 更新。</text>
-		<uni-data-checkbox :value="compatValue" :localdata="sex" @update:modelValue="onCompatUpdate" />
-		<text class="uni-log">当前值：{{ compatValue }}</text>
-	</view>
-
-
-	<view class="demo-section">
-		<text class="uni-h4">长标签：四种模式</text>
-		<text class="uni-info">标签保持自然宽度，长内容完整换行；按钮仍是连续分段，Tag 独立排列。</text>
-		<uni-data-checkbox v-model="longValue" :localdata="longOptions" />
-		<uni-data-checkbox v-model="longValue" :localdata="longOptions" mode="list" icon="right" />
-		<uni-data-checkbox id="test-long-button" v-model="longValue" :localdata="longOptions" mode="button" />
-		<uni-data-checkbox v-model="longValues" :localdata="longOptions" mode="tag" multiple />
-	</view>
-
-	<view class="demo-section">
-		<text class="uni-h4">动态切换：模式、标记、禁用与数量限制</text>
-		<text class="uni-info">在同一组候选上切换；调整上限不会删除已有选择，禁用项继续保留原值。</text>
-		<view class="btn-row">
-			<button size="mini" @click="cycleDynamicMode">切换模式</button>
-			<button size="mini" @click="toggleDynamicIcon">切换标记</button>
-			<button size="mini" @click="dynamicDisabled = !dynamicDisabled">切换禁用</button>
-			<button size="mini" @click="dynamicMin = dynamicMin === 0 ? 1 : 0">最少0/1项</button>
-			<button size="mini" @click="dynamicMax = dynamicMax === 1 ? 3 : 1">最多1/3项</button>
-		</view>
-		<uni-data-checkbox v-model="dynamicValues" :localdata="dynamicOptions" multiple
-			:mode="dynamicMode" :icon="dynamicIcon" :disabled="dynamicDisabled" :min="dynamicMin" :max="dynamicMax"
-			label-class="test-dynamic-label" text-class="test-config-text" label-selected-class="test-config-selected"
-			@update:modelValue="dynamicUpdates++" @change="dynamicChanges++" />
-		<text class="uni-log test-config-log">{{ JSON.stringify({mode: dynamicMode, icon: dynamicIcon, disabled: dynamicDisabled, min: dynamicMin, max: dynamicMax, value: dynamicValues, updates: dynamicUpdates, changes: dynamicChanges}) }}</text>
-		<text class="uni-info">单向传值：数据预选项；切换展示方式仍保留当前选择。</text>
-		<uni-data-checkbox :model-value="sourceDefaultsValue" :localdata="sourceDefaultsOptions" multiple
-			:mode="dynamicMode" :icon="dynamicIcon" :disabled="dynamicDisabled" :min="dynamicMin" :max="dynamicMax"
-			label-selected-class="test-source-preserved" />
-	</view>
-
-	<view class="demo-section">
-		<text class="uni-h4">云端数据与方法</text>
-		<text class="uni-info">不传 localdata 并设置 collection 后使用 uniCloud 数据，可通过 field、where、orderby、分页、树形等参数查询。需关联服务空间。</text>
+	<text class="uni-h4">List 模式右侧对勾 自定义样式</text>
+	<view class="list-frame">
 		<uni-data-checkbox
-			ref="cloudCheckbox"
-			collection="opendb-city-china"
-			field="code as value, name as text"
-			where="eq(type, 2)"
-			orderby="value asc"
-			:page-size="50"
-			:page-current="1"
-			:getcount="true"
-			:gettree="false"
-			:gettreepath="false"
-			startwith=""
-			:limitlevel="10"
-			groupby=""
-			group-field=""
-			:distinct="false"
-			action=""
-			:options="{}"
-			:manual="false"
-			empty-text="暂无城市数据"
-			@change="onCloudChange"
+			v-model="listRightValue"
+			mode="list"
+			icon="right"
+			:localdata="hobby"
+			label-class="demo-list-label"
+			text-class="demo-list-text"
+			label-selected-class="demo-list-selected"
+			icon-class="demo-right-icon"
 		/>
-		<view class="btn-row">
-			<button class="uni-margin-r-b-md" size="mini" @click="loadCloudData">loadData</button>
-			<button class="uni-margin-r-b-md" size="mini" @click="refreshCloudData">refresh</button>
-			<button class="uni-margin-r-b-md" size="mini" @click="clearCloudData">clear</button>
-		</view>
-		<text class="uni-log">最近云端事件：{{ latestCloudEvent }}</text>
 	</view>
+
+	<text class="uni-h4">List 模式左右对齐</text>
+	<view class="list-frame">
+		<uni-data-checkbox
+			v-model="listAlignValue"
+			mode="list"
+			:localdata="alignOptions"
+			label-class="demo-list-label demo-list-align"
+			text-class="demo-list-text-align"
+			label-selected-class="demo-list-selected"
+			text-selected-class="demo-list-text-selected"
+		/>
+	</view>
+
+	<text class="uni-h4">value 兼容属性</text>
+	<text class="uni-info">不使用 v-model 时，可通过 value 传入当前值，并监听 update:modelValue 更新。</text>
+	<uni-data-checkbox :value="compatValue" :localdata="sex" @update:modelValue="onCompatUpdate" />
+	<text class="uni-log">当前值：{{ compatValue }}</text>
+
+	<text class="uni-h4">checkbox-class 与 checkbox-selected-class</text>
+	<text class="uni-info">external class 可分别定制原生选择控件与选中态控件。</text>
+	<uni-data-checkbox
+		v-model="controlClassValue"
+		:localdata="hobby"
+		multiple
+		checkbox-class="demo-checkbox"
+		checkbox-selected-class="demo-checkbox-selected"
+	/>
+	<text class="uni-log">当前值：{{ JSON.stringify(controlClassValue) }}</text>
+
+	<text class="uni-h4">禁用状态与外部样式</text>
+	<text class="uni-info">组合全局 disabled、数据项 disabled、min/max 与 external class。</text>
+	<uni-data-checkbox
+		v-model="disabledValues"
+		multiple
+		:localdata="disabledOptions"
+		:min="1"
+		:max="2"
+		disabled
+		empty-text="暂无可选数据"
+		empty-text-class="demo-empty-text"
+		label-class="demo-inline-label"
+		label-selected-class="test-default-selected"
+	/>
+	<text class="uni-log">当前值：{{ JSON.stringify(disabledValues) }}</text>
+
+	<text class="uni-h4">云端数据与 datacom 参数</text>
+	<text class="uni-info">不传 localdata 并设置 collection 后使用 uniCloud 数据，可通过 field、where、orderby、分页、树形等参数查询。需关联服务空间。</text>
+	<uni-data-checkbox
+		ref="cloudCheckbox"
+		collection="opendb-city-china"
+		field="code as value, name as text"
+		where="eq(type, 2)"
+		orderby="value asc"
+		:page-size="50"
+		:page-current="1"
+		:getcount="true"
+		:gettree="false"
+		:gettreepath="false"
+		startwith=""
+		:limitlevel="10"
+		groupby=""
+		group-field=""
+		:distinct="false"
+		action=""
+		:options="{}"
+		:manual="false"
+		empty-text="暂无城市数据"
+		@change="onCloudChange"
+	/>
+	<view class="btn-row">
+		<button class="uni-margin-r-b-md" size="mini" @click="loadCloudData">loadData</button>
+		<button class="uni-margin-r-b-md" size="mini" @click="refreshCloudData">refresh</button>
+		<button class="uni-margin-r-b-md" size="mini" @click="clearCloudData">clear</button>
+	</view>
+	<text class="uni-log">最近云端事件：{{ latestCloudEvent }}</text>
 </template>
 
 <script setup lang="ts">
@@ -259,38 +197,6 @@ const disabledOptions = [
 	{ text: '不可用', value: 'unavailable', disabled: true },
 	{ text: '普通选项', value: 'available' }
 ]
-
-const longOptions = [
-	{ text: '短标签', value: 'short' },
-	{ text: '阅读与运动 Reading and sports：较长的文字会自然换行，保持标记与第一行对齐。', value: 'long' },
-	{ text: 'AnticonstitutionnellementLongUnbroken0123456789', value: 'word' }
-]
-const longValue = ref('short')
-const longValues = ref(['short'])
-const dynamicOptions = [{ text: '阅读', value: 'a' }, { text: '运动', value: 'b' }, { text: '源禁用', value: 'c', disabled: true }]
-const dynamicValues = ref(['a'])
-const dynamicMode = ref('default')
-const dynamicIcon = ref('left')
-const dynamicDisabled = ref(false)
-const dynamicMin = ref(0)
-const dynamicMax = ref(3)
-const dynamicUpdates = ref(0)
-const dynamicChanges = ref(0)
-const sourceDefaultsValue = []
-const sourceDefaultsOptions = [{ text: '默认选择', value: 'a', selected: true }, { text: '其他选项', value: 'b' }]
-function cycleDynamicMode() {
-	const modes = ['default', 'list', 'button', 'tag']
-	dynamicMode.value = modes[(modes.indexOf(dynamicMode.value) + 1) % modes.length]
-}
-function toggleDynamicIcon() { dynamicIcon.value = dynamicIcon.value === 'left' ? 'right' : 'left' }
-// 页面自动化复用实际展示属性；不直接改候选内部状态。
-function setDynamicConfig(config : any) {
-	if (config.mode != null) dynamicMode.value = config.mode
-	if (config.icon != null) dynamicIcon.value = config.icon
-	if (config.disabled != null) dynamicDisabled.value = config.disabled
-	if (config.min != null) dynamicMin.value = config.min
-	if (config.max != null) dynamicMax.value = config.max
-}
 
 const sexValue = ref(0)
 const sexMultiValue = ref([1])
@@ -377,7 +283,6 @@ const useAlternateMap = () => {
 }
 
 defineExpose({
-	setDynamicConfig,
 	clearDisabledValues,
 	updateFirstHobby,
 	useAlternateMap
@@ -385,44 +290,24 @@ defineExpose({
 </script>
 
 <style>
-page {
-	padding: 12px 16px 24px;
-	box-sizing: border-box;
-	background-color: var(--uni-page-bg, #ffffff);
-}
-
-.demo-section {
-	width: 100%;
-	min-width: 0;
-	margin-bottom: 20px;
-	box-sizing: border-box;
-}
-
-.uni-info {
-	line-height: 20px;
-}
-
-.uni-log {
-	width: 100%;
-	line-height: 18px;
-	box-sizing: border-box;
-	white-space: pre-wrap;
-	word-break: break-all;
-}
-
 .list-frame {
 	margin-bottom: 12px;
 	border-width: 1px;
 	border-style: solid;
-	border-color: var(--uni-border, #e5e5e5);
-	border-radius: var(--uni-field-border-radius, 5px);
+	border-color: var(--divider-color, #e2e5e9);
+	border-radius: 6px;
 	overflow: hidden;
+}
+
+.demo-inline-label {
+	margin-right: 20px;
+	margin-bottom: 8px;
 }
 
 .demo-tag-label {
 	margin-right: 8px;
 	margin-bottom: 8px;
-	border-radius: var(--uni-field-border-radius, 5px);
+	border-radius: 6px;
 }
 
 .demo-tag-text {
@@ -435,7 +320,7 @@ page {
 }
 
 .demo-list-text {
-	font-size: 15px;
+	font-size: 20px;
 }
 
 .demo-list-align {
@@ -448,66 +333,62 @@ page {
 }
 
 .demo-list-selected {
-	background-color: var(--uni-secondary-bg, #f2f2f7);
+	background-color: var(--active-background-color, #f2f7ff);
 }
 
 .demo-list-text-selected {
-	color: var(--uni-primary-color, #007aff);
+	color: #007aff;
 }
 
 .demo-right-icon {
 	font-weight: bold;
-	color: var(--uni-primary-color, #007aff);
+	color : green;
 }
 
 .demo-empty-text {
-	color: var(--uni-system-red, #ff3b30);
+	color: var(--uni-system-red);
 }
 
 .demo-checkbox {
-	background-color: var(--uni-primary-color, #007aff);
+	background-color: green;
 	border-width: 0px;
 }
 
 .demo-checkbox-selected {
-	color: #ffffff;
+	color: white;
 }
 
 .btn-row {
 	flex-direction: row;
 	flex-wrap: wrap;
-	margin: 8px 0;
+	margin-top: 12px;
 }
 
+/* #ifdef WEB */
+/* .uni-log {
+	word-break: break-all;
+}
 
-@media (prefers-color-scheme: dark) {
+@media (min-width: 768px) {
 	page {
-		background-color: var(--uni-page-bg, #191919);
+		max-width: 760px;
+		margin-left: auto;
+		margin-right: auto;
 	}
+} */
+/* #endif */
 
-	.uni-info {
-		color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6));
+/* @media (prefers-color-scheme: dark) {
+	page {
+		--active-background-color: #3b3b3b;
+		--text-color: #ffffff;
+		--tips-color: #91caff;
+		--tips-background-color: #0b1b3a;
+		--content-background-color: #2d2d2d;
+		--secondary-text-color: rgba(255, 255, 255, 0.65);
+		--input-border-color: rgba(255, 255, 255, 0.18);
+		--divider-color: rgba(255, 255, 255, 0.12);
+		--data-checkbox-demo-error-color: #ff7875;
 	}
-
-	.demo-empty-text {
-		color: var(--uni-system-red, #ff5b5f);
-	}
-
-	.demo-checkbox {
-		background-color: var(--uni-primary-color, #409cff);
-	}
-
-	.list-frame {
-		border-color: var(--uni-border, #383838);
-	}
-
-	.demo-list-selected {
-		background-color: var(--uni-secondary-bg, #222222);
-	}
-
-	.demo-list-text-selected,
-	.demo-right-icon {
-		color: var(--uni-primary-color, #409cff);
-	}
-}
+} */
 </style>

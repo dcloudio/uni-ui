@@ -1,9 +1,3 @@
-## 未发布
-- 精修路径tab与候选密度、固定勾列、轻活动背景、禁用选中和五语言已加载空态；长文字自然换行，活动路径保持可见。
-- DataPicker箭头16px次级色、触发区loading16px；等宽dropdown按内容贴合并保留视口限高，增加120ms透明度过渡与快速重开保护。
-- 修复本地字符串初值、数据晚到及modelValue异步变化的完整路径回显；无效值不自动改写。
-- 保留公开接口、旧external class及两种loading插槽职责；未修改全局变量或最低SDK。
-
 ## 1.0.5 (2026-12-03)
 - 弹出窗口关闭按钮移至标题左侧，关闭图标在 uniVersion 5.36+ 使用 iconfont
 - 新增 `title-class`、`close-class` external class，支持自定义弹层标题与关闭按钮样式

@@ -1,205 +1,169 @@
 <template>
 	<text class="uni-info">支持单行、多行、密码、清空、前后插槽和自定义内部样式。</text>
 
+	<text class="uni-h4">基础输入</text>
+	<uni-easyinput
+		v-model="data.basicValue"
+		clearable
+		placeholder="请输入内容"
+		value-class="test-basic-input"
+		icon-class="test-clear-icon"
+		@clear="onClear"
+		@change="onChange"
+		@confirm="onConfirm"
+		@blur="handleBlur"
+	/>
+	<text
+		class="uni-log test-basic-result"
+		:data-change-count="data.changeCount"
+		:data-confirm-count="data.confirmCount"
+		:data-blur-count="data.blurCount"
+	>当前值：{{ data.basicValue }}</text>
 
-	<view class="demo-section">
-		<text class="uni-h4">基础输入</text>
-		<uni-easyinput
-			v-model="data.basicValue"
-			clearable
-			placeholder="请输入内容"
-			value-class="test-basic-input"
-			icon-class="test-clear-icon"
-			@clear="onClear"
-			@change="onChange"
-			@confirm="onConfirm"
-			@blur="handleBlur"
-		/>
-		<text
-			class="uni-log test-basic-result"
-			:data-change-count="data.changeCount"
-			:data-confirm-count="data.confirmCount"
-			:data-blur-count="data.blurCount"
-		>当前值：{{ data.basicValue }}</text>
+	<text class="uni-h4">name：原生表单控件名称</text>
+	<uni-easyinput v-model="data.nameValue" name="account" placeholder="name 会透传给原生控件" />
+	<text class="uni-log">当前值：{{ data.nameValue }}</text>
+
+	<text class="uni-h4">maxlength：最大输入长度</text>
+	<uni-easyinput v-model="data.maxlengthValue" :maxlength="6" placeholder="最多输入 6 个字符" />
+	<text class="uni-log">当前长度：{{ data.maxlengthValue.length }}/6</text>
+
+	<text class="uni-h4">focus：自动聚焦与程序控制焦点</text>
+	<uni-easyinput
+		ref="methodInputRef"
+		v-model="data.focusValue"
+		:focus="data.focusEnabled"
+		placeholder="点击下方按钮控制焦点"
+	/>
+	<view class="button-row">
+		<button class="small-button" size="mini" @click="toggleFocus">切换 focus 属性（当前：{{ data.focusEnabled ? 'true' : 'false' }}）</button>
+		<button class="small-button" size="mini" @click="callFocusInput">focusInput() 方法</button>
+		<button class="small-button" size="mini" @click="callBlurInput">blurInput() 方法</button>
 	</view>
 
-	<view class="demo-section">
-		<text class="uni-h4">name：原生表单控件名称</text>
-		<uni-easyinput v-model="data.nameValue" name="account" placeholder="name 会透传给原生控件" />
-		<text class="uni-log">当前值：{{ data.nameValue }}</text>
-	</view>
+	<text class="uni-h4">confirm-type / cursor-spacing / adjust-position</text>
+	<uni-easyinput v-model="data.keyboardValue" confirm-type="search" :cursor-spacing="24" :adjust-position="true" placeholder="回车显示搜索，键盘与光标间距 24px" />
+	<text class="uni-log">confirm-type=search，cursor-spacing=24，adjust-position=true</text>
 
-	<view class="demo-section">
-		<text class="uni-h4">maxlength：最大输入长度</text>
-		<uni-easyinput v-model="data.maxlengthValue" :maxlength="6" placeholder="最多输入 6 个字符" />
-		<text class="uni-log">当前长度：{{ data.maxlengthValue.length }}/6</text>
+	<text class="uni-h4">外部值同步</text>
+	<view class="button-row">
+		<button class="small-button" size="mini" @click="setExternalValue(0)">设为 0</button>
+		<button class="small-button" size="mini" @click="setExternalValue(null)">设为 null</button>
+		<button class="small-button" size="mini" @click="setExternalValue('外部更新')">设为文本</button>
 	</view>
+	<uni-easyinput
+		v-model="data.externalValue"
+		value="后备值"
+		placeholder="观察外部值同步"
+		value-class="test-external-input"
+	/>
+	<text class="uni-log">当前值：{{ data.externalValue == null ? 'null' : data.externalValue }}</text>
 
-	<view class="demo-section">
-		<text class="uni-h4">focus：自动聚焦与程序控制焦点</text>
-		<uni-easyinput
-			ref="methodInputRef"
-			v-model="data.focusValue"
-			:focus="data.focusEnabled"
-			placeholder="点击下方按钮控制焦点"
-		/>
-		<view class="button-row">
-			<button class="small-button" size="mini" @click="toggleFocus">切换 focus 属性（当前：{{ data.focusEnabled ? 'true' : 'false' }}）</button>
-			<button class="small-button" size="mini" @click="callFocusInput">focusInput() 方法</button>
-			<button class="small-button" size="mini" @click="callBlurInput">blurInput() 方法</button>
-		</view>
-	</view>
+	<text class="uni-h4">Vue 修饰符</text>
+	<uni-easyinput
+		v-model.trim="data.modifierValue"
+		placeholder="首尾空格由 v-model.trim 处理"
+		value-class="test-modifier-input"
+	/>
+	<text class="uni-log">当前值：[{{ data.modifierValue }}]</text>
 
-	<view class="demo-section">
-		<text class="uni-h4">confirm-type / cursor-spacing / adjust-position</text>
-		<uni-easyinput v-model="data.keyboardValue" confirm-type="search" :cursor-spacing="24" :adjust-position="true" placeholder="回车显示搜索，键盘与光标间距 24px" />
-		<text class="uni-log">confirm-type=search，cursor-spacing=24，adjust-position=true</text>
-	</view>
+	<text class="uni-h4">密码和清空</text>
+	<uni-easyinput
+		v-model="data.passwordValue"
+		type="password"
+		password-icon
+		clearable
+		placeholder="请输入密码"
+		value-class="test-password-input"
+		icon-class="test-password-icon"
+		@eyes="onEyes"
+	/>
+	<text class="uni-log">密码显隐：{{ data.passwordVisible ? '显示' : '隐藏' }}</text>
 
-	<view class="demo-section">
-		<text class="uni-h4">外部值同步</text>
-		<view class="button-row">
-			<button class="small-button" size="mini" @click="setExternalValue(0)">设为 0</button>
-			<button class="small-button" size="mini" @click="setExternalValue(null)">设为 null</button>
-			<button class="small-button" size="mini" @click="setExternalValue('外部更新')">设为文本</button>
-		</view>
-		<uni-easyinput
-			v-model="data.externalValue"
-			value="后备值"
-			placeholder="观察外部值同步"
-			value-class="test-external-input"
-		/>
-		<text class="uni-log">当前值：{{ data.externalValue == null ? 'null' : data.externalValue }}</text>
-	</view>
+	<text class="uni-h4">多行输入</text>
+	<uni-easyinput
+		v-model="data.textareaValue"
+		type="textarea"
+		auto-height
+		placeholder="请输入多行内容"
+		value-class="test-textarea"
+	/>
+	<text class="uni-log">当前值：{{ data.textareaValue }}</text>
 
-	<view class="demo-section">
-		<text class="uni-h4">Vue 修饰符</text>
-		<uni-easyinput
-			v-model.trim="data.modifierValue"
-			placeholder="首尾空格由 v-model.trim 处理"
-			value-class="test-modifier-input"
-		/>
-		<text class="uni-log">当前值：[{{ data.modifierValue }}]</text>
-	</view>
+	<text class="uni-h4">disable状态</text>
+	<uni-easyinput
+		class="state-input"
+		value="disabled-secret"
+		clearable
+		disabled
+		value-class="test-disabled-input"
+		icon-class="test-disabled-icon"
+	/>
 
-	<view class="demo-section">
-		<text class="uni-h4">密码和清空</text>
-		<uni-easyinput
-			v-model="data.passwordValue"
-			type="password"
-			password-icon
-			clearable
-			placeholder="请输入密码"
-			value-class="test-password-input"
-			icon-class="test-password-icon"
-			@eyes="onEyes"
-		/>
-		<text class="uni-log">密码显隐：{{ data.passwordVisible ? '显示' : '隐藏' }}</text>
-	</view>
+	<text class="uni-h4">disable状态密码框</text>
+	<uni-easyinput
+		class="state-input"
+		value="disabled-secret"
+		type="password"
+		password-icon
+		clearable
+		disabled
+		value-class="test-disabled-input"
+		icon-class="test-disabled-icon"
+	/>
 
-	<view class="demo-section">
-		<text class="uni-h4">多行输入</text>
-		<uni-easyinput
-			v-model="data.textareaValue"
-			type="textarea"
-			auto-height
-			placeholder="请输入多行内容"
-			value-class="test-textarea"
-		/>
-		<text class="uni-log">当前值：{{ data.textareaValue }}</text>
-	</view>
+	<text class="uni-h4">无边框（uni-bare）</text>
+	<uni-easyinput
+		class="state-input"
+		field-class="uni-bare"
+		v-model="data.borderlessValue"
+		placeholder="无边框（uni-bare）"
+	/>
 
-	<view class="demo-section">
-		<text class="uni-h4">disable状态</text>
-		<uni-easyinput
-			class="state-input"
-			value="disabled-secret"
-			clearable
-			disabled
-			value-class="test-disabled-input"
-			icon-class="test-disabled-icon"
-		/>
-	</view>
+	<text class="uni-h4">左右插槽</text>
+	<uni-easyinput v-model="data.slotValue" placeholder="请输入域名">
+		<template #left>
+			<text class="slot-prefix">https://</text>
+		</template>
+		<template #right>
+			<text class="slot-suffix">.com</text>
+		</template>
+	</uni-easyinput>
 
-	<view class="demo-section">
-		<text class="uni-h4">disable状态密码框</text>
-		<uni-easyinput
-			class="state-input"
-			value="disabled-secret"
-			type="password"
-			password-icon
-			clearable
-			disabled
-			value-class="test-disabled-input"
-			icon-class="test-disabled-icon"
-		/>
-	</view>
+	<text class="uni-h4">自定义样式与窄布局</text>
+	<uni-easyinput
+		class="custom-root"
+		v-model="data.customValue"
+		clearable
+		placeholder="宽度受限时保持输入区域可用"
+		value-class="custom-field"
+		placeholder-class="custom-placeholder"
+		icon-class="custom-icon"
+	/>
 
-	<view class="demo-section">
-		<text class="uni-h4">无边框（uni-bare）</text>
-		<uni-easyinput
-			class="state-input"
-			field-class="uni-bare"
-			v-model="data.borderlessValue"
-			placeholder="无边框（uni-bare）"
-		/>
-	</view>
+	<text class="uni-h4">自定义图标颜色（自定义样式）</text>
+	<uni-easyinput
+		v-model="data.iconColorValue"
+		clearable
+		placeholder="示例：紫色清空图标"
+		icon-class="custom-icon-purple"
+	/>
 
-	<view class="demo-section">
-		<text class="uni-h4">左右插槽</text>
-		<uni-easyinput v-model="data.slotValue" placeholder="请输入域名">
-			<template #left>
-				<text class="slot-prefix">https://</text>
-			</template>
-			<template #right>
-				<text class="slot-suffix">.com</text>
-			</template>
-		</uni-easyinput>
-	</view>
-
-	<view class="demo-section">
-		<text class="uni-h4">样式定制：260px 窄布局与方角</text>
-		<text class="uni-info">组合根节点、输入文字、占位文字和图标样式，查看窄布局下的表现。</text>
-		<uni-easyinput
-			class="custom-root"
-			v-model="data.customValue"
-			clearable
-			placeholder="宽度受限时保持输入区域可用"
-			value-class="custom-field"
-			placeholder-class="custom-placeholder"
-			icon-class="custom-icon"
-		/>
-	</view>
-
-	<view class="demo-section">
-		<text class="uni-h4">样式定制：紫色清空图标</text>
-		<text class="uni-info">通过 icon-class 自定义清空图标颜色。</text>
-		<uni-easyinput
-			v-model="data.iconColorValue"
-			clearable
-			placeholder="示例：紫色清空图标"
-			icon-class="custom-icon-purple"
-		/>
-	</view>
-
-	<view class="demo-section">
-		<text class="uni-h4">事件示例</text>
-		<uni-easyinput
-			v-model="data.eventValue"
-			clearable
-			placeholder="输入或清空观察事件"
-			@update:modelValue="onUpdateModelValue"
-			@input="onInput"
-			@focus="onFocus"
-			@blur="handleBlur"
-			@confirm="onConfirm"
-			@change="onChange"
-			@clear="onClear"
-			@keyboardheightchange="onKeyboardHeightChange"
-		/>
-		<text class="uni-log">update:modelValue：{{ data.eventValue }}\ninput 事件次数：{{ data.inputCount }}\nfocus 事件次数：{{ data.focusCount }}\nblur / change / confirm / clear 次数：{{ data.blurCount }} / {{ data.changeCount }} / {{ data.confirmCount }} / {{ data.clearCount }}\n键盘高度：{{ data.keyboardHeight }}</text>
-	</view>
-
+	<text class="uni-h4">事件示例</text>
+	<uni-easyinput
+		v-model="data.eventValue"
+		clearable
+		placeholder="输入或清空观察事件"
+		@update:modelValue="onUpdateModelValue"
+		@input="onInput"
+		@focus="onFocus"
+		@blur="handleBlur"
+		@confirm="onConfirm"
+		@change="onChange"
+		@clear="onClear"
+		@keyboardheightchange="onKeyboardHeightChange"
+	/>
+	<text class="uni-log">update:modelValue：{{ data.eventValue }}\ninput 事件次数：{{ data.inputCount }}\nfocus 事件次数：{{ data.focusCount }}\nblur / change / confirm / clear 次数：{{ data.blurCount }} / {{ data.changeCount }} / {{ data.confirmCount }} / {{ data.clearCount }}\n键盘高度：{{ data.keyboardHeight }}</text>
 </template>
 
 <script setup lang="ts">
@@ -330,141 +294,85 @@ defineExpose({
 </script>
 
 <style>
-	page {
-		padding: 12px 16px 24px;
-		box-sizing: border-box;
-		background-color: var(--uni-page-bg, #ffffff);
-	}
 
-	.demo-section {
-		width: 100%;
-		min-width: 0;
-		margin-bottom: 20px;
-		box-sizing: border-box;
-	}
+.button-row {
+	margin-top: 10px;
+	margin-bottom: 10px;
+	flex-direction: row;
+	flex-wrap: wrap;
+}
 
-	.uni-info {
-		line-height: 20px;
-	}
+.small-button {
+	margin: 0 8px 6px 0;
+}
 
-	.uni-log {
-		width: 100%;
-		line-height: 18px;
-		box-sizing: border-box;
-		white-space: pre-wrap;
-		word-break: break-all;
-	}
+.state-input {
+	margin-bottom: 10px;
+}
 
-	.button-row {
-		margin-top: 10px;
-		margin-bottom: 10px;
-		flex-direction: row;
-		flex-wrap: wrap;
-	}
+.slot-prefix,
+.slot-suffix {
+	padding: 0 8px;
+	font-size: 13px;
+	color: var(--uni-secondary-text);
+}
 
-	.small-button {
-		font-size: 14px;
-		max-width: 100%;
-		white-space: normal;
-		margin: 0 8px 6px 0;
-	}
+.slot-prefix {
+	border-right-width: 1px;
+	border-right-style: solid;
+	border-right-color: var(--uni-border);
+}
 
-	.state-input {
-		margin-bottom: 10px;
-	}
+.slot-suffix {
+	border-left-width: 1px;
+	border-left-style: solid;
+	border-left-color: var(--uni-border);
+}
 
-	.slot-prefix,
-	.slot-suffix {
-		font-size: 13px;
-		color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
-	}
+.custom-root {
+	width: 260px;
+	border-color: #0f766e;
+	border-radius: 0;
+	background-color: #f0fdfa;
+}
 
-	.slot-prefix {
-		padding: 0 8px 0 0;
-		border-right-width: 1px;
-		border-right-style: solid;
-		border-right-color: var(--uni-border, #e5e5e5);
-	}
+.custom-field {
+	color: #115e59;
+	font-size: 15px;
+}
 
-	.slot-suffix {
-		padding: 0 0 0 8px;
-		border-left-width: 1px;
-		border-left-style: solid;
-		border-left-color: var(--uni-border, #e5e5e5);
-	}
+.custom-placeholder {
+	color: #5f8f89;
+}
+
+.custom-icon {
+	color: #0f766e;
+}
+
+.custom-icon-purple {
+	color: #7c3aed;
+}
+
+@media (prefers-color-scheme: dark) {
 
 	.custom-root {
-		width: 260px;
-		border-color: var(--uni-primary-color, #007aff);
-		border-radius: 0;
-		background-color: var(--uni-secondary-bg, #f2f2f7);
+		background-color: #12312d;
 	}
 
 	.custom-field {
-		color: var(--uni-text, #000000);
-		font-size: 15px;
+		color: #99f6e4;
 	}
 
 	.custom-placeholder {
-		color: var(--uni-placeholder-text, rgba(60, 60, 67, 0.3));
+		color: #5f8f89;
 	}
 
 	.custom-icon {
-		color: var(--uni-primary-color, #007aff);
+		color: #5eead4;
 	}
 
 	.custom-icon-purple {
-		color: #7c3aed;
+		color: #a78bfa;
 	}
-
-	/* #ifdef WEB */
-
-	.small-button {
-		cursor: pointer;
-	}
-
-	.small-button:focus-visible {
-		outline: 2px solid var(--uni-primary-focus, rgba(0, 122, 255, 0.35));
-		outline-offset: -2px;
-	}
-
-	/* #endif */
-
-	@media (prefers-color-scheme: dark) {
-		.custom-root {
-			background-color: var(--uni-secondary-bg, #222222);
-			border-color: var(--uni-primary-color, #409cff);
-		}
-		.custom-field {
-			color: var(--uni-text, #d1d1d1);
-		}
-		.custom-placeholder {
-			color: var(--uni-placeholder-text, rgba(255, 255, 255, 0.35));
-		}
-		.custom-icon {
-			color: var(--uni-primary-color, #409cff);
-		}
-		.custom-icon-purple {
-			color: #a78bfa;
-		}
-		page {
-			background-color: var(--uni-page-bg, #191919);
-		}
-		.slot-prefix,
-	.slot-suffix {
-			color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6));
-		}
-		.slot-prefix {
-			border-right-color: var(--uni-border, #383838);
-		}
-		.slot-suffix {
-			border-left-color: var(--uni-border, #383838);
-		}
-		/* #ifdef WEB */
-		.small-button:focus-visible {
-			outline-color: var(--uni-primary-focus, rgba(64, 156, 255, 0.45));
-		}
-		/* #endif */
-	}
-
+}
 </style>

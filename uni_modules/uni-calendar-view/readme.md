@@ -122,10 +122,10 @@ const dayExtras : CalendarDayExtra[] = [
 
 说明：
 
-- `day-extras` 按日期索引，数据变化时更新，切换月份不会重复构建。
-- 传入 `day-extras` 或范围标签时，选中样式作用于整个日期区域，数字与附文默认白色；`day-selected-class` 可定制背景和圆角，但目前不能覆盖内部数字的选中字色。上下附文仍分别通过 `day-top-class`、`day-bottom-class` 定制。
+- 未传 `day-extras` 或数组为空时，组件保持单个 `text` 拍平渲染，不产生额外节点；传入后按日期预索引（Map），索引仅在数据变化时构建一次，切换月份不会重复构建。
+- 传入 `day-extras` 时，选中态样式应用于整个日期单元格，选中日期的数字与上下方文字默认显示为白色，可通过 `day-selected-class`、`day-top-class`、`day-bottom-class` 覆盖。
 - 上方、下方文字默认单行显示，超出单元格宽度的部分会被省略。
-- `day-wrap-class` 用于含附文或范围标签的日期区域，不适用于普通纯日期。
+- `day-wrap-class` 仅在传入 `day-extras` 时生效，通过它可以调整单元格高度。
 - `day-extras` 采用浅侦听刷新，变化后需整体替换数组（如 `dayExtras.value = [...]`）才会触发日历刷新；原地修改数组内元素不会自动刷新。
 
 ### 数据量大时（分批加载）
@@ -328,3 +328,5 @@ function jump() {
 - `day-extras`、`holidays` 变化后需整体替换数组才会刷新，原地修改数组内元素不会触发刷新。
 - 范围模式下不会触发 `change` 与 `update:modelValue`，请使用 `range-change`、`update:range-start`、`update:range-end`。
 - `range-start-label`、`range-end-label` 的文案由使用者传入，组件不做国际化，便于按业务显示入住、离店等自定义文字。
+
+`day-class` 作用于日期数字，`day-selected-class` 在纯日期布局作用于标记、在附文布局作用于信息格。附文格内部文字颜色不随父容器颜色继承。
