@@ -1,6 +1,6 @@
 <template>
 
-		<text class="uni-info">示例按移动端排列：标签在左，输入在右。label-width、label-align 和 border 调整这一行；标签、星号、错误文字用样式类覆盖。</text>
+		<text class="uni-info">通过布局属性和样式类定制表单标签、必填标记及错误提示。</text>
 
 
 
@@ -174,10 +174,14 @@ function clearTopForm() {
 
 .button-row {
 	flex-direction: row;
+	flex-wrap: wrap;
 	margin-top: 12px;
 }
 
 .action-button {
+	max-width: 100%;
+	white-space: normal;
+	margin-bottom: 8px;
 	margin-right: 10px;
 	color: #ffffff;
 	background-color: var(--uni-primary-color);
@@ -216,5 +220,4 @@ function clearTopForm() {
 		color: #f0d0a6;
 	}
 }
-
 </style>

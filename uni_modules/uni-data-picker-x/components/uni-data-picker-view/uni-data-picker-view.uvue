@@ -31,8 +31,6 @@
           @click="onNodeClick(item)"
           <!-- #ifdef WEB -->
           tabindex="0"
-          @focus="highlightIndex = index"
-          @blur="highlightIndex = -1"
           @keydown="onItemKeydown($event, item, index)"
           <!-- #endif -->
         >

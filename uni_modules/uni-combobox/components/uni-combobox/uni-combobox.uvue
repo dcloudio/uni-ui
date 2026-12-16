@@ -1,7 +1,7 @@
 <template>
 	<view
 		ref="anchorRef"
-		v-bind="$attrs"
+		v-bind="{ class: $attrs.class, style: $attrs.style }"
 		class="uni-field-default"
 		style="position: relative;"
 		:class="[

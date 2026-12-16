@@ -1,5 +1,5 @@
 <template>
-	<text class="uni-info">本页默认引用页面同级的本地 Valibot 1.5.0 运行时创建 schema，再通过 uni-forms 的 schema 属性接入；业务项目可以改用 npm 安装。legacy validate.js 示例仍在“完整校验”页面。</text>
+	<text class="uni-info">使用 Valibot schema 校验表单，查看同步、异步与嵌套字段的错误反馈。</text>
 
 	<text class="uni-h4">1. 引入与 schema 组成</text>
 	<text class="code-text">import * as v from './valibot-local.mjs'</text>
@@ -359,6 +359,8 @@ defineExpose({ formData, validateForm, validateAsyncForm, runSafeParse })
 }
 
 .code-text {
+	white-space: pre-wrap;
+	word-break: break-all;
 	margin: 5px 0;
 	padding: 8px;
 	font-family: monospace;
@@ -374,27 +376,28 @@ defineExpose({ formData, validateForm, validateAsyncForm, runSafeParse })
 	flex: 1;
 	width: 100%;
 	font-size: 14px;
-	color: var(--uni-text);
+	color: var(--uni-text, #000000);
 	box-sizing: border-box;
-	background-color: var(--uni-field-fill);
+	background-color: var(--uni-field-fill, #ffffff);
 }
 
 .native-input {
-	min-height: 38px;
-	padding: 0 10px;
+	height: var(--uni-field-min-height, 32px);
+	min-height: var(--uni-field-min-height, 32px);
+	padding: 0 var(--uni-field-padding-left, 8px);
 	border-width: 1px;
 	border-style: solid;
-	border-color: var(--uni-border);
-	border-radius: 4px;
+	border-color: var(--uni-border, #e5e5e5);
+	border-radius: var(--uni-field-border-radius, 5px);
 }
 
 .native-textarea {
 	min-height: 76px;
-	padding: 8px 10px;
+	padding: 8px var(--uni-field-padding-left, 8px);
 	border-width: 1px;
 	border-style: solid;
-	border-color: var(--uni-border);
-	border-radius: 4px;
+	border-color: var(--uni-border, #e5e5e5);
+	border-radius: var(--uni-field-border-radius, 5px);
 }
 
 .choice-list {
@@ -403,14 +406,18 @@ defineExpose({ formData, validateForm, validateAsyncForm, runSafeParse })
 }
 
 .choice-item {
-	padding: 7px 12px;
+	padding: 6px 11px;
+	border-width: 1px;
+	border-style: solid;
+	border-color: transparent;
+	box-sizing: border-box;
 	margin: 0 8px 8px 0;
 	border-radius: 14px;
 	background-color: var(--uni-button-fill);
 }
 
 .choice-active {
-	background-color: var(--tips-background-color, #d9edff);
+	border-color: var(--uni-primary-color, #007aff);
 }
 
 /* #ifdef WEB */
@@ -432,6 +439,8 @@ defineExpose({ formData, validateForm, validateAsyncForm, runSafeParse })
 }
 
 .action-button {
+	max-width: 100%;
+	white-space: normal;
 	width: 49%;
 	margin: 0 0 8px;
 	color: #ffffff;
@@ -443,9 +452,17 @@ defineExpose({ formData, validateForm, validateAsyncForm, runSafeParse })
 	background-color: var(--uni-button-fill);
 }
 
-/* #ifdef WEB */
-.code-text {
-	word-break: break-all;
+@media (prefers-color-scheme: dark) {
+
+	.native-input,
+	.native-textarea {
+		background-color: var(--uni-field-fill, #232323);
+		border-color: var(--uni-border, #383838);
+		color: var(--uni-text, #d1d1d1);
+	}
+
+	.choice-active {
+		border-color: var(--uni-primary-color, #409cff);
+	}
 }
-/* #endif */
 </style>

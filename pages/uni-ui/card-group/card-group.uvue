@@ -83,7 +83,6 @@
 <style>
 	page{
 		background-color: var(--uni-page-include-card-group-bg);
-		padding: 8px 16px;
 	}
 	.uni-card-title {
 		margin: 4px 4px 0px 16px;

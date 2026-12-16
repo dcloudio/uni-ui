@@ -239,10 +239,14 @@ defineExpose({
 
 .button-row {
 	flex-direction: row;
+	flex-wrap: wrap;
 	margin-top: 8px;
 }
 
 .action-button {
+	max-width: 100%;
+	white-space: normal;
+	margin-bottom: 8px;
 	margin-right: 10px;
 	color: #ffffff;
 	background-color: var(--uni-primary-color);
@@ -273,5 +277,4 @@ defineExpose({
 
 /* #ifdef WEB */
 /* #endif */
-
 </style>

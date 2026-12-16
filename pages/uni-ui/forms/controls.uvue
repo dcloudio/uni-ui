@@ -1,6 +1,6 @@
 <template>
 
-		<text class="uni-info">uni-forms 不要求控件继承特定基类。只要控件通过 v-model 更新表单对象，就能参与提交校验；需要失焦即时校验时，再按需接入表单项上下文。</text>
+		<text class="uni-info">将原生控件、Uni UI 控件和三方组件接入同一表单，统一收集字段值并校验。</text>
 
 
 
@@ -137,13 +137,13 @@ function resetForm() {
 .picker-control {
 	width: 100%;
 	font-size: 14px;
-	color: var(--uni-text);
+	color: var(--uni-text, #000000);
 	box-sizing: border-box;
 }
 
 .native-input,
 .native-textarea {
-	background-color: var(--uni-field-fill);
+	background-color: var(--uni-field-fill, #ffffff);
 }
 
 .picker-control {
@@ -151,41 +151,47 @@ function resetForm() {
 }
 
 .native-input {
-	height: 38px;
-	min-height: 38px;
-	padding: 0 10px;
+	height: var(--uni-field-min-height, 32px);
+	min-height: var(--uni-field-min-height, 32px);
+	padding: 0 var(--uni-field-padding-left, 8px);
 	border-width: 1px;
 	border-style: solid;
-	border-color: var(--uni-border);
-	border-radius: 4px;
+	border-color: var(--uni-border, #e5e5e5);
+	border-radius: var(--uni-field-border-radius, 5px);
 }
 
 .native-textarea {
 	height: 76px;
 	min-height: 76px;
-	padding: 8px 10px;
+	padding: 8px var(--uni-field-padding-left, 8px);
 	border-width: 1px;
 	border-style: solid;
-	border-color: var(--uni-border);
-	border-radius: 4px;
+	border-color: var(--uni-border, #e5e5e5);
+	border-radius: var(--uni-field-border-radius, 5px);
 }
 
 .picker-value {
-	min-height: 38px;
-	padding: 0 10px;
+	box-sizing: border-box;
+	background-color: var(--uni-field-fill, #ffffff);
+	min-height: var(--uni-field-min-height, 32px);
+	padding: 0 var(--uni-field-padding-left, 8px);
 	border-width: 1px;
 	border-style: solid;
-	border-color: var(--uni-border);
-	border-radius: 4px;
+	border-color: var(--uni-border, #e5e5e5);
+	border-radius: var(--uni-field-border-radius, 5px);
 	justify-content: center;
 }
 
 .button-row {
 	flex-direction: row;
+	flex-wrap: wrap;
 	margin-top: 10px;
 }
 
 .action-button {
+	max-width: 100%;
+	white-space: normal;
+	margin-bottom: 8px;
 	margin-right: 10px;
 	color: #ffffff;
 	background-color: var(--uni-primary-color);
@@ -201,7 +207,19 @@ function resetForm() {
 	background-color: var(--uni-secondary-bg);
 }
 
-/* #ifdef WEB */
-/* #endif */
+@media (prefers-color-scheme: dark) {
 
+	.native-input,
+	.native-textarea,
+	.picker-control {
+		color: var(--uni-text, #d1d1d1);
+	}
+
+	.native-input,
+	.native-textarea,
+	.picker-value {
+		background-color: var(--uni-field-fill, #232323);
+		border-color: var(--uni-border, #383838);
+	}
+}
 </style>
