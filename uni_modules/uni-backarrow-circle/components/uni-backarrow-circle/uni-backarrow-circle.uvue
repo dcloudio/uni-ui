@@ -139,8 +139,12 @@
     /* #ifdef MP */
     margin-top: var(--status-bar-height);
     /* #endif */
-    /* #ifndef MP */
+    /* #ifdef APP */
     margin-top: var(--uni-safe-area-inset-top);
+    /* #endif */
+    /* #ifdef WEB */
+    /* Web 顶部安全区通常为 0，额外留白 10px 避免按钮贴顶； */
+    margin-top: calc(var(--uni-safe-area-inset-top, 0px) + 10px);
     /* #endif */
   }
 
