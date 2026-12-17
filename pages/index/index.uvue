@@ -14,7 +14,6 @@
 	<navigator class="nav-item" url="/pages/uni-ui/badge-view/badge-view"><text class="nav-text">badge-view</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/collapse/collapse"><text class="nav-text">collapse</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/combobox/combobox"><text class="nav-text">combobox</text></navigator>
-	<navigator class="nav-item" url="/pages/uni-ui/combox/combox"><text class="nav-text">combox（已废弃）</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/data-checkbox/data-checkbox"><text class="nav-text">data-checkbox</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/data-picker/data-picker"><text class="nav-text">data-picker</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/data-picker/data-picker-view"><text class="nav-text">data-picker-view</text></navigator>

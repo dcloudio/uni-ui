@@ -22,7 +22,7 @@
 ### 文档示例怎么显示？
 
 1. `示例`左侧会显示 `hello uni-app x` 项目中对应的示例代码
-   1. 如：`uni-combox-x` 插件，会以组件名称（uni-combox）为准，去除 `uni-` 前缀在 `uni-ui-x/` 目录下查找示例
+   1. 如：`uni-combobox` 插件，会以组件名称（uni-combobox）为准，去除 `uni-` 前缀在 `uni-ui-x/` 目录下查找示例
 2. 可以在 `package.json` 中配置额外要显示的示例，如 `uni-tab-bar`；其中 `id` 还可以配置这个示例跟随哪个组件显示
 
 # 注意事项

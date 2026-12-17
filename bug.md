@@ -14,7 +14,7 @@
 
 1. `[已修复]` **jsdoc `@uniPlatform` 规范化**（脚本批量处理 29 个文件）
    - 删除全部 `uniVer`；App 平台仅保留 `unixVaporVer`；mp/web 仅保留 `unixVer`；每个平台一行、不换行。
-   - 涉及组件：backarrow-circle、badge-view、calendar-view、collapse-x、combobox、combox-x、data-checkbox-x、data-picker-x、data-v-marquee、drag-cell、easyinput-x、fab-button、forms-x、icons-x、index-bar、link-x、nav-bar-x、number-box-x、rate-x、refresh-box、tab-bar、time-format 等。
+   - 涉及组件：backarrow-circle、badge-view、calendar-view、collapse-x、combobox、data-checkbox-x、data-picker-x、data-v-marquee、drag-cell、easyinput-x、fab-button、forms-x、icons-x、index-bar、link-x、nav-bar-x、number-box-x、rate-x、refresh-box、tab-bar、time-format 等。
 
 2. `[已修复]` **鼠标 / 键盘适配（web 条件编译）**：为可点击元素补 `cursor: pointer`、`:hover`；为可交互元素补 `:tabindex` / `@keydown`（Enter/Space）；弹层补 `Esc` 关闭、列表方向键与 Enter。参考实现 `uni-combobox`。
 
@@ -52,14 +52,13 @@
 - `[已修复]` readme 重写；示例页去单根 `scroll-view`、标题改 `uni-h4`、去掉带底色圆角分段、补 externalClass 与组件方法演示、暗黑适配。
 - `[待确认]` 示例页 `is_open` 暴露值经 ref 读取可能为 Ref 对象，展示方式待定。
 
-### uni-combobox / uni-combox-x
+### uni-combobox
 - `[已修复]` 空态文案 `无匹配项` 国际化（zh-Hans/zh-Hant/en/fr/la）。
 - `[已修复]` web 下 `field`/`arrow-wrap`/`option-row` 补 `cursor: pointer`（禁用态 `not-allowed`、`:hover`/`:focus` 已有）。
 - `[已修复]` `input-slot`、结果/候选/空态文字补 `flatten`。
 - `[已修复]` 关键定位（`field` 的 `position`、浮层 `position: fixed`）改为内联 style，防外部覆盖。
 - `[已修复]` jsdoc 清理遗留 `@property/@event` 列表，补事件 `@param`、方法与方法参数 jsdoc。
 - `[已修复]` readme 重写；示例页去单根包裹、标题 `uni-h4`、补属性与组件方法演示。
-- `[待确认]` `uni-combox` 全屏透明遮罩可点击关闭但未加 `cursor: pointer`（避免整页手型），是否要求补待定。
 
 ### uni-data-checkbox-x
 - `[已修复]` web 下选项补 `cursor: pointer`、`:focus`/`:hover`（含暗黑）；选项补 `tabindex` / `@keydown`（Enter/Space 选中），禁用项 `tabindex=-1`。
