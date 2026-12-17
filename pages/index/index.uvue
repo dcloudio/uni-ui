@@ -20,7 +20,9 @@
 	<navigator class="nav-item" url="/pages/uni-ui/data-vertical-marquee/data-vertical-marquee"><text class="nav-text">data-vertical-marquee</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/drag-cell/drag-cell"><text class="nav-text">drag-cell</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/easyinput/easyinput"><text class="nav-text">easyinput</text></navigator>
+	<!-- #ifdef VUE3-VAPOR || MP -->
 	<navigator class="nav-item" url="/pages/uni-ui/expandable-text/expandable-text"><text class="nav-text">expandable-text</text></navigator>
+	<!-- #endif -->
 	<navigator class="nav-item" url="/pages/uni-ui/fab-button/fab-button"><text class="nav-text">fab-button</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/file-picker/file-picker"><text class="nav-text">file-picker</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/forms/forms"><text class="nav-text">forms</text></navigator>
