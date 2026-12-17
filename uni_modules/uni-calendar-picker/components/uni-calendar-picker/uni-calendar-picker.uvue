@@ -1975,6 +1975,10 @@ function close() {
 		isOpened.value = false
 		widePopupReady = false
 		// #ifdef WEB
+		const popup = popupRef.value as HTMLElement | null
+		if (popup != null && popup.contains(document.activeElement)) {
+			(anchorRef.value as HTMLElement | null)?.focus({ preventScroll: true })
+		}
 		stopWebScrollLock()
 		stopResizeWatch()
 		// #endif
@@ -2179,10 +2183,25 @@ function onTriggerKeydown(event : KeyboardEvent) {
 	}
 }
 
-// Esc 关闭通过全局监听处理，保证切换月份等操作导致焦点离开弹层后仍能关闭
+// teleport 将弹层移到页面末尾，Tab 需在弹层内循环，避免进入遮罩背后的表单。
 function onDocumentKeydown(event : KeyboardEvent) {
-	if (event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) return
+	if (event.ctrlKey || event.altKey || event.metaKey) return
+	if (event.shiftKey && event.key != 'Tab') return
 	if (!isOpened.value) {
+		return
+	}
+	if (event.key == 'Tab') {
+		const popup = popupRef.value as HTMLElement | null
+		if (popup == null) return
+		const focusable = Array.from(popup.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, [tabindex]'))
+			.filter(element => element.tabIndex >= 0 && !element.matches(':disabled, [aria-disabled="true"]') &&
+				element.getClientRects().length > 0 && getComputedStyle(element).visibility != 'hidden')
+		const current = focusable.indexOf(document.activeElement as HTMLElement)
+		const next = current < 0 ? (event.shiftKey ? focusable.length - 1 : 0) :
+			(current + (event.shiftKey ? -1 : 1) + focusable.length) % focusable.length
+		event.preventDefault()
+		const target = focusable[next] ?? popup
+		target.focus({ preventScroll: true })
 		return
 	}
 	if (event.key == 'Escape') {

@@ -358,7 +358,7 @@
 	.tag-item-delete {
 		display: flex;
 		flex-direction: column;
-		background-color: var(--uni-primary-color, #007aff);
+		background-color: #ff6b6b;
 		border-radius: 4px;
 		padding: 4px 16px;
 		height: 32px;
@@ -369,17 +369,17 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		background-color: var(--uni-secondary-bg, #f2f2f7);
+		background-color: #fff5f5;
 		border-width: 1px;
 		border-style: dashed;
-		border-color: var(--uni-primary-color, #007aff);
+		border-color: #ff6b6b;
 		border-radius: 4px;
 		padding: 4px 16px;
 		height: 32px;
 	}
 
 	.tag-plus-text {
-		color: var(--uni-primary-color, #007aff);
+		color: #ff6b6b;
 		font-size: 16px;
 		font-weight: normal;
 	}
@@ -395,13 +395,13 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		background-color: var(--uni-secondary-bg, #f2f2f7);
+		background-color: #28a745;
 		border-radius: 8px;
 		height: 80px;
 	}
 
 	.grid-text {
-		color: var(--uni-text, #000000);
+		color: #ffffff;
 		font-size: 14px;
 	}
 
@@ -418,13 +418,13 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		background-color: var(--uni-secondary-bg, #f2f2f7);
+		background-color: #ffc107;
 		border-radius: 8px;
 		height: 60px;
 	}
 
 	.grid-text-small {
-		color: var(--uni-text, #000000);
+		color: #333333;
 		font-size: 14px;
 	}
 
@@ -558,24 +558,19 @@
 
 	@media (prefers-color-scheme: dark) {
 
-		.tag-item,
-		.tag-item-delete {
+		.tag-item {
 			background-color: var(--uni-primary-color, #409cff);
 		}
 
 		.tag-item-add {
-			border-color: var(--uni-primary-color, #409cff);
+			border-color: #ff6b6b;
 		}
 
-		.tag-plus-text,
 		.icon-emoji,
 		.handle-demo-index {
 			color: var(--uni-primary-color, #409cff);
 		}
 
-		.tag-item-add,
-		.grid-item,
-		.grid-item-small,
 		.icon-grid-item,
 		.image-grid-item,
 		.image-grid-plus,
@@ -587,8 +582,6 @@
 			background-color: var(--uni-tertiary-bg, #2c2c2c);
 		}
 
-		.grid-text,
-		.grid-text-small,
 		.icon-label,
 		.handle-demo-text {
 			color: var(--uni-text, #d1d1d1);

@@ -39,6 +39,8 @@ for (const file of fs.readdirSync(path.join(root, 'uni_modules'), { recursive: t
       const compiled = stripTypeScriptTypes('const actualHandler = ' + script.slice(fn.start, fn.end), { mode: 'strip' })
       const actual = new Function(compiled + '\nreturn actualHandler')()
       for (const modifier of ['ctrlKey', 'altKey', 'shiftKey', 'metaKey']) for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter', ' ', 'Escape', 'Tab', 'Home', 'End']) {
+        // CalendarPicker 的 Shift+Tab 是弹层内反向导航，需要由下面的焦点循环回归覆盖。
+        if (file.startsWith('uni-calendar-picker/') && name === 'onDocumentKeydown' && modifier === 'shiftKey' && key === 'Tab') continue
         let consumed = 0
         const event = { key, ctrlKey: false, altKey: false, shiftKey: false, metaKey: false, [modifier]: true, preventDefault() { consumed++ }, stopPropagation() { consumed++ } }
         assert.doesNotThrow(() => actual(event, 0, {}), modifier + '+' + key + ' entered component logic')
@@ -48,3 +50,34 @@ for (const file of fs.readdirSync(path.join(root, 'uni_modules'), { recursive: t
   }
 }
 test('the audit finds real component keyboard entry points', () => assert.ok(handlers >= 10))
+
+test('CalendarPicker keeps forward/backward Tab inside the popup and preserves browser shortcuts', () => {
+  const source = fs.readFileSync(path.join(root, 'uni_modules/uni-calendar-picker/components/uni-calendar-picker/uni-calendar-picker.uvue'), 'utf8')
+  const script = preprocess(source.match(/<script[^>]*>([\s\S]*?)<\/script>/)[1], ctx, { type: 'js' })
+  const fn = parser.parse(script, { sourceType: 'module', plugins: ['typescript'] }).program.body.find(n => n.type === 'FunctionDeclaration' && n.id.name === 'onDocumentKeydown')
+  const compiled = stripTypeScriptTypes('const actualHandler = ' + script.slice(fn.start, fn.end), { mode: 'strip' })
+  const document = { activeElement: {} }, isOpened = { value: true }
+  const item = (options = {}) => ({ tabIndex: 0, matches: () => false, getClientRects: () => [{}], focus() { document.activeElement = this }, ...options })
+  const cancel = item(), confirm = item(), disabled = item({ matches: () => true }), hidden = item({ getClientRects: () => [] })
+  let items = [cancel, disabled, hidden, confirm]
+  const popup = { querySelectorAll: () => items, focus() { document.activeElement = this } }
+  let closed = 0
+  const actual = new Function('document', 'isOpened', 'popupRef', 'getComputedStyle', 'close', compiled + '\nreturn actualHandler')(document, isOpened, { value: popup }, () => ({ visibility: 'visible' }), () => closed++)
+  const key = (key, modifiers = {}) => {
+    let prevented = false
+    actual({ key, ...modifiers, preventDefault() { prevented = true } })
+    return prevented
+  }
+  assert.equal(key('Tab'), true)
+  assert.equal(document.activeElement, cancel)
+  key('Tab', { shiftKey: true }); assert.equal(document.activeElement, confirm)
+  key('Tab'); assert.equal(document.activeElement, cancel)
+  key('Tab'); assert.equal(document.activeElement, confirm)
+  key('Tab', { shiftKey: true }); assert.equal(document.activeElement, cancel)
+  for (const modifier of ['ctrlKey', 'altKey', 'metaKey']) assert.equal(key('Tab', { [modifier]: true }), false)
+  assert.equal(document.activeElement, cancel)
+  items = []; key('Tab'); assert.equal(document.activeElement, popup)
+  key('Escape'); assert.equal(closed, 1)
+  isOpened.value = false
+  assert.equal(key('Tab', { shiftKey: true }), false)
+})
