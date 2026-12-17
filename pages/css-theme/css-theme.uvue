@@ -1,0 +1,235 @@
+<template>
+  <view id="gallery" class="gallery" :class="yellow ? 'yellow' : ''">
+    <view class="row heading">
+      <view class="sample"></view>
+      <view class="grow">
+        <text class="title">{{ yellow ? '美团黄 · 大圆角' : '默认蓝 · 默认圆角' }}</text>
+        <text class="hint">{{ yellow ? '#FFCC00   16 / 18 / 32 px' : '#007AFF   5 / 6 / 16 px' }}</text>
+      </view>
+      <button id="toggle" size="mini" @click="setTheme(!yellow)">{{ yellow ? '看默认' : '看黄色' }}</button>
+    </view>
+
+    <text class="section">内置 · 按钮</text>
+    <view class="row">
+      <button type="primary" class="grow">主要</button>
+      <button type="primary" plain class="grow">描边</button>
+      <button type="primary" disabled class="grow">禁用</button>
+    </view>
+    <view class="row">
+      <button size="mini">默认</button>
+      <button size="mini" disabled>禁用</button>
+      <button size="mini" type="warn">警告</button>
+      <button size="mini" type="warn" plain>描边</button>
+    </view>
+
+    <text class="section">内置 · 选择与进度</text>
+    <view class="row">
+      <label for="check"><text class="label">checkbox</text></label>
+      <checkbox-group class="choices">
+        <checkbox id="check" value="one" checked /><checkbox value="two" />
+        <checkbox value="three" disabled checked /><checkbox value="four" disabled />
+      </checkbox-group>
+    </view>
+    <view class="row">
+      <text class="label">radio</text>
+      <radio-group class="choices"><radio value="one" checked /><radio value="two" /></radio-group>
+      <radio-group class="choices"><radio value="three" disabled checked /><radio value="four" disabled /></radio-group>
+    </view>
+    <view class="row">
+      <text class="label">switch</text>
+      <switch checked /><switch /><switch disabled checked /><switch type="checkbox" checked />
+    </view>
+    <view class="row">
+      <text class="label">slider</text>
+      <slider class="grow" :value="65" show-value />
+    </view>
+    <view class="row">
+      <text class="label">progress</text>
+      <progress class="grow" :percent="65" show-info :stroke-width="6" />
+    </view>
+
+    <text class="section">内置 · 图标与文本</text>
+    <view class="row">
+      <icon v-for="kind in icons" :key="kind" :type="kind" :size="24" />
+      <loading paused />
+    </view>
+    <view class="row">
+      <text>普通文本</text>
+      <rich-text nodes="<a href='#'>富文本链接</a>" />
+      <navigator open-type="reLaunch" url="/pages/index/index">重置页面</navigator>
+    </view>
+    <view class="row">
+      <input class="grow" placeholder="input 占位" />
+      <input class="grow" value="input 禁用" disabled />
+    </view>
+    <textarea class="short" placeholder="textarea 多行文本" />
+    <editor id="editor" class="short" placeholder="editor 富文本编辑器" @ready="fillEditor" />
+
+    <text class="section">内置 · 滚动选择与弹层</text>
+    <swiper class="short" indicator-dots>
+      <swiper-item v-for="name in cities" :key="name"><text>{{ name }}</text></swiper-item>
+    </swiper>
+    <picker-view class="wheel" :value="[1]">
+      <picker-view-column><text class="option" v-for="name in cities" :key="name">{{ name }}</text></picker-view-column>
+    </picker-view>
+    <view class="row">
+      <picker :range="cities" :value="1"><text>picker</text></picker>
+      <button size="mini" @click="showModal">对话框</button>
+      <button size="mini" @click="showActions">操作表</button>
+      <button size="mini" @click="showToast">提示</button>
+    </view>
+    <view class="row">
+      <button size="mini" @click="showLoading">加载中</button>
+      <button size="mini" @click="sheet = true">page-container</button>
+    </view>
+    <video src="/static/sample.mp4" style="width: 100%; height: 156px" />
+    <page-container :show="sheet" position="bottom" @afterleave="sheet = false">
+      <button type="primary" @click="sheet = false">关闭浮层</button>
+    </page-container>
+
+    <text class="section">Uni UI · 表单与输入</text>
+    <uni-forms label-width="100">
+      <uni-forms-item label="easyinput" required>
+        <uni-easyinput v-model="account" clearable placeholder="请输入昵称" />
+      </uni-forms-item>
+      <uni-forms-item label="禁用">
+        <uni-easyinput disabled placeholder="不可编辑" />
+      </uni-forms-item>
+      <uni-forms-item label="combobox">
+        <uni-combobox :options="cities" v-model="city" placeholder="请选择城市" />
+      </uni-forms-item>
+      <uni-forms-item label="combox 旧版">
+        <uni-combox :options="cities" placeholder="请选择城市" />
+      </uni-forms-item>
+      <uni-forms-item label="data-picker">
+        <uni-data-picker :localdata="options" placeholder="请选择区域" popup-title="选择区域" />
+      </uni-forms-item>
+      <uni-forms-item label="日期">
+        <uni-calendar-picker v-model="date" title="选择日期" />
+      </uni-forms-item>
+      <uni-forms-item label="number-box"><uni-number-box v-model="count" /></uni-forms-item>
+      <uni-forms-item label="rate"><uni-rate :value="3.5" /></uni-forms-item>
+    </uni-forms>
+    <uni-file-picker title="file-picker" :limit="2" :auto-upload="false" />
+
+    <text class="section">Uni UI · data-checkbox</text>
+    <uni-data-checkbox class="space" v-model="selected" :localdata="options" />
+    <uni-data-checkbox class="space" v-model="multiple" multiple :localdata="options" />
+    <uni-data-checkbox class="space" v-model="selected" mode="button" :localdata="options" />
+    <uni-data-checkbox class="space" v-model="multiple" mode="tag" multiple :localdata="options" />
+    <uni-data-checkbox v-model="selected" mode="list" :localdata="options" />
+
+    <text class="section">Uni UI · data-picker-view</text>
+    <uni-data-picker-view style="height: 190px" v-model="area" :localdata="options" tab-placeholder="选择区域" />
+    <text class="section">Uni UI · calendar-view</text>
+    <uni-calendar-view v-model="date" />
+
+    <text class="section">Uni UI · 图标与信息</text>
+    <view class="row">
+      <uni-link href="https://uniapp.dcloud.net.cn">uni-link</uni-link>
+      <uni-badge-view text="8" style="margin: 10px"><uni-icons type="star" style="font-size: 28px" /></uni-badge-view>
+      <uni-fab-button />
+      <uni-time-format :timestamp="1704067200000" format="date" />
+    </view>
+    <uni-collapse>
+      <uni-collapse-item title="折叠面板" open>
+        <uni-expandable-text :lines="1" text="展开文本示例。点击展开后查看完整内容，检查展开和收起两种状态的文字颜色。" />
+      </uni-collapse-item>
+    </uni-collapse>
+    <uni-refresh-box :pulling-distance="24" :refreshing="false" />
+    <uni-data-vertical-marquee :localdata="['滚动公告 · 单条静态样本']" />
+    <uni-drag-cell v-model="tags" :column="3">
+      <template #default="{ item }"><text class="option">{{ item }}</text></template>
+    </uni-drag-cell>
+
+    <text class="section">Uni UI · 导航与索引</text>
+    <uni-nav-bar placement="top" title="导航栏" />
+    <view class="wheel">
+      <uni-sidebar :list="cities" v-model:current-index="sidebar" style="flex: 1">
+        <template #default="{ item }"><text class="option">{{ item }}</text></template>
+      </uni-sidebar>
+      <uni-index-bar :indexs="'B\nS\nG'" />
+    </view>
+    <uni-tab style="height: 100px" :active-index="tab" @change="tab = $event">
+      <uni-tab-content><text class="option">消息列表</text></uni-tab-content>
+      <uni-tab-content><text class="option">个人中心</text></uni-tab-content>
+      <uni-tab-bar>
+        <uni-tab-item badge-text="3"><text>消息</text></uni-tab-item>
+        <uni-tab-midbutton :width="44" :height="44"><uni-backarrow-circle placement="inline" /></uni-tab-midbutton>
+        <uni-tab-item><text>我的</text></uni-tab-item>
+      </uni-tab-bar>
+    </uni-tab>
+  </view>
+</template>
+
+<script setup lang="ts">
+  const yellow = ref(true)
+  const icons = ['info', 'waiting', 'download', 'success', 'success_no_circle', 'warn', 'cancel', 'search', 'clear']
+  const cities = ['北京', '上海', '广州']
+  const city = ref('上海')
+  const options = [
+    { text: '华北', value: 'north' },
+    { text: '华东', value: 'east' },
+    { text: '华南', value: 'south', disable: true }
+  ]
+  const account = ref('测试用户')
+  const count = ref(2)
+  const date = ref('2025-06-18')
+  const selected = ref('north')
+  const multiple = ref(['east', 'south'])
+  const area = ref('east')
+  const tags = ref(['拖拽 A', '拖拽 B', '拖拽 C'])
+  const sidebar = ref(0)
+  const tab = ref(0)
+  const sheet = ref(false)
+
+  function setTheme(enabled: boolean) {
+    yellow.value = enabled
+    // #ifdef WEB
+    document.documentElement.classList.toggle('yellow', enabled)
+    // #endif
+  }
+
+  onReady(() => setTheme(yellow.value))
+
+  function fillEditor() {
+    uni.createEditorContextAsync({
+      id: 'editor',
+      success(context) {
+        context.setContents({ html: '<p>editor 富文本编辑器</p>' })
+      }
+    })
+  }
+
+  function showModal() {
+    uni.showModal({ title: '主题测试', content: '检查确认和取消按钮的颜色' })
+  }
+  function showActions() {
+    uni.showActionSheet({ itemList: cities })
+  }
+  function showToast() {
+    uni.showToast({ title: '操作成功', icon: 'success' })
+  }
+  function showLoading() {
+    uni.showLoading({ title: '加载中' })
+    setTimeout(() => uni.hideLoading(), 1500)
+  }
+</script>
+
+<style>
+  .gallery { padding: 12px 16px 32px; }
+  .row, .choices { flex-direction: row; align-items: center; justify-content: space-between; }
+  .row { margin-bottom: 10px; }
+  .choices { flex: 1; justify-content: space-around; }
+  .grow { flex: 1; margin: 0 3px; }
+  .heading { padding: 6px 0; }
+  .sample { width: 44px; height: 44px; margin-right: 8px; background-color: var(--uni-primary-color); border-radius: var(--uni-field-border-radius); }
+  .title { font-size: 18px; font-weight: bold; }
+  .hint { font-size: 12px; color: var(--uni-secondary-text); margin-top: 4px; }
+  .section { font-size: 16px; font-weight: bold; padding: 12px 0; margin-top: 8px; border-top: 1px solid var(--uni-separator); }
+  .label { width: 92px; font-size: 14px; color: var(--uni-secondary-text); }
+  .space { margin-bottom: 12px; }
+  .short { width: 100%; height: 54px; margin-bottom: 6px; }
+  .wheel { height: 132px; margin-bottom: 10px; }
+  .option { line-height: 42px; text-align: center; }
+</style>
