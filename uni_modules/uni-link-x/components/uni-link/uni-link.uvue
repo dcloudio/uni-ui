@@ -307,12 +307,11 @@
   }
   /* #endif */
 
+  /* #ifdef WEB */
   @media (prefers-color-scheme: dark) {
-
-    /* #ifdef WEB */
     .uni-link__anchor:focus-visible {
       box-shadow: 0 0 0 1px var(--uni-primary-focus, #007aff);
     }
-    /* #endif */
   }
+  /* #endif */
 </style>
