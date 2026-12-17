@@ -1,0 +1,835 @@
+{
+  "schemaVersion": 1,
+  "profile": "reduced",
+  "font": {
+    "family": "UniIconsFontFamily",
+    "fileName": "uniicons",
+    "unitsPerEm": 1024,
+    "ascent": 896,
+    "descent": -128,
+    "lineGap": 92,
+    "defaultAdvanceWidth": 1024
+  },
+  "allocation": {
+    "nextCodepoint": "E822"
+  },
+  "demo": {
+    "hiddenNames": [
+      "skip-left-line",
+      "skip-right-line",
+      "weixin",
+      "up",
+      "down"
+    ],
+    "order": [
+      "left",
+      "top",
+      "right",
+      "bottom",
+      "arrow-left",
+      "arrow-up",
+      "arrow-down",
+      "arrow-right",
+      "first-page",
+      "last-page",
+      "home",
+      "home-filled",
+      "eye",
+      "eye-filled",
+      "eye-slash",
+      "eye-slash-filled",
+      "camera",
+      "camera-filled",
+      "images",
+      "images-filled",
+      "contact",
+      "contact-filled",
+      "person",
+      "person-filled",
+      "chatbubble",
+      "chatbubble-filled",
+      "more",
+      "more-filled",
+      "checkbox",
+      "checkbox-filled",
+      "checkmarkempty",
+      "circle",
+      "circle-filled",
+      "close",
+      "closeempty",
+      "clear",
+      "plus",
+      "plus-filled",
+      "plusempty",
+      "minus",
+      "minus-filled",
+      "help",
+      "help-filled",
+      "info",
+      "info-filled",
+      "hand-up",
+      "hand-up-filled",
+      "hand-down",
+      "hand-down-filled",
+      "heart",
+      "heart-filled",
+      "star",
+      "star-filled",
+      "starhalf",
+      "mic",
+      "mic-filled",
+      "micoff",
+      "micoff-filled",
+      "sound",
+      "sound-filled",
+      "sound-slash",
+      "sound-slash-filled",
+      "paperplane",
+      "paperplane-filled",
+      "cloud-upload",
+      "cloud-upload-filled",
+      "download",
+      "location",
+      "location-filled",
+      "map-pin",
+      "map-pin-ellipse",
+      "sidebar",
+      "copy",
+      "share",
+      "logout"
+    ],
+    "transformExamples": [
+      "left",
+      "top",
+      "right",
+      "bottom",
+      "closeempty",
+      "plusempty",
+      "close",
+      "plus",
+      "clear",
+      "plus-filled",
+      "arrow-left",
+      "arrow-up",
+      "arrow-right",
+      "arrow-down",
+      "first-page",
+      "last-page"
+    ]
+  },
+  "rendering": {
+    "builtinFontFamily": "uni-icon",
+    "customFontFamily": "UniIconsFontFamily",
+    "mappings": {
+      "left": {
+        "customTarget": "left",
+        "builtin": { "codepoint": "E601", "platforms": ["app", "web-mp"] }
+      },
+      "up": {
+        "customTarget": "left",
+        "rotate": 90,
+        "builtin": { "codepoint": "E601", "platforms": ["app", "web-mp"] }
+      },
+      "top": {
+        "customTarget": "left",
+        "rotate": 90,
+        "builtin": { "codepoint": "E601", "platforms": ["app", "web-mp"] }
+      },
+      "right": {
+        "customTarget": "left",
+        "rotate": 180,
+        "builtin": { "codepoint": "E601", "platforms": ["app", "web-mp"] }
+      },
+      "down": {
+        "customTarget": "left",
+        "rotate": -90,
+        "builtin": { "codepoint": "E601", "platforms": ["app", "web-mp"] }
+      },
+      "bottom": {
+        "customTarget": "left",
+        "rotate": -90,
+        "builtin": { "codepoint": "E601", "platforms": ["app", "web-mp"] }
+      },
+      "arrow-up": { "customTarget": "arrow-left", "rotate": 90 },
+      "arrow-right": { "customTarget": "arrow-left", "rotate": 180 },
+      "arrow-down": { "customTarget": "arrow-left", "rotate": -90 },
+      "last-page": { "customTarget": "first-page", "rotate": 180 },
+      "skip-right-line": { "customTarget": "first-page", "rotate": 180 },
+      "eye-slash": { "customTarget": "eye-slash-filled" },
+      "checkbox": {
+        "builtin": { "codepoint": "EA07", "platforms": ["app"] }
+      },
+      "checkbox-filled": {
+        "builtin": { "codepoint": "EA06", "platforms": ["app"] }
+      },
+      "checkmarkempty": {
+        "builtin": { "codepoint": "EA08", "platforms": ["app", "web-mp"] }
+      },
+      "closeempty": {
+        "builtin": { "codepoint": "E650", "platforms": ["app", "web-mp"] }
+      },
+      "plusempty": {
+        "customTarget": "closeempty",
+        "rotate": 45,
+        "builtin": { "codepoint": "E650", "platforms": ["app", "web-mp"] }
+      },
+      "close": {
+        "builtin": { "codepoint": "EA0B", "platforms": ["app"] }
+      },
+      "plus": {
+        "customTarget": "close",
+        "rotate": 45,
+        "builtin": { "codepoint": "EA0B", "platforms": ["app"] }
+      },
+      "clear": {
+        "builtin": { "codepoint": "EA14", "platforms": ["app"] }
+      },
+      "plus-filled": {
+        "customTarget": "clear",
+        "rotate": 45,
+        "builtin": { "codepoint": "EA14", "platforms": ["app"] }
+      },
+      "info": {
+        "builtin": { "codepoint": "EA04", "platforms": ["app"] }
+      },
+      "info-filled": {
+        "builtin": { "codepoint": "EA03", "platforms": ["app", "web-mp"] }
+      },
+      "search": {
+        "builtin": { "codepoint": "EA23", "platforms": ["app", "web-mp"] }
+      },
+      "circle": {
+        "builtin": { "codepoint": "EA01", "platforms": ["app"] }
+      },
+      "star": {
+        "builtin": { "codepoint": "E604", "platforms": ["app"] }
+      },
+      "home": {
+        "builtin": { "codepoint": "E605", "platforms": ["app"] }
+      },
+      "more-filled": {
+        "builtin": { "codepoint": "E606", "platforms": ["app"] }
+      }
+    }
+  },
+  "glyphs": [
+    {
+      "name": "bars",
+      "codepoint": "E627",
+      "file": "bars.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "scan",
+      "codepoint": "E62A",
+      "file": "scan.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "checkbox",
+      "codepoint": "E62B",
+      "file": "checkbox.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "checkbox-filled",
+      "codepoint": "E62C",
+      "file": "checkbox-filled.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "pulldown",
+      "codepoint": "E632",
+      "file": "pulldown.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "heart",
+      "codepoint": "E639",
+      "file": "heart.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "hand-down-filled",
+      "codepoint": "E63C",
+      "file": "hand-down-filled.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "hand-down",
+      "codepoint": "E63D",
+      "file": "hand-down.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "hand-up-filled",
+      "codepoint": "E63E",
+      "file": "hand-up-filled.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "hand-up",
+      "codepoint": "E63F",
+      "file": "hand-up.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "heart-filled",
+      "codepoint": "E641",
+      "file": "heart-filled.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "list",
+      "codepoint": "E644",
+      "file": "list.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "cloud-upload",
+      "codepoint": "E645",
+      "file": "cloud-upload.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "cloud-upload-filled",
+      "codepoint": "E648",
+      "file": "cloud-upload-filled.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "info-filled",
+      "codepoint": "E649",
+      "file": "info-filled.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "images-filled",
+      "codepoint": "E64B",
+      "file": "images-filled.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "more",
+      "codepoint": "E64D",
+      "file": "more.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "more-filled",
+      "codepoint": "E64E",
+      "file": "more-filled.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "images",
+      "codepoint": "E650",
+      "file": "images.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "eye",
+      "codepoint": "E651",
+      "file": "eye.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "search",
+      "codepoint": "E654",
+      "file": "search.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "camera-filled",
+      "codepoint": "E658",
+      "file": "camera-filled.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "camera",
+      "codepoint": "E65A",
+      "file": "camera.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "circle",
+      "codepoint": "E65B",
+      "file": "circle.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "checkmarkempty",
+      "codepoint": "E65C",
+      "file": "checkmarkempty.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "circle-filled",
+      "codepoint": "E65E",
+      "file": "circle-filled.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "home",
+      "codepoint": "E662",
+      "file": "home.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "home-filled",
+      "codepoint": "E663",
+      "file": "home-filled.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "gear",
+      "codepoint": "E664",
+      "file": "gear.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "info",
+      "codepoint": "E669",
+      "file": "info.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "eye-filled",
+      "codepoint": "E66A",
+      "file": "eye-filled.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "closeempty",
+      "codepoint": "E66C",
+      "file": "closeempty.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "clear",
+      "codepoint": "E66D",
+      "file": "clear.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "minus",
+      "codepoint": "E66F",
+      "file": "minus.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "mic",
+      "codepoint": "E671",
+      "file": "mic.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "paperplane",
+      "codepoint": "E672",
+      "file": "paperplane.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "close",
+      "codepoint": "E673",
+      "file": "close.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "help-filled",
+      "codepoint": "E674",
+      "file": "help-filled.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "paperplane-filled",
+      "codepoint": "E675",
+      "file": "paperplane-filled.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "plus",
+      "codepoint": "E676",
+      "file": "plus.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "mic-filled",
+      "codepoint": "E677",
+      "file": "mic-filled.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "help",
+      "codepoint": "E679",
+      "file": "help.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "plusempty",
+      "codepoint": "E67B",
+      "file": "plusempty.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "minus-filled",
+      "codepoint": "E67D",
+      "file": "minus-filled.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "micoff",
+      "codepoint": "E67E",
+      "file": "micoff.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "compose",
+      "codepoint": "E67F",
+      "file": "compose.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "starhalf",
+      "codepoint": "E683",
+      "file": "starhalf.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "sound",
+      "codepoint": "E684",
+      "file": "sound.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "sound-filled",
+      "codepoint": "E686",
+      "file": "sound-filled.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "trash",
+      "codepoint": "E687",
+      "file": "trash.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "star",
+      "codepoint": "E688",
+      "file": "star.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "spinner-cycle",
+      "codepoint": "E68A",
+      "file": "spinner-cycle.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "download",
+      "codepoint": "E68D",
+      "file": "download.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "star-filled",
+      "codepoint": "E68F",
+      "file": "star-filled.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "weixin",
+      "codepoint": "E691",
+      "file": "weixin.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "contact",
+      "codepoint": "E693",
+      "file": "contact.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "chatbubble-filled",
+      "codepoint": "E694",
+      "file": "chatbubble-filled.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "contact-filled",
+      "codepoint": "E695",
+      "file": "contact-filled.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "chatbubble",
+      "codepoint": "E697",
+      "file": "chatbubble.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "person",
+      "codepoint": "E699",
+      "file": "person.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "person-filled",
+      "codepoint": "E69D",
+      "file": "person-filled.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "font",
+      "codepoint": "E6A3",
+      "file": "font.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "map-pin-ellipse",
+      "codepoint": "E6AC",
+      "file": "map-pin-ellipse.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "map-pin",
+      "codepoint": "E6AD",
+      "file": "map-pin.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "location",
+      "codepoint": "E6AE",
+      "file": "location.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "location-filled",
+      "codepoint": "E6AF",
+      "file": "location-filled.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "micoff-filled",
+      "codepoint": "E6B0",
+      "file": "micoff-filled.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "reload",
+      "codepoint": "E6B2",
+      "file": "reload.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "eye-slash",
+      "codepoint": "E6B3",
+      "file": "eye-slash.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "eye-slash-filled",
+      "codepoint": "E6B4",
+      "file": "eye-slash-filled.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "right",
+      "codepoint": "E6B5",
+      "file": "right.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "up",
+      "codepoint": "E6B6",
+      "file": "up.svg",
+      "advanceWidth": 1024,
+      "aliases": [
+        "top"
+      ]
+    },
+    {
+      "name": "left",
+      "codepoint": "E6B7",
+      "file": "left.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "down",
+      "codepoint": "E6B8",
+      "file": "down.svg",
+      "advanceWidth": 1024,
+      "aliases": [
+        "bottom"
+      ]
+    },
+    {
+      "name": "arrow-right",
+      "codepoint": "E6BB",
+      "file": "arrow-right.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "arrow-left",
+      "codepoint": "E6BC",
+      "file": "arrow-left.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "arrow-up",
+      "codepoint": "E6BD",
+      "file": "arrow-up.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "arrow-down",
+      "codepoint": "E6BE",
+      "file": "arrow-down.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "plus-filled",
+      "codepoint": "E6C7",
+      "file": "plus-filled.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "first-page",
+      "codepoint": "E777",
+      "file": "first-page.svg",
+      "advanceWidth": 1024,
+      "aliases": [
+        "skip-left-line"
+      ]
+    },
+    {
+      "name": "last-page",
+      "codepoint": "E778",
+      "file": "last-page.svg",
+      "advanceWidth": 1024,
+      "aliases": [
+        "skip-right-line"
+      ]
+    },
+    {
+      "name": "sidebar",
+      "codepoint": "E81C",
+      "file": "sidebar.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "copy",
+      "codepoint": "E81D",
+      "file": "copy.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "share",
+      "codepoint": "E81E",
+      "file": "share.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "sound-slash",
+      "codepoint": "E81F",
+      "file": "sound-slash.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "sound-slash-filled",
+      "codepoint": "E820",
+      "file": "sound-slash-filled.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    },
+    {
+      "name": "logout",
+      "codepoint": "E821",
+      "file": "logout.svg",
+      "advanceWidth": 1024,
+      "aliases": []
+    }
+  ],
+  "reservedMappings": []
+}

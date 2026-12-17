@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>uni-icons 字体维护</title>
+	<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+	<header class="topbar">
+		<div class="brand-block">
+			<h1>uni-icons 字体维护</h1>
+			<p id="summary">正在读取图标清单...</p>
+		</div>
+		<div class="topbar-actions">
+			<span id="status" class="status" role="status">就绪</span>
+			<a class="button button-secondary" href="/deepseek.html">MIT 候选图标</a>
+			<button id="history-button" class="button button-secondary" type="button">最近修改</button>
+			<button id="discard-button" class="button button-danger-quiet" type="button" hidden>放弃修改</button>
+			<button id="build-button" class="button button-primary" type="button" disabled>保存并生成</button>
+			<button id="add-button" class="button button-secondary" type="button">新增图标</button>
+		</div>
+	</header>
+	<section id="draft-bar" class="draft-bar" aria-live="polite" hidden>
+		<strong>未保存草稿</strong>
+		<span id="draft-summary"></span>
+	</section>
+
+	<main class="gallery-workspace">
+		<div class="gallery-toolbar">
+			<label class="search-field">
+				<span class="visually-hidden">搜索图标</span>
+				<input id="search-input" type="search" autocomplete="off" placeholder="搜索名称、别名或 Unicode">
+			</label>
+			<span id="visible-count" class="visible-count"></span>
+		</div>
+		<section id="icon-grid" class="icon-grid" aria-label="全部字体图标"></section>
+	</main>
+
+	<dialog id="detail-dialog" class="detail-dialog">
+		<div class="detail-shell">
+			<div class="dialog-heading detail-dialog-heading">
+				<div>
+					<p id="detail-codepoint" class="eyebrow"></p>
+					<h2 id="detail-name"></h2>
+				</div>
+				<button class="icon-button" type="button" data-close="detail-dialog" aria-label="关闭">&times;</button>
+			</div>
+			<div id="detail-content"></div>
+		</div>
+	</dialog>
+
+	<dialog id="history-dialog" class="history-dialog">
+		<div class="history-shell">
+			<div class="dialog-heading">
+				<div>
+					<h2>最近修改</h2>
+					<p class="dialog-subtitle">固定检查点永久保留，另自动保留最近 5 次“保存并生成”前的完整版本</p>
+				</div>
+				<button class="icon-button" type="button" data-close="history-dialog" aria-label="关闭">&times;</button>
+			</div>
+			<div id="history-list" class="history-list"></div>
+		</div>
+	</dialog>
+
+	<dialog id="history-preview-dialog" class="history-preview-dialog">
+		<div class="history-preview-shell">
+			<div class="dialog-heading history-preview-heading">
+				<div>
+					<p id="history-preview-time" class="eyebrow"></p>
+					<h2 id="history-preview-title">历史版本预览</h2>
+				</div>
+				<div class="history-preview-actions">
+					<button id="restore-history-button" class="button button-primary" type="button">恢复到此版本</button>
+					<button class="icon-button" type="button" data-close="history-preview-dialog" aria-label="关闭">&times;</button>
+				</div>
+			</div>
+			<p id="history-preview-note" class="history-preview-note"></p>
+			<div id="history-preview-grid" class="history-preview-grid"></div>
+		</div>
+	</dialog>
+
+	<dialog id="add-dialog">
+		<form id="add-form" method="dialog" class="dialog-form">
+			<div class="dialog-heading">
+				<h2>新增图标</h2>
+				<button class="icon-button" type="button" data-close="add-dialog" aria-label="关闭">&times;</button>
+			</div>
+			<label>图标名称<input name="name" required pattern="[a-z][a-z0-9]*(?:-[a-z0-9]+)*" placeholder="lowercase-kebab-case"></label>
+			<label>SVG 文件<input name="file" type="file" accept="image/svg+xml,.svg" required></label>
+			<p class="form-note">系统自动分配永久码位。SVG 会被规范化为 1024 × 1024 的纯轮廓路径。</p>
+			<div class="dialog-actions">
+				<button class="button button-secondary" type="button" data-close="add-dialog">取消</button>
+				<button class="button button-primary" type="submit">加入草稿</button>
+			</div>
+		</form>
+	</dialog>
+
+	<dialog id="replace-dialog">
+		<form id="replace-form" method="dialog" class="dialog-form">
+			<div class="dialog-heading">
+				<h2>替换 SVG</h2>
+				<button class="icon-button" type="button" data-close="replace-dialog" aria-label="关闭">&times;</button>
+			</div>
+			<p>图标名称和 Unicode 码位保持不变。</p>
+			<label>SVG 文件<input name="file" type="file" accept="image/svg+xml,.svg" required></label>
+			<div class="dialog-actions">
+				<button class="button button-secondary" type="button" data-close="replace-dialog">取消</button>
+				<button class="button button-primary" type="submit">加入草稿</button>
+			</div>
+		</form>
+	</dialog>
+
+	<dialog id="rename-dialog">
+		<form id="rename-form" method="dialog" class="dialog-form">
+			<div class="dialog-heading">
+				<h2>图标改名</h2>
+				<button class="icon-button" type="button" data-close="rename-dialog" aria-label="关闭">&times;</button>
+			</div>
+			<label>新名称<input name="newName" required pattern="[a-z][a-z0-9]*(?:-[a-z0-9]+)*"></label>
+			<p class="form-note">当前名称已带入。加入草稿后，旧名称会保留为兼容别名。</p>
+			<div class="dialog-actions">
+				<button class="button button-secondary" type="button" data-close="rename-dialog">取消</button>
+				<button class="button button-primary" type="submit">加入草稿</button>
+			</div>
+		</form>
+	</dialog>
+
+	<dialog id="delete-dialog">
+		<form id="delete-form" method="dialog" class="dialog-form">
+			<div class="dialog-heading">
+				<h2>删除图标</h2>
+				<button class="icon-button" type="button" data-close="delete-dialog" aria-label="关闭">&times;</button>
+			</div>
+			<div id="delete-message" class="delete-message"></div>
+			<div class="dialog-actions">
+				<button class="button button-secondary" type="button" data-close="delete-dialog">关闭</button>
+				<button id="delete-confirm-button" class="button button-danger" type="submit">确认删除</button>
+			</div>
+		</form>
+	</dialog>
+
+	<dialog id="discard-dialog">
+		<form id="discard-form" method="dialog" class="dialog-form">
+			<div class="dialog-heading">
+				<h2>放弃本次修改</h2>
+				<button class="icon-button" type="button" data-close="discard-dialog" aria-label="关闭">&times;</button>
+			</div>
+			<p id="discard-message"></p>
+			<div class="dialog-actions">
+				<button class="button button-secondary" type="button" data-close="discard-dialog">取消</button>
+				<button class="button button-danger" type="submit">确认放弃</button>
+			</div>
+		</form>
+	</dialog>
+
+	<script src="/app.js" type="module"></script>
+</body>
+</html>

@@ -6,7 +6,7 @@
 		v-model="data.basicValue"
 		clearable
 		placeholder="请输入内容"
-		input-class="test-basic-input"
+		value-class="test-basic-input"
 		icon-class="test-clear-icon"
 		@clear="onClear"
 		@change="onChange"
@@ -55,7 +55,7 @@
 		v-model="data.externalValue"
 		value="后备值"
 		placeholder="观察外部值同步"
-		input-class="test-external-input"
+		value-class="test-external-input"
 	/>
 	<text class="uni-log">当前值：{{ data.externalValue == null ? 'null' : data.externalValue }}</text>
 
@@ -63,7 +63,7 @@
 	<uni-easyinput
 		v-model.trim="data.modifierValue"
 		placeholder="首尾空格由 v-model.trim 处理"
-		input-class="test-modifier-input"
+		value-class="test-modifier-input"
 	/>
 	<text class="uni-log">当前值：[{{ data.modifierValue }}]</text>
 
@@ -74,7 +74,7 @@
 		password-icon
 		clearable
 		placeholder="请输入密码"
-		input-class="test-password-input"
+		value-class="test-password-input"
 		icon-class="test-password-icon"
 		@eyes="onEyes"
 	/>
@@ -86,11 +86,21 @@
 		type="textarea"
 		auto-height
 		placeholder="请输入多行内容"
-		input-class="demo-textarea test-textarea"
+		value-class="test-textarea"
 	/>
 	<text class="uni-log">当前值：{{ data.textareaValue }}</text>
 
-	<text class="uni-h4">状态</text>
+	<text class="uni-h4">disable状态</text>
+	<uni-easyinput
+		class="state-input"
+		value="disabled-secret"
+		clearable
+		disabled
+		value-class="test-disabled-input"
+		icon-class="test-disabled-icon"
+	/>
+
+	<text class="uni-h4">disable状态密码框</text>
 	<uni-easyinput
 		class="state-input"
 		value="disabled-secret"
@@ -98,13 +108,16 @@
 		password-icon
 		clearable
 		disabled
-		input-class="test-disabled-input"
+		value-class="test-disabled-input"
 		icon-class="test-disabled-icon"
 	/>
+
+	<text class="uni-h4">无边框（uni-bare）</text>
 	<uni-easyinput
-		class="state-input state-borderless"
+		class="state-input"
+		field-class="uni-bare"
 		v-model="data.borderlessValue"
-		placeholder="无边框（class 覆盖）"
+		placeholder="无边框（uni-bare）"
 	/>
 
 	<text class="uni-h4">左右插槽</text>
@@ -123,7 +136,7 @@
 		v-model="data.customValue"
 		clearable
 		placeholder="宽度受限时保持输入区域可用"
-		input-class="custom-field"
+		value-class="custom-field"
 		placeholder-class="custom-placeholder"
 		icon-class="custom-icon"
 	/>
@@ -281,32 +294,6 @@ defineExpose({
 </script>
 
 <style>
-page {
-	padding: 12px 16px 24px;
-	box-sizing: border-box;
-	--list-background-color: #ffffff;
-	--active-color: #a0a0a0;
-	--active-background-color: #f8f8f8;
-	--text-color: #333333;
-	--arrow-color: #999999;
-	--content-background-color: #ffffff;
-	--secondary-text-color: #657180;
-	--input-border-color: #dcdfe6;
-}
-
-.uni-h4 {
-	margin-top: 22px;
-}
-
-.uni-info {
-	line-height: 20px;
-}
-
-.uni-log {
-	width: 100%;
-	line-height: 18px;
-	box-sizing: border-box;
-}
 
 .button-row {
 	margin-top: 10px;
@@ -317,39 +304,29 @@ page {
 
 .small-button {
 	margin: 0 8px 6px 0;
-	color: var(--text-color, #333333);
-	background-color: var(--active-background-color, #f8f8f8);
 }
 
 .state-input {
 	margin-bottom: 10px;
 }
 
-.state-borderless {
-	border-width: 0;
-}
-
 .slot-prefix,
 .slot-suffix {
 	padding: 0 8px;
 	font-size: 13px;
-	color: var(--secondary-text-color, #657180);
+	color: var(--uni-secondary-text);
 }
 
 .slot-prefix {
 	border-right-width: 1px;
 	border-right-style: solid;
-	border-right-color: var(--input-border-color, #dcdfe6);
+	border-right-color: var(--uni-border);
 }
 
 .slot-suffix {
 	border-left-width: 1px;
 	border-left-style: solid;
-	border-left-color: var(--input-border-color, #dcdfe6);
-}
-
-.demo-textarea {
-	min-height: 96px;
+	border-left-color: var(--uni-border);
 }
 
 .custom-root {
@@ -377,16 +354,6 @@ page {
 }
 
 @media (prefers-color-scheme: dark) {
-	page {
-		--list-background-color: #2d2d2d;
-		--active-color: rgba(255, 255, 255, 0.35);
-		--active-background-color: #3b3b3b;
-		--text-color: #ffffff;
-		--arrow-color: #a0a0a0;
-		--content-background-color: #2d2d2d;
-		--secondary-text-color: rgba(255, 255, 255, 0.65);
-		--input-border-color: rgba(255, 255, 255, 0.18);
-	}
 
 	.custom-root {
 		background-color: #12312d;

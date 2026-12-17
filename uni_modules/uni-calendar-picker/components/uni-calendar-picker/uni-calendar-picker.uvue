@@ -1,17 +1,25 @@
 <template>
 	<view style="position: relative;">
 		<!-- 触发区，默认插槽可替换 -->
-		<view class="cp-trigger" :class="props.disabled ? 'cp-trigger--disabled' : ''" ref="anchorRef" @click="onTriggerClick"
+		<view class="cp-trigger" :class="props.disabled ? 'uni-field-disabled' : ''" :style="webAnchorStyle" ref="anchorRef" @click="onTriggerClick"
 			<!-- #ifdef WEB -->
 			:tabindex="props.disabled ? '-1' : '0'"
 			@keydown="onTriggerKeydown"
 			<!-- #endif -->
 		>
 			<slot :start="committedStart" :end="committedEnd" :text="displayText">
-				<view class="uni-field-default" :class="[props.inputClass, props.disabled ? 'cp-trigger-disabled' : '']">
-					<text flatten class="uni-result-text"
-						:class="hasDisplayValue ? (props.disabled ? 'cp-trigger-value-disabled' : 'cp-trigger-value') : 'cp-trigger-placeholder'">{{ displayText }}</text>
-					<text class="uni-down-arrow-iconfont" :class="props.arrowClass">{{'\uE601'}}</text>
+				<view class="uni-field-default" :class="props.fieldClass">
+					<view v-if="hasBothRangeValues" class="cp-result-range" flatten>
+						<text flatten class="uni-value-default"
+							:class="[props.resultTextClass, props.disabled ? 'uni-value-disabled' : '']">{{ committedStart }}</text>
+						<text flatten class="cp-range-separator"
+							:class="[props.rangeSeparatorClass, props.disabled ? 'uni-value-disabled' : '']">{{ rangeSeparatorText }}</text>
+						<text flatten class="uni-value-default"
+							:class="[props.resultTextClass, props.disabled ? 'uni-value-disabled' : '']">{{ committedEnd }}</text>
+					</view>
+					<text v-else flatten class="uni-value-default"
+						:class="[props.resultTextClass, hasDisplayValue ? (props.disabled ? 'uni-value-disabled' : '') : 'uni-palceholder', hasDisplayValue ? '' : props.placeholderClass]">{{ displayText }}</text>
+					<text class="uni-down-arrow-iconfont" :class="props.arrowClass" flatten>{{'\uE601'}}</text>
 					<!-- <view class="uni-arrow-wrap" flatten>
 						<view class="uni-arrow" flatten></view>
 					</view> -->
@@ -19,6 +27,8 @@
 			</slot>
 		</view>
 
+		<!-- 弹层挂到页面根节点，避免祖先 overflow/transform/层叠上下文裁剪或破坏 fixed 与锚定定位 -->
+		<teleport v-if="isOpened" to="page">
 		<!-- 遮罩，宽屏下无过渡动画 -->
 		<view v-if="isOpened" class="cp-mask" :class="[props.maskClass, active ? 'cp-mask-active' : '']"
 			@click="close" />
@@ -39,8 +49,13 @@
 						<text flatten class="cp-cancel-text">{{ cancelText }}</text>
 					</template>
 					<template v-else>
+						<!-- #ifdef uniVersion >= 5.36  -->
+						<text flatten class="uni-close">{{`\uE650`}}</text>
+						<!-- #endif -->
+						<!-- #ifdef uniVersion < 5.36  -->
 						<view class="cp-close-line" flatten></view>
 						<view class="cp-close-line cp-close-line-rotate" flatten></view>
+						<!-- #endif -->
 					</template>
 				</view>
 				<view class="cp-title-wrap" :class="props.confirm ? 'cp-title-wrap-confirm' : ''">
@@ -173,6 +188,7 @@
 				</template>
 			</view>
 		</view>
+		</teleport>
 	</view>
 </template>
 
@@ -211,13 +227,13 @@ type CalendarDayExtra = {
 
 type CalendarRange = {
 	/**
-	 * @description 范围开始日期，格式 YYYY-MM-DD
+	 * @description 范围开始日期，格式 YYYY-MM-DD 或毫秒时间戳
 	 */
-	start : string
+	start : string | number
 	/**
-	 * @description 范围结束日期，格式 YYYY-MM-DD
+	 * @description 范围结束日期，格式 YYYY-MM-DD 或毫秒时间戳
 	 */
-	end : string
+	end : string | number
 }
 
 type PickerLocaleMessages = {
@@ -229,6 +245,10 @@ type PickerLocaleMessages = {
 	 * @description 取消按钮文字
 	 */
 	cancel : string
+	/**
+	 * @description 范围首尾日期之间的分隔文字
+	 */
+	separator : string
 }
 
 type Props = {
@@ -250,8 +270,8 @@ type Props = {
 	 */
 	range ?: boolean
 	/**
-	 * @description 单选值，格式 YYYY-MM-DD，支持 v-model；range 为 true 时忽略
-	 * @default ""
+	 * @description 返回值类型。string 返回 YYYY-MM-DD 字符串；timestamp 返回毫秒时间戳
+	 * @default "string"
 	 * @uniPlatform {
 	 *   "app": {
 	 *     "android": {"unixVaporVer": "5.35"},
@@ -265,9 +285,9 @@ type Props = {
 	 *   "web": {"unixVer": "5.35"}
 	 * }
 	 */
-	modelValue ?: string
+	returnType ?: string
 	/**
-	 * @description 范围开始日期，格式 YYYY-MM-DD，支持 v-model:range-start
+	 * @description 范围模式下首尾日期之间的分隔文字，未设置时按语言自动适配
 	 * @default ""
 	 * @uniPlatform {
 	 *   "app": {
@@ -282,9 +302,9 @@ type Props = {
 	 *   "web": {"unixVer": "5.35"}
 	 * }
 	 */
-	rangeStart ?: string
+	rangeSeparator ?: string
 	/**
-	 * @description 范围结束日期，格式 YYYY-MM-DD，支持 v-model:range-end
+	 * @description 单选值，格式 YYYY-MM-DD 或毫秒时间戳，支持 v-model；range 为 true 时忽略
 	 * @default ""
 	 * @uniPlatform {
 	 *   "app": {
@@ -299,7 +319,41 @@ type Props = {
 	 *   "web": {"unixVer": "5.35"}
 	 * }
 	 */
-	rangeEnd ?: string
+	modelValue ?: string | number
+	/**
+	 * @description 范围开始日期，格式 YYYY-MM-DD 或毫秒时间戳，支持 v-model:range-start
+	 * @default ""
+	 * @uniPlatform {
+	 *   "app": {
+	 *     "android": {"unixVaporVer": "5.35"},
+	 *     "ios": {"unixVaporVer": "5.35"},
+	 *     "harmony": {"unixVaporVer": "5.35"}
+	 *   },
+	 *   "mp": {
+	 *     "weixin": {"unixVer": "5.35"},
+	 *     "alipay": {"unixVer": "5.35"}
+	 *   },
+	 *   "web": {"unixVer": "5.35"}
+	 * }
+	 */
+	rangeStart ?: string | number
+	/**
+	 * @description 范围结束日期，格式 YYYY-MM-DD 或毫秒时间戳，支持 v-model:range-end
+	 * @default ""
+	 * @uniPlatform {
+	 *   "app": {
+	 *     "android": {"unixVaporVer": "5.35"},
+	 *     "ios": {"unixVaporVer": "5.35"},
+	 *     "harmony": {"unixVaporVer": "5.35"}
+	 *   },
+	 *   "mp": {
+	 *     "weixin": {"unixVer": "5.35"},
+	 *     "alipay": {"unixVer": "5.35"}
+	 *   },
+	 *   "web": {"unixVer": "5.35"}
+	 * }
+	 */
+	rangeEnd ?: string | number
 	/**
 	 * @description 未选择日期时的占位文字，组件不提供内置文案
 	 * @default ""
@@ -317,6 +371,23 @@ type Props = {
 	 * }
 	 */
 	placeholder ?: string
+	/**
+	 * @description 未选择日期时占位文字的自定义样式类
+	 * @default ""
+	 * @uniPlatform {
+	 *   "app": {
+	 *     "android": {"unixVaporVer": "5.35"},
+	 *     "ios": {"unixVaporVer": "5.35"},
+	 *     "harmony": {"unixVaporVer": "5.35"}
+	 *   },
+	 *   "mp": {
+	 *     "weixin": {"unixVer": "5.35"},
+	 *     "alipay": {"unixVer": "5.35"}
+	 *   },
+	 *   "web": {"unixVer": "5.35"}
+	 * }
+	 */
+	placeholderClass ?: string.ClassString
 	/**
 	 * @description 弹层标题文字，组件不提供内置文案
 	 * @default ""
@@ -554,7 +625,58 @@ type Props = {
 	 *   "web": {"unixVer": "5.35"}
 	 * }
 	 */
-	inputClass ?: string.ClassString
+	fieldClass ?: string.ClassString
+	/**
+	 * @description 触发区结果文字的自定义样式类，仅在使用默认触发区时生效
+	 * @default ""
+	 * @uniPlatform {
+	 *   "app": {
+	 *     "android": {"unixVaporVer": "5.35"},
+	 *     "ios": {"unixVaporVer": "5.35"},
+	 *     "harmony": {"unixVaporVer": "5.35"}
+	 *   },
+	 *   "mp": {
+	 *     "weixin": {"unixVer": "5.35"},
+	 *     "alipay": {"unixVer": "5.35"}
+	 *   },
+	 *   "web": {"unixVer": "5.35"}
+	 * }
+	 */
+	resultTextClass ?: string.ClassString
+	/**
+	 * @description 触发区右侧箭头的自定义样式类，仅在使用默认触发区时生效
+	 * @default ""
+	 * @uniPlatform {
+	 *   "app": {
+	 *     "android": {"unixVaporVer": "5.35"},
+	 *     "ios": {"unixVaporVer": "5.35"},
+	 *     "harmony": {"unixVaporVer": "5.35"}
+	 *   },
+	 *   "mp": {
+	 *     "weixin": {"unixVer": "5.35"},
+	 *     "alipay": {"unixVer": "5.35"}
+	 *   },
+	 *   "web": {"unixVer": "5.35"}
+	 * }
+	 */
+	arrowClass ?: string.ClassString
+	/**
+	 * @description 范围模式首尾日期分隔文字的自定义样式类，仅在使用默认触发区时生效
+	 * @default ""
+	 * @uniPlatform {
+	 *   "app": {
+	 *     "android": {"unixVaporVer": "5.35"},
+	 *     "ios": {"unixVaporVer": "5.35"},
+	 *     "harmony": {"unixVaporVer": "5.35"}
+	 *   },
+	 *   "mp": {
+	 *     "weixin": {"unixVer": "5.35"},
+	 *     "alipay": {"unixVer": "5.35"}
+	 *   },
+	 *   "web": {"unixVer": "5.35"}
+	 * }
+	 */
+	rangeSeparatorClass ?: string.ClassString
 	/**
 	 * @description 弹层关闭按钮的样式类
 	 * @default ""
@@ -746,10 +868,13 @@ type Props = {
 
 const props = withDefaults(defineProps<Props>(), {
 	range: false,
+	returnType: 'string',
+	rangeSeparator: '',
 	modelValue: '',
 	rangeStart: '',
 	rangeEnd: '',
 	placeholder: '',
+	placeholderClass: '',
 	title: '',
 	locale: '',
 	weekStart: -1,
@@ -763,7 +888,10 @@ const props = withDefaults(defineProps<Props>(), {
 	disabled: false,
 	popClass: '',
 	maskClass: '',
-	inputClass: '',
+	fieldClass: '',
+	resultTextClass: '',
+	arrowClass: '',
+	rangeSeparatorClass: '',
 	cancelClass: '',
 	previewResultClass: '',
 	previewResultTextClass: '',
@@ -780,7 +908,7 @@ const props = withDefaults(defineProps<Props>(), {
 const emit = defineEmits<{
 	/**
 	 * @description 单选值变化时触发，用于 v-model 双向绑定
-	 * @param date 选中的日期，格式 YYYY-MM-DD
+	 * @param date 选中的日期，returnType 为 string 时格式 YYYY-MM-DD，为 timestamp 时毫秒时间戳
 	 * @uniPlatform {
 	 *   "app": {
 	 *     "android": {"unixVaporVer": "5.35"},
@@ -794,10 +922,10 @@ const emit = defineEmits<{
 	 *   "web": {"unixVer": "5.35"}
 	 * }
 	 */
-	'update:modelValue': [date: string]
+	'update:modelValue': [date: string | number]
 	/**
 	 * @description 范围开始日期变化时触发，用于 v-model:range-start 双向绑定
-	 * @param date 范围开始日期，格式 YYYY-MM-DD，清空时为空字符串
+	 * @param date 范围开始日期，returnType 为 string 时格式 YYYY-MM-DD，为 timestamp 时毫秒时间戳，清空时为空字符串
 	 * @uniPlatform {
 	 *   "app": {
 	 *     "android": {"unixVaporVer": "5.35"},
@@ -811,10 +939,10 @@ const emit = defineEmits<{
 	 *   "web": {"unixVer": "5.35"}
 	 * }
 	 */
-	'update:rangeStart': [date: string]
+	'update:rangeStart': [date: string | number]
 	/**
 	 * @description 范围结束日期变化时触发，用于 v-model:range-end 双向绑定
-	 * @param date 范围结束日期，格式 YYYY-MM-DD，清空时为空字符串
+	 * @param date 范围结束日期，returnType 为 string 时格式 YYYY-MM-DD，为 timestamp 时毫秒时间戳，清空时为空字符串
 	 * @uniPlatform {
 	 *   "app": {
 	 *     "android": {"unixVaporVer": "5.35"},
@@ -828,10 +956,10 @@ const emit = defineEmits<{
 	 *   "web": {"unixVer": "5.35"}
 	 * }
 	 */
-	'update:rangeEnd': [date: string]
+	'update:rangeEnd': [date: string | number]
 	/**
-	 * @description 选择完成时触发；单选模式参数为日期字符串，范围模式参数为包含 start、end 的对象
-	 * @param value 单选为日期字符串，范围选择为 { start, end } 对象
+	 * @description 选择完成时触发；单选模式参数为日期值，范围模式参数为包含 start、end 的对象
+	 * @param value 单选为日期值，范围选择为 { start, end } 对象；returnType 为 timestamp 时日期值为毫秒时间戳
 	 * @uniPlatform {
 	 *   "app": {
 	 *     "android": {"unixVaporVer": "5.35"},
@@ -909,11 +1037,14 @@ defineSlots<{
 }>()
 
 defineOptions({
-	name: 'uni-calendar-picker',
 	externalClasses: [
 		'pop-class',
 		'mask-class',
-		'input-class',
+		'field-class',
+		'result-text-class',
+		'placeholder-class',
+		'arrow-class',
+		'range-separator-class',
 		'cancel-class',
 		'preview-result-class',
 		'preview-result-text-class',
@@ -965,30 +1096,35 @@ const pickerLocaleMessages = computed<PickerLocaleMessages>(() : PickerLocaleMes
 	if (key == 'zh-hans') {
 		return {
 			confirm: '确定',
-			cancel: '取消'
+			cancel: '取消',
+			separator: '至'
 		}
 	}
 	if (key == 'zh-hant') {
 		return {
 			confirm: '確定',
-			cancel: '取消'
+			cancel: '取消',
+			separator: '至'
 		}
 	}
 	if (key == 'fr') {
 		return {
-			confirm: 'Confirmer',
-			cancel: 'Annuler'
+			confirm: 'OK',
+			cancel: 'Annuler',
+			separator: ' à '
 		}
 	}
 	if (key == 'la') {
 		return {
-			confirm: 'Confirma',
-			cancel: 'Annulla'
+			confirm: 'Placet',
+			cancel: 'Annulla',
+			separator: ' ad '
 		}
 	}
 	return {
-		confirm: 'Confirm',
-		cancel: 'Cancel'
+		confirm: 'OK',
+		cancel: 'Cancel',
+		separator: ' to '
 	}
 })
 
@@ -998,6 +1134,14 @@ const confirmText = computed<string>(() : string => {
 
 const cancelText = computed<string>(() : string => {
 	return pickerLocaleMessages.value.cancel
+})
+
+// 未显式传入 rangeSeparator 时，按语言自动适配范围分隔文字
+const rangeSeparatorText = computed<string>(() : string => {
+	if (props.rangeSeparator.length > 0) {
+		return props.rangeSeparator
+	}
+	return pickerLocaleMessages.value.separator
 })
 
 // 紧凑弹层模式：0 = 普通，1 = 纯文本紧凑（单元格 36），2 = 三段式紧凑（单元格 44）
@@ -1027,8 +1171,18 @@ function normalizePickerLocaleKey(language : string) : string {
 	return 'en'
 }
 
-function normalizeDate(value : string) : string {
-	if (value == null || value.length < 10) {
+function normalizeDate(value : string | number | null) : string {
+	if (value == null) {
+		return ''
+	}
+	if (typeof value == 'number') {
+		if (isNaN(value) || value <= 0) {
+			return ''
+		}
+		const date = new Date(value)
+		return `${date.getFullYear()}-${padZero(date.getMonth() + 1)}-${padZero(date.getDate())}`
+	}
+	if (value.length < 10) {
 		return ''
 	}
 	const parts = value.split('-')
@@ -1045,6 +1199,24 @@ function normalizeDate(value : string) : string {
 		return ''
 	}
 	return value
+}
+
+// 将内部 YYYY-MM-DD 日期转换为当天零点的毫秒时间戳
+function dateToTimestamp(date : string) : number {
+	const normalized = normalizeDate(date)
+	if (normalized.length == 0) {
+		return 0
+	}
+	const parts = normalized.split('-')
+	return new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2])).getTime()
+}
+
+// 按 returnType 转换对外返回值；空值始终返回空字符串
+function formatOutputValue(date : string) : string | number {
+	if (date.length == 0 || props.returnType != 'timestamp') {
+		return date
+	}
+	return dateToTimestamp(date)
 }
 
 function todayMonthKey() : string {
@@ -1168,12 +1340,16 @@ const hasDisplayValue = computed<boolean>(() : boolean => {
 	return committedDate.value.length > 0
 })
 
+const hasBothRangeValues = computed<boolean>(() : boolean => {
+	return props.range && committedStart.value.length > 0 && committedEnd.value.length > 0
+})
+
 const displayText = computed<string>(() : string => {
 	if (props.range) {
 		const start = committedStart.value
 		const end = committedEnd.value
 		if (start.length > 0 && end.length > 0) {
-			return start + ' ~ ' + end
+			return start + rangeSeparatorText.value + end
 		}
 		if (start.length > 0) {
 			return start
@@ -1197,13 +1373,27 @@ const dragTransitionOff = ref(false)
 // 触发区元素，宽屏时弹层锚定在其下方或上方
 const anchorRef = ref<UniElement | null>(null)
 
+// Web 宽屏优先使用 CSS 锚点定位：滚动位移由浏览器原生处理，无需 JS 逐帧更新
+const webAnchorStyle = ref('')
+// #ifdef WEB
+const webUseAnchorPositioning = typeof CSS != 'undefined'
+	&& CSS.supports('anchor-name', '--uni-calendar-picker')
+	&& CSS.supports('position-anchor', '--uni-calendar-picker')
+	&& CSS.supports('top', 'anchor(bottom)')
+	&& CSS.supports('left', 'anchor(left)')
+const webAnchorName = '--uni-calendar-picker-' + String(Math.floor(Math.random() * 1000000000))
+if (webUseAnchorPositioning) {
+	webAnchorStyle.value = 'anchor-name: ' + webAnchorName + ';'
+}
+// #endif
+
 const POPUP_DURATION = 250
 const DRAG_CLOSE_THRESHOLD = 60
 // 宽屏弹层宽度（px）：单日历与双日历
-const WIDE_POPUP_WIDTH_SINGLE = 380
-const WIDE_POPUP_WIDTH_RANGE = 640
+const WIDE_POPUP_WIDTH_SINGLE = 340
+const WIDE_POPUP_WIDTH_RANGE = 600
 // 宽屏弹层最大高度、与触发区间距、与视口边缘间距（px）
-const WIDE_POPUP_MAX_HEIGHT = 560
+const WIDE_POPUP_MAX_HEIGHT = 520
 const WIDE_POPUP_GAP = 4
 const WIDE_VIEWPORT_GAP = 16
 let startY = 0
@@ -1221,8 +1411,14 @@ let committed = false
 let widePopupLeft = 0
 let widePopupTop = 0
 let widePopupWidth = 0
-let widePopupHeight = 0
+// 宽屏弹层高度由内容决定（贴合内容），此值仅作为最大高度约束
+let widePopupMaxHeight = 0
 let widePopupReady = false
+// 锚点定位时弹层是否展示在触发区上方，是否可直接使用 anchor(left)
+let widePopupAbove = false
+let wideUseAnchorLeft = true
+// 触发区顶部边缘（px），用于向上展示时按底边锚定弹层
+let wideTriggerTop = 0
 // 锚定定位请求序号，用于丢弃过期的异步测量结果
 let positionRequestId = 0
 
@@ -1252,9 +1448,14 @@ const COMPACT_CALENDAR_HEIGHT = 64 + 35 + 6 * 36
 // 三段式紧凑模式单个日历高度估算：单元格 44px
 const COMPACT_CELL_CALENDAR_HEIGHT = 64 + 35 + 6 * 44
 
+// 宽屏弹层始终使用紧凑单元格，使弹层贴合内容、更紧凑：
+// 三段式布局（day-extras / 范围首尾标签）用 44px 单元格，纯文本布局用 36px 行高
 // 窄屏范围选择时，按可用空间选择紧凑模式；空间不足时返回 0 保持滚动布局
 function computeCompactMode() : number {
-	if (!props.range || isWideScreenLayout()) {
+	if (isWideScreenLayout()) {
+		return hasCellLayout.value ? 2 : 1
+	}
+	if (!props.range) {
 		return 0
 	}
 	const windowInfo = uni.getWindowInfo()
@@ -1294,16 +1495,47 @@ function getTouchY(touch : Touch) : number {
 	return touch.pageY
 }
 
+// 不支持 CSS 锚点定位时的回退：四个方向都用数值定位，避免引擎对过约束边距的解析差异
+function buildMeasuredPopupStyle() : string {
+	const windowInfo = uni.getWindowInfo()
+	const right = windowInfo.windowWidth - widePopupLeft - widePopupWidth
+	let style = 'position: fixed; left: ' + widePopupLeft.toFixed(2) + 'px; width: ' +
+		widePopupWidth.toFixed(2) + 'px; right: ' + right.toFixed(2) + 'px; max-height: ' +
+		widePopupMaxHeight.toFixed(2) + 'px; transform: translateY(0);'
+	// 高度由内容决定，向上展示时以底边对齐触发区顶部，避免按预估高度预留造成整体上移
+	if (widePopupAbove) {
+		const bottom = windowInfo.windowHeight - (wideTriggerTop - WIDE_POPUP_GAP)
+		style += ' top: auto; bottom: ' + bottom.toFixed(2) + 'px;'
+	} else {
+		style += ' top: ' + widePopupTop.toFixed(2) + 'px; bottom: auto;'
+	}
+	return style
+}
+
 function buildPopupStyle() {
 	let style = ''
 	if (isAnchoredPopup() && widePopupReady) {
-		// 宽屏弹层锚定触发区，四个方向都用数值定位，避免引擎对过约束边距的解析差异
-		const windowInfo = uni.getWindowInfo()
-		const right = windowInfo.windowWidth - widePopupLeft - widePopupWidth
-		const bottom = windowInfo.windowHeight - widePopupTop - widePopupHeight
-		style += 'position: fixed; left: ' + widePopupLeft.toFixed(2) + 'px; top: ' + widePopupTop.toFixed(2) +
-			'px; width: ' + widePopupWidth.toFixed(2) + 'px; height: ' + widePopupHeight.toFixed(2) +
-			'px; right: ' + right.toFixed(2) + 'px; bottom: ' + bottom.toFixed(2) + 'px; transform: translateY(0);'
+		// #ifdef WEB
+		if (webUseAnchorPositioning) {
+			// 优先使用 CSS 锚点定位：滚动位移由浏览器原生处理，无需 JS 逐帧更新
+			const left = wideUseAnchorLeft ? 'anchor(left)' : widePopupLeft.toFixed(2) + 'px'
+			let vertical = ''
+			if (widePopupAbove) {
+				// 弹层实际高度由内容决定，向上展示时用 bottom 锚定触发区顶部，避免按预估高度预留导致偏上
+				vertical = 'top: auto; bottom: calc(anchor(top) + ' + WIDE_POPUP_GAP + 'px);'
+			} else {
+				vertical = 'top: calc(anchor(bottom) + ' + WIDE_POPUP_GAP + 'px); bottom: auto;'
+			}
+			style += 'position: fixed; position-anchor: ' + webAnchorName + '; left: ' + left + '; ' +
+				vertical + ' right: auto; width: ' + widePopupWidth.toFixed(2) + 'px; max-height: ' +
+				widePopupMaxHeight.toFixed(2) + 'px; height: auto; transform: translateY(0);'
+		} else {
+			style += buildMeasuredPopupStyle()
+		}
+		// #endif
+		// #ifndef WEB
+		style += buildMeasuredPopupStyle()
+		// #endif
 	} else if (compactMode.value > 0) {
 		// 紧凑模式按内容高度展示两个日历，空间不足时最多 98% 并内部滚动
 		style += 'height: auto; max-height: ' + COMPACT_POPUP_HEIGHT.toString() + '%;'
@@ -1315,6 +1547,7 @@ function buildPopupStyle() {
 }
 
 // 根据触发区位置计算宽屏弹层锚定矩形：优先展示在触发区下方，下方空间不足且上方更大时改为上方
+// 弹层宽度固定贴合内容，高度由内容决定，这里只计算锚定边与可用最大高度
 function applyWidePopupRect(rect : DOMRect | null) {
 	const windowInfo = uni.getWindowInfo()
 	const winWidth = windowInfo.windowWidth
@@ -1328,15 +1561,16 @@ function applyWidePopupRect(rect : DOMRect | null) {
 	}
 	let left = (winWidth - width) / 2
 	let top = gap
-	let height = winHeight - gap * 2
-	if (height > WIDE_POPUP_MAX_HEIGHT) {
-		height = WIDE_POPUP_MAX_HEIGHT
-	}
+	let maxHeight = winHeight - gap * 2
+	widePopupAbove = false
+	wideUseAnchorLeft = true
+	wideTriggerTop = 0
 	if (rect != null) {
 		const rectTop = rect.top != null ? rect.top : 0
 		const rectLeft = rect.left != null ? rect.left : 0
 		const rectHeight = rect.height != null ? rect.height : 0
 		const rectBottom = rect.bottom != null ? rect.bottom : rectTop + rectHeight
+		wideTriggerTop = rectTop
 		left = rectLeft
 		const maxLeft = winWidth - width - gap
 		if (left > maxLeft) {
@@ -1345,32 +1579,39 @@ function applyWidePopupRect(rect : DOMRect | null) {
 		if (left < gap) {
 			left = gap
 		}
-		const belowSpace = winHeight - rectBottom - WIDE_POPUP_GAP - gap
+		// 触发区未被视口边缘裁切时可直接使用 anchor(left)，否则回退到 clamp 后的数值
+		wideUseAnchorLeft = rectLeft >= gap && rectLeft <= maxLeft
+		const belowTop = rectBottom + WIDE_POPUP_GAP
+		const belowSpace = winHeight - belowTop - gap
 		const aboveSpace = rectTop - WIDE_POPUP_GAP - gap
-		const preferBelow = belowSpace >= aboveSpace
-		height = preferBelow ? belowSpace : aboveSpace
-		if (height > WIDE_POPUP_MAX_HEIGHT) {
-			height = WIDE_POPUP_MAX_HEIGHT
+		if (belowSpace >= WIDE_POPUP_MAX_HEIGHT) {
+			// 下方可完整展示
+			top = belowTop
+			maxHeight = belowSpace
+		} else if (aboveSpace >= WIDE_POPUP_MAX_HEIGHT) {
+			// 下方放不下时改到上方完整展示
+			top = rectTop - WIDE_POPUP_GAP - WIDE_POPUP_MAX_HEIGHT
+			maxHeight = aboveSpace
+			widePopupAbove = true
+		} else {
+			// 上下空间都不足以完整展示：选空间较大的一侧，弹层按该侧空间限高并在内部滚动
+			widePopupAbove = aboveSpace > belowSpace
+			if (widePopupAbove) {
+				top = rectTop - WIDE_POPUP_GAP - aboveSpace
+				maxHeight = aboveSpace
+			} else {
+				top = belowTop
+				maxHeight = belowSpace
+			}
 		}
-		if (height > winHeight - gap * 2) {
-			height = winHeight - gap * 2
-		}
-		if (height < 1) {
-			height = 1
-		}
-		top = preferBelow ? rectBottom + WIDE_POPUP_GAP : rectTop - WIDE_POPUP_GAP - height
-		const maxTop = winHeight - height - gap
-		if (top > maxTop) {
-			top = maxTop
-		}
-		if (top < gap) {
-			top = gap
+		if (maxHeight < 1) {
+			maxHeight = 1
 		}
 	}
 	widePopupLeft = left
 	widePopupTop = top
 	widePopupWidth = width
-	widePopupHeight = height
+	widePopupMaxHeight = maxHeight
 	widePopupReady = true
 }
 
@@ -1406,6 +1647,70 @@ function openWide() {
 	openPopupNow()
 }
 
+// 窗口尺寸变化后重新测量触发区，更新锚定定位
+function repositionWide() {
+	const requestId = positionRequestId + 1
+	positionRequestId = requestId
+	const element = anchorRef.value
+	if (element != null) {
+		const rectPromise = element.getBoundingClientRectAsync()
+		if (rectPromise != null) {
+			rectPromise.then((rect : DOMRect) => {
+				if (requestId != positionRequestId || !isOpened.value) {
+					return
+				}
+				applyWidePopupRect(rect)
+				buildPopupStyle()
+			})
+			return
+		}
+	}
+	applyWidePopupRect(null)
+	buildPopupStyle()
+}
+
+// #ifdef WEB
+let resizeWatchActive = false
+
+// 打开期间监听窗口尺寸：跨过宽屏阈值时在锚定浮层与底部弹层之间切换
+function onWindowResize() {
+	if (!isOpened.value || !active.value) {
+		return
+	}
+	// 形态切换时结束进行中的拖拽位移，避免残留偏移覆盖新的定位样式
+	resetDrag()
+	curOffset = 0
+	dragTransitionOff.value = false
+	isWideLayout.value = isWideScreenLayout()
+	compactMode.value = computeCompactMode()
+	if (isAnchoredPopup()) {
+		// 宽屏：重新测量触发区，更新锚定定位与弹层高度
+		repositionWide()
+		return
+	}
+	// 窄屏：作废挂起的宽屏测量，清除锚定状态并交回底部弹层默认样式
+	positionRequestId++
+	widePopupReady = false
+	buildPopupStyle()
+}
+
+function startResizeWatch() {
+	if (resizeWatchActive) {
+		return
+	}
+	resizeWatchActive = true
+	window.addEventListener('resize', onWindowResize)
+}
+
+function stopResizeWatch() {
+	if (!resizeWatchActive) {
+		return
+	}
+	resizeWatchActive = false
+	window.removeEventListener('resize', onWindowResize)
+}
+// #endif
+
 function applyOffset(offset : number) {
 	curOffset = offset
 	buildPopupStyle()
@@ -1423,6 +1728,7 @@ function open() {
 	}
 	// #ifdef WEB
 	startWebScrollLock()
+	startResizeWatch()
 	// #endif
 	resetDrag()
 	resetCalendarMonths()
@@ -1471,8 +1777,10 @@ function close() {
 		}
 		committed = false
 		isOpened.value = false
+		widePopupReady = false
 		// #ifdef WEB
 		stopWebScrollLock()
+		stopResizeWatch()
 		// #endif
 		emit('popupclosed')
 	}, delay)
@@ -1507,8 +1815,8 @@ function onViewModelValueUpdate(date : string) {
 		return
 	}
 	committedDate.value = date
-	emit('update:modelValue', date)
-	emit('change', date)
+	emit('update:modelValue', formatOutputValue(date))
+	emit('change', formatOutputValue(date))
 	close()
 }
 
@@ -1518,7 +1826,7 @@ function onViewRangeStartUpdate(date : string) {
 		return
 	}
 	committedStart.value = date
-	emit('update:rangeStart', date)
+	emit('update:rangeStart', formatOutputValue(date))
 }
 
 function onViewRangeEndUpdate(date : string) {
@@ -1527,7 +1835,7 @@ function onViewRangeEndUpdate(date : string) {
 		return
 	}
 	committedEnd.value = date
-	emit('update:rangeEnd', date)
+	emit('update:rangeEnd', formatOutputValue(date))
 }
 
 function onRangeChange(start : string, end : string) {
@@ -1538,8 +1846,8 @@ function onRangeChange(start : string, end : string) {
 		return
 	}
 	const value : CalendarRange = {
-		start: start,
-		end: end
+		start: formatOutputValue(start),
+		end: formatOutputValue(end)
 	}
 	emit('change', value)
 	close()
@@ -1552,20 +1860,20 @@ function onConfirmClick() {
 		const end = rangeEnd.value
 		if (start != committedStart.value || end != committedEnd.value) {
 			const value : CalendarRange = {
-				start: start,
-				end: end
+				start: formatOutputValue(start),
+				end: formatOutputValue(end)
 			}
 			committedStart.value = start
 			committedEnd.value = end
-			emit('update:rangeStart', start)
-			emit('update:rangeEnd', end)
+			emit('update:rangeStart', formatOutputValue(start))
+			emit('update:rangeEnd', formatOutputValue(end))
 			emit('change', value)
 		}
 	} else {
 		if (selectedDate.value != committedDate.value) {
 			committedDate.value = selectedDate.value
-			emit('update:modelValue', selectedDate.value)
-			emit('change', selectedDate.value)
+			emit('update:modelValue', formatOutputValue(selectedDate.value))
+			emit('change', formatOutputValue(selectedDate.value))
 		}
 	}
 	committed = true
@@ -1807,6 +2115,7 @@ onMounted(() => {
 onUnmounted(() => {
 	document.removeEventListener('keydown', onDocumentKeydown, true)
 	stopWebScrollLock()
+	stopResizeWatch()
 })
 // #endif
 
@@ -1849,7 +2158,7 @@ watch(() : boolean => props.range, () => {
 	committedEnd.value = ''
 })
 
-watch(() : string => props.modelValue, (value : string) => {
+watch(() : string | number => props.modelValue, (value : string | number) => {
 	if (props.range) {
 		return
 	}
@@ -1861,7 +2170,7 @@ watch(() : string => props.modelValue, (value : string) => {
 	selectedDate.value = next
 })
 
-watch(() : string => props.rangeStart, (value : string) => {
+watch(() : string | number => props.rangeStart, (value : string | number) => {
 	const next = normalizeDate(value)
 	committedStart.value = next
 	if (next == rangeStart.value) {
@@ -1870,7 +2179,7 @@ watch(() : string => props.rangeStart, (value : string) => {
 	rangeStart.value = next
 })
 
-watch(() : string => props.rangeEnd, (value : string) => {
+watch(() : string | number => props.rangeEnd, (value : string | number) => {
 	const next = normalizeDate(value)
 	committedEnd.value = next
 	if (next == rangeEnd.value) {
@@ -1901,64 +2210,57 @@ defineExpose({
 		transform: rotate(-90deg);
 		font-weight: bold;
 		font-size: 18px;
+		color: var(--uni-text)
 	}
 	.cp-trigger {
 		position: relative;
 	}
 
 	.uni-field-default {
+		position: relative;
 		flex-direction: row;
 		align-items: center;
-		padding: 8px 10px;
-		background-color: #ffffff;
-		border-width: 1px;
-		border-style: solid;
-		border-color: #dcdfe6;
-		border-radius: 5px;
-	}
-
-	.cp-trigger-disabled {
-		background-color: rgba(0, 0, 0, 0.04);
-	}
-
-	.uni-result-text {
-		flex: 1;
-		font-size: 14px;
-		/* #ifdef uniVersion <5.41 */
-		color: #333333;
+		min-height: 32px;
+		padding: 0px var(--uni-field-padding-left, 8px);
+		border-radius: var(--uni-field-border-radius, 5px);
+		border: 1px solid var(--uni-border,#e5e5e5);
+		background-color: var(--uni-field-fill);
+		/* #ifdef WEB */
+		transition-property: border-color;
+		transition-duration: 0.2s;
 		/* #endif */
 	}
-
-	.cp-trigger-value {
-		color: #333333;
+	.uni-value-default {
+		flex: 1;
+		font-size: 14px;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.uni-palceholder {
+		color:var(--uni-placeholder-text)
+	}
+	.uni-value-disabled {
+		color: var(--uni-disabled-text,rgba(60, 60, 67, 0.3));
+	}
+	.uni-close{
+		font-family: uni-icon;
+		font-size: 20px;
 	}
 
-	.cp-trigger-value-disabled {
-		color: rgba(60, 60, 67, 0.3);
+	/* 范围模式下分开渲染首尾日期与分隔文字，便于分别定制样式 */
+	.cp-result-range {
+		flex: 1;
+		flex-direction: row;
+		align-items: center;
+		overflow: hidden;
 	}
 
-	.cp-trigger-placeholder {
-		color: rgba(60, 60, 67, 0.30);
+	.cp-range-separator {
+		flex-shrink: 0;
+		margin-left: 4px;
+		margin-right: 4px;
+		font-size: 14px;
 	}
-
-	/* .uni-arrow-wrap {
-		padding: 0 12px;
-		margin-left: auto;
-		justify-content: center;
-		transform: rotate(-45deg);
-		transform-origin: center;
-	}
-
-	.uni-arrow {
-		width: 8px;
-		height: 8px;
-		border-left-width: 2px;
-		border-left-style: solid;
-		border-left-color: #999999;
-		border-bottom-width: 2px;
-		border-bottom-style: solid;
-		border-bottom-color: #999999;
-	} */
 
 	.cp-mask {
 		position: fixed;
@@ -1966,9 +2268,9 @@ defineExpose({
 		top: 0;
 		right: 0;
 		bottom: 0;
-		background-color: rgba(0, 0, 0, 0.30);
+		background-color: var(--uni-sheet-overlay,rgba(0,0,0,0.3));
 		flex-direction: column;
-		z-index: 100;
+		z-index: 199;
 		opacity: 0;
 		transition-property: opacity;
 		transition-duration: 250ms;
@@ -1984,16 +2286,16 @@ defineExpose({
 		left: 0;
 		right: 0;
 		bottom: 0;
-		height: 80%;
-		background-color: #ffffff;
-		border-top-left-radius: 12px;
-		border-top-right-radius: 12px;
+		height: 85%;
+		background-color: var(--uni-sheet-bg);
+		border-top-left-radius: var(--uni-sheet-border-radius, 16px);
+		border-top-right-radius: var(--uni-sheet-border-radius, 16px);
 		flex-direction: column;
-		z-index: 102;
+		z-index: 200;
 		overflow: hidden;
 		transform: translateY(100%);
 		transition-property: transform;
-		transition-duration: 250ms;
+		transition-duration: 200ms;
 		transition-timing-function: ease-out;
 	}
 
@@ -2010,10 +2312,9 @@ defineExpose({
 		flex-direction: row;
 		align-items: center;
 		height: 44px;
-		background-color: #ffffff;
 		border-bottom-width: 1px;
 		border-bottom-style: solid;
-		border-bottom-color: #eeeeee;
+		border-bottom-color: var(--uni-separator,#e7e7e8)
 	}
 
 	.cp-close {
@@ -2028,6 +2329,7 @@ defineExpose({
 		z-index: 2;
 	}
 
+	/* #ifdef uniVersion < 5.36 */
 	.cp-close-line {
 		width: 16px;
 		height: 2px;
@@ -2040,6 +2342,7 @@ defineExpose({
 		position: absolute;
 		transform: rotate(-45deg);
 	}
+	/* #endif */
 
 	/* 确认模式：左上角关闭按钮变为取消文字 */
 	.cp-close-cancel {
@@ -2050,7 +2353,6 @@ defineExpose({
 
 	.cp-cancel-text {
 		font-size: 15px;
-		color: #2979ff;
 	}
 
 	/* 确认模式：右上角确定按钮 */
@@ -2069,8 +2371,7 @@ defineExpose({
 
 	.cp-confirm-text {
 		font-size: 15px;
-		font-weight: 500;
-		color: #2979ff;
+		color: var(--uni-primary-color);
 	}
 
 	.cp-title-wrap {
@@ -2089,7 +2390,6 @@ defineExpose({
 		font-size: 15px;
 		font-weight: 500;
 		text-align: center;
-		color: #333333;
 	}
 
 	.cp-title-wrap-confirm {
@@ -2113,17 +2413,15 @@ defineExpose({
 		height: 28px;
 		align-items: center;
 		padding: 10px 16px;
-		background-color: #ffffff;
 		border-top-width: 1px;
 		border-top-style: solid;
-		border-top-color: #eeeeee;
+		border-top-color: var(--uni-separator,#e7e7e8);
 	}
 
 	.cp-preview-text {
 		flex: 1;
 		text-align: center;
 	}
-
 
 	.cp-cal {
 		width: 100%;
@@ -2141,17 +2439,13 @@ defineExpose({
 		outline: none;
 	}
 
-	.cp-trigger--disabled {
-		cursor: not-allowed;
+	.uni-field-disabled {
+		pointer-events: none;
 	}
 
-	.cp-trigger:not(.cp-trigger--disabled):focus .uni-field-default {
-		border-color: #2979ff;
-		box-shadow: 0 0 0 3px rgba(41, 121, 255, 0.24);
-	}
-
-	.cp-mask {
-		cursor: pointer;
+	.cp-trigger:not(.uni-field-disabled):focus .uni-field-default {
+		border-color: var(--uni-primary-color);
+		/* box-shadow: 0 0 0 3px rgba(41, 121, 255, 0.24); */
 	}
 
 	.cp-close {
@@ -2159,9 +2453,9 @@ defineExpose({
 		outline: none;
 	}
 
-	.cp-close:focus .cp-close-line {
-		background-color: #2979ff;
-	}
+	/* .cp-close:focus .cp-close-line {
+		background-color: var(--uni-primary-color);
+	} */
 
 	.cp-close-cancel:focus .cp-cancel-text {
 		opacity: 0.7;
@@ -2181,10 +2475,12 @@ defineExpose({
 	/* Web 宽屏：弹层由组件内联样式锚定触发区，关闭过渡与遮罩淡入 */
 	@media all and (min-width: 700px) {
 		.cp-popup {
-			border-radius: 12px;
+			background-color: var(--uni-dropdown-bg, #ffffff);
+			height: auto !important;
+			border-radius: var(--uni-dropdown-border-radius,6px) ;
+			box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 			transition-duration: 0ms;
 		}
-
 		.cp-mask {
 			opacity: 1;
 			transition-duration: 0ms;
@@ -2206,12 +2502,13 @@ defineExpose({
 	.cp-cal-wide-second {
 		border-left-width: 1px;
 		border-left-style: solid;
-		border-left-color: #eeeeee;
+		border-left-color: var(--uni-separator, #e7e7e8);
 	}
 
 	@media (prefers-color-scheme: dark) {
+		/* #ifdef uniVersion <5.41 */
 		.uni-field-default {
-			background-color: #3b3b3b;
+			background-color: #2c2c2c;
 			border-color: rgba(255, 255, 255, 0.18);
 		}
 
@@ -2223,9 +2520,9 @@ defineExpose({
 			color: #ffffff;
 		}
 
-		.cp-trigger-disabled {
+		/* .cp-trigger-disabled {
 			background-color: rgba(255, 255, 255, 0.04);
-		}
+		} */
 
 		.cp-trigger-value-disabled {
 			color: rgba(255, 255, 255, 0.40);
@@ -2235,6 +2532,18 @@ defineExpose({
 			color: rgba(255, 255, 255, 0.35);
 		}
 
+		.cp-close-line {
+			background-color: #cccccc;
+		}
+
+		.cp-cancel-text {
+			color: #64b5f6;
+		}
+
+		.cp-confirm-text {
+			color: #64b5f6;
+		}
+		/* #endif */
 		/* .uni-arrow {
 			border-left-color: #ffffff;
 			border-bottom-color: #ffffff;
@@ -2257,17 +2566,7 @@ defineExpose({
 			color: #ffffff;
 		}
 
-		.cp-close-line {
-			background-color: #cccccc;
-		}
 
-		.cp-cancel-text {
-			color: #64b5f6;
-		}
-
-		.cp-confirm-text {
-			color: #64b5f6;
-		}
 
 		.cp-footer {
 			background-color: #2c2c2c;
@@ -2289,7 +2588,11 @@ defineExpose({
 		.cp-popup,
 		.cp-header,
 		.cp-footer {
-			background-color: #3b3b3b;
+			background-color: var(--uni-dropdown-bg ,#252525);
+		}
+
+		.cp-popup {
+			box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
 		}
 	}
 	/* #endif */

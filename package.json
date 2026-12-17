@@ -6,6 +6,26 @@
 	"license": "Apache-2.0",
 	"scripts": {
 		"build:changelog": "node scripts/collect-changelog.js",
+		"icons:build": "node tools/uni-icons/scripts/build.mjs",
+		"icons:candidates:build": "node tools/uni-icons/scripts/build-deepseek-candidates.mjs",
+		"icons:candidates:check": "node tools/uni-icons/scripts/build-deepseek-candidates.mjs --check",
+		"icons:check": "node tools/uni-icons/scripts/check.mjs",
+		"icons:ci": "npm run icons:test && npm run icons:check && npm run icons:candidates:check",
+		"icons:lock": "node tools/uni-icons/scripts/lock.mjs",
+		"icons:normalize": "node tools/uni-icons/scripts/normalize.mjs",
+		"icons:studio": "node tools/uni-icons/scripts/studio.mjs",
+		"icons:test": "node --test tools/uni-icons/tests/*.test.mjs",
+		"nav-bar:test": "node --experimental-strip-types --test tools/uni-nav-bar/tests/*.test.mjs",
 		"update:version": "node scripts/update-sync-version.js"
+	},
+	"engines": {
+		"node": ">=22"
+	},
+	"devDependencies": {
+		"@xmldom/xmldom": "0.9.12",
+		"svg2ttf": "6.1.0",
+		"svgo": "3.3.5",
+		"svgpath": "2.1.5",
+		"woff2-encode-wasm": "0.1.3"
 	}
 }

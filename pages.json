@@ -43,15 +43,6 @@
 				},
 				// #ifndef (APP-IOS || APP-HARMONY) && !VUE3-VAPOR
 				{
-					"path": "combox/combox",
-					"style": {
-						"navigationBarTitleText": "uni-combox（已废弃）"
-						// #ifdef MP-ALIPAY
-						,"allowsBounceVertical": "NO"
-						// #endif
-					}
-				},
-				{
 					"path": "combobox/combobox",
 					"style": {
 						"navigationBarTitleText": "uni-combobox"
@@ -100,16 +91,39 @@
 				{
 					"path": "backarrow-circle/backarrow-circle",
 					"style": {
+						// #ifdef APP-IOS
+						"iosVerticalBarBehavior": "automatic",
+						// #endif
 						// #ifndef MP-ALIPAY
-						"navigationBarTitleText": "uni-backarrow-circle",
-						"navigationStyle": "custom"
+						"navigationStyle": "custom",
 						// #endif
 						// #ifdef MP-ALIPAY
-						,
+						"navigationBarTitleText": "",
 						"transparentTitle": "always",
-						"allowsBounceVertical": "NO"
+						"titlePenetrate": "YES",
+						"allowsBounceVertical": "NO",
 						// #endif
-						,"navigationBarTextStyle":"black"
+						"navigationBarTextStyle":"black"
+					}
+				},
+				{
+					"path": "nav-bar/nav-bar-adaptive",
+					"style": {
+						"navigationBarTitleText": "窗口自适应导航栏",
+						"navigationStyle": "custom",
+						"pageOrientation": "auto",
+						"iosVerticalBarBehavior": "automatic",
+						"disableScroll": true
+					}
+				},
+				{
+					"path": "nav-bar/nav-bar-adaptive-detail",
+					"style": {
+						"navigationBarTitleText": "二级自适应导航栏",
+						"navigationStyle": "custom",
+						"pageOrientation": "auto",
+						"iosVerticalBarBehavior": "automatic",
+						"disableScroll": true
 					}
 				},
 				{
@@ -127,6 +141,16 @@
 						// #ifdef MP-ALIPAY
 						,"allowsBounceVertical": "NO"
 						// #endif
+					}
+				},
+				{
+					"path": "tab-bar/tab-bar-adaptive",
+					"style": {
+						"navigationBarTitleText": "TabBar 窗口自适应",
+						"navigationStyle": "custom",
+						"pageOrientation": "auto",
+						"iosVerticalBarBehavior": "automatic",
+						"disableScroll": true
 					}
 				},
 				{
@@ -211,14 +235,14 @@
 					"style": {
 						"navigationBarTitleText": "Icons 图标"
 					}
-				},
-				{
+				}
+				,{
 					"path": "easyinput/easyinput",
 					"style": {
 						"navigationBarTitleText": "Easyinput 增强输入框"
 					}
-				},
-				{
+				}
+				,{
 					"path": "forms/forms",
 					"style": {
 						"navigationBarTitleText": "uni-forms 表单"
@@ -253,8 +277,16 @@
 					"style": {
 						"navigationBarTitleText": "表单项布局"
 					}
-				},
-				{
+				}
+				// #ifdef VUE3-VAPOR || MP
+				,{
+					"path": "expandable-text/expandable-text",
+					"style": {
+						"navigationBarTitleText": "可折叠文本"
+					}
+				}
+				// #endif
+				,{
 					"path": "sidebar/sidebar",
 					"style": {
 						"navigationBarTitleText": "uni-sidebar"
@@ -264,40 +296,6 @@
 					"path": "data-checkbox/data-checkbox",
 					"style": {
 						"navigationBarTitleText": "uni-data-checkbox"
-					}
-				},
-				{
-					"path": "data-checkbox/alipay-label-event",
-					"style": {
-						"navigationBarTitleText": "label 点击验证"
-					}
-				},
-				{
-					"path": "data-vertical-marquee/data-vertical-marquee",
-					"style": {
-						"navigationBarTitleText": "uni-data-vertical-marquee"
-					}
-				},
-				// #ifdef VUE3-VAPOR || MP
-				{
-					"path": "expandable-text/expandable-text",
-					"style": {
-						"navigationBarTitleText": "可折叠文本"
-					}
-				}
-				// #endif
-				// #ifdef VUE3-VAPOR
-				,
-				{
-					"path": "calendar-view/calendar-view",
-					"style": {
-						"navigationBarTitleText": "calendar-view"
-					}
-				},
-				{
-					"path": "calendar-picker/calendar-picker",
-					"style": {
-						"navigationBarTitleText": "calendar-picker"
 					}
 				},
 				{
@@ -313,23 +311,56 @@
 					}
 				},
 				{
+					"path": "data-vertical-marquee/data-vertical-marquee",
+					"style": {
+						"navigationBarTitleText": "uni-data-vertical-marquee"
+					}
+				},
+				{
+					"path": "calendar-view/calendar-view",
+					"style": {
+						"navigationBarTitleText": "calendar-view"
+					}
+				},
+				{
+					"path": "calendar-picker/calendar-picker",
+					"style": {
+						"navigationBarTitleText": "calendar-picker"
+					}
+				},
+				{
 					"path": "file-picker/file-picker",
 					"style": {
 						"navigationBarTitleText": "uni-file-picker"
 					}
+				},
+				{
+					"path": "forms/allform",
+					"style": {
+						"navigationBarTitleText": "allform"
+					}
+				},
+				{
+					"path": "card-group/card-group",
+					"style": {
+						"navigationBarTitleText": "card-group"
+					}
 				}
-				// #endif
+				// ,{
+				// 	"path": "card-group/card-group-no-radius",
+				// 	"style": {
+				// 		"navigationBarTitleText": "card-group-no-radius"
+				// 	}
+				// }
 			]
 		}
 	],
 	"globalStyle": {
-		"navigationBarTextStyle": "white",
-		// #ifndef MP-ALIPAY
-		"navigationBarTitleText": "uni-ui x",
-		// #endif
-		"navigationBarBackgroundColor": "#00aaff",
-		"backgroundColor": "@backgroundColor",
-		"backgroundColorContent": "@backgroundColorContent"
+		// "navigationBarTextStyle": "white",
+		"navigationBarTitleText": "uni-ui x"
+		// "navigationBarBackgroundColor": "#00aaff"
+		// "backgroundColor": "@backgroundColor",
+		// "backgroundColorContent": "@backgroundColorContent"
 	},
 	"condition": {
 		"current": 0,

@@ -1,0 +1,348 @@
+.uni-data-tree {
+  position: relative;
+}
+
+.uni-data-tree-input {
+  position: relative;
+  min-width: 60px;
+}
+
+.uni-down-arrow-iconfont{
+	font-family: uni-icon;
+	transform: rotate(-90deg);
+	font-weight: bold;
+	font-size: 18px;
+	color: var(--uni-text);
+	margin-left: auto;
+}
+
+.uni-field-default {
+	position: relative;
+	flex-direction: row;
+	align-items: center;
+	min-height: 32px;
+	padding: 0px var(--uni-field-padding-left, 8px);
+	border-radius: var(--uni-field-border-radius, 5px);
+	border: 1px solid var(--uni-border,#e5e5e5);
+	background-color: var(--uni-field-fill);
+	/* #ifdef WEB */
+	transition-property: border-color;
+	transition-duration: 0.2s;
+	/* #endif */
+}
+.uni-value-default {
+	font-size: 14px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.uni-palceholder {
+	color:var(--uni-placeholder-text);
+	font-size: 14px;
+	flex: 1;
+}
+.uni-value-disabled {
+	color: var(--uni-disabled-text,rgba(60, 60, 67, 0.3));
+}
+
+.uni-field-loading {
+  display: flex;
+  justify-content: center;
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  padding-left: 4px;
+}
+
+.error-text {
+  flex: 1;
+  font-size: 12px;
+  color: var(--uni-system-red, rgb(255, 59, 48));
+}
+
+.selected-path {
+  flex: 1;
+  flex-direction: row;
+  overflow: hidden;
+}
+
+.load-more {
+  width: 40px;
+}
+
+.selected-list {
+  flex-direction: row;
+  flex-wrap: nowrap;
+	flex: 1;
+}
+
+.selected-item {
+  flex-direction: row;
+  flex-wrap: nowrap;
+}
+
+.input-split-line {
+  margin-left: 4px;
+  margin-right: 4px;
+  color: var(--uni-secondary-text);
+	font-size: 14px;
+}
+
+.arrow-area {
+  margin-left: auto;
+}
+
+/* #ifdef uniVersion<5.36 */
+.arrow-area {
+  position: relative;
+  padding: 0 12px;
+  justify-content: center;
+  transform: rotate(-45deg);
+  transform-origin: center;
+}
+.input-arrow {
+  width: 8px;
+  height: 8px;
+  border-left-width: 2px;
+  border-left-style: solid;
+  border-left-color: #999999;
+  border-bottom-width: 2px;
+  border-bottom-style: solid;
+  border-bottom-color: #999999;
+}
+/* #endif */
+
+.uni-data-tree-mask {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background-color: var(--uni-sheet-overlay, rgba(0, 0, 0, 0.30));
+  z-index: 199;
+  opacity: 0;
+  transition-property: opacity;
+  transition-duration: 250ms;
+  transition-timing-function: ease-out;
+}
+
+.uni-data-tree-mask-active {
+  opacity: 1;
+}
+
+.uni-data-tree-dialog {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 85%;
+  background-color: var(--uni-sheet-bg, #ffffff);
+  border-top-left-radius: var(--uni-sheet-border-radius, 16px);
+  border-top-right-radius: var(--uni-sheet-border-radius, 16px);
+  z-index: 200;
+  overflow: hidden;
+  transform: translateY(100%);
+  transition-property: transform;
+  transition-duration: 250ms;
+  transition-timing-function: ease-out;
+  flex-direction: column;
+}
+
+.uni-data-tree-dialog-active {
+  transform: translateY(0);
+}
+
+.uni-data-tree-dialog-drag {
+  transition-duration: 0ms;
+}
+
+.dialog-body {
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.dialog-caption {
+  position: relative;
+  flex-direction: row;
+  align-items: center;
+  height: 44px;
+  border-bottom-width: 1px;
+  border-bottom-style: solid;
+  border-bottom-color: var(--uni-border, #e5e5e5);
+}
+
+.dialog-title {
+  flex: 1;
+  height: 44px;
+  padding-left: 44px;
+  padding-right: 44px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 500;
+  /* color: #333333; */
+  line-height: 44px;
+}
+
+.dialog-close {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 44px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.uni-close {
+  font-family: uni-icon;
+  font-size: 20px;
+}
+
+/* #ifdef uniVersion < 5.36 */
+.dialog-close-plus {
+  width: 16px;
+  height: 2px;
+  background-color: #999999;
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+
+.dialog-close-rotate {
+  position: absolute;
+  transform: rotate(-45deg);
+}
+/* #endif */
+
+/* #ifdef WEB */
+.uni-data-tree-input {
+  cursor: pointer;
+  outline: none;
+}
+
+.uni-field-disabled {
+  pointer-events: none;
+}
+
+.uni-data-tree-input:not(.uni-field-disabled):focus .uni-field-default {
+  border-color: var(--uni-primary-color);
+  /* box-shadow: 0 0 0 3px rgba(41, 121, 255, 0.24); */
+}
+
+.dialog-close {
+  cursor: pointer;
+  outline: none;
+}
+
+.dialog-close:focus .dialog-close-plus {
+  background-color: var(--uni-primary-color);
+}
+/* #endif */
+
+/* #ifdef WEB */
+/* Web 宽屏：picker 按下拉浮层展示，位置与宽度由组件内联样式锚定触发区 */
+@media all and (min-width: 768px) {
+  .uni-data-tree-dialog {
+    position: fixed;
+    left: 0;
+    top: 0;
+    right: auto;
+    bottom: auto;
+    width: 100%;
+    height: auto;
+    min-height: 150px;
+    max-height: 50vh;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--uni-border);
+    border-radius: var(--uni-dropdown-border-radius,6px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    box-sizing: border-box;
+    /* 宽屏下不使用滑入/滑出动画，直接显示 */
+    transform: none;
+    transition-duration: 0ms;
+  }
+
+  .uni-data-tree-dialog-active {
+    transform: none;
+  }
+
+  .uni-data-tree-mask {
+    opacity: 0;
+    transition-duration: 0ms;
+  }
+
+  .dialog-caption {
+    display: none;
+  }
+}
+/* #endif */
+
+/* #ifdef uniVersion <5.41 */
+@media (prefers-color-scheme: dark) {
+  .input-value {
+    background-color: #2c2c2c;
+    border-color: rgba(255, 255, 255, 0.18);
+  }
+
+  .value-class-default {
+    color: #ffffff;
+  }
+
+  .placeholder {
+    color: rgba(255, 255, 255, 0.35);
+  }
+
+  .input-arrow {
+    border-left-color: #ffffff;
+    border-bottom-color: #ffffff;
+  }
+
+  .error-text {
+    color: rgb(255, 91, 95);;
+  }
+
+  .uni-data-tree-dialog {
+    background-color: #2c2c2c;
+  }
+
+  .dialog-caption {
+    background-color: #2d2d2d;
+    border-bottom-color: rgba(255, 255, 255, 0.12);
+  }
+
+  .dialog-title {
+    color: #ffffff;
+  }
+
+  .dialog-close-plus {
+    background-color: #cccccc;
+  }
+}
+/* #endif */
+
+/* #ifdef WEB */
+@media (prefers-color-scheme: dark) {
+  .uni-data-tree-input:focus .input-value {
+    border-color: #91caff;
+  }
+
+  .dialog-close:focus .dialog-close-plus {
+    background-color: #91caff;
+  }
+}
+/* #endif */
+
+/* #ifdef WEB */
+/* Web 宽屏下拉浮层的暗黑配色 */
+@media all and (min-width: 700px) and (prefers-color-scheme: dark) {
+  .uni-data-tree-dialog {
+    background-color: var(--uni-dropdown-bg);
+    border: 1px solid var(--uni-border,#e5e5e5);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+  }
+}
+/* #endif */
