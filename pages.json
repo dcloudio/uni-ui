@@ -15,6 +15,12 @@
 			"style": {
 				"navigationBarTitleText": "theme-change"
 			}
+		},
+		{
+			"path": "pages/css-theme/css-theme",
+			"style": {
+				"navigationBarTitleText": "css-theme"
+			}
 		}
 	],
 	"subPackages": [
