@@ -63,6 +63,7 @@ uni-ui x 没有写死的颜色和文字:
 | uni-data-checkbox | [数据选择器](https://ext.dcloud.net.cn/plugin?name=uni-data-checkbox-x) |
 | uni-drag-cell | [可拖拽排序组件](https://ext.dcloud.net.cn/plugin?name=uni-drag-cell) |
 | uni-easyinput | [增强输入框](https://ext.dcloud.net.cn/plugin?name=uni-easyinput-x) |
+| uni-expandable-text | [可折叠文本](https://ext.dcloud.net.cn/plugin?name=uni-expandable-text) |
 | uni-fab-button | [uni-fab-button](https://ext.dcloud.net.cn/plugin?name=uni-fab-button) |
 | uni-index-bar | [uni-index-bar](https://ext.dcloud.net.cn/plugin?name=uni-index-bar) |
 | uni-forms | [表单](https://ext.dcloud.net.cn/plugin?name=uni-forms-x) |
