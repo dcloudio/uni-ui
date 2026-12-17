@@ -131,3 +131,14 @@ G1采用后，实底蓝/主色小字/状态小字分工，并使用足够对比�
 第二阶段日历范围/触发器/示例修复，以及第三阶段Forms、EasyInput、NumberBox、DataCheckbox均为组件或对应示例的局部规则；以`3fb5465`为基线，`uni-spec.css/common/uni.css/App.uvue/pages.json/manifest.json/AGENTS.md`新增/修改/删除0。图标static迁移来自已提交dev修改，仅路径同步，字体内容未变。
 
 `-apple-system,HelveticaNeue`位于官方Web SDK，不在本仓库；核查结论见UI规范4.1。不为删SDK样式而在App/全局添加覆盖，不引入Geist，不把浏览器隔离字体实验当作原生兼容证明。
+
+## 2026-12-17 Web 焦点样式与交互边界复核
+
+- 本轮用户授权统一 `:focus-visible`、`--uni-primary-focus`、1px 外框，亮色 `#007AFF`、暗色 `#8FADE0`；外框不使用主色变量、2px 或 inset。外观触发规则的统一不代表授权重写 Tab 或键盘选择规则。
+- 上一轮曾修改 DataCheckbox label 的 tabindex、原生模式的按键分发及 allform label 的 tabindex。本轮按用户补充要求全部撤回，对应新增测试也撤回。当前所有已修改 SFC 的模板均与 HEAD `c79d67e` 一致；脚本只有 DataPicker 的关闭回焦修复存在差异。原有 Tab、Space/Enter、禁用与选择事件处理沿用 HEAD。
+- 外观范围还包含外框承载位置、重复外框抑制及裁剪边界修复，不能把这些声称为仅替换色值。尤其把 inset 改成外框后，会暴露原先 `overflow:hidden` 不留绘制空间的问题。按钮横排在焦点存在时放开绘制；FormItem 的 row/control-column/control-line/body 原有四层裁剪已实际复现，使用低优先级 Web 规则放开默认布局，保留 content-class 的显式裁剪优先级。
+- 原生 input/textarea 的标签选择器会被 SDK 编译为组件宿主，不能命中实际内部输入节点。公共 Web 样式改用内部 `.uni-input-input` / `.uni-textarea-textarea` 类匹配 `:focus-visible`，只在宿主绘制统一外框，不增加焦点入口。按用户要求纳入已有 `common/uni.css` 的 Web 条件块，沿用 App 原有入口；已删除自行拆出的 `uni-focus.css` 及其独立引入。
+- DataPicker 原有关闭逻辑卸载被聚焦弹层后，activeElement 落到 body。新增的唯一交互修复：卸载前，若焦点仍在本弹层内，回到此实例的触发器；用户已转到其他控件时不抢焦点。没有增加监听、定时器、Tab 循环或新的选择按键。
+- 实测正式 forms/controls 页原有七个入口：input、textarea、switch、easyinput、combobox、校验和重置按钮，外框无祖先裁剪；1000px 亮色、500px 亮暗色检查通过。原生 picker、三方示例控件原本没有 Tab 入口，属于既有交互缺口，本轮未补功能。DataCheckbox 原生 label/control 的重复停靠及 Space 事件链问题仍需另立交互任务，不以样式修改顺带处理。
+- DataPicker 宽屏关闭按钮、窄屏 Esc 取消后，均回到第二个触发器实例；窄屏等待原有关闭动画结束验证。暗色实际外框为 `rgb(143,173,224)`、1px。官方 HBuilderX 5.42 Web Vapor 构建、68 项相关测试、22 个 SFC 的六平台语法/模板/原生 CSS 静态检查通过；未据此宣称 App/小程序设备验收。
+- 本次补修前后图：[按钮与表单外框裁剪](效果对比/焦点20261217/03-按钮与表单外框裁剪-补修对比.png)。对比基线是本次补修前的上一轮工作区样式，不是 HEAD；原始截图和测试日志在 `/private/tmp/ui-focus-20261217/`。未提交、推送。

@@ -2726,6 +2726,11 @@ watch(() => [contentRef.value, headerRef.value, footerRef.value], () => {
 	}
 
 	/* #ifdef WEB */
+	/* 只放开触发器的承载层；文字省略和弹层自身仍保持裁剪。 */
+	.uni-calendar-picker,
+	.cp-trigger {
+		overflow: visible;
+	}
 	.cp-trigger {
 		outline: none;
 	}
@@ -2740,7 +2745,7 @@ watch(() => [contentRef.value, headerRef.value, footerRef.value], () => {
 	}
 
 	.uni-calendar-picker:not(.uni-bare) .cp-trigger:not(.uni-field-disabled):focus-visible .uni-field-default:not(.uni-bare) {
-		border-color: var(--uni-primary-focus, rgba(0, 122, 255, 0.35));
+		box-shadow: 0 0 0 1px var(--uni-primary-focus, #007aff);
 	}
 
 	.cp-close {
@@ -2748,13 +2753,17 @@ watch(() => [contentRef.value, headerRef.value, footerRef.value], () => {
 		outline: none;
 	}
 
-	/* .cp-close:focus .cp-close-line {
-		background-color: var(--uni-primary-color);
-	} */
-
-	.cp-close:focus-visible,
-	.cp-confirm-action:focus-visible {
-		box-shadow: inset 0 0 0 2px var(--uni-primary-color, #007aff);
+	.cp-close:focus-visible::after,
+	.cp-confirm-action:focus-visible::after {
+		content: "";
+		position: absolute;
+		left: 6px;
+		right: 6px;
+		top: 6px;
+		bottom: 6px;
+		border-radius: 4px;
+		pointer-events: none;
+		box-shadow: 0 0 0 1px var(--uni-primary-focus, #007aff);
 	}
 
 	.cp-confirm-action {
@@ -2795,7 +2804,7 @@ watch(() => [contentRef.value, headerRef.value, footerRef.value], () => {
 	.cp-popup-dropdown.cp-popup-active { opacity: 1; }
 	.cp-popup-dropdown .cp-body { flex: none; flex-shrink: 1; }
 	.uni-calendar-picker:not(.uni-bare) .cp-trigger:not(.uni-field-disabled):focus-visible .uni-field-default:not(.uni-bare) {
-		box-shadow: inset 0 0 0 2px var(--uni-primary-color, #007aff);
+		box-shadow: 0 0 0 1px var(--uni-primary-focus, #007aff);
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.cp-popup, .cp-mask { transition-duration: 0ms; }
@@ -2833,7 +2842,7 @@ watch(() => [contentRef.value, headerRef.value, footerRef.value], () => {
 
 		/* #ifdef WEB */
 		.uni-calendar-picker:not(.uni-bare) .cp-trigger:not(.uni-field-disabled):focus-visible .uni-field-default:not(.uni-bare) {
-			border-color: var(--uni-primary-focus, rgba(64, 156, 255, 0.45));
+			box-shadow: 0 0 0 1px var(--uni-primary-focus, #007aff);
 		}
 		/* #endif */
 
@@ -2853,10 +2862,6 @@ watch(() => [contentRef.value, headerRef.value, footerRef.value], () => {
 			background-color: var(--uni-dropdown-bg, #252525);
 			border-color: var(--uni-border, #383838);
 			box-shadow: 0 4px 12px var(--uni-popover-shadow, rgba(0, 0, 0, 0.28));
-		}
-		.cp-close:focus-visible,
-		.cp-confirm-action:focus-visible {
-		box-shadow: inset 0 0 0 2px var(--uni-primary-color, #007aff);
 		}
 		/* #endif */
 	}

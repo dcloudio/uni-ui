@@ -696,6 +696,24 @@ defineExpose({
 }
 
 /* #ifdef WEB */
+.uni-data-checkbox__label .uni-data-checkbox__control:focus-visible {
+	outline: none;
+	box-shadow: none;
+}
+/* 仅Web选项容器放开绘制边界，不改变选项尺寸、间距或选择状态。 */
+.uni-data-checkbox__group { overflow: visible; }
+.uni-data-checkbox__label:focus-visible,
+.uni-data-checkbox__label:has(.uni-data-checkbox__control:focus-visible),
+.uni-data-checkbox__label--tag:focus-visible,
+.uni-data-checkbox__label--button:focus-visible { z-index: 1; }
+.uni-data-checkbox__label--button:first-child {
+	border-top-left-radius: var(--uni-field-border-radius, 5px);
+	border-bottom-left-radius: var(--uni-field-border-radius, 5px);
+}
+.uni-data-checkbox__label--button:last-child {
+	border-top-right-radius: var(--uni-field-border-radius, 5px);
+	border-bottom-right-radius: var(--uni-field-border-radius, 5px);
+}
 .uni-data-checkbox__label,
 .uni-data-checkbox__label--tag,
 .uni-data-checkbox__label--button {
@@ -703,13 +721,14 @@ defineExpose({
 	outline: none;
 }
 .uni-data-checkbox__label:not(.uni-data-checkbox__label--disabled):focus-visible,
+.uni-data-checkbox__label:not(.uni-data-checkbox__label--disabled):has(.uni-data-checkbox__control:focus-visible),
 .uni-data-checkbox__label--tag:not(.uni-data-checkbox__label--disabled):focus-visible,
 .uni-data-checkbox__label--button:not(.uni-data-checkbox__label--disabled):focus-visible {
-	box-shadow: inset 0 0 0 2px var(--uni-primary-color, #007aff);
+	box-shadow: 0 0 0 1px var(--uni-primary-focus, #007aff);
 }
 .uni-data-checkbox__tag-selected:not(.uni-data-checkbox__label--disabled):focus-visible,
 .uni-data-checkbox__label--button-selected:not(.uni-data-checkbox__label--disabled):focus-visible {
-	box-shadow: inset 0 0 0 2px var(--uni-page-bg, #ffffff);
+	box-shadow: 0 0 0 1px var(--uni-primary-focus, #007aff);
 }
 .uni-data-checkbox__label--disabled {
 	cursor: default;
@@ -753,11 +772,11 @@ defineExpose({
 	.uni-data-checkbox__label:not(.uni-data-checkbox__label--disabled):focus-visible,
 	.uni-data-checkbox__label--tag:not(.uni-data-checkbox__label--disabled):focus-visible,
 	.uni-data-checkbox__label--button:not(.uni-data-checkbox__label--disabled):focus-visible {
-		box-shadow: inset 0 0 0 2px var(--uni-primary-color, #409cff);
+		box-shadow: 0 0 0 1px var(--uni-primary-focus, #007aff);
 	}
 	.uni-data-checkbox__tag-selected:not(.uni-data-checkbox__label--disabled):focus-visible,
 	.uni-data-checkbox__label--button-selected:not(.uni-data-checkbox__label--disabled):focus-visible {
-		box-shadow: inset 0 0 0 2px var(--uni-page-bg, #191919);
+		box-shadow: 0 0 0 1px var(--uni-primary-focus, #007aff);
 	}
 	@media (hover: hover) {
 		.uni-data-checkbox__label--list:not(.uni-data-checkbox__label--disabled):hover,

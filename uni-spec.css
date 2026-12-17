@@ -7,8 +7,8 @@
   --uni-primary-color: #007aff;
 	/* 按下深蓝 */
 	--uni-primary-pressed: #005fcc;
-	/* 置焦边框半透明蓝 */
-	--uni-primary-focus: rgba(0, 122, 255, 0.35);
+	/* 键盘置焦外框 */
+	--uni-primary-focus: #007aff;
 	/* 禁用时的主色 如主按钮的禁用时背景色和前景色 */
 	--uni-primary-disabled-bg : rgba(0, 122, 255, 0.6);
 	--uni-primary-disabled-color: rgba(255,255,255,0.6);
@@ -154,7 +154,7 @@
        ========================================== */
 		--uni-primary-color: #409cff;
 		--uni-primary-pressed: #3188e8;
-		--uni-primary-focus: rgba(64, 156, 255, 0.45);
+		--uni-primary-focus: #8fade0;
 
 		--uni-system-blue: #409cff;
     --uni-system-green: #40d878;

@@ -938,6 +938,13 @@
 </script>
 
 <style>
+	/* #ifdef WEB */
+	/* 默认布局层允许外框越界；低优先级保留 content-class 的显式裁剪。 */
+	:where(.uni-forms-item, .uni-forms-item__row, .uni-forms-item__control-column,
+		.uni-forms-item__control-line, .uni-forms-item__body)[uni-view]:where(:has(:focus-visible)) {
+		overflow: visible;
+	}
+	/* #endif */
 	.uni-forms-item {
 		width: 100%;
 		flex-direction: column;

@@ -130,10 +130,10 @@
 	}
 
 	.fab:focus-visible {
-		box-shadow: inset 0 0 0 2px var(--uni-page-bg, #ffffff), 0 1px 5px 2px rgba(0, 0, 0, .3);
+		box-shadow: 0 0 0 1px var(--uni-primary-focus, #007aff), 0 1px 5px 2px rgba(0, 0, 0, .3);
 	}
 	@media (prefers-color-scheme: dark) {
-		.fab:focus-visible { box-shadow: inset 0 0 0 2px var(--uni-page-bg, #191919), 0 1px 5px 2px rgba(0, 0, 0, .3); }
+		.fab:focus-visible { box-shadow: 0 0 0 1px var(--uni-primary-focus, #007aff), 0 1px 5px 2px rgba(0, 0, 0, .3); }
 	}
 
 	/* #endif */

@@ -366,7 +366,7 @@ function onKeydown(event : KeyboardEvent) : void {
   }
   /* #ifdef WEB */
   .rate-interactive:focus-visible {
-    box-shadow: 0 0 0 1px var(--uni-primary-focus, #409cff);
+    box-shadow: 0 0 0 1px var(--uni-primary-focus, #007aff);
   }
   /* #endif */
 }

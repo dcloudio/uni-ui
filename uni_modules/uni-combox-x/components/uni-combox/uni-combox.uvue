@@ -1037,6 +1037,11 @@ onBackPress(() : boolean => {
 	}
 }
 
+.uni-combox { overflow: visible; }
+.uni-combox__field:not(.uni-combox__field--disabled):has(:focus-visible) {
+	box-shadow: 0 0 0 1px var(--uni-primary-focus, #007aff);
+}
+.uni-combox__field [uni-input]:has(:focus-visible) { box-shadow: none; }
 .uni-combox__field {
 	outline: none;
 	cursor: pointer;
@@ -1049,7 +1054,7 @@ onBackPress(() : boolean => {
 }
 
 .uni-combox__field:not(.uni-combox__field--disabled):focus-visible {
-	box-shadow: inset 0 0 0 2px var(--uni-primary-color, #007aff);
+	box-shadow: 0 0 0 1px var(--uni-primary-focus, #007aff);
 }
 
 .uni-combox__arrow-wrap {
@@ -1116,7 +1121,7 @@ onBackPress(() : boolean => {
 
 	/* #ifdef WEB */
 	.uni-combox__field:not(.uni-combox__field--disabled):focus-visible {
-		box-shadow: inset 0 0 0 2px var(--uni-primary-color, #409cff);
+		box-shadow: 0 0 0 1px var(--uni-primary-focus, #007aff);
 	}
 
 	.uni-combox__option-row:hover {

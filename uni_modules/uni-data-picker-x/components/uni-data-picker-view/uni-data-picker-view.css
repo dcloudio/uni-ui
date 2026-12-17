@@ -154,6 +154,9 @@
 }
 
 /* #ifdef WEB */
+/* 滚动视口继续裁剪内容，选项四周留出1px焦点绘制空间。 */
+.selected-node-item { margin: 1px; }
+.list-item { width: calc(100% - 2px); margin: 1px; }
 .selected-node-item,
 .list-item {
   cursor: default;
@@ -165,17 +168,13 @@
   cursor: pointer;
 }
 
-.selected-node-item:not(.selected-node-item--disabled):focus-visible {
-  border-bottom-color: var(--uni-primary-color, #007aff);
-}
-
 .list-item:not(.list-item--disabled).list-item--highlight {
   background-color: var(--uni-hover-bg, rgba(0, 0, 0, 0.04));
 }
 
 .selected-node-item:not(.selected-node-item--disabled):focus-visible,
 .list-item:not(.list-item--disabled):focus-visible {
-  box-shadow: inset 0 0 0 2px var(--uni-primary-color, #007aff);
+  box-shadow: 0 0 0 1px var(--uni-primary-focus, #007aff);
 }
 
 .loading-cover {
@@ -220,11 +219,7 @@
   /* #ifdef WEB */
   .selected-node-item:not(.selected-node-item--disabled):focus-visible,
   .list-item:not(.list-item--disabled):focus-visible {
-    box-shadow: inset 0 0 0 2px var(--uni-primary-color, #409cff);
-  }
-
-  .selected-node-item:not(.selected-node-item--disabled):focus-visible {
-    border-bottom-color: var(--uni-primary-color, #409cff);
+    box-shadow: 0 0 0 1px var(--uni-primary-focus, #007aff);
   }
 
   .list-item:not(.list-item--disabled).list-item--highlight {

@@ -227,8 +227,8 @@
   }
 
   /* #ifdef WEB */
-  .datetime-input:focus-within {
-    border-color: var(--uni-primary-focus, rgba(0, 122, 255, 0.35));
+  .datetime-input:has(:focus-visible) {
+    box-shadow: 0 0 0 1px var(--uni-primary-focus, #007aff);
   }
   /* #endif */
 
@@ -244,8 +244,8 @@
     }
 
     /* #ifdef WEB */
-    .datetime-input:focus-within {
-      border-color: var(--uni-primary-focus, rgba(64, 156, 255, 0.45));
+    .datetime-input:has(:focus-visible) {
+      box-shadow: 0 0 0 1px var(--uni-primary-focus, #007aff);
     }
     /* #endif */
   }

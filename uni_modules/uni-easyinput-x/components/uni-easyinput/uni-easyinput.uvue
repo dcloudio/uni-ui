@@ -737,6 +737,12 @@
 	/* #endif */
 
 	/* #ifdef WEB */
+	.uni-field-default:not(.uni-bare):not(.uni-easyinput--disabled):has(.uni-easyinput__editor :focus-visible) {
+		box-shadow: 0 0 0 1px var(--uni-primary-focus, #007aff);
+	}
+	.uni-field-default .uni-easyinput__editor:has(:focus-visible) { box-shadow: none; }
+	.uni-field-default:has(.uni-easyinput__icon:focus-visible) { overflow: visible; }
+	.uni-easyinput__icon:focus-visible { z-index: 1; }
 	.uni-easyinput__field { box-sizing: border-box; }
 	.uni-easyinput__editor {
 	    width: 100%;
@@ -765,7 +771,7 @@
 	}
 	.uni-easyinput__icon { border-radius: 4px; }
 	.uni-easyinput__icon:focus-visible {
-		box-shadow: inset 0 0 0 2px var(--uni-primary-color, #007aff);
+		box-shadow: 0 0 0 1px var(--uni-primary-focus, #007aff);
 	}
 	/* #endif */
 	.uni-field-default.uni-bare {
@@ -793,7 +799,7 @@
 	    /* #ifdef WEB */
 	    .uni-easyinput__field.uni-value-disabled { color: var(--uni-disabled-text, rgba(255, 255, 255, 0.4)); }
 		.uni-easyinput__icon:focus-visible {
-			box-shadow: inset 0 0 0 2px var(--uni-primary-color, #409cff);
+			box-shadow: 0 0 0 1px var(--uni-primary-focus, #007aff);
 		}
 		/* #endif */
 	}

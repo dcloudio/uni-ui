@@ -769,6 +769,13 @@
       stopScrollFollow()
       stopWideOutside()
       // #endif
+      // #ifdef WEB
+      // 只在焦点仍在当前弹层内时回到触发器，不抢占用户已移至其他控件的焦点。
+      const popup = dialogRef.value as HTMLElement | null
+      if (popup != null && popup.contains(document.activeElement)) {
+        ;(anchorRef.value as HTMLElement | null)?.focus({ preventScroll: true })
+      }
+      // #endif
       isOpened.value = false
       emit('popupclosed')
     }, delay)

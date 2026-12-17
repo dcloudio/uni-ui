@@ -81,3 +81,32 @@ test('CalendarPicker keeps forward/backward Tab inside the popup and preserves b
   isOpened.value = false
   assert.equal(key('Tab', { shiftKey: true }), false)
 })
+
+test('DataPicker close returns focus to its own trigger without stealing focus outside', () => {
+  const source = fs.readFileSync(path.join(root, 'uni_modules/uni-data-picker-x/components/uni-data-picker/uni-data-picker.uvue'), 'utf8')
+  const script = preprocess(source.match(/<script[^>]*>([\s\S]*?)<\/script>/)[1], ctx, { type: 'js' })
+  const fn = parser.parse(script, { sourceType: 'module', plugins: ['typescript'] }).program.body.find(n => n.type === 'FunctionDeclaration' && n.id.name === 'hide')
+  const compiled = stripTypeScriptTypes('const actualHide = ' + script.slice(fn.start, fn.end), { mode: 'strip' })
+  for (const wide of [false, true]) for (const focusLeaves of [false, true]) {
+    const inside = {}, outside = {}, document = { activeElement: inside }
+    const isOpened = { value: true }, active = { value: true }
+    let finish, focused = 0, closed = 0
+    const noop = () => {}
+    const anchor = { focus(options) { assert.equal(options.preventScroll, true); focused++; document.activeElement = anchor } }
+    const popup = { contains: element => element === inside }
+    const actual = new Function('document', 'isOpened', 'active', 'isWide', 'dialogRef', 'anchorRef', 'setTimeout', 'clearDragStyle', 'resetDrag', 'stopResizeWatch', 'stopScrollFollow', 'stopWideOutside', 'emit', `
+      let positionRequestId = 0, animating = false, wideReady = true
+      const POPUP_DURATION = 250, dialogStyle = { value: '' }, anchorStyle = { value: '' }
+      ${compiled}
+      return actualHide
+    `)(document, isOpened, active, { value: wide }, { value: popup }, { value: anchor }, callback => { finish = callback }, noop, noop, noop, noop, noop, name => { assert.equal(name, 'popupclosed'); closed++ })
+    actual()
+    assert.equal(isOpened.value, true)
+    if (focusLeaves) document.activeElement = outside
+    finish()
+    assert.equal(focused, focusLeaves ? 0 : 1)
+    assert.equal(document.activeElement, focusLeaves ? outside : anchor)
+    assert.equal(isOpened.value, false)
+    assert.equal(closed, 1)
+  }
+})

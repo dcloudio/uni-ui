@@ -15,6 +15,8 @@ uni_modules目录下有所有组件。pages目录下则为组件的示例页面�
 ## 样式规范
 
 - 未经用户明确许可，不得批量修改组件；批量页面排版不代表获得组件批量修改许可。
+- Web 置焦颜色仅由 `:focus-visible` 触发，使用 `--uni-primary-focus`。默认外框为 `box-shadow: 0 0 0 1px var(--uni-primary-focus, #007aff)`，不用主色、2px 或 inset；须验证实际轮廓完整可见。输入子节点可用 `:has(:focus-visible)` 在承载层呈现，避免同一焦点重复绘制。
+- 焦点样式调整不得顺带改变 Tab 停靠、键盘选择或自动置焦规则；交互变更仅限用户明确指出的具体问题。
 - 组件的子元素，样式自定义均通过externalClass实现。不通过组件属性来控制css。默认不对外暴露css变量来控制组件样式。
 - 不允许组件外部使用者通过class或externalClass覆盖的样式，比如某子元素的position，这样的样式，写在组件的内联style中。
 

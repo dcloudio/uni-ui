@@ -474,6 +474,11 @@
 </script>
 
 <style>
+	/* #ifdef WEB */
+	.native-form-item:has(:focus-visible),
+	.option-row:has(:focus-visible),
+	.uni-form:has(:focus-visible) { overflow: visible; }
+	/* #endif */
 	.intro {
 		margin-bottom: 12px;
 	}
