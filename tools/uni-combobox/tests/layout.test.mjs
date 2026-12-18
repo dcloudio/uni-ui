@@ -2,12 +2,17 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { getComboboxPopupHeight, getComboboxPopupPlacement } from '../../../uni_modules/uni-combobox/components/uni-combobox/uni-combobox-layout.ts'
 
-test('includes menu padding, density, empty state, and the actual border', () => {
-  assert.equal(getComboboxPopupHeight(5, 32, 2), 170)
-  assert.equal(getComboboxPopupHeight(1, 44, 2), 54)
-  assert.equal(getComboboxPopupHeight(0, 32, 2), 54)
-  assert.equal(getComboboxPopupHeight(5, 32, 4), 172)
-  assert.equal(getComboboxPopupHeight(120, 44, 2), 210)
+test('uses one 32px row for both a single option and the empty state', () => {
+  assert.equal(getComboboxPopupHeight(1, 2), 42)
+  assert.equal(getComboboxPopupHeight(0, 2), 42)
+})
+
+test('caps list content before adding menu padding and the actual border', () => {
+  assert.equal(getComboboxPopupHeight(5, 2), 170)
+  assert.equal(getComboboxPopupHeight(5, 4), 172)
+  assert.equal(getComboboxPopupHeight(6, 2), 202)
+  assert.equal(getComboboxPopupHeight(7, 2), 210)
+  assert.equal(getComboboxPopupHeight(120, 2), 210)
 })
 
 test('keeps a full menu below or above its trigger when space allows', () => {
