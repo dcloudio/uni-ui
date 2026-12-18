@@ -1842,29 +1842,27 @@ defineExpose({
 	font-weight: 500;
 	text-align: center;
 }
+.week-row,
+.calendar-grid {
+	display: grid;
+	grid-template-columns: repeat(7, minmax(0, 1fr));
+}
 .week-row {
-	flex-direction: row;
 	align-items: center;
 	height: 28px;
 }
 .week-item {
-	width: 14.285714%;
 	font-size: 12px;
 	line-height: 20px;
 	text-align: center;
 	color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
 }
 .calendar-swiper-item { flex-direction: column; }
-.calendar-grid {
-	flex-direction: row;
-	flex-wrap: wrap;
-}
 /* #ifndef APP */
 .calendar-swiper { height: 264px; }
 /* #endif */
 .day-hit,
 .day-cell {
-	width: 14.285714%;
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
