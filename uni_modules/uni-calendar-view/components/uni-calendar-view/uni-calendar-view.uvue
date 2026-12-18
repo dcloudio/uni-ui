@@ -29,12 +29,7 @@
 	</view>
 
 	<!-- 日历主体：三个复用月份、网格事件委托；日期命中格和视觉文字拍平。 -->
-	<!-- Android 的 auto-height 会保留切换紧凑模式前的高度，重新挂载以完整显示第六行。 -->
-	<swiper class="calendar-swiper" auto-height :circular="true" :current="swiperCurrent" :style="swiperStyle" @change="onSwiperChange"
-		<!-- #ifdef APP-ANDROID -->
-		:key="props.compact"
-		<!-- #endif -->
-	>
+	<swiper class="calendar-swiper" auto-height :circular="true" :current="swiperCurrent" :style="swiperStyle" @change="onSwiperChange">
 		<swiper-item v-for="(item, index) in swiperItems" :key="item.key" class="calendar-swiper-item">
 			<view
 				<!-- #ifdef MP -->
