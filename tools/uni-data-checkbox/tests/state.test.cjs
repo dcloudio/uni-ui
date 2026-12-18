@@ -69,10 +69,40 @@ test('keyboard, label-right and native group change retain their separate event 
   p.props.icon = 'right'; await vue.nextTick()
   p.onLabelClick(item(p, 1)); assert.deepEqual(selected(p), ['a']); assert.equal(p.events.length, 4)
   let prevented = 0
-  p.onOptionKeydown({ key: ' ', preventDefault() { prevented++ } }, item(p, 1))
+  p.onOptionKeydown({ key: 'Enter', preventDefault() { prevented++ } }, item(p, 1))
   assert.deepEqual(selected(p), ['a', 'b']); assert.equal(p.events.length, 6); assert.equal(prevented, 1)
   p.onOptionKeydown({ key: 'Enter', preventDefault() { prevented++ } }, item(p, 2))
   assert.equal(p.events.length, 6); assert.equal(prevented, 1)
+})
+
+test('Space in label modes is committed by the host once; Enter still selects directly', t => {
+  for (const mode of ['default', 'list']) for (const icon of ['left', 'right']) {
+    const p = using(t, { mode, icon })
+    let prevented = 0
+    p.onOptionKeydown({ key: ' ', preventDefault() { prevented++ } }, item(p, 1))
+    assert.deepEqual(selected(p), ['a'])
+    assert.equal(prevented, 0)
+    assert.equal(p.events.length, 0)
+    // Label keyup activates its native control, or its click handler for right icons.
+    if (icon === 'left') p.change({ detail: { value: ['a', 'b'] } })
+    else p.onLabelClick(item(p, 1))
+    assert.deepEqual(selected(p), ['a', 'b'])
+    assert.deepEqual(p.events.map(e => e[0]), ['update:modelValue', 'change'])
+    p.onOptionKeydown({ key: 'Enter', preventDefault() { prevented++ } }, item(p, 1))
+    assert.deepEqual(selected(p), ['a'])
+    assert.equal(prevented, 1)
+  }
+})
+
+test('button and tag modes continue selecting on Space without a native label', t => {
+  for (const mode of ['button', 'tag']) {
+    const p = using(t, { mode })
+    let prevented = 0
+    p.onOptionKeydown({ key: ' ', preventDefault() { prevented++ } }, item(p, 1))
+    assert.deepEqual(selected(p), ['a', 'b'])
+    assert.equal(prevented, 1)
+    assert.deepEqual(p.events.map(e => e[0]), ['update:modelValue', 'change'])
+  }
 })
 
 test('initial four-mode classes keep visual roles without a new props watcher', t => {

@@ -458,6 +458,8 @@ function onOptionKeydown(event : KeyboardEvent, item : any) {
 		return
 	}
 	const key = event.key as string
+	// label/原生控件在Space松开时会激活；避免keydown再切换一次。
+	if (key == ' ' && props.mode !== 'button' && props.mode !== 'tag') return
 	if (key == 'Enter' || key == ' ') {
 		event.preventDefault()
 		optionClick(item)

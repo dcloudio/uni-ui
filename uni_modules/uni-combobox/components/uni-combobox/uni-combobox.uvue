@@ -1,10 +1,10 @@
 <template>
 	<view
 		ref="anchorRef"
-		v-bind="{ class: $attrs.class, style: $attrs.style }"
 		class="uni-field-default"
 		style="position: relative;"
 		:class="[
+			$attrs.class,
 			fieldClass,
 			inputMode ? 'uni-combobox__field--input' : '',
 			disabled ? 'uni-field-disabled' : '',
@@ -12,10 +12,13 @@
 		]"
 		@click.stop="onFieldClick"
 		<!-- #ifdef WEB -->
-		:style="webAnchorStyle"
+		:style="[$attrs.style, webAnchorStyle]"
 		:tabindex="disabled ? '-1' : '0'"
 		:aria-disabled="disabled"
 		@keydown="onInputKeydown"
+		<!-- #endif -->
+		<!-- #ifndef WEB -->
+		:style="$attrs.style"
 		<!-- #endif -->
 		<!-- #ifdef MP-ALIPAY -->
 		:id="anchorId"
@@ -1469,6 +1472,9 @@ watch(() => popupRef.value, () => { if (opened.value) updatePosition() }, { flus
 	color: var(--uni-primary-color,#007AFF)
 }
 
+/* #ifdef WEB */
+.uni-combobox-pop__item:hover,
+/* #endif */
 .uni-combobox-pop__item--highlight {
 	background-color: var(--uni-hover-bg, rgba(0, 0, 0, 0.04));
 }
@@ -1610,6 +1616,9 @@ watch(() => popupRef.value, () => { if (opened.value) updatePosition() }, { flus
 /* #endif */
 
 @media (prefers-color-scheme: dark) {
+	/* #ifdef WEB */
+	.uni-combobox-pop__item:hover,
+	/* #endif */
 	.uni-combobox-pop__item--highlight {
 		background-color: var(--uni-hover-bg, rgba(255, 255, 255, 0.06));
 	}
