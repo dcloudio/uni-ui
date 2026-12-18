@@ -1545,7 +1545,6 @@ function computeCompactMode() : number {
 	return anchoredMode.value || (props.range && !sheetDensityResolved) ? (hasCellLayout.value ? 2 : 1) : 0
 }
 
-const SHEET_POPUP_HEIGHT = 85
 function isMouseCalendar() : boolean {
 	// #ifdef WEB
 	return window.matchMedia('(hover: hover) and (pointer: fine)').matches
@@ -1739,8 +1738,8 @@ function buildPopupStyle() {
 		// #endif
 		style += 'z-index: 200;'
 	} else {
-		// 紧凑模式只调整日期单元格，不改变规范规定的底部弹层高度。
-		style = 'position: fixed; left: 0; right: 0; top: auto; bottom: 0; height: ' + SHEET_POPUP_HEIGHT.toString() + '%; z-index: 200; border-width: 0;'
+		// 底部弹层由内容撑开，最大高度由 .cp-popup 的 max-height 限制。
+		style = 'position: fixed; left: 0; right: 0; top: auto; bottom: 0; z-index: 200; border-width: 0;'
 	}
 	if (curOffset > 0) {
 		style += 'transform: translateY(' + curOffset.toFixed(2) + 'px);'
@@ -2548,7 +2547,7 @@ watch(() => [contentRef.value, headerRef.value, footerRef.value], () => {
 		left: 0;
 		right: 0;
 		bottom: 0;
-		height: 85%;
+		max-height: 95%;
 		box-sizing: border-box;
 		padding-bottom: env(safe-area-inset-bottom);
 		background-color: var(--uni-sheet-bg, #ffffff);
@@ -2561,6 +2560,13 @@ watch(() => [contentRef.value, headerRef.value, footerRef.value], () => {
 		transition-property: transform;
 		transition-duration: 250ms;
 		transition-timing-function: ease-out;
+	}
+
+	/* Android 上仅限制弹层高度时，滚动区可能仍与内容等高。中间行只占标题和预览之外的空间。 */
+	.cp-popup-sheet {
+		display: grid;
+		grid-template-columns: 1fr;
+		grid-template-rows: auto minmax(0, 1fr) auto;
 	}
 
 	.cp-popup-active {
@@ -2668,17 +2674,16 @@ watch(() => [contentRef.value, headerRef.value, footerRef.value], () => {
 		padding-right: 76px;
 	}
 
-	.cp-body {
-		min-height: 0;
-		flex-shrink: 1;
-		flex: 1;
-		flex-direction: column;
-		overflow: hidden;
-	}
-
+	/* 按内容高度布局，达到弹层上限后只收缩日历滚动区。 */
+	.cp-body,
 	.cp-scroll {
 		min-height: 0;
-		flex: 1;
+		flex-shrink: 1;
+	}
+
+	.cp-body {
+		flex-direction: column;
+		overflow: hidden;
 	}
 
 	/* 确认模式底部预览区 */
@@ -2802,7 +2807,6 @@ watch(() => [contentRef.value, headerRef.value, footerRef.value], () => {
 
 	/* #ifdef WEB */
 	.cp-popup-dropdown.cp-popup-active { opacity: 1; }
-	.cp-popup-dropdown .cp-body { flex: none; flex-shrink: 1; }
 	.uni-calendar-picker:not(.uni-bare) .cp-trigger:not(.uni-field-disabled):focus-visible .uni-field-default:not(.uni-bare) {
 		box-shadow: 0 0 0 1px var(--uni-primary-focus, #007aff);
 	}

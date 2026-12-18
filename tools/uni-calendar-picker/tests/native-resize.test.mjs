@@ -19,15 +19,34 @@ test('native page resize resets open measurements and remeasures through the rea
     assert.deepEqual(p.errors, [])
     p.open(); await p.tick(300)
     assert.equal(p.read().height, 600)
+    assert.doesNotMatch(p.read().popup, /(?:^|;)\s*height\s*:/)
     const reads = p.reads
     p.rectangle.width = 744; p.rectangle.height = 480
     p.resize(760, 600)
     assert.equal(p.read().height, 0)
+    assert.doesNotMatch(p.read().popup, /(?:^|;)\s*height\s*:/)
     await p.tick(40)
     assert.equal(p.read().height, 480)
     assert.equal(p.read().wide, true)
     assert.ok(p.reads > reads)
     assert.deepEqual(p.events, [['popupopened']])
+  } finally { p.unmount() }
+})
+
+test('Android range labels switch to scrollable normal rows when six weeks exceed the sheet', async () => {
+  const p = picker({ range: true, rangeStartLabel: '入住', rangeEndLabel: '离店' })
+  try {
+    p.rectangle.height = 800
+    p.open()
+    assert.equal(p.read().compact, 2)
+    await p.tick(100)
+    assert.equal(p.read().compact, 0)
+    // Six rows per month grow by 4px each when leaving compact mode.
+    p.rectangle.height = 848
+    await p.tick(300)
+    assert.equal(p.read().height, 848)
+    assert.equal(p.read().compact, 0)
+    assert.doesNotMatch(p.read().popup, /(?:^|;)\s*height\s*:/)
   } finally { p.unmount() }
 })
 
