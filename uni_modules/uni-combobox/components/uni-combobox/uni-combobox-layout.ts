@@ -1,6 +1,8 @@
-// 组件内部几何；列表内容、内留白和边框分别计高，避免状态/密度变化裁切末项。
-export function getComboboxPopupHeight(optionCount : number, optionHeight : number, borderHeight : number) : number {
-	const contentHeight = optionCount > 0 ? optionCount * optionHeight : 44
+// 候选项和空状态均占一行，列表内留白和边框另计。
+const optionHeight = 32
+
+export function getComboboxPopupHeight(optionCount : number, borderHeight : number) : number {
+	const contentHeight = Math.max(1, optionCount) * optionHeight
 	return Math.min(200, contentHeight) + 8 + Math.max(0, borderHeight)
 }
 

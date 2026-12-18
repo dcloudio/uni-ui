@@ -487,21 +487,8 @@ const anchorRef = ref<UniElement | null>(null)
 const popupRef = ref<UniElement | null>(null)
 // #endif
 const optionIdPrefix = `uni_combobox_option_${Math.ceil(Math.random() * 10e8).toString(36)}_`
-const defaultOptionHeight = 44
-// #ifdef WEB
-const compactOptionHeight = 32
-// #endif
 const popupBorderHeight = 2
 const popupGap = 4
-
-function getOptionHeight() : number {
-	// #ifdef WEB
-	if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-		return compactOptionHeight
-	}
-	// #endif
-	return defaultOptionHeight
-}
 
 function getOptionId(index : number) : string {
 	return optionIdPrefix + index.toString()
@@ -515,7 +502,7 @@ const highlightedIndex = ref<number>(-1)
 const popupLeft = ref<number>(0)
 const popupTop = ref<number>(0)
 const popupWidth = ref<number>(0)
-const popupHeight = ref<number>(getComboboxPopupHeight(1, getOptionHeight(), popupBorderHeight))
+const popupHeight = ref<number>(getComboboxPopupHeight(1, popupBorderHeight))
 const keyboardHeight = ref<number>(0)
 let positionRequestId = 0
 // #ifdef APP
@@ -626,7 +613,7 @@ function applyPopupRect(rect : DOMRect) {
 	const windowHeight = window.innerHeight
 	webAnchorTop.value = rectTop
 	// #endif
-	const expectedHeight = getComboboxPopupHeight(visibleOptions.value.length, getOptionHeight(), borderHeight)
+	const expectedHeight = getComboboxPopupHeight(visibleOptions.value.length, borderHeight)
 	const placement = getComboboxPopupPlacement(rectTop, rectBottom, windowHeight, expectedHeight)
 
 	popupLeft.value = rectLeft
@@ -1435,7 +1422,7 @@ watch(() => popupRef.value, () => { if (opened.value) updatePosition() }, { flus
 .uni-combobox-pop__item {
 	display: flex;
 	width: 100%;
-	height: 44px;
+	height: 32px;
 	padding: 0px 8px;
 	flex-direction: row;
 	align-items: center;
@@ -1482,8 +1469,8 @@ watch(() => popupRef.value, () => { if (opened.value) updatePosition() }, { flus
 .uni-combobox-pop__empty {
 	width: 100%;
 	box-sizing: border-box;
-	min-height: 44px;
-	padding: 12px 8px;
+	min-height: 32px;
+	padding: 6px 8px;
 	line-height: 20px;
 	font-size: 14px;
 	color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
@@ -1491,12 +1478,6 @@ watch(() => popupRef.value, () => { if (opened.value) updatePosition() }, { flus
 }
 
 /* #ifdef WEB */
-@media (hover: hover) and (pointer: fine) {
-	.uni-combobox-pop__item {
-		height: 32px;
-	}
-}
-
 .uni-field-default.uni-combobox__field--input [uni-input]:has(:focus-visible) { box-shadow: none; }
 .uni-field-default {
 	outline: none;
