@@ -716,7 +716,6 @@ defineExpose({
 	border-top-right-radius: var(--uni-field-border-radius, 5px);
 	border-bottom-right-radius: var(--uni-field-border-radius, 5px);
 }
-.uni-data-checkbox__label,
 .uni-data-checkbox__label--tag,
 .uni-data-checkbox__label--button {
 	cursor: pointer;
