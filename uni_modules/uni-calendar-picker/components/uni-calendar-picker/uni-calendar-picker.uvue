@@ -41,7 +41,7 @@
 			tabindex="-1"
 			<!-- #endif -->
 		>
-			<view v-if="!anchoredMode" class="cp-header" ref="headerRef" @touchstart="onHeaderTouchStart" @touchmove="onHeaderTouchMove"
+			<view v-if="!anchoredMode || props.confirm" class="cp-header" ref="headerRef" @touchstart="onHeaderTouchStart" @touchmove="onHeaderTouchMove"
 				@touchend="onTouchEnd" @touchcancel="onTouchEnd">
 				<view class="cp-close" style="position: absolute; left: 0; top: 0; bottom: 0; z-index: 2;" :class="[props.cancelClass, props.confirm ? 'cp-close-cancel' : '']" @click="close"
 					<!-- #ifdef WEB -->
@@ -1568,10 +1568,17 @@ function fallbackContentHeight() : number {
 	return month * (props.range && !isWideLayout.value ? 2 : 1) + (props.range && !isWideLayout.value ? 16 : 0) + 16
 }
 
+function hasHeader() : boolean {
+	return !anchoredMode.value || props.confirm
+}
+
+function fallbackChromeHeight() : number {
+	return (hasHeader() ? 44 : 0) + (props.confirm ? 44 : 0) + 2
+}
+
 function getPopupTargetHeight() : number {
-	const header = anchoredMode.value ? 0 : 44
 	return (measuredContentHeight > 0 ? measuredContentHeight : fallbackContentHeight()) +
-		(measuredContentHeight > 0 ? measuredChromeHeight : header + (props.confirm ? 44 : 0) + 2)
+		(measuredContentHeight > 0 ? measuredChromeHeight : fallbackChromeHeight())
 }
 
 function queueContentMeasurement() {
@@ -1709,7 +1716,7 @@ function buildMeasuredPopupStyle() : string {
 
 function buildPopupStyle() {
 	if (anchoredMode.value && widePopupReady) {
-		const chrome = measuredContentHeight > 0 ? measuredChromeHeight : (props.confirm ? 46 : 2)
+		const chrome = measuredContentHeight > 0 ? measuredChromeHeight : fallbackChromeHeight()
 		scrollStyle.value = 'height: ' + Math.max(0, Math.min(measuredContentHeight > 0 ? measuredContentHeight : fallbackContentHeight(), widePopupMaxHeight - chrome)).toFixed(2) + 'px; flex: none;'
 	} else scrollStyle.value = ''
 	let style = ''
