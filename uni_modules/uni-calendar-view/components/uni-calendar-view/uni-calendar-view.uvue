@@ -1716,7 +1716,7 @@ const swiperStyle = computed<string>(() : string => {
 	return ''
 })
 
-/* #ifndef APP */
+/* #ifdef MP */
 const componentInstance = getCurrentInstance()
 
 function syncSwiperSize() : void {
@@ -1974,7 +1974,8 @@ defineExpose({
 	.year-month-arrow { transition-duration: 0ms; }
 }
 
-@media (hover: hover) and (pointer: fine) {
+/* 窄屏底部弹层固定触屏行高，避免 Chrome 元素审查切换指针状态时重排弹层。 */
+@media (hover: hover) and (pointer: fine) and (min-width: 701px) {
 	.year-month-row { height: 32px; }
 	.year-month-arrow { width: 28px; height: 28px; line-height: 28px; }
 	.week-row { height: 24px; }

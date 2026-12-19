@@ -1546,7 +1546,7 @@ function computeCompactMode() : number {
 
 function isMouseCalendar() : boolean {
 	// #ifdef WEB
-	return window.matchMedia('(hover: hover) and (pointer: fine)').matches
+	return uni.getWindowInfo().windowWidth > 700 && window.matchMedia('(hover: hover) and (pointer: fine)').matches
 	// #endif
 	// #ifndef WEB
 	return false
