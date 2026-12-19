@@ -565,6 +565,10 @@ function refreshScrollTarget() {
 	const targetId = highlightedIndex.value >= 0 ? getOptionId(highlightedIndex.value) : ''
 	scrollIntoViewId.value = ''
 	if (targetId == '') {
+		// #ifdef APP-ANDROID
+		// 筛选后没有高亮项时，清除原生列表保留的滚动偏移。
+		if (filterEnabled.value) popupRef.value?.scrollTo(0, 0)
+		// #endif
 		return
 	}
 	nextTick(() => {
@@ -614,10 +618,18 @@ function applyPopupRect(rect : DOMRect) {
 	webAnchorTop.value = rectTop
 	// #endif
 	const expectedHeight = getComboboxPopupHeight(visibleOptions.value.length, borderHeight)
-	const placement = getComboboxPopupPlacement(rectTop, rectBottom, windowHeight, expectedHeight)
+	let viewportTop = 0
+	// #ifdef APP-ANDROID
+	// 键盘上推窗口时，输入框和 fixed 浮层仍共用上推前的坐标系。
+	// 按输入框底部超出可视区的距离平移视口，避免再次扣除上推量。
+	if (inputMode.value && keyboardHeight.value > 0) {
+		viewportTop = Math.max(0, rectBottom - windowHeight)
+	}
+	// #endif
+	const placement = getComboboxPopupPlacement(rectTop - viewportTop, rectBottom - viewportTop, windowHeight, expectedHeight)
 
 	popupLeft.value = rectLeft
-	popupTop.value = placement.top
+	popupTop.value = placement.top + viewportTop
 	popupWidth.value = rectWidth
 	popupHeight.value = placement.height
 }
@@ -956,6 +968,10 @@ function startPageInteractionListeners(page : UniPage) {
 			const callback = parent.addEventListener('scroll', onAppAncestorScroll)
 			appScrollListeners.push({ element: parent, callback })
 			root = parent
+			// #ifdef APP-ANDROID
+			// 软键盘收起后，页面触摸事件可能不再冒泡到 BODY。
+			if (root.nodeName == 'PAGE') break
+			// #endif
 			parent = parent.parentElement
 		}
 		appPageRoot = root
