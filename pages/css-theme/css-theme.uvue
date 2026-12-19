@@ -136,7 +136,9 @@
         <uni-expandable-text :lines="1" text="展开文本示例。点击展开后查看完整内容，检查展开和收起两种状态的文字颜色。" />
       </uni-collapse-item>
     </uni-collapse>
+    <!-- #ifndef MP-ALIPAY -->
     <uni-refresh-box :pulling-distance="24" :refreshing="false" />
+    <!-- #endif -->
     <uni-data-vertical-marquee :localdata="['滚动公告 · 单条静态样本']" />
     <uni-drag-cell v-model="tags" :column="3">
       <template #default="{ item }"><text class="option">{{ item }}</text></template>
