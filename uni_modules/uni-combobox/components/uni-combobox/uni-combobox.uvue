@@ -826,6 +826,7 @@ let appPageRoot : UniElement | null = null
 
 let appAnchorRect : DOMRect | null = null
 let appOpeningClickTime = -1
+let appOpeningClickTimer = 0
 let appScrollCheckRequest = -1
 let appScrollCheckAgain = false
 
@@ -926,7 +927,7 @@ function onAppPageInteraction(event : UniEvent) {
 	}
 	// 保留非触摸点击的支持，并忽略触发本次展开的点击。
 	const click = event as UniPointerEvent
-	if (click.timeStamp != appOpeningClickTime) {
+	if (appOpeningClickTimer == 0 && click.timeStamp != appOpeningClickTime) {
 		closeOnAppOutsidePress(event, click.clientX, click.clientY)
 	}
 }
@@ -977,6 +978,10 @@ function stopPageInteractionListeners() {
 	}
 	// #endif
 	// #ifdef APP
+	if (appOpeningClickTimer != 0) {
+		clearTimeout(appOpeningClickTimer)
+		appOpeningClickTimer = 0
+	}
 	appScrollCheckRequest = -1
 	appScrollCheckAgain = false
 	// #endif
@@ -990,8 +995,14 @@ function openOptionsWithMode(filter : boolean) {
 	const page = instance.proxy!.$page
 	popupPage = page
 	activatePopup(page, popup)
-	// 从 focus 开始跟踪，覆盖先发生自动上推、后收到键盘通知的情况。
 	// #ifdef APP
+	// 外部按钮通过 ref 展开时拿不到触发事件，等本次 click 冒泡结束后再处理页面点击。
+	if (!opened.value && appOpeningClickTimer == 0) {
+		appOpeningClickTimer = setTimeout(() => {
+			appOpeningClickTimer = 0
+		}, 0)
+	}
+	// 从 focus 开始跟踪，覆盖先发生自动上推、后收到键盘通知的情况。
 	if (!opened.value && inputMode.value) {
 		startKeyboardPositionTracking()
 	}
