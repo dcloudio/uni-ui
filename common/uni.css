@@ -168,19 +168,15 @@ page {
 .uni-info {
   font-size: 12px;
   line-height: 20px;
-  color: var(--uni-secondary-text, #999999);
+  color: var(--uni-secondary-text);
 	margin-bottom: 8px;
 }
 
 .uni-log{
 	font-size: 12px;
   line-height: 18px;
-  white-space: pre-wrap;
-  box-sizing: border-box;
-  border: 1px solid var(--uni-border, #e5e5e5);
-	border-radius: 4px;
-	background-color: var(--uni-secondary-bg, #f2f2f7);
-	color: var(--uni-text, #000000);
+	border-radius: 5px;
+	background-color: #f2f2f7;
 	padding: 8px;
   margin: 8px 0px;
 }
@@ -188,16 +184,8 @@ page {
 @media (prefers-color-scheme: dark) {
   .uni-log {
     border-color: var(--uni-border, #383838);
-    background-color: var(--uni-secondary-bg, #222222);
-    color: var(--uni-text, #d1d1d1);
   }
 }
-
-/* #ifdef WEB */
-.uni-log {
-  word-break: break-all;
-}
-/* #endif */
 
 .uni-common-mb {
   margin-bottom: 15px;
