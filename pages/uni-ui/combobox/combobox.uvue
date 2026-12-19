@@ -81,7 +81,7 @@
 	<text class="uni-log">当前选择：{{ largeValue }}</text>
 
 	<text class="uni-h4">update:modelValue：值更新时触发</text>
-	<uni-combobox :options="cityOptions" v-model="updateEventValue" placeholder="请选择城市"
+	<uni-combobox :options="cityOptions" :model-value="updateEventValue" placeholder="请选择城市"
 		@update:modelValue="onUpdateModelValue" />
 	<text class="uni-log">事件值：{{ updateEventText }}</text>
 
@@ -169,6 +169,7 @@
 	})
 
 	function onUpdateModelValue(value : string) {
+		updateEventValue.value = value
 		updateEventText.value = value == '' ? '空字符串' : value
 		console.log('combobox update:modelValue:', value)
 	}
