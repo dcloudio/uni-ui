@@ -242,17 +242,17 @@
 	.sample-name {
 		margin-right: 8px;
 		font-size: 12px;
-		color: var(--uni-secondary-text);
+		color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
 	}
 
 	.sample-default {
 		margin-right: 20px;
-		color: var(--uni-text);
+		color: var(--uni-text, #000000);
 	}
 
 	.sample-14 {
 		font-size: 14px;
-		color: var(--uni-text);
+		color: var(--uni-text, #000000);
 	}
 
 	.top-field,
@@ -284,7 +284,7 @@
 		min-width: 0;
 		height: 36px;
 		text-align: right;
-		color: var(--uni-text);
+		color: var(--uni-text, #000000);
 		background-color: transparent;
 	}
 
@@ -307,7 +307,7 @@
 
 	.value-text {
 		font-size: 16px;
-		color: var(--uni-secondary-text);
+		color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
 	}
 
 	.desc-custom {
@@ -315,8 +315,8 @@
 	}
 
 	.arrow-custom {
-		border-top-color: var(--uni-primary-color);
-		border-right-color: var(--uni-primary-color);
+		border-top-color: var(--uni-primary-color, #007aff);
+		border-right-color: var(--uni-primary-color, #007aff);
 	}
 
 	.button-row {
@@ -331,12 +331,12 @@
 		margin-bottom: 8px;
 		margin-right: 10px;
 		color: #ffffff;
-		background-color: var(--uni-primary-color);
+		background-color: var(--uni-primary-color, #007aff);
 	}
 
 	.secondary-button {
-		color: var(--uni-text);
-		background-color: var(--uni-button-fill);
+		color: var(--uni-text, #000000);
+		background-color: var(--uni-button-fill, #f8f8f8);
 	}
 
 	.card-block {
@@ -344,7 +344,7 @@
 		padding-left: 12px;
 		padding-right: 12px;
 		padding-bottom: 8px;
-		background-color: var(--uni-page-include-card-group-bg);
+		background-color: var(--uni-page-include-card-group-bg, #f2f2f7);
 	}
 
 	.card-heading {
@@ -355,7 +355,7 @@
 	.card-group {
 		margin: 12px 16px 0;
 		font-size: 14px;
-		color: var(--uni-secondary-text);
+		color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
 	}
 
 	.demo-card {
@@ -374,7 +374,7 @@
 	}
 
 	.demo-card-color {
-		background-color: var(--uni-card-group-bg);
+		background-color: var(--uni-card-group-bg, #ffffff);
 	}
 
 	.card-label {
@@ -384,14 +384,14 @@
 	}
 
 	.card-input {
-		color: var(--uni-text);
+		color: var(--uni-text, #000000);
 		background-color: transparent;
 	}
 
 	.card-line {
 		border-bottom-width: 0.5px;
 		border-bottom-style: solid;
-		border-bottom-color: var(--uni-separator);
+		border-bottom-color: var(--uni-separator, #e7e7e8);
 	}
 
 	.email-error {
@@ -419,5 +419,16 @@
 		.email-error {
 				background-color: #3a2a12;
 		}
+
+	.sample-name, .value-text, .card-group { color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6)); }
+	.sample-default, .sample-14, .field, .action-button.secondary-button, .card-input { color: var(--uni-text, #d1d1d1); }
+	.arrow-custom { border-top-color: var(--uni-primary-color, #409cff); }
+	.arrow-custom { border-right-color: var(--uni-primary-color, #409cff); }
+	.action-button { background-color: var(--uni-primary-color, #409cff); }
+	.action-button.secondary-button { background-color: var(--uni-button-fill, #343434); }
+	.card-block { background-color: var(--uni-page-include-card-group-bg, #191919); }
+	.demo-card-color { background-color: var(--uni-card-group-bg, #222222); }
+	.card-line { border-bottom-color: var(--uni-separator, #38383b); }
 }
+
 </style>

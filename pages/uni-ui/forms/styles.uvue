@@ -117,7 +117,7 @@ function clearTopForm() {
 	justify-content: space-between;
 	border-bottom-width: 1px;
 	border-bottom-style: solid;
-	border-bottom-color: var(--uni-separator);
+	border-bottom-color: var(--uni-separator, #e7e7e8);
 }
 
 .property-name {
@@ -125,7 +125,7 @@ function clearTopForm() {
 	margin-right: 12px;
 	font-size: 13px;
 	font-weight: bold;
-	color: var(--uni-primary-color);
+	color: var(--uni-primary-color, #007aff);
 }
 
 .property-value {
@@ -133,7 +133,7 @@ function clearTopForm() {
 	min-width: 0;
 	font-size: 13px;
 	text-align: right;
-	color: var(--uni-secondary-text);
+	color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
 }
 
 .left-form-surface {
@@ -184,17 +184,17 @@ function clearTopForm() {
 	margin-bottom: 8px;
 	margin-right: 10px;
 	color: #ffffff;
-	background-color: var(--uni-primary-color);
+	background-color: var(--uni-primary-color, #007aff);
 }
 
 .secondary-button {
-	color: var(--uni-text);
-	background-color: var(--uni-button-fill);
+	color: var(--uni-text, #000000);
+	background-color: var(--uni-button-fill, #f8f8f8);
 }
 
 .status-log {
-	color: var(--uni-primary-color);
-	background-color: var(--uni-secondary-bg);
+	color: var(--uni-primary-color, #007aff);
+	background-color: var(--uni-secondary-bg, #f2f2f7);
 }
 
 /* #ifdef WEB */
@@ -219,5 +219,14 @@ function clearTopForm() {
 	.theme-label {
 		color: #f0d0a6;
 	}
+
+	.property-row { border-bottom-color: var(--uni-separator, #38383b); }
+	.property-name, .status-log { color: var(--uni-primary-color, #409cff); }
+	.property-value { color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6)); }
+	.action-button { background-color: var(--uni-primary-color, #409cff); }
+	.action-button.secondary-button { color: var(--uni-text, #d1d1d1); }
+	.action-button.secondary-button { background-color: var(--uni-button-fill, #343434); }
+	.status-log { background-color: var(--uni-secondary-bg, #222222); }
 }
+
 </style>

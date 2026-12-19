@@ -366,8 +366,8 @@ defineExpose({ formData, validateForm, validateAsyncForm, runSafeParse })
 	font-family: monospace;
 	font-size: 12px;
 	line-height: 18px;
-	color: var(--uni-primary-color);
-	background-color: var(--uni-secondary-bg);
+	color: var(--uni-primary-color, #007aff);
+	background-color: var(--uni-secondary-bg, #f2f2f7);
 	border-radius: 4px;
 }
 
@@ -413,7 +413,7 @@ defineExpose({ formData, validateForm, validateAsyncForm, runSafeParse })
 	box-sizing: border-box;
 	margin: 0 8px 8px 0;
 	border-radius: 14px;
-	background-color: var(--uni-button-fill);
+	background-color: var(--uni-button-fill, #f8f8f8);
 }
 
 .choice-active {
@@ -428,7 +428,7 @@ defineExpose({ formData, validateForm, validateAsyncForm, runSafeParse })
 
 .choice-text {
 	font-size: 13px;
-	color: var(--uni-text);
+	color: var(--uni-text, #000000);
 }
 
 .button-grid {
@@ -444,12 +444,12 @@ defineExpose({ formData, validateForm, validateAsyncForm, runSafeParse })
 	width: 49%;
 	margin: 0 0 8px;
 	color: #ffffff;
-	background-color: var(--uni-primary-color);
+	background-color: var(--uni-primary-color, #007aff);
 }
 
 .secondary-button {
-	color: var(--uni-text);
-	background-color: var(--uni-button-fill);
+	color: var(--uni-text, #000000);
+	background-color: var(--uni-button-fill, #f8f8f8);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -464,5 +464,12 @@ defineExpose({ formData, validateForm, validateAsyncForm, runSafeParse })
 	.choice-active {
 		border-color: var(--uni-primary-color, #409cff);
 	}
+
+	.code-text { color: var(--uni-primary-color, #409cff); }
+	.code-text { background-color: var(--uni-secondary-bg, #222222); }
+	.choice-item, .action-button.secondary-button { background-color: var(--uni-button-fill, #343434); }
+	.choice-text, .action-button.secondary-button { color: var(--uni-text, #d1d1d1); }
+	.action-button { background-color: var(--uni-primary-color, #409cff); }
 }
+
 </style>

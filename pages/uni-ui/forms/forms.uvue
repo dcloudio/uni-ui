@@ -208,7 +208,7 @@ defineExpose({
 	margin-bottom: 4px;
 	border-bottom-width: 1px;
 	border-bottom-style: solid;
-	border-bottom-color: var(--uni-separator);
+	border-bottom-color: var(--uni-separator, #e7e7e8);
 	box-sizing: border-box;
 	min-width: 0;
 }
@@ -216,7 +216,7 @@ defineExpose({
 .demo-link-title {
 	font-size: 15px;
 	font-weight: bold;
-	color: var(--uni-primary-color);
+	color: var(--uni-primary-color, #007aff);
 }
 
 .demo-link-desc {
@@ -224,7 +224,7 @@ defineExpose({
 	margin-top: 5px;
 	font-size: 12px;
 	line-height: 18px;
-	color: var(--uni-secondary-text);
+	color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
 }
 
 /* #ifdef WEB */
@@ -249,32 +249,42 @@ defineExpose({
 	margin-bottom: 8px;
 	margin-right: 10px;
 	color: #ffffff;
-	background-color: var(--uni-primary-color);
+	background-color: var(--uni-primary-color, #007aff);
 }
 
 .secondary-button {
-	color: var(--uni-text);
-	background-color: var(--uni-button-fill);
+	color: var(--uni-text, #000000);
+	background-color: var(--uni-button-fill, #f8f8f8);
 }
 
 .status-log {
-	color: var(--uni-primary-color);
-	background-color: var(--uni-secondary-bg);
+	color: var(--uni-primary-color, #007aff);
+	background-color: var(--uni-secondary-bg, #f2f2f7);
 }
 
 .property-list {
 	padding-top: 16px;
 	margin-top: 16px;
-	border-top: 1px solid var(--uni-separator);
+	border-top: 1px solid var(--uni-separator, #e7e7e8);
 }
 
 .property-title {
 	margin-bottom: 6px;
 	font-size: 14px;
 	font-weight: bold;
-	color: var(--uni-text);
+	color: var(--uni-text, #000000);
 }
 
 /* #ifdef WEB */
 /* #endif */
+@media (prefers-color-scheme: dark) {
+	.demo-link { border-bottom-color: var(--uni-separator, #38383b); }
+	.demo-link-title, .status-log { color: var(--uni-primary-color, #409cff); }
+	.demo-link-desc { color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6)); }
+	.action-button { background-color: var(--uni-primary-color, #409cff); }
+	.action-button.secondary-button, .property-title { color: var(--uni-text, #d1d1d1); }
+	.action-button.secondary-button { background-color: var(--uni-button-fill, #343434); }
+	.status-log { background-color: var(--uni-secondary-bg, #222222); }
+	.property-list { border-top: 1px solid var(--uni-separator, #38383b); }
+}
 </style>

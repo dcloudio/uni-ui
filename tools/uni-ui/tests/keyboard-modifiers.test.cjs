@@ -51,6 +51,32 @@ for (const file of fs.readdirSync(path.join(root, 'uni_modules'), { recursive: t
 }
 test('the audit finds real component keyboard entry points', () => assert.ok(handlers >= 10))
 
+test('BackArrow activates once on plain Enter/Space and leaves every modifier combination untouched', () => {
+  const source = fs.readFileSync(path.join(root, 'uni_modules/uni-backarrow-circle/components/uni-backarrow-circle/uni-backarrow-circle.uvue'), 'utf8')
+  const script = preprocess(source.match(/<script[^>]*>([\s\S]*?)<\/script>/)[1], ctx, { type: 'js' })
+  const body = parser.parse(script, { sourceType: 'module', plugins: ['typescript'] }).program.body
+  const keydown = body.find(n => n.type === 'FunctionDeclaration' && n.id.name === 'onKeydown')
+  const click = body.find(n => n.type === 'VariableDeclaration' && n.declarations.some(d => d.id.name === 'handleClick'))
+  const code = stripTypeScriptTypes(script.slice(click.start, click.end) + '\n' + script.slice(keydown.start, keydown.end))
+  for (const autoBack of [false, true]) {
+    const calls = []
+    const actual = new Function('props', 'emit', 'uni', code + '\nreturn onKeydown')(
+      { autoBack }, name => calls.push(name), { navigateBack: () => calls.push('navigateBack') })
+    for (const key of ['Enter', ' ']) {
+      for (let mask = 1; mask < 16; mask++) {
+        actual({ key, ctrlKey: (mask & 1) !== 0, altKey: (mask & 2) !== 0, shiftKey: (mask & 4) !== 0, metaKey: (mask & 8) !== 0,
+          preventDefault: () => calls.push('preventDefault'), stopPropagation: () => calls.push('stopPropagation') })
+        assert.deepEqual(calls, [], `autoBack=${autoBack}, key=${key}, modifiers=${mask}`)
+      }
+      actual({ key, preventDefault: () => calls.push('preventDefault') })
+      assert.deepEqual(calls, autoBack ? ['preventDefault', 'click', 'navigateBack'] : ['preventDefault', 'click'])
+      calls.length = 0
+    }
+    actual({ key: 'Tab', preventDefault: () => calls.push('preventDefault') })
+    assert.deepEqual(calls, [])
+  }
+})
+
 test('CalendarPicker keeps forward/backward Tab inside the popup and preserves browser shortcuts', () => {
   const source = fs.readFileSync(path.join(root, 'uni_modules/uni-calendar-picker/components/uni-calendar-picker/uni-calendar-picker.uvue'), 'utf8')
   const script = preprocess(source.match(/<script[^>]*>([\s\S]*?)<\/script>/)[1], ctx, { type: 'js' })

@@ -2551,6 +2551,7 @@ watch(() => [contentRef.value, headerRef.value, footerRef.value], () => {
 	}
 
 	.cp-popup {
+		color: var(--uni-text, #000000);
 		position: fixed;
 		left: 0;
 		right: 0;
@@ -2652,7 +2653,7 @@ watch(() => [contentRef.value, headerRef.value, footerRef.value], () => {
 
 	.cp-confirm-text {
 		font-size: 14px;
-		color: var(--uni-primary-color);
+		color: var(--uni-primary-color, #007aff);
 	}
 
 	.cp-title-wrap {
@@ -2866,7 +2867,10 @@ watch(() => [contentRef.value, headerRef.value, footerRef.value], () => {
 		.cp-preview-text { color: var(--uni-text, #d1d1d1); }
 		.cp-confirm-text { color: var(--uni-primary-color, #409cff); }
 		.cp-mask { background-color: var(--uni-sheet-overlay, rgba(0, 0, 0, 0.55)); }
-		.cp-popup { background-color: var(--uni-sheet-bg, #2c2c2c); }
+		.cp-popup {
+			color: var(--uni-text, #d1d1d1);
+			background-color: var(--uni-sheet-bg, #2c2c2c);
+		}
 		.cp-header { border-bottom-color: var(--uni-separator, #38383b); }
 		.cp-footer { border-top-color: var(--uni-separator, #38383b); }
 		/* #ifdef WEB */
