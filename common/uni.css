@@ -170,19 +170,37 @@ page{
 
 .uni-info {
   font-size: 12px;
+  line-height: 20px;
   color: var(--uni-secondary-text, #999999);
 	margin-bottom: 8px;
 }
 
 .uni-log{
 	font-size: 12px;
-  border: 1px solid var(--border-color, rgba(0, 0, 0, .06));
+  line-height: 18px;
+  white-space: pre-wrap;
+  box-sizing: border-box;
+  border: 1px solid var(--uni-border, #e5e5e5);
 	border-radius: 4px;
-	background-color: #191a1b;
-	color: #e5e5e5;
+	background-color: var(--uni-secondary-bg, #f2f2f7);
+	color: var(--uni-text, #000000);
 	padding: 8px;
   margin: 8px 0px;
 }
+
+@media (prefers-color-scheme: dark) {
+  .uni-log {
+    border-color: var(--uni-border, #383838);
+    background-color: var(--uni-secondary-bg, #222222);
+    color: var(--uni-text, #d1d1d1);
+  }
+}
+
+/* #ifdef WEB */
+.uni-log {
+  word-break: break-all;
+}
+/* #endif */
 
 .uni-common-mb {
   margin-bottom: 15px;
@@ -462,3 +480,58 @@ page{
 .margin-10{
   margin: 10px;
 }
+
+/* #ifdef WEB */
+/* Web内置控件的焦点外观；选中、悬停和按下状态继续使用各自样式。 */
+:deep([uni-button]:focus-visible),
+:deep([uni-label]:focus-visible),
+:deep([uni-checkbox]:focus-visible),
+:deep([uni-radio]:focus-visible),
+:deep([uni-switch]:focus-visible),
+:deep(.slider-handle:focus-visible),
+:deep([uni-input]:has(.uni-input-input:focus-visible)),
+:deep([uni-textarea]:has(.uni-textarea-textarea:focus-visible)) {
+  outline: none;
+  box-shadow: 0 0 0 1px var(--uni-primary-focus, #007aff);
+}
+
+/* 使用框架内部类，避免 input/textarea 标签选择器被编译为组件宿主。 */
+:deep(.uni-input-input:focus-visible),
+:deep(.uni-textarea-textarea:focus-visible) {
+  outline: none;
+}
+
+/* 示例页的按钮横排不裁剪键盘外框，不改按钮尺寸和 Tab 顺序。 */
+:deep(.button-row:has(> [uni-button]:focus-visible)) {
+  overflow: visible;
+}
+
+/* 原生选择控件的外框允许越过非滚动的组和关联标签。 */
+:deep([uni-checkbox-group]:has(:focus-visible)),
+:deep([uni-radio-group]:has(:focus-visible)),
+:deep([uni-label]:has([uni-checkbox]:focus-visible)),
+:deep([uni-label]:has([uni-radio]:focus-visible)) {
+  overflow: visible;
+}
+
+/* 滚动列继续接收键盘，提示框围绕当前行，避免框住整列和裁剪边缘。 */
+:deep(.picker-view-column:focus-visible) {
+  outline: none;
+}
+:deep(.picker-view-column:focus-visible .uni-picker-view-indicator) {
+  overflow: visible;
+  z-index: auto;
+}
+:deep(.picker-view-column:focus-visible .uni-picker-view-indicator::after) {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 2px;
+  bottom: 2px;
+  z-index: 4;
+  border-radius: 3px;
+  pointer-events: none;
+  box-shadow: 0 0 0 1px var(--uni-primary-focus, #007aff);
+}
+/* #endif */

@@ -7,8 +7,8 @@
   --uni-primary-color: #007aff;
 	/* 按下深蓝 */
 	--uni-primary-pressed: #005fcc;
-	/* 置焦边框半透明蓝 */
-	--uni-primary-focus: rgba(0, 122, 255, 0.35);
+	/* 键盘置焦外框 */
+	--uni-primary-focus: #007aff;
 	/* 禁用时的主色 如主按钮的禁用时背景色和前景色 */
 	--uni-primary-disabled-bg : rgba(0, 122, 255, 0.6);
 	--uni-primary-disabled-color: rgba(255,255,255,0.6);
@@ -22,6 +22,8 @@
   --uni-system-orange: #ff9500;
   /* 错误/危险色（红色，用于删除、报错、严重警告） */
   --uni-system-red: #ff3b30;
+  /* 删除操作的大面积背景色，采用 WeUI 的红色背景角色 */
+  --uni-red-del: #cf5148;
 	/* 浅红 */
 	--uni-system-red-light: #fa5151;
   /* 黄色（多用于评分、待办、需注意提示） */
@@ -47,8 +49,6 @@
   --uni-tertiary-text: rgba(60, 60, 67, 0.6);
   /* 第四级文字（最低权重，用于极弱的辅助说明） */
   --uni-quaternary-text: rgba(60, 60, 67, 0.3);
-  /* 页面中的超链接文字颜色 */
-  --uni-link: #007aff;
 	/* Placeholder 颜色 */
 	--uni-placeholder-text: rgba(60, 60, 67, 0.3);
 	/* 禁用文字颜色 */
@@ -154,7 +154,7 @@
        ========================================== */
 		--uni-primary-color: #409cff;
 		--uni-primary-pressed: #3188e8;
-		--uni-primary-focus: rgba(64, 156, 255, 0.45);
+		--uni-primary-focus: #8fade0;
 
 		--uni-system-blue: #409cff;
     --uni-system-green: #40d878;
@@ -180,8 +180,6 @@
     --uni-tertiary-text: rgba(255, 255, 255, 0.4);
     /* 第四级文字 */
     --uni-quaternary-text: rgba(255, 255, 255, 0.24);
-    /* 页面中的超链接文字颜色 */
-    --uni-link: #409cff;
     /* Placeholder 颜色 */
     --uni-placeholder-text: rgba(255, 255, 255, 0.35);
 		/* 禁用文字颜色，与三级文字一致 */

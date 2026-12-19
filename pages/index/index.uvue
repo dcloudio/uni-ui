@@ -1,4 +1,5 @@
 <template>
+	<!-- <text style="box-shadow: 0 0 0 0.5px #ccc;border-radius: 5px;"> 按钮 </text> -->
 	<!-- <input placeholder="placeholder123disabled" disabled style="font-size: 30px;"/> -->
 	<!-- <input value="value123disabled" disabled style="font-size: 30px;"/> -->
 	<!-- <input placeholder="placeholder123" style="font-size: 30px;" /> -->
@@ -6,6 +7,7 @@
 	<!-- <input value="value123" style="font-size: 30px;" /> -->
 	<!-- <text style="font-size: 30px;">文字</text> -->
 	<!-- <button size="mini">123</button> -->
+	<text class="uni-info">选择组件查看用法示例，可在不同页面体验默认样式和自定义效果。</text>
 	<navigator class="nav-item" url="/pages/uni-ui/forms/allform"><text class="nav-text">allform</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/card-group/card-group"><text class="nav-text">card-group</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/calendar-view/calendar-view"><text class="nav-text">calendar-view</text></navigator>
@@ -50,7 +52,7 @@
 <!-- 	<navigator class="nav-item" url="/pages/uni-ui/pop-view/pop-view"><text class="nav-text">pop-view</text></navigator> -->
 	<navigator class="nav-item" url="/pages/uni-ui/time-format/time-format"><text class="nav-text">time-format</text></navigator>
 	<!-- #ifndef MP-ALIPAY -->
-	<navigator url="/pages/theme-change/theme-change"><text class="nav-text">theme-change</text></navigator>
+	<navigator class="nav-item" url="/pages/theme-change/theme-change"><text class="nav-text">theme-change</text></navigator>
 	<!-- #endif -->
 	<!-- <text>--测试navigator和button嵌套text组件的表现--</text>
 	<navigator class="nav-item" url="/pages/uni-ui/refresh-box/refresh-box" hover-class="navigator-hover"><text style="color: green;">子text绿色</text></navigator>
@@ -67,10 +69,66 @@
 	})
 </script>
 <style>
-page{
-	padding-bottom: 16px;
-}
-.nav-item {
-	padding-bottom: 20px;
-}
+	page {
+		padding: 12px 16px 24px;
+		box-sizing: border-box;
+		background-color: var(--uni-page-bg, #ffffff);
+	}
+
+	.uni-info {
+		line-height: 20px;
+	}
+
+	.nav-item {
+		width: 100%;
+		min-height: 44px;
+		padding: 12px 0;
+		box-sizing: border-box;
+		border-bottom: 1px solid var(--uni-separator, #e7e7e8);
+	}
+
+	.nav-text {
+		font-size: 14px;
+		color: var(--uni-text, #000000);
+		white-space: normal;
+	}
+
+	/* #ifdef WEB */
+
+	.nav-item {
+		cursor: pointer;
+	}
+
+	.nav-item:hover {
+		background-color: var(--uni-hover-bg, rgba(0, 0, 0, 0.04));
+	}
+
+	.nav-item:focus-visible {
+		box-shadow: 0 0 0 1px var(--uni-primary-focus, #007aff);
+	}
+
+	/* #endif */
+
+	@media (prefers-color-scheme: dark) {
+		page {
+			background-color: var(--uni-page-bg, #191919);
+		}
+
+		.nav-item {
+			border-bottom-color: var(--uni-separator, #38383b);
+		}
+
+		.nav-text {
+			color: var(--uni-text, #d1d1d1);
+		}
+
+		/* #ifdef WEB */
+
+		.nav-item:hover {
+			background-color: var(--uni-hover-bg, rgba(255, 255, 255, 0.06));
+		}
+
+
+		/* #endif */
+	}
 </style>
