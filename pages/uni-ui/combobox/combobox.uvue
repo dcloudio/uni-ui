@@ -197,6 +197,7 @@
 </script>
 
 <style>
+  @import '../../../common/uni-ui-common.css';
 	.custom-input {
 		flex: 1;
 		width: 100%;

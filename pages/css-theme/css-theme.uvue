@@ -219,6 +219,19 @@
 </script>
 
 <style>
+  @import '../../common/uni-ui-common.css';
+  .gallery {
+    --uni-primary-color: #007aff;
+    --uni-field-border-radius: 5px;
+    --uni-dropdown-border-radius: 6px;
+    --uni-sheet-border-radius: 16px;
+  }
+  .yellow {
+    --uni-primary-color: #ffcc00;
+    --uni-field-border-radius: 16px;
+    --uni-dropdown-border-radius: 18px;
+    --uni-sheet-border-radius: 32px;
+  }
   .gallery { padding: 12px 16px 32px; }
   .row, .choices { flex-direction: row; align-items: center; justify-content: space-between; }
   .row { margin-bottom: 10px; }

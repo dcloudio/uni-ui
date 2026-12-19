@@ -196,6 +196,7 @@ defineExpose({
 </script>
 
 <style>
+  @import '../../../common/uni-ui-common.css';
 .demo-links {
 	flex-direction: row;
 	flex-wrap: wrap;
