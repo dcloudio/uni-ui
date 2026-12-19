@@ -183,6 +183,7 @@
 </script>
 
 <style>
+  @import '../../../common/uni-ui-common.css';
 .input-block {
     margin-top: 8px;
     margin-bottom: 8px;

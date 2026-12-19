@@ -75,6 +75,7 @@
 </script>
 
 <style>
+  @import '../../../common/uni-ui-common.css';
   .custom-link {
     color: var(--uni-text,#000);
     font-size: 20px;

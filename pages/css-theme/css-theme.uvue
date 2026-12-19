@@ -219,6 +219,7 @@
 </script>
 
 <style>
+  @import '../../common/uni-ui-common.css';
   .gallery {
     --uni-primary-color: #007aff;
     --uni-field-border-radius: 5px;

@@ -216,6 +216,7 @@
 </script>
 
 <style>
+  @import '../../../common/uni-ui-common.css';
 
   .input-border {
     border: 1px solid var(--uni-border, #e5e5e5);

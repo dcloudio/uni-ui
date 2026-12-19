@@ -92,6 +92,7 @@
 	})
 </script>
 <style>
+  @import '../../../common/uni-ui-common.css';
 .offset-rate {
   margin-left: 100px;
   align-self: flex-start;

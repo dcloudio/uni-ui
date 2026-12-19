@@ -81,6 +81,7 @@
 </script>
 
 <style>
+  @import '../../../common/uni-ui-common.css';
 	page{
 		background-color: var(--uni-page-include-card-group-bg);
 	}

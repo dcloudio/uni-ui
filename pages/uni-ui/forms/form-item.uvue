@@ -233,6 +233,7 @@
 </script>
 
 <style>
+  @import '../../../common/uni-ui-common.css';
 	.sample-row {
 		flex-direction: row;
 		align-items: center;
