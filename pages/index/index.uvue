@@ -1,6 +1,5 @@
 <template>
-	<text class="uni-info">选择组件查看用法示例，可在不同页面体验默认样式和自定义效果。</text>
-
+	<!-- <text style="box-shadow: 0 0 0 0.5px #ccc;border-radius: 5px;"> 按钮 </text> -->
 	<!-- <input placeholder="placeholder123disabled" disabled style="font-size: 30px;"/> -->
 	<!-- <input value="value123disabled" disabled style="font-size: 30px;"/> -->
 	<!-- <input placeholder="placeholder123" style="font-size: 30px;" /> -->
@@ -8,6 +7,7 @@
 	<!-- <input value="value123" style="font-size: 30px;" /> -->
 	<!-- <text style="font-size: 30px;">文字</text> -->
 	<!-- <button size="mini">123</button> -->
+	<text class="uni-info">选择组件查看用法示例，可在不同页面体验默认样式和自定义效果。</text>
 	<navigator class="nav-item" url="/pages/uni-ui/forms/allform"><text class="nav-text">allform</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/card-group/card-group"><text class="nav-text">card-group</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/calendar-view/calendar-view"><text class="nav-text">calendar-view</text></navigator>

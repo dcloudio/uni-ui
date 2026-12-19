@@ -108,9 +108,12 @@
 			</picker-view>
 		</view>
 		<view class="button-row">
-			<button class="demo-button" form-type="submit" type="primary" size="mini">Submit</button>
-			<button class="demo-button" type="default" form-type="reset" size="mini">Reset</button>
-			<button class="demo-button" type="default" size="mini" plain>plain</button>
+			<button class="demo-button" form-type="submit" type="primary" size="mini" :disabled="isDisabled">Submit</button>
+			<button class="demo-button" type="default" form-type="reset" size="mini" :disabled="isDisabled">Reset</button>
+			<button class="demo-button" type="warn" size="mini" :disabled="isDisabled">warn</button>
+			<button class="demo-button" type="primary" size="mini" :disabled="isDisabled" plain>primary plain</button>
+			<button class="demo-button" type="default" size="mini" :disabled="isDisabled" plain>plain</button>
+			<button class="demo-button" type="warn" size="mini" :disabled="isDisabled" plain>warn plain</button>
 		</view>
 	</form>
 
@@ -125,8 +128,11 @@
 		<uni-forms-item label="easyinput" label-position="top">
 			<uni-easyinput v-model="data.easyInput" placeholder="请输入内容" :disabled="isDisabled" />
 		</uni-forms-item>
-		<uni-forms-item label="data-checkbox" label-position="top">
+		<uni-forms-item label="data-checkbox单选" label-position="top">
 			<uni-data-checkbox v-model="data.dataCheckbox" :localdata="dataCheckboxOptions" :disabled="isDisabled" />
+		</uni-forms-item>
+		<uni-forms-item label="data-checkbox复选" label-position="top">
+			<uni-data-checkbox v-model="data.dataCheckboxMultiple" :localdata="dataCheckboxOptions" :disabled="isDisabled" multiple/>
 		</uni-forms-item>
 		<uni-forms-item label="data-picker" label-position="top">
 			<uni-data-picker v-model="data.dataPicker" :localdata="dataPickerOptions" placeholder="请选择班级" tab-placeholder="请选择" :disabled="isDisabled" />
@@ -186,6 +192,7 @@
 		combobox: string;
 		easyInput: string;
 		dataCheckbox: number;
+		dataCheckboxMultiple: number;
 		dataPicker: string;
 		calendarPicker: string;
 		// 仅测试
@@ -209,6 +216,7 @@
 		combobox: string;
 		easyInput: string;
 		dataCheckbox: number;
+		dataCheckboxMultiple: number;
 		dataPicker: string;
 		calendarPicker: string;
 	}
@@ -301,6 +309,7 @@
 		combobox: filled.combobox,
 		easyInput: filled.easyInput,
 		dataCheckbox: filled.dataCheckbox,
+		dataCheckboxMultiple: filled.dataCheckboxMultiple,
 		dataPicker: filled.dataPicker,
 		calendarPicker: filled.calendarPicker,
 		// 仅测试
@@ -339,6 +348,7 @@
 			combobox: data.combobox,
 			easyInput: data.easyInput,
 			dataCheckbox: data.dataCheckbox,
+			dataCheckboxMultiple: data.dataCheckboxMultiple,
 			dataPicker: data.dataPicker,
 			calendarPicker: data.calendarPicker
 		}
@@ -371,6 +381,7 @@
 		data.combobox = filled.combobox
 		data.easyInput = filled.easyInput
 		data.dataCheckbox = filled.dataCheckbox
+		data.dataCheckboxMultiple = filled.dataCheckboxMultiple
 		data.dataPicker = filled.dataPicker
 		data.calendarPicker = filled.calendarPicker
 	}
