@@ -1,137 +1,245 @@
 <template>
-  <view class="uni-padding-wrap">
-    <!-- #ifdef APP -->
-    <view class="uni-common-mt item-box">
-      <text>osTheme:</text>
-      <text id="theme">{{ osTheme }}</text>
-    </view>
-    <!-- #endif -->
-    <view class="uni-common-mt item-box">
-      <text>应用当前主题:</text>
-      <text id="theme">{{ appTheme }}</text>
-    </view>
+  <text class="uni-info">查看当前生效的主题，并在 App 中切换亮色、暗色或跟随系统模式。</text>
 
+  <view class="demo-section">
+    <text class="uni-h4">当前主题</text>
     <!-- #ifdef APP -->
-    <view>
-      <view class="uni-title uni-common-mt">
-        <text class="uni-title-text"> 修改appTheme主题（此处仅为演示API，本应用并未完整适配暗黑模式） </text>
-      </view>
-    </view>
-    <view class="uni-list uni-common-pl">
-      <radio-group @change="radioChange" class="radio-group">
-        <radio class="uni-list-cell uni-list-cell-pd radio" v-for="(item, index) in items" :key="item"
-          :class="index < items.length - 1 ? 'uni-list-cell-line' : ''" :value="item" :checked="index === current">
-          {{ item }}
-        </radio>
-      </radio-group>
-    </view>
+    <text class="uni-info">应用设置为 auto 时，实际生效的 light / dark 由系统主题决定。</text>
+    <text id="system-theme" class="uni-log">系统主题：{{ osTheme }}</text>
+    <text id="configured-theme" class="uni-log">应用设置：{{ configuredTheme }}</text>
     <!-- #endif -->
+    <!-- #ifndef APP -->
+    <text class="uni-info">Web 和小程序显示浏览器或宿主当前生效的主题。</text>
+    <!-- #endif -->
+    <text id="theme" class="uni-log">实际主题：{{ appTheme }}</text>
+  </view>
 
+  <!-- #ifdef APP -->
+  <view class="demo-section">
+    <text class="uni-h4">修改应用主题</text>
+    <text class="uni-info">切换后观察下方颜色预览。离开页面保留当前设置，可继续检查其他示例页。</text>
+    <radio-group class="theme-options" @change="radioChange">
+      <label class="theme-option" v-for="item in items" :key="item.value">
+        <radio :value="item.value" :checked="item.value === configuredTheme" />
+        <view class="theme-option-copy">
+          <text>{{ item.label }}</text>
+          <text class="uni-info option-description">{{ item.description }}</text>
+        </view>
+      </label>
+    </radio-group>
+    <text id="theme-status" class="uni-log">{{ statusText }}</text>
+  </view>
+  <!-- #endif -->
+  <!-- #ifndef APP -->
+  <view class="demo-section">
+    <text class="uni-h4">切换方式</text>
+    <text class="uni-info">请切换浏览器或小程序宿主的亮色 / 暗色主题，页面会跟随当前环境显示。</text>
+  </view>
+  <!-- #endif -->
+
+  <view class="demo-section">
+    <text class="uni-h4">颜色预览</text>
+    <text class="uni-info">检查页面背景、边框以及正文、辅助、主色、禁用和错误文字在两种主题下的显示。</text>
+    <view class="theme-preview">
+      <text class="preview-text">正文文字</text>
+      <text class="uni-info preview-text">辅助说明</text>
+      <text class="preview-text preview-primary">主色文字</text>
+      <text class="preview-text preview-disabled">禁用文字</text>
+      <text class="preview-text preview-error">错误提示</text>
+    </view>
   </view>
 </template>
 
 <script setup lang="ts">
-  
-
-  const osThemeChangeId = ref(0)
-  const appThemeChangeId = ref(0)
-  const osTheme = ref("light" as string)
-  const appTheme = ref("light" as string)
-  const originalTheme = ref("light" as string)
-  const current = ref(0)
-  const items = ref([
-    "light",
-    "dark",
-    "auto"
-  ] as string[])
-
-  function bindOsThemeChange() : number {
-    //注册osTheme变化监听
-    return uni.onOsThemeChange((res : OsThemeChangeResult) => {
-      osTheme.value = res.osTheme
-    })
-  }
-
-  function bindAppThemeChange() : number {
-    // #ifdef APP
-    //注册appTheme变化监听
-    return uni.onAppThemeChange((res : AppThemeChangeResult) => {
-      appTheme.value = res.appTheme
-    })
-    // #endif
-    // #ifdef WEB || MP-WEIXIN
-    return uni.onHostThemeChange((res : OnHostThemeChangeCallbackResult) => {
-      appTheme.value = res.hostTheme
-    })
-    // #endif
-  }
+  const appTheme = ref('-')
+  const appThemeChangeId = ref<number | null>(null)
+  // #ifdef APP
+  const osTheme = ref('-')
+  const osThemeChangeId = ref<number | null>(null)
+  const configuredTheme = ref('auto')
+  const statusText = ref('请选择主题')
+  const items = [
+    { value: 'light', label: '亮色 · light', description: '始终使用亮色主题' },
+    { value: 'dark', label: '暗色 · dark', description: '始终使用暗色主题' },
+    { value: 'auto', label: '跟随系统 · auto', description: '根据系统主题自动切换' }
+  ]
 
   function setAppTheme(value : string) {
     uni.setAppTheme({
       theme: value as 'light' | 'dark' | 'auto',
-      success: function () {
-        console.log("设置appTheme为", value, "成功")
+      success: () => {
+        configuredTheme.value = value
+        appTheme.value = value == 'auto' ? osTheme.value : value
+        statusText.value = '已设置为 ' + value
       },
-      fail: function (e : IAppThemeFail) {
-        console.log("设置appTheme为", value, "失败,原因:", e.errMsg)
+      fail: (error : IAppThemeFail) => {
+        statusText.value = '切换失败：' + error.errMsg
+        // 原生 radio 已接受点击，触发一次值更新以恢复成功设置的选项。
+        const previous = configuredTheme.value
+        configuredTheme.value = value
+        nextTick(() => {
+          configuredTheme.value = previous
+        })
       }
     })
   }
 
-  function radioChange(e : UniRadioGroupChangeEvent) {
-    const theme = e.detail.value
-    setAppTheme(theme)
-    uni.showToast({
-      icon: 'none',
-      title: '当前选中:' + theme,
-    })
+  function radioChange(event : UniRadioGroupChangeEvent) {
+    setAppTheme(event.detail.value)
   }
+  // #endif
 
   onReady(() => {
     uni.getSystemInfo({
       success: (res : GetSystemInfoResult) => {
         // #ifdef APP
-        osTheme.value = res.osTheme!
-        originalTheme.value = res.appTheme!
-        appTheme.value = res.appTheme == "auto" ? res.osTheme! : res.appTheme!
-        current.value = items.value.indexOf(res.appTheme!)
+        osTheme.value = res.osTheme ?? 'light'
+        configuredTheme.value = res.appTheme ?? 'auto'
+        appTheme.value = configuredTheme.value == 'auto' ? osTheme.value : configuredTheme.value
         // #endif
         // #ifdef WEB || MP
-        appTheme.value = res.hostTheme!
+        appTheme.value = res.hostTheme ?? 'light'
         // #endif
       }
     })
     // #ifdef APP
-    osThemeChangeId.value = bindOsThemeChange()
+    osThemeChangeId.value = uni.onOsThemeChange((res : OsThemeChangeResult) => {
+      osTheme.value = res.osTheme
+      if (configuredTheme.value == 'auto') {
+        appTheme.value = res.osTheme
+      }
+    })
+    appThemeChangeId.value = uni.onAppThemeChange((res : AppThemeChangeResult) => {
+      appTheme.value = res.appTheme
+    })
     // #endif
-    appThemeChangeId.value = bindAppThemeChange()
+    // #ifdef WEB || MP-WEIXIN || (MP-ALIPAY && uniVersion >= 5.36)
+    appThemeChangeId.value = uni.onHostThemeChange((res : OnHostThemeChangeCallbackResult) => {
+      appTheme.value = res.hostTheme
+    })
+    // #endif
   })
 
   onUnload(() => {
-    //注销监听
     // #ifdef APP
-    uni.offAppThemeChange(appThemeChangeId.value)
-    uni.offOsThemeChange(osThemeChangeId.value)
+    if (appThemeChangeId.value != null) {
+      uni.offAppThemeChange(appThemeChangeId.value!)
+    }
+    if (osThemeChangeId.value != null) {
+      uni.offOsThemeChange(osThemeChangeId.value!)
+    }
     // #endif
-    // #ifdef WEB || MP
-    uni.offHostThemeChange(appThemeChangeId.value)
+    // #ifdef WEB || MP-WEIXIN || (MP-ALIPAY && uniVersion >= 5.36)
+    if (appThemeChangeId.value != null) {
+      uni.offHostThemeChange(appThemeChangeId.value!)
+    }
     // #endif
-    //暂时屏蔽 避免5.1安卓设备自动化测试不过
-    // uni.showToast({
-    //   "position": "bottom",
-    //   "title": "已停止监听主题切换"
-    // })
   })
 </script>
 
 <style>
-  .item-box {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
+  page {
+    width: 100%;
+    padding: 12px 16px 24px;
+    box-sizing: border-box;
+    background-color: var(--uni-page-bg, #ffffff);
   }
 
-  .uni-list-cell {
-    justify-content: flex-start;
+  .demo-section {
+    width: 100%;
+    min-width: 0;
+    margin-bottom: 20px;
+    box-sizing: border-box;
   }
+
+  .uni-info {
+    line-height: 20px;
+    color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
+  }
+
+  .uni-log {
+    width: 100%;
+    line-height: 18px;
+    box-sizing: border-box;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  .theme-options {
+    width: 100%;
+  }
+
+  .theme-option {
+    flex-direction: row;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--uni-separator, #e7e7e8);
+  }
+
+  .theme-option-copy {
+    flex: 1;
+    min-width: 0;
+    margin-left: 8px;
+  }
+
+  .option-description {
+    margin-top: 4px;
+    margin-bottom: 0;
+  }
+
+  .theme-preview {
+    padding: var(--uni-field-padding-left, 8px);
+    border: 1px solid var(--uni-border, #e5e5e5);
+    border-radius: var(--uni-field-border-radius, 5px);
+    background-color: var(--uni-field-fill, #ffffff);
+  }
+
+  .preview-text {
+    margin: 4px 0;
+    font-size: 14px;
+  }
+
+  .preview-primary {
+    color: var(--uni-primary-color, #007aff);
+  }
+
+  .preview-disabled {
+    color: var(--uni-disabled-text, rgba(60, 60, 67, 0.3));
+  }
+
+  .preview-error {
+    color: var(--uni-system-red, #ff3b30);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    page {
+      background-color: var(--uni-page-bg, #191919);
+    }
+
+    .uni-info {
+      color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6));
+    }
+
+    .theme-option {
+      border-bottom-color: var(--uni-separator, #38383b);
+    }
+
+    .theme-preview {
+      border-color: var(--uni-border, #383838);
+      background-color: var(--uni-field-fill, #232323);
+    }
+
+    .preview-primary {
+      color: var(--uni-primary-color, #409cff);
+    }
+
+    .preview-disabled {
+      color: var(--uni-disabled-text, rgba(255, 255, 255, 0.4));
+    }
+
+    .preview-error {
+      color: var(--uni-system-red, #ff5b5f);
+    }
+  }
+
 </style>

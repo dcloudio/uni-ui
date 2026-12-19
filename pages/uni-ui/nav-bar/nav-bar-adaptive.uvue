@@ -173,6 +173,6 @@
   }
   /* #ifdef WEB */
   .action { cursor: pointer; }
-  .action:focus-visible { outline: 2px solid #007aff; outline-offset: 2px; }
+  .action:focus-visible { box-shadow: 0 0 0 1px var(--uni-primary-focus, #007aff); }
   /* #endif */
 </style>
