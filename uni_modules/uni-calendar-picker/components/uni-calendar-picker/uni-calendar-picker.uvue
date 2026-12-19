@@ -1740,7 +1740,12 @@ function buildPopupStyle() {
 		style += 'z-index: 200;'
 	} else {
 		// 底部弹层由内容撑开，最大高度由 .cp-popup 的 max-height 限制。
-		style = 'position: fixed; left: 0; right: 0; top: auto; bottom: 0; z-index: 200; border-width: 0;'
+		let sheetHeight = ''
+		// #ifdef APP-ANDROID
+		// Android 范围模式包含两个日历，先预留较高空间，避免测量完成后反复调整弹层高度。
+		if (props.range) sheetHeight = 'height: 95%;'
+		// #endif
+		style = 'position: fixed; left: 0; right: 0; top: auto; bottom: 0; ' + sheetHeight + 'z-index: 200; border-width: 0;'
 	}
 	if (curOffset > 0) {
 		style += 'transform: translateY(' + curOffset.toFixed(2) + 'px);'
