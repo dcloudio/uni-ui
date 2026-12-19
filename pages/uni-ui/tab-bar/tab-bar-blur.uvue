@@ -128,7 +128,7 @@
 			</scroll-view>
 		</uni-tab-content>
 
-		<uni-tab-bar class="blur-tab-list" :style="tabBarStyle">
+		<uni-tab-bar class="blur-tab-list">
 			<uni-tab-item class="blur-tab-item">
 				<text class="blur-tab-label" :class="activeIndex == 0 ? 'blur-tab-label-active' : ''">精选</text>
 			</uni-tab-item>
