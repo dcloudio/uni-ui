@@ -72,7 +72,7 @@
 	/* 禁用表单项的背景色 */
 	--uni-disabled-bg: rgba(0, 0, 0, 0.04);
 	/* tabbar背景色 */
-	--uni-tabbar-bg: #f7f7f7;
+	--uni-tabbar-bg: #f8f8f8;
 
   /* ==========================================
      页面与容器背景层级 (Standard Backgrounds)
@@ -87,13 +87,14 @@
   /* ==========================================
      分组相关背景色 card group
      ========================================== */
-  /* 分组页面大背景 */
+  /* 包含card时的页面背景 */
   --uni-page-include-card-group-bg: #f2f2f7;
   /* card-group背景色 */
   --uni-card-group-bg: #ffffff;
   /* 次级card-group背景色 */
   --uni-card-group-secondary-bg: #f2f2f7;
-  /* 鼠标 hover 时的背景色 */
+
+	/* 鼠标 hover 时的背景色 要提亮*/
   --uni-hover-bg: rgba(0, 0, 0, 0.04);
 
   /* ==============================
@@ -125,6 +126,8 @@
   --uni-separator-glass: rgba(60, 60, 67, 0.29);
 	/* 组件边框 */
 	--uni-border: #e5e5e5;
+	/* radio和checkbox用太浅的边框色容易看不清，使用这个加深的边框色 */
+	--uni-border-obvious: #d1d1d1;
 
   /* ==========================================
      系统灰阶 (System Grays) 常用于不依赖语义、需要固定深浅灰度的图标、边框或占位图形
@@ -152,11 +155,11 @@
     /* ==========================================
        系统核心功能色 (System Semantic Colors)
        ========================================== */
-		--uni-primary-color: #409cff;
+		--uni-primary-color: #0A84FF; /* 409cff更浅，但是tabbar等图片搭配场景，需要换图。更贴近light的蓝可以避免换图;*/
 		--uni-primary-pressed: #3188e8;
 		--uni-primary-focus: #8fade0;
 
-		--uni-system-blue: #409cff;
+		--uni-system-blue: #0A84FF;
     --uni-system-green: #40d878;
     --uni-system-indigo: #818cff;
     --uni-system-orange: #ff9f45;
@@ -195,7 +198,7 @@
     /* --uni-tertiary-system-fill: rgba(255, 255, 255, 0.05); */
     /* --uni-quaternary-system-fill: rgba(255, 255, 255, 0.03); */
     --uni-disabled-bg: rgba(255, 255, 255, 0.04);
-		--uni-tabbar-bg: #222222;
+		--uni-tabbar-bg: #1f1f1f;
 
     /* ==========================================
 			页面与容器背景层级 (Standard Backgrounds)
@@ -215,7 +218,8 @@
     --uni-card-group-bg: #222222;
     /* 次级card-group背景色 */
     --uni-card-group-secondary-bg: #2b2b2b;
-    /* 鼠标 hover 时的背景色 */
+
+		/* 鼠标 hover 时的背景色 */
     --uni-hover-bg: rgba(255, 255, 255, 0.06);
 
     /* ==========================================
@@ -240,6 +244,7 @@
     --uni-separator: #38383b;
     --uni-separator-glass: rgba(255, 255, 255, 0.1);
 		--uni-border: #383838;
+		--uni-border-obvious: #656565;
 
     /* ==========================================
 			系统灰阶 (System Grays) 常用于不依赖语义、需要固定深浅灰度的图标、边框或占位图形
