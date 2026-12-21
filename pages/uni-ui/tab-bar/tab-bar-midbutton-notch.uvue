@@ -105,6 +105,7 @@
 </script>
 
 <style>
+  @import '../../../common/uni-ui-common.css';
 	page{
 		padding: 0px;
 	}
