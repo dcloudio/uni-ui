@@ -204,6 +204,7 @@ page {
 
 	.navigation-arrow-scrolled {
 		color: var(--uni-text, #000000);
+		background-color: #ffffff!important;
 	}
 
 	.navigation-title {
