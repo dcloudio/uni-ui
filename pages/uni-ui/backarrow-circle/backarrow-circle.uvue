@@ -249,6 +249,9 @@ page {
 		.navigation-title {
 			color: var(--uni-text, #d1d1d1);
 		}
+		.navigation-arrow-scrolled {
+			background-color: #191919!important;
+		}
 
 		.navigation-bar--scrolled {
 			background-color: var(--uni-page-bg, #191919);
