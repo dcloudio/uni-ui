@@ -1,5 +1,5 @@
 <template>
-  <view flatten>
+  <view class="uni-collapse" flatten>
     <slot></slot>
   </view>
 </template>
@@ -81,3 +81,9 @@
   provide(UNI_COLLAPSE_UNREGISTER_CHILD, unregisterChild)
   provide(UNI_COLLAPSE_CHILD_TOGGLE, toggle)
 </script>
+
+<style>
+  .uni-collapse {
+    overflow: visible;
+  }
+</style>
