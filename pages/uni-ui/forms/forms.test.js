@@ -1,4 +1,7 @@
 const PAGE_PATH = '/pages/uni-ui/forms/forms'
+const ALLFORM_PAGE_PATH = '/pages/uni-ui/forms/allform'
+const platformInfo = (process.env.uniTestPlatformInfo || '').toLowerCase()
+const isWeixin = platformInfo.includes('mp-weixin')
 
 describe('forms', () => {
   let page
@@ -49,5 +52,34 @@ describe('forms', () => {
       fullPage: true
     })
     expect(image).toSaveImageSnapshot()
+  })
+})
+
+describe('allform', () => {
+  it('captures the form with global disabling off and on', async () => {
+    const page = await program.reLaunch(ALLFORM_PAGE_PATH)
+    await page.waitFor('.option-item')
+    const group = await page.$('radio-group')
+    const options = await group.$$('radio')
+    const values = await Promise.all(options.map(option => option.attribute('value')))
+    const toggle = options[values.indexOf('disabled')]
+    expect(toggle).toBeDefined()
+
+    async function capture(disabled) {
+      await page.waitFor(500)
+      expect(String(await toggle.attribute('checked'))).toBe(String(disabled))
+      const image = await program.screenshot({ fullPage: true })
+      expect(image).toSaveImageSnapshot({
+        customSnapshotIdentifier: () => disabled ? 'allform-disabled' : 'allform-enabled'
+      })
+    }
+
+    await capture(false)
+    if (isWeixin) {
+      await group.trigger('change', { value: 'disabled' })
+    } else {
+      await toggle.tap()
+    }
+    await capture(true)
   })
 })
