@@ -7,7 +7,7 @@ module.exports = {
     moduleFileExtensions: ['js', 'json'],
     rootDir: __dirname,
     testMatch: [
-      "<rootDir>/pages/number-box/number-box.test.js"
+      "<rootDir>/pages/uni-ui/**/*.test.js"
     ],
     testPathIgnorePatterns: ['/node_modules/'],
     setupFilesAfterEnv: ['<rootDir>/jest-setup.js'],
