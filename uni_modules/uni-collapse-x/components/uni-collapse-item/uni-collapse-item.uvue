@@ -1,5 +1,5 @@
 <template>
-  <view flatten>
+  <view class="uni-collapse-item" flatten>
     <view class="uni-collapse-item__title"
       :class="[props.titleWrapClass, props.disabled ? 'uni-collapse-item__title--disabled' : '']"
       @click="openCollapse(!is_open)"
@@ -8,18 +8,23 @@
       @keydown="onTitleKeydown"
       <!-- #endif -->
     >
-      <view class="uni-collapse-item__title-main" flatten>
-        <slot name="title" :open="is_open" :disabled="props.disabled">
-          <text class="uni-collapse-item__title-text" flatten
-            :class="[{'open--active': is_open, 'is-disabled': props.disabled}, props.titleClass, is_open ? props.titleOpenClass : '', props.disabled ? props.titleDisabledClass : '']">{{ props.title }}</text>
-        </slot>
+      <view v-if="hasTitleSlot" class="uni-collapse-item__title-main" flatten>
+        <slot name="title" :open="is_open" :disabled="props.disabled"></slot>
       </view>
-      <!-- 箭头带有旋转过渡动画，拍平后 transition 对渲染属性不生效，故不使用 flatten -->
+      <text v-else class="uni-collapse-item__title-text" flatten
+        :class="[{'open--active': is_open, 'is-disabled': props.disabled}, props.titleClass, is_open ? props.titleOpenClass : '', props.disabled ? props.titleDisabledClass : '']">{{ props.title }}</text>
+      <!-- #ifdef uniVersion >=5.36 -->
+      <text class="down_arrow"
+        :class="[arrowPlatformClass, arrowStateClass, arrowDisabledClass, props.arrowClass, is_open ? props.arrowOpenClass : '', props.disabled ? props.arrowDisabledClass : '']">{{ '\uE601' }}</text>
+      <!-- #endif -->
+      <!-- #ifdef uniVersion <5.36 -->
       <view class="down_arrow"
         :class="[arrowPlatformClass, arrowStateClass, arrowDisabledClass, props.arrowClass, is_open ? props.arrowOpenClass : '', props.disabled ? props.arrowDisabledClass : '']"></view>
+      <!-- #endif -->
     </view>
-    <view ref="contentWrapRef" class="uni-collapse-item__content"
-      :class="[transition_enabled ? 'content-transition--active' : '', box_is_open ? 'content-state-open' : 'content-state-close', contentWrapClass]">
+    <view class="uni-collapse-item__content"
+      :class="[transition_enabled ? 'content-transition--active' : '', box_is_open ? 'content-state-open' : 'content-state-close', contentWrapClass]"
+      :style="contentTransitionStyle">
       <view ref="contentRef" class="uni-collapse-item__content-box"
         :class="[transition_enabled ? 'content-transition--active' : '', box_is_open ? 'content-box-open' : 'content-box-close']">
         <slot></slot>
@@ -318,16 +323,21 @@
     title(props : { open : boolean, disabled : boolean }) : any
   }>()
 
+  const slots = useSlots()
+  const hasTitleSlot = computed<boolean>(() : boolean => slots['title'] != null)
+
   let is_open = ref<boolean>(props.open)
   let box_is_open = ref<boolean>(props.open)
   let transition_enabled = ref<boolean>(false)
-  let contentWrapRef = ref<UniViewElement | null>(null)
-  let contentRef = ref<UniViewElement | null>(null)
+  let contentRef = ref<UniElement | null>(null)
+  let contentHeight = ref<number>(0)
 
   const elId = ref(`uni_collapse_item_${Math.ceil(Math.random() * 10e5).toString(36)}`)
   const contentTransitionDelay = 16
 
   let enableTransitionTimer = 0
+  let contentResizeObserver : any = null
+  const instance = getCurrentInstance()
   let isAndroidArrowRenderFix = false
 
   // #ifdef APP-ANDROID
@@ -356,6 +366,46 @@
     return props.disabled ? 'down_arrow--disabled' : ''
   })
 
+  const contentTransitionStyle = computed<string>(() : string => {
+    if (contentHeight.value <= 0) {
+      return ''
+    }
+    return 'max-height: ' + (box_is_open.value ? contentHeight.value : 0) + 'px;'
+  })
+
+  function updateContentHeight(height : number) {
+    if (height <= 0) {
+      return
+    }
+    const nextHeight = Math.ceil(height)
+    if (nextHeight != contentHeight.value) {
+      contentHeight.value = nextHeight
+    }
+  }
+
+  function measureContentHeight() {
+    // #ifdef MP
+    if (instance != null) {
+      uni.createSelectorQuery().in(instance.proxy).select('.uni-collapse-item__content-box').boundingClientRect((res) => {
+        if (res != null) {
+          updateContentHeight((res as UniElementBoundingClientRect).height)
+        }
+      }).exec()
+    }
+    // #endif
+    // #ifndef MP
+    const content = contentRef.value
+    if (content != null) {
+      content.getBoundingClientRectAsync().then((rect) => {
+        if (rect != null) {
+          updateContentHeight(rect.height)
+        }
+      }).catch(() => {
+      })
+    }
+    // #endif
+  }
+
   function clearEnableTransitionTimer() {
     if (enableTransitionTimer != 0) {
       clearTimeout(enableTransitionTimer)
@@ -365,6 +415,11 @@
 
   function openOrClose(open : boolean) {
     box_is_open.value = open
+    // #ifdef MP
+    if (open) {
+      measureContentHeight()
+    }
+    // #endif
   }
 
   function applyOpenState(open : boolean, syncSiblings : boolean, triggerEmit : boolean) {
@@ -421,6 +476,20 @@
     }
 
     nextTick(() => {
+      measureContentHeight()
+      // #ifdef APP || WEB
+      if (contentRef.value != null) {
+        contentResizeObserver = new UniResizeObserver((entries : Array<UniResizeObserverEntry>) => {
+          for (let i = 0; i < entries.length; i++) {
+            const entry = entries[i]
+            if (entry != null && entry.contentRect != null) {
+              updateContentHeight(entry.contentRect.height)
+            }
+          }
+        })
+        contentResizeObserver.observe(contentRef.value!)
+      }
+      // #endif
       enableTransitionTimer = setTimeout(() => {
         enableTransitionTimer = 0
         transition_enabled.value = true
@@ -430,6 +499,14 @@
 
   onUnmounted(() => {
     clearEnableTransitionTimer()
+    // #ifndef MP
+    if (contentResizeObserver != null) {
+      if (contentRef.value != null) {
+        contentResizeObserver.unobserve(contentRef.value!)
+      }
+      contentResizeObserver = null
+    }
+    // #endif
     if (unregisterChild != null) {
       unregisterChild(elId.value)
     }
@@ -494,9 +571,13 @@
 </script>
 
 <style>
+  .uni-collapse-item {
+    overflow: visible;
+  }
+
   .uni-collapse-item__title {
     min-width: 0;
-    overflow: visible;
+    /* overflow: visible; */
     flex-direction: row;
     align-items: center;
     padding: 12px 18px;
@@ -518,6 +599,7 @@
 
   .uni-collapse-item__title:not(.uni-collapse-item__title--disabled):focus-visible {
     box-shadow: 0 0 0 1px var(--uni-primary-focus, #007aff);
+    z-index: 1;
   }
   /* #endif */
 
@@ -541,10 +623,21 @@
 
   .down_arrow {
     flex-shrink: 0;
-    overflow: visible;
+    /* overflow: visible; */
+    margin-left: 12px;
+    transition-property: transform, border-right-color, border-bottom-color;
+    transition-duration: 150ms;
+    /* #ifdef uniVersion >=5.36 */
+    color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
+    font-family: uni-icon;
+    font-size: 16px;
+    font-weight: normal;
+    line-height: 16px;
+    transform: rotate(-90deg);
+    /* #endif */
+    /* #ifdef uniVersion <5.36 */
     width: 8px;
     height: 8px;
-    margin-left: 12px;
     margin-top: -3px;
     transform: rotate(45deg);
     border-right-width: 1px;
@@ -553,27 +646,32 @@
     border-bottom-width: 1px;
     border-bottom-style: solid;
     border-bottom-color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
-    transition-property: transform, border-right-color, border-bottom-color;
-    transition-duration: 150ms;
+    /* #endif */
   }
 
-  .down_arrow--active {
+  .down_arrow--active,
+  .down_arrow--android-active {
     margin-top: 0px;
+    /* #ifdef uniVersion >=5.36 */
+    transform: rotate(90deg);
+    /* #endif */
+    /* #ifdef uniVersion <5.36 */
     transform: rotate(-135deg);
+    /* #endif */
   }
 
   .down_arrow--android-fix {
     transition-property: transform;
   }
 
-  .down_arrow--android-active {
-    margin-top: 0px;
-    transform: rotate(-135deg);
-  }
-
   .down_arrow--disabled {
+    /* #ifdef uniVersion >=5.36 */
+    color: var(--uni-disabled-text, rgba(60, 60, 67, 0.3));
+    /* #endif */
+    /* #ifdef uniVersion <5.36 */
     border-right-color: var(--uni-disabled-text, rgba(60, 60, 67, 0.3));
     border-bottom-color: var(--uni-disabled-text, rgba(60, 60, 67, 0.3));
+    /* #endif */
   }
 
   .uni-collapse-item__content {
@@ -624,8 +722,13 @@
 
   @media (prefers-color-scheme: dark) {
     .down_arrow {
+      /* #ifdef uniVersion >=5.36 */
+      color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6));
+      /* #endif */
+      /* #ifdef uniVersion <5.36 */
       border-right-color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6));
       border-bottom-color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6));
+      /* #endif */
     }
 
     .is-disabled {
@@ -633,8 +736,13 @@
     }
 
     .down_arrow--disabled {
+      /* #ifdef uniVersion >=5.36 */
+      color: var(--uni-disabled-text, rgba(255, 255, 255, 0.4));
+      /* #endif */
+      /* #ifdef uniVersion <5.36 */
       border-right-color: var(--uni-disabled-text, rgba(255, 255, 255, 0.4));
       border-bottom-color: var(--uni-disabled-text, rgba(255, 255, 255, 0.4));
+      /* #endif */
     }
 
     /* #ifdef WEB */

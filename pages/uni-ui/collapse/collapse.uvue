@@ -28,7 +28,12 @@
         <view v-for="(item, itemIndex) in group.items" :key="item.title" class="category-list-item"
           :class="{'category-list-item--last': itemIndex == group.items.length - 1}">
           <text class="category-list-text">{{ item.title }}</text>
+          <!-- #ifdef uniVersion >=5.36 -->
+          <text class="category-list-arrow category-list-arrow--icon">{{ '\uE601' }}</text>
+          <!-- #endif -->
+          <!-- #ifdef uniVersion <5.36 -->
           <view class="category-list-arrow"></view>
+          <!-- #endif -->
         </view>
       </view>
     </uni-collapse-item>
@@ -44,7 +49,7 @@
     </uni-collapse-item>
     <uni-collapse-item title="自定义箭头样式" arrow-class="demo-arrow-large">
       <view class="content-box">
-        <text class="content-text">通过 arrow-class 可以覆盖默认箭头 view 的尺寸、边框粗细和颜色。</text>
+        <text class="content-text">通过 arrow-class 可以覆盖默认箭头图标的字号和颜色。</text>
       </view>
     </uni-collapse-item>
     <uni-collapse-item title="同时自定义标题和箭头" title-class="demo-title-accent" arrow-class="demo-arrow-accent">
@@ -106,10 +111,10 @@
   <text class="uni-h4">组件方法：openCollapse / openOrClose</text>
   <text class="uni-info">openCollapse(open) 会遵循 disabled 与手风琴逻辑并触发 change；openOrClose(open) 只直接切换内容显示状态，不触发 change。</text>
   <view class="button-row">
-    <button class="uni-margin-right-bottom-md" size="mini" @click="callOpenCollapse(true)">openCollapse(true)</button>
-    <button class="uni-margin-right-bottom-md" size="mini" @click="callOpenCollapse(false)">openCollapse(false)</button>
-    <button class="uni-margin-right-bottom-md" size="mini" @click="callOpenOrClose(true)">openOrClose(true)</button>
-    <button class="uni-margin-right-bottom-md" size="mini" @click="callOpenOrClose(false)">openOrClose(false)</button>
+    <button size="mini" @click="callOpenCollapse(true)">openCollapse(true)</button>
+    <button size="mini" @click="callOpenCollapse(false)">openCollapse(false)</button>
+    <button size="mini" @click="callOpenOrClose(true)">openOrClose(true)</button>
+    <button size="mini" @click="callOpenOrClose(false)">openOrClose(false)</button>
   </view>
   <uni-collapse :accordion="false">
     <uni-collapse-item ref="methodItemRef" title="方法控制面板" @change="onMethodChange">
@@ -242,17 +247,17 @@
 <style>
   @import '../../../common/uni-ui-common.css';
   .content-box {
-    padding: 12px 18px;
+    padding: 12px 16px;
   }
 
   .content-text {
-    font-size: 13px;
+    font-size: 14px;
     line-height: 20px;
-    color: var(--secondary-text-color, #475569);
+    color: var(--uni-secondary-text);
   }
 
   .category-list {
-    padding: 0px 18px;
+    padding: 0px 16px;
   }
 
   .category-list-item {
@@ -262,7 +267,7 @@
     padding: 12px 0px;
     border-bottom-width: 1px;
     border-bottom-style: solid;
-    border-bottom-color: var(--border-color, #e2e8f0);
+    border-bottom-color: var(--uni-border);
   }
 
   .category-list-item--last {
@@ -270,59 +275,75 @@
   }
 
   .category-list-text {
-    flex: 1;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 20px;
-    color: var(--text-color, #334155);
+    color: var(--uni-secondary-text);
   }
 
   .category-list-arrow {
+    flex-shrink: 0;
+    margin-left: 12px;
+    /* #ifdef uniVersion >=5.36 */
+    font-family: uni-icon;
+    font-size: 16px;
+    line-height: 16px;
+    color: var(--uni-secondary-text);
+    transform: rotate(180deg);
+    /* #endif */
+    /* #ifdef uniVersion <5.36 */
     width: 8px;
     height: 8px;
-    margin-left: 12px;
     /* 给旋转后超出原始方框的箭头尖留出空间。 */
     margin-right: 4px;
     transform: rotate(-45deg);
     border-right-width: 1px;
     border-right-style: solid;
-    border-right-color: var(--arrow-color, #94a3b8);
+    border-right-color: var(--uni-secondary-text);
     border-bottom-width: 1px;
     border-bottom-style: solid;
-    border-bottom-color: var(--arrow-color, #94a3b8);
+    border-bottom-color: var(--uni-secondary-text);
+    /* #endif */
   }
 
   .demo-title-emphasis {
-    font-size: 16px;
     font-weight: 700;
   }
 
   .demo-title-accent {
-    font-size: 15px;
     font-weight: 700;
     color: #0f766e;
   }
 
   .demo-arrow-large {
+    /* #ifdef uniVersion >=5.36 */
+    font-size: 20px;
+    /* #endif */
+    /* #ifdef uniVersion <5.36 */
     width: 12px;
     height: 12px;
     border-right-width: 2px;
     border-bottom-width: 2px;
+    /* #endif */
   }
 
   .demo-arrow-accent {
+    /* #ifdef uniVersion >=5.36 */
+    color: #0f766e;
+    /* #endif */
+    /* #ifdef uniVersion <5.36 */
     border-right-color: #0f766e;
     border-bottom-color: #0f766e;
     border-right-width: 2px;
     border-bottom-width: 2px;
+    /* #endif */
   }
 
   .demo-title-wrap {
-    background-color: var(--active-background-color, #f8fafc);
+    background-color: var(--uni-system-gray-3);
   }
 
   .demo-title-strong {
     font-weight: 700;
-    color: var(--text-color, #1f2937);
   }
 
   .demo-title-open {
@@ -334,22 +355,37 @@
   }
 
   .demo-content-wrap {
-    background-color: var(--active-background-color, #f8fafc);
+    background-color: var(--uni-system-gray);
   }
 
   .demo-arrow {
+    /* #ifdef uniVersion >=5.36 */
+    color: #94a3b8;
+    /* #endif */
+    /* #ifdef uniVersion <5.36 */
     border-right-color: #94a3b8;
     border-bottom-color: #94a3b8;
+    /* #endif */
   }
 
   .demo-arrow-open {
+    /* #ifdef uniVersion >=5.36 */
+    color: #2563eb;
+    /* #endif */
+    /* #ifdef uniVersion <5.36 */
     border-right-color: #2563eb;
     border-bottom-color: #2563eb;
+    /* #endif */
   }
 
   .demo-arrow-disabled {
+    /* #ifdef uniVersion >=5.36 */
+    color: #cbd5e1;
+    /* #endif */
+    /* #ifdef uniVersion <5.36 */
     border-right-color: #cbd5e1;
     border-bottom-color: #cbd5e1;
+    /* #endif */
   }
 
   .slot-title-wrap {
@@ -379,10 +415,8 @@
   }
 
   .slot-title-text {
-    flex: 1;
     font-size: 14px;
     font-weight: 600;
-    color: var(--text-color, #1f2937);
   }
 
   .slot-title-text--open {
@@ -408,13 +442,14 @@
 
   .slot-title-note {
     font-size: 12px;
-    color: var(--secondary-text-color, #64748b);
+    color: var(--uni-secondary-text);
   }
 
   .button-row {
     flex-direction: row;
     flex-wrap: wrap;
     margin-bottom: 8px;
+		gap: 8px;
   }
 
   .dark-collapse-item {
@@ -466,7 +501,6 @@
   }
 
   .dark-title-text-strong {
-    font-size: 15px;
     font-weight: 700;
     color: #e2e8f0;
   }
@@ -480,25 +514,46 @@
   }
 
   .dark-arrow {
+    /* #ifdef uniVersion >=5.36 */
+    color: #cbd5e1;
+    /* #endif */
+    /* #ifdef uniVersion <5.36 */
     border-right-color: #cbd5e1;
     border-bottom-color: #cbd5e1;
+    /* #endif */
   }
 
   .dark-arrow-strong {
+    /* #ifdef uniVersion >=5.36 */
+    color: #cbd5e1;
+    font-size: 20px;
+    /* #endif */
+    /* #ifdef uniVersion <5.36 */
     border-right-color: #cbd5e1;
     border-bottom-color: #cbd5e1;
     border-right-width: 2px;
     border-bottom-width: 2px;
+    /* #endif */
   }
 
   .dark-arrow-open {
+    /* #ifdef uniVersion >=5.36 */
+    color: #60a5fa;
+    /* #endif */
+    /* #ifdef uniVersion <5.36 */
     border-right-color: #60a5fa;
     border-bottom-color: #60a5fa;
+    /* #endif */
   }
 
   .dark-arrow-disabled {
+    /* #ifdef uniVersion >=5.36 */
+    color: #94a3b8;
+    /* #endif */
+    /* #ifdef uniVersion <5.36 */
     border-right-color: #94a3b8;
     border-bottom-color: #94a3b8;
+    /* #endif */
   }
 
 
@@ -508,8 +563,13 @@
     }
 
     .demo-arrow-accent {
+      /* #ifdef uniVersion >=5.36 */
+      color: #5eead4;
+      /* #endif */
+      /* #ifdef uniVersion <5.36 */
       border-right-color: #5eead4;
       border-bottom-color: #5eead4;
+      /* #endif */
     }
 
     .slot-title-text--open {
