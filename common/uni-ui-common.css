@@ -1,3 +1,4 @@
 page{
 	padding: 8px;
+	background-color: var(--uni-page-include-card-group-bg);
 }
