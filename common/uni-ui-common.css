@@ -19,11 +19,6 @@ page {
   margin-bottom: 8px;
 }
 
-/* 仅在引入本文件的示例中取消 hello 同名全局类的 105px 固定宽度。 */
-.uni-label {
-  width: auto;
-}
-
 .uni-log {
   font-size: 12px;
   line-height: 18px;
@@ -34,15 +29,12 @@ page {
   margin: 8px 0;
 }
 
+.uni-h4 {
+  font-weight: bold;
+  margin: 28px 0 4px 0;
+}
+
 @media (prefers-color-scheme: dark) {
-  page {
-    background-color: var(--uni-page-bg, #191919);
-  }
-
-  .uni-info {
-    color: var(--uni-secondary-text, rgba(255, 255, 255, 0.8));
-  }
-
   .uni-log {
     color: var(--uni-text, rgba(255, 255, 255, 0.8));
     border-color: var(--uni-border, rgba(255, 255, 255, 0.8));
