@@ -31,7 +31,7 @@ page {
 
 .uni-h4 {
   font-weight: bold;
-  margin: 28px 0 4px 0;
+  margin: 16px 0 4px 0;
 }
 
 @media (prefers-color-scheme: dark) {

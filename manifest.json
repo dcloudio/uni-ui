@@ -72,7 +72,7 @@
 			],
 			"no-debug": true,
 			/* 页面脚本运行环境，可选值：arkts（默认）、jsvm（鸿蒙自带的 js 引擎，支持热更新，但原生能力需要通过uts插件调用） */
-			"runtime": "arkts"
+			"runtime": "jsvm"
 		}
 	},
 	"web": {
