@@ -286,7 +286,7 @@
 	const dragCoordOffsetY = ref(0)
 	let nextItemId = 0
 	let longPressTimer = 0
-	const longPressDuration = 350
+	const longPressDuration = 200
 	const pressCancelDistance = 10
 	const dragActiveScale = 1.12
 	const deleteBarHeight = 56
@@ -744,6 +744,16 @@
 		}
 	}
 
+	const startDrag = (context : TouchContext, clientX : number, clientY : number) => {
+		measureLayouts().then(() => {
+			if (touchVersion !== context.version) {
+				return
+			}
+			setDragContext(context.index, clientX, clientY)
+			beginDrag(context.index, clientX, clientY)
+		})
+	}
+
 	const scheduleLongPress = (context : TouchContext, clientX : number, clientY : number) => {
 		const currentTouchVersion = touchVersion
 		clearLongPressTimer()
@@ -752,13 +762,7 @@
 		startTouchY.value = clientY
 		longPressTimer = setTimeout(() => {
 			longPressTimer = 0
-			measureLayouts().then(() => {
-				if (touchVersion !== context.version) {
-					return
-				}
-				setDragContext(context.index, clientX, clientY)
-				beginDrag(context.index, clientX, clientY)
-			})
+			startDrag(context, clientX, clientY)
 		}, longPressDuration)
 	}
 
@@ -858,7 +862,18 @@
 		}
 		currentTouchContext = new TouchContext(index)
 		const touch = getDragPoint(event)
-		scheduleLongPress(currentTouchContext!, touch.clientX, touch.clientY)
+		let isMouse = false
+		// #ifdef WEB
+		// 笔也和touch走一样的等待长按逻辑
+		if (event.pointerType === 'mouse') {
+			isMouse = true
+		}
+		// #endif
+		if (isMouse) {
+			startDrag(currentTouchContext!, touch.clientX, touch.clientY)
+		} else {
+			scheduleLongPress(currentTouchContext!, touch.clientX, touch.clientY)
+		}
 	}
 
 	const onItemTouchMove = (event : DragInputEvent, index : number) => {
