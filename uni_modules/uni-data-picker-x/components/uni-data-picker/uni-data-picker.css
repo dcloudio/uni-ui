@@ -16,7 +16,7 @@
 	font-weight: normal;
 	font-size: 16px;
 	flex-shrink: 0;
-	margin-left: 8px;
+	margin-left: auto;
 	color: var(--uni-secondary-text, rgba(60, 60, 67, 0.6));
 }
 
