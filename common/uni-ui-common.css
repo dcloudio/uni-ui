@@ -2,3 +2,8 @@ page{
 	padding: 8px;
 	background-color: var(--uni-page-include-card-group-bg);
 }
+
+.uni-h4 {
+	font-weight: bold;
+	margin: 16px 0 4px 0;
+}
