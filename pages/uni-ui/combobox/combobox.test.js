@@ -81,6 +81,10 @@ describe('combobox', () => {
     expect(await result.text()).toBe('当前输入：南')
     await choose(popup, '南京')
     expect(await result.text()).toBe('当前输入：南京')
+    if (isWeb) {
+      // Web 上插槽输入框的值可能晚于 v-model 回填。
+      await page.waitFor(async () => (await input.value()) === '南京', 4000)
+    }
     expect(await input.value()).toBe('南京')
   })
 
