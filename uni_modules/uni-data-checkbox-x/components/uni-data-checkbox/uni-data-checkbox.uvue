@@ -648,7 +648,8 @@ defineExpose({
 	margin-right: 8px;
 }
 .uni-data-checkbox__text--button-selected {
-	color: #ffffff;
+	/* color: #ffffff; */
+	color: var(--uni-text-on-primary);
 }
 .uni-data-checkbox__text--disabled,
 .uni-data-checkbox__text--selected-disabled,
@@ -755,7 +756,7 @@ defineExpose({
 	.uni-data-checkbox__label--selected { border-color: var(--uni-primary-color, #409cff); }
 	.uni-data-checkbox__text { color: var(--uni-text, #d1d1d1); }
 	.uni-data-checkbox__tag-selected,
-	.uni-data-checkbox__text--button-selected { color: #ffffff; }
+	.uni-data-checkbox__text--button-selected { color: var(--uni-text-on-primary);}
 	.uni-data-checkbox__label--tag-selected-disabled,
 	.uni-data-checkbox__label--button-selected-disabled {
 		background-color: var(--uni-primary-disabled-bg, rgba(0, 122, 255, 0.6));
