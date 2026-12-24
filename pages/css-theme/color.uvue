@@ -1,0 +1,359 @@
+<template>
+	<text class="uni-h4">uni-spec.css 颜色令牌</text>
+	<text class="uni-info">色块直接引用 uni-spec.css 中的 CSS 变量，自动跟随当前亮色/暗色主题。L 为 light 值，D 为 dark 值（未标注时暗色沿用亮色），用于人眼判断颜色搭配是否合理。</text>
+
+	<view v-for="group in groups" :key="group.title" class="group">
+		<text class="uni-h4">{{ group.title }}</text>
+		<text class="uni-info">{{ group.desc }}</text>
+		<view class="grid">
+			<view v-for="item in group.items" :key="item.key" class="color-card">
+				<view class="swatch" :class="'sw-' + item.key"></view>
+				<text class="color-name">--uni-{{ item.key }}</text>
+				<text class="color-value">L {{ item.light }}</text>
+				<text v-if="item.dark" class="color-value">D {{ item.dark }}</text>
+				<text class="color-desc">{{ item.desc }}</text>
+			</view>
+		</view>
+	</view>
+
+	<text class="uni-h4">背景与前景组合</text>
+	<text class="uni-info">每块以指定背景色铺底，逐行用不同前景色绘制示例文字，用于人眼检查文字是否能看清。</text>
+
+	<text class="uni-h4">表面背景 × 文字与语义色</text>
+	<view v-for="surface in surfaces" :key="surface.key" class="combo-item">
+		<text class="combo-name">--uni-{{ surface.key }} · {{ surface.label }}</text>
+		<view class="combo-box" :class="'sw-' + surface.key">
+			<text v-for="fg in surfaceForegrounds" :key="fg.key" class="combo-line" :class="'fg-' + fg.key">{{ fg.label }} 示例 Aa 123 --uni-{{ fg.key }}</text>
+		</view>
+	</view>
+
+	<text class="uni-h4">功能色背景 × 文字色</text>
+	<view v-for="fill in semanticFills" :key="fill.key" class="combo-item">
+		<text class="combo-name">--uni-{{ fill.key }} · {{ fill.label }}</text>
+		<view class="combo-box" :class="'sw-' + fill.key">
+			<text v-for="fg in textForegrounds" :key="fg.key" class="combo-line" :class="'fg-' + fg.key">{{ fg.label }} 示例 Aa 123 --uni-{{ fg.key }}</text>
+		</view>
+	</view>
+</template>
+
+<script setup lang="ts">
+interface ColorItem {
+	key : string
+	desc : string
+	light : string
+	dark ?: string
+}
+
+interface ColorGroup {
+	title : string
+	desc : string
+	items : ColorItem[]
+}
+
+const groups : ColorGroup[] = [
+	{
+		title: '系统核心功能色',
+		desc: '表达状态、品牌核心交互或特定语义的系统标准色。',
+		items: [
+			{ key: 'primary-color', desc: '系统主色调，用于主要按钮、高亮、选中态', light: '#007aff', dark: '#0a84ff' },
+			{ key: 'primary-pressed', desc: '按下深蓝', light: '#005fcc', dark: '#3188e8' },
+			{ key: 'primary-focus', desc: '键盘置焦外框', light: '#007aff', dark: '#8fade0' },
+			{ key: 'primary-disabled-bg', desc: '禁用时的主色，如主按钮禁用背景', light: 'rgba(0, 122, 255, 0.6)' },
+			{ key: 'primary-disabled-color', desc: '禁用时的主色前景，如主按钮禁用文字', light: 'rgba(255, 255, 255, 0.6)' },
+			{ key: 'system-blue', desc: '系统蓝', light: '#007aff', dark: '#0a84ff' },
+			{ key: 'system-green', desc: '成功状态色，用于完成、通过、成功提示', light: '#34c759', dark: '#40d878' },
+			{ key: 'system-indigo', desc: '靛蓝色，多用于特殊分类、标签或次级强调', light: '#5856d6', dark: '#818cff' },
+			{ key: 'system-orange', desc: '警示/次要强调色，用于警告、中等风险提示', light: '#ff9500', dark: '#ff9f45' },
+			{ key: 'system-red', desc: '错误/危险色，用于删除、报错、严重警告', light: '#ff3b30', dark: '#ff5b5f' },
+			{ key: 'danger-bg', desc: '删除操作的大面积背景色，采用 WeUI 红色背景角色', light: '#cf5148' },
+			{ key: 'badge-bg', desc: '角标 badge 背景色', light: '#fa5151' },
+			{ key: 'system-yellow', desc: '黄色，多用于评分、待办、需注意提示', light: '#ffcc00', dark: '#ffd65a' }
+		]
+	},
+	{
+		title: '文本与标签',
+		desc: '页面上不同权重文字的配色层级。',
+		items: [
+			{ key: 'text', desc: '主标题、正文、常规文字、边框箭头', light: '#000000', dark: '#e5e5e5' },
+			{ key: 'secondary-text', desc: '次级标题、副标题、辅助信息等次要文字', light: 'rgba(60, 60, 67, 0.8)', dark: 'rgba(255, 255, 255, 0.6)' },
+			{ key: 'tertiary-text', desc: '第三级文字，如列表项备注、更弱的提示信息', light: 'rgba(60, 60, 67, 0.6)', dark: 'rgba(255, 255, 255, 0.5)' },
+			{ key: 'quaternary-text', desc: '第四级文字，最低权重的辅助说明', light: 'rgba(60, 60, 67, 0.3)', dark: 'rgba(255, 255, 255, 0.24)' },
+			{ key: 'placeholder-text', desc: 'Placeholder 颜色', light: 'rgba(60, 60, 67, 0.5)', dark: 'rgba(255, 255, 255, 0.4)' },
+			{ key: 'disabled-text', desc: '禁用文字颜色', light: 'rgba(60, 60, 67, 0.3)', dark: 'rgba(255, 255, 255, 0.3)' },
+			{ key: 'text-on-primary', desc: '背景色为 primary 时的前景色，如 button、radio', light: '#ffffff' }
+		]
+	},
+	{
+		title: '组件背景色',
+		desc: '表单、按钮、无边框可点击组件与禁用态的填充色。',
+		items: [
+			{ key: 'field-fill', desc: '填选类组件 field 背景色（checkbox、radio、easyinput、data-picker、calendar-picker 等）', light: '#ffffff', dark: '#232323' },
+			{ key: 'button-fill', desc: '有边框可点击组件背景色（非 primary 且非 plain 的 button）', light: '#f8f8f8', dark: '#343434' },
+			{ key: 'noborder-click-fill', desc: '无边框可点击组件背景色（switch、slider 未选中、number-box）', light: '#e9e9e9', dark: '#343434' },
+			{ key: 'disabled-bg', desc: '禁用表单项的背景色', light: 'rgba(0, 0, 0, 0.04)', dark: 'rgba(255, 255, 255, 0.04)' },
+			{ key: 'tabbar-bg', desc: 'tabbar 背景色', light: '#f8f8f8', dark: '#1f1f1f' }
+		]
+	},
+	{
+		title: '页面与容器背景层级',
+		desc: '页面及次级内容区域的背景层级。',
+		items: [
+			{ key: 'page-bg', desc: '主页面背景', light: '#ffffff', dark: '#191919' },
+			{ key: 'secondary-bg', desc: '位于主页面背景之上的次级内容区域', light: '#f2f2f7', dark: '#222222' },
+			{ key: 'tertiary-bg', desc: '位于次级内容区域内部的第三级内容区域', light: '#ffffff', dark: '#2c2c2c' }
+		]
+	},
+	{
+		title: '分组相关背景色 card group',
+		desc: 'card-group 及其页面、次级区域和 hover 背景色。',
+		items: [
+			{ key: 'page-bg-grouped', desc: '包含 card 时的页面背景', light: '#f2f2f7', dark: '#191919' },
+			{ key: 'card-bg', desc: 'card 背景色', light: '#ffffff', dark: '#222222' },
+			{ key: 'card-secondary-bg', desc: '次级 card 背景色', light: '#f2f2f7', dark: '#2b2b2b' },
+			{ key: 'hover-bg', desc: '鼠标 hover 时的背景色', light: 'rgba(0, 0, 0, 0.04)', dark: 'rgba(255, 255, 255, 0.06)' }
+		]
+	},
+	{
+		title: '弹层与遮罩',
+		desc: 'dropdown、弹层、Bottom Sheet、遮罩与阴影的配色。',
+		items: [
+			{ key: 'dropdown-bg', desc: 'dropdown 背景', light: '#ffffff', dark: '#252525' },
+			{ key: 'modal-bg', desc: '弹层主背景：Dialog、Modal、Alert', light: '#ffffff', dark: '#272727' },
+			{ key: 'sheet-bg', desc: 'Bottom Sheet 主背景', light: '#ffffff', dark: '#2c2c2c' },
+			{ key: 'modal-secondary-bg', desc: '弹层内部次级区域', light: '#f2f2f7', dark: '#333333' },
+			{ key: 'modal-overlay', desc: '弹层后面的页面遮罩', light: 'rgba(0, 0, 0, 0.55)' },
+			{ key: 'sheet-overlay', desc: 'Bottom Sheet 后面的页面遮罩', light: 'rgba(0, 0, 0, 0.55)' },
+			{ key: 'popover-shadow', desc: 'Popover 阴影', light: 'rgba(0, 0, 0, 0.12)', dark: 'rgba(0, 0, 0, 0.28)' },
+			{ key: 'modal-shadow', desc: 'Modal 阴影', light: 'rgba(0, 0, 0, 0.16)', dark: 'rgba(0, 0, 0, 0.34)' }
+		]
+	},
+	{
+		title: '分割线与边框',
+		desc: '分割线、玻璃分割线与组件边框的配色。',
+		items: [
+			{ key: 'separator', desc: '不透明分割线', light: '#e7e7e8', dark: '#38383b' },
+			{ key: 'separator-glass', desc: '半透明分割线，常用于玻璃材质', light: 'rgba(60, 60, 67, 0.29)', dark: 'rgba(255, 255, 255, 0.1)' },
+			{ key: 'border', desc: '组件边框', light: '#e5e5e5', dark: '#383838' },
+			{ key: 'border-obvious', desc: 'radio 和 checkbox 使用的加深边框色', light: '#d1d1d1', dark: '#656565' }
+		]
+	},
+	{
+		title: '系统灰阶',
+		desc: '不依赖语义、需要固定深浅灰度的图标、边框或占位图形。',
+		items: [
+			{ key: 'system-gray', desc: '灰阶 1', light: '#8e8e93', dark: '#999999' },
+			{ key: 'system-gray-2', desc: '灰阶 2', light: '#aeaeb2', dark: '#777777' },
+			{ key: 'system-gray-3', desc: '灰阶 3', light: '#c7c7cc', dark: '#606060' },
+			{ key: 'system-gray-4', desc: '灰阶 4', light: '#d1d1d6', dark: '#484848' },
+			{ key: 'system-gray-5', desc: '灰阶 5', light: '#e5e5ea', dark: '#353535' },
+			{ key: 'system-gray-6', desc: '灰阶 6', light: '#f2f2f7', dark: '#252525' }
+		]
+	}
+]
+
+interface ComboBackground {
+	key : string
+	label : string
+}
+
+interface ComboForeground {
+	key : string
+	label : string
+}
+
+const surfaces : ComboBackground[] = [
+	{ key: 'page-bg', label: '主页面背景' },
+	{ key: 'secondary-bg', label: '次级背景' },
+	{ key: 'field-fill', label: 'field 填充' },
+	{ key: 'card-bg', label: 'card 背景' },
+	{ key: 'modal-bg', label: '弹层背景' },
+	{ key: 'modal-secondary-bg', label: '弹层次级背景' }
+]
+
+const semanticFills : ComboBackground[] = [
+	{ key: 'primary-color', label: '主色' },
+	{ key: 'primary-pressed', label: '按下主色' },
+	{ key: 'primary-disabled-bg', label: '禁用主色背景' },
+	{ key: 'danger-bg', label: '删除背景' },
+	{ key: 'badge-bg', label: '角标背景' },
+	{ key: 'system-red', label: '错误' },
+	{ key: 'system-green', label: '成功' },
+	{ key: 'system-orange', label: '警告' },
+	{ key: 'system-yellow', label: '黄色' },
+	{ key: 'system-indigo', label: '靛蓝' }
+]
+
+const textForegrounds : ComboForeground[] = [
+	{ key: 'text-on-primary', label: '主色上文字' },
+	{ key: 'text', label: '正文' },
+	{ key: 'secondary-text', label: '次级' },
+	{ key: 'tertiary-text', label: '三级' },
+	{ key: 'quaternary-text', label: '四级' },
+	{ key: 'placeholder-text', label: '占位' },
+	{ key: 'disabled-text', label: '禁用' }
+]
+
+const surfaceForegrounds : ComboForeground[] = [
+	{ key: 'text', label: '正文' },
+	{ key: 'secondary-text', label: '次级' },
+	{ key: 'tertiary-text', label: '三级' },
+	{ key: 'quaternary-text', label: '四级' },
+	{ key: 'placeholder-text', label: '占位' },
+	{ key: 'disabled-text', label: '禁用' },
+	{ key: 'primary-color', label: '主色' },
+	{ key: 'system-green', label: '成功' },
+	{ key: 'system-indigo', label: '靛蓝' },
+	{ key: 'system-orange', label: '警告' },
+	{ key: 'system-red', label: '错误' },
+	{ key: 'system-yellow', label: '黄色' }
+]
+</script>
+
+<style>
+	@import '../../common/uni-ui-common.css';
+
+	.group {
+		width: 100%;
+		flex-direction: column;
+		margin-bottom: 12px;
+	}
+
+	.grid {
+		width: 100%;
+		flex-direction: row;
+		flex-wrap: wrap;
+		justify-content: space-between;
+	}
+
+	.color-card {
+		width: 32%;
+		flex-direction: column;
+		align-items: flex-start;
+		margin-bottom: 10px;
+	}
+
+	.swatch {
+		width: 100%;
+		height: 64px;
+		border-radius: 8px;
+		border: 1px solid var(--uni-border, #e5e5e5);
+		margin-bottom: 6px;
+		box-sizing: border-box;
+	}
+
+	.color-name {
+		font-size: 12px;
+		font-weight: bold;
+		color: var(--uni-text, #000000);
+		word-break: break-all;
+	}
+
+	.color-value {
+		font-size: 11px;
+		color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8));
+		word-break: break-all;
+	}
+
+	.color-desc {
+		font-size: 11px;
+		line-height: 15px;
+		color: var(--uni-tertiary-text, rgba(60, 60, 67, 0.6));
+		margin-top: 2px;
+		word-break: break-all;
+	}
+
+	.combo-item {
+		width: 100%;
+		flex-direction: column;
+		margin-bottom: 10px;
+	}
+
+	.combo-name {
+		font-size: 12px;
+		font-weight: bold;
+		color: var(--uni-text, #000000);
+		margin-bottom: 4px;
+		word-break: break-all;
+	}
+
+	.combo-box {
+		width: 100%;
+		flex-direction: column;
+		padding: 10px;
+		border-radius: 8px;
+		border: 1px solid var(--uni-border, #e5e5e5);
+		box-sizing: border-box;
+	}
+
+	.combo-line {
+		width: 100%;
+		font-size: 13px;
+		line-height: 22px;
+		word-break: break-all;
+	}
+
+	.fg-text-on-primary { color: var(--uni-text-on-primary); }
+	.fg-text { color: var(--uni-text); }
+	.fg-secondary-text { color: var(--uni-secondary-text); }
+	.fg-tertiary-text { color: var(--uni-tertiary-text); }
+	.fg-quaternary-text { color: var(--uni-quaternary-text); }
+	.fg-placeholder-text { color: var(--uni-placeholder-text); }
+	.fg-disabled-text { color: var(--uni-disabled-text); }
+	.fg-primary-color { color: var(--uni-primary-color); }
+	.fg-system-green { color: var(--uni-system-green); }
+	.fg-system-indigo { color: var(--uni-system-indigo); }
+	.fg-system-orange { color: var(--uni-system-orange); }
+	.fg-system-red { color: var(--uni-system-red); }
+	.fg-system-yellow { color: var(--uni-system-yellow); }
+
+	.sw-primary-color { background-color: var(--uni-primary-color); }
+	.sw-primary-pressed { background-color: var(--uni-primary-pressed); }
+	.sw-primary-focus { background-color: var(--uni-primary-focus); }
+	.sw-primary-disabled-bg { background-color: var(--uni-primary-disabled-bg); }
+	.sw-primary-disabled-color { background-color: var(--uni-primary-disabled-color); }
+	.sw-system-blue { background-color: var(--uni-system-blue); }
+	.sw-system-green { background-color: var(--uni-system-green); }
+	.sw-system-indigo { background-color: var(--uni-system-indigo); }
+	.sw-system-orange { background-color: var(--uni-system-orange); }
+	.sw-system-red { background-color: var(--uni-system-red); }
+	.sw-danger-bg { background-color: var(--uni-danger-bg); }
+	.sw-badge-bg { background-color: var(--uni-badge-bg); }
+	.sw-system-yellow { background-color: var(--uni-system-yellow); }
+	.sw-text { background-color: var(--uni-text); }
+	.sw-secondary-text { background-color: var(--uni-secondary-text); }
+	.sw-tertiary-text { background-color: var(--uni-tertiary-text); }
+	.sw-quaternary-text { background-color: var(--uni-quaternary-text); }
+	.sw-placeholder-text { background-color: var(--uni-placeholder-text); }
+	.sw-disabled-text { background-color: var(--uni-disabled-text); }
+	.sw-text-on-primary { background-color: var(--uni-text-on-primary); }
+	.sw-field-fill { background-color: var(--uni-field-fill); }
+	.sw-button-fill { background-color: var(--uni-button-fill); }
+	.sw-noborder-click-fill { background-color: var(--uni-noborder-click-fill); }
+	.sw-disabled-bg { background-color: var(--uni-disabled-bg); }
+	.sw-tabbar-bg { background-color: var(--uni-tabbar-bg); }
+	.sw-page-bg { background-color: var(--uni-page-bg); }
+	.sw-secondary-bg { background-color: var(--uni-secondary-bg); }
+	.sw-tertiary-bg { background-color: var(--uni-tertiary-bg); }
+	.sw-page-bg-grouped { background-color: var(--uni-page-bg-grouped); }
+	.sw-card-bg { background-color: var(--uni-card-bg); }
+	.sw-card-secondary-bg { background-color: var(--uni-card-secondary-bg); }
+	.sw-hover-bg { background-color: var(--uni-hover-bg); }
+	.sw-dropdown-bg { background-color: var(--uni-dropdown-bg); }
+	.sw-modal-bg { background-color: var(--uni-modal-bg); }
+	.sw-sheet-bg { background-color: var(--uni-sheet-bg); }
+	.sw-modal-secondary-bg { background-color: var(--uni-modal-secondary-bg); }
+	.sw-modal-overlay { background-color: var(--uni-modal-overlay); }
+	.sw-sheet-overlay { background-color: var(--uni-sheet-overlay); }
+	.sw-popover-shadow { background-color: var(--uni-popover-shadow); }
+	.sw-modal-shadow { background-color: var(--uni-modal-shadow); }
+	.sw-separator { background-color: var(--uni-separator); }
+	.sw-separator-glass { background-color: var(--uni-separator-glass); }
+	.sw-border { background-color: var(--uni-border); }
+	.sw-border-obvious { background-color: var(--uni-border-obvious); }
+	.sw-system-gray { background-color: var(--uni-system-gray); }
+	.sw-system-gray-2 { background-color: var(--uni-system-gray-2); }
+	.sw-system-gray-3 { background-color: var(--uni-system-gray-3); }
+	.sw-system-gray-4 { background-color: var(--uni-system-gray-4); }
+	.sw-system-gray-5 { background-color: var(--uni-system-gray-5); }
+	.sw-system-gray-6 { background-color: var(--uni-system-gray-6); }
+</style>
