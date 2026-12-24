@@ -349,7 +349,7 @@ watch(() : number | null => formData.value.profile.age, (value : number | null) 
 	}
 })
 
-defineExpose({ formData, validateForm, validateAsyncForm, runSafeParse })
+defineExpose({ validateForm, validateAsyncForm, runSafeParse })
 </script>
 
 <style>
