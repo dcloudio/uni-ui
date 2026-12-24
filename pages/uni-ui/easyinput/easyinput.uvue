@@ -300,6 +300,9 @@ defineExpose({
 		margin-bottom: 10px;
 		flex-direction: row;
 		flex-wrap: wrap;
+		/* #ifdef WEB */
+		overflow: visible;
+		/* #endif */
 	}
 
 	.small-button {

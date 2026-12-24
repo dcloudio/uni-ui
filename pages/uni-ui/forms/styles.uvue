@@ -177,6 +177,9 @@ function clearTopForm() {
 	flex-direction: row;
 	flex-wrap: wrap;
 	margin-top: 12px;
+	/* #ifdef WEB */
+	overflow: visible;
+	/* #endif */
 }
 
 .action-button {

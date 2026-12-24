@@ -734,6 +734,9 @@
 		flex-direction: row;
 		flex-wrap: wrap;
 		margin: 8px 0;
+		/* #ifdef WEB */
+		overflow: visible;
+		/* #endif */
 	}
 
 	.demo-btn {
