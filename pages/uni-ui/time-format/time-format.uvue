@@ -176,9 +176,7 @@
   })
 
   defineExpose({
-    data,
-    inputRelativeTimestamp,
-    secondTimestamp
+    data
   })
 </script>
 
