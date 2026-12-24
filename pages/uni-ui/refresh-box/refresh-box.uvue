@@ -256,7 +256,7 @@ defineExpose({
   @import '../../../common/uni-ui-common.css';
 .refresh-surface {
 	flex: 1;
-  background-color: var(--uni-card-group-bg, #f2f2f7);
+  background-color: var(--uni-card-bg, #f2f2f7);
 }
 
 .content-item {

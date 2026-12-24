@@ -81,9 +81,9 @@
 </script>
 
 <style>
-  @import '../../../common/uni-ui-common.css';
+  @import '@/common/uni-ui-common.css';
 	page{
-		background-color: var(--uni-page-include-card-group-bg);
+		background-color: var(--uni-page-bg-grouped);
 	}
 	.uni-card-title {
 		margin: 4px 4px 0px 16px;
@@ -94,7 +94,7 @@
 		margin: 8px 0px;
 	  padding: 4px 16px;
 	  border-radius: 12px;
-	  background-color: var(--uni-card-group-bg, #ffffff);
+	  background-color: var(--uni-card-bg, #ffffff);
 	}
 	.label-class{
 		font-size: 14px;

@@ -535,7 +535,7 @@
 </script>
 
 <style>
-  @import '../../../common/uni-ui-common.css';
+  @import '@/common/uni-ui-common.css';
 	/* #ifdef WEB */
 	.native-form-item:has(:focus-visible),
 	.option-row:has(:focus-visible),

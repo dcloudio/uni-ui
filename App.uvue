@@ -50,7 +50,7 @@
 <style>
 	@import "./uni.css";
 	/* @import "./common/uni.css"; */
-	/* @import "./uni-spec.css"; */
+	@import "./uni-spec.css";
 	/*每个页面公共css */
 	.uni-row {
 		flex-direction: row;

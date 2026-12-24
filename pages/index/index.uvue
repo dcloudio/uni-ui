@@ -7,9 +7,13 @@
 	<!-- <input value="value123" style="font-size: 30px;" /> -->
 	<!-- <text style="font-size: 30px;">文字</text> -->
 	<!-- <button size="mini">123</button> -->
-	<text class="uni-info">选择组件查看用法示例，可在不同页面体验默认样式和自定义效果。</text>
-	<navigator class="nav-item" url="/pages/uni-ui/forms/allform"><text class="nav-text">allform</text></navigator>
-	<navigator class="nav-item" url="/pages/uni-ui/card-group/card-group"><text class="nav-text">card-group</text></navigator>
+	<text class="uni-info">测试页面</text>
+	<navigator class="nav-item" url="/pages/index/allform"><text class="nav-text">所有表单组件</text></navigator>
+	<navigator class="nav-item" url="/pages/index/card-group"><text class="nav-text">card-group</text></navigator>
+	<navigator class="nav-item" url="/pages/css-theme/css-theme"><text class="nav-text">主题定制</text></navigator>
+	<navigator class="nav-item" url="/pages/css-theme/color"><text class="nav-text">颜色令牌</text></navigator>
+
+	<text class="uni-info" style="margin-top: 32px;">组件示例</text>
 	<navigator class="nav-item" url="/pages/uni-ui/calendar-view/calendar-view"><text class="nav-text">calendar-view</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/calendar-picker/calendar-picker"><text class="nav-text">calendar-picker</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/backarrow-circle/backarrow-circle"><text class="nav-text">backarrow-circle</text></navigator>
@@ -90,7 +94,6 @@
 
 	.nav-text {
 		font-size: 14px;
-		color: var(--uni-text, #000000);
 		white-space: normal;
 	}
 

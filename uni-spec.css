@@ -1,3 +1,6 @@
+/*
+命令规范 --<前缀>-<对象/域>-<层级或角色>-<状态/修饰>-<属性后缀>
+ */
 :root {
 	/* light下的颜色css变量 */
 	/* ==========================================
@@ -23,9 +26,9 @@
 	/* 错误/危险色（红色，用于删除、报错、严重警告） */
 	--uni-system-red: #ff3b30;
 	/* 删除操作的大面积背景色，采用 WeUI 的红色背景角色 */
-	--uni-red-del: #cf5148;
-	/* 浅红 */
-	--uni-system-red-light: #fa5151;
+	--uni-danger-bg: #cf5148;
+	/* 角标badge背景色 */
+	--uni-badge-bg: #fa5151;
 	/* 黄色（多用于评分、待办、需注意提示） */
 	--uni-system-yellow: #ffcc00;
 	/* 青色（多用于特定数据可视化、标签或辅助高亮） */
@@ -50,9 +53,11 @@
 	/* 第四级文字（最低权重，用于极弱的辅助说明） */
 	--uni-quaternary-text: rgba(60, 60, 67, 0.3);
 	/* Placeholder 颜色 */
-	--uni-placeholder-text: rgba(60, 60, 67, 0.3);
+	--uni-placeholder-text: rgba(60, 60, 67, 0.5);
 	/* 禁用文字颜色 */
 	--uni-disabled-text: rgba(60, 60, 67, 0.3);
+	/* 背景色为primary时的前景色，如button、radio */
+	--uni-text-on-primary: #ffffff;
 
 	/* ==========================================
      组件背景色 (Fills)
@@ -88,11 +93,11 @@
      分组相关背景色 card group
      ========================================== */
 	/* 包含card时的页面背景 */
-	--uni-page-include-card-group-bg: #f2f2f7;
-	/* card-group背景色 */
-	--uni-card-group-bg: #ffffff;
-	/* 次级card-group背景色 */
-	--uni-card-group-secondary-bg: #f2f2f7;
+	--uni-page-bg-grouped: #f2f2f7;
+	/* card背景色 */
+	--uni-card-bg: #ffffff;
+	/* 次级card背景色 */
+	--uni-card-secondary-bg: #f2f2f7;
 
 	/* 鼠标 hover 时的背景色 要提亮*/
 	--uni-hover-bg: rgba(0, 0, 0, 0.04);
@@ -176,17 +181,17 @@
        文本与标签层级 (Labels & Text Hierarchy)
        ========================================== */
 		/* 主标题、正文、常规文字、边框箭头 */
-		--uni-text: #d1d1d1;
+		--uni-text: #e5e5e5;
 		/* 次级标题、副标题、辅助信息等次要文字 */
 		--uni-secondary-text: rgba(255, 255, 255, 0.6);
 		/* 第三级文字 */
-		--uni-tertiary-text: rgba(255, 255, 255, 0.4);
+		--uni-tertiary-text: rgba(255, 255, 255, 0.5);
 		/* 第四级文字 */
 		--uni-quaternary-text: rgba(255, 255, 255, 0.24);
 		/* Placeholder 颜色 */
-		--uni-placeholder-text: rgba(255, 255, 255, 0.35);
+		--uni-placeholder-text: rgba(255, 255, 255, 0.4);
 		/* 禁用文字颜色，与三级文字一致 */
-		--uni-disabled-text: rgba(255, 255, 255, 0.4);
+		--uni-disabled-text: rgba(255, 255, 255, 0.3);
 
 		/* ==========================================
 			组件背景色 (Fills)
@@ -213,11 +218,11 @@
     	分组相关背景色 card group
        ========================================== */
 		/* 分组页面大背景 */
-		--uni-page-include-card-group-bg: #191919;
+		--uni-page-bg-grouped: #191919;
 		/* card-group背景色 */
-		--uni-card-group-bg: #222222;
+		--uni-card-bg: #222222;
 		/* 次级card-group背景色 */
-		--uni-card-group-secondary-bg: #2b2b2b;
+		--uni-card-secondary-bg: #2b2b2b;
 
 		/* 鼠标 hover 时的背景色 */
 		--uni-hover-bg: rgba(255, 255, 255, 0.06);
