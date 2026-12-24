@@ -78,7 +78,6 @@
 
 	defineExpose({
 		data,
-		currentIndexs,
 		toggleStyle,
 		toggleIndexs,
 		onSelect
