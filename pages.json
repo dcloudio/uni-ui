@@ -21,6 +21,12 @@
 			"style": {
 				"navigationBarTitleText": "css-theme"
 			}
+		},
+		{
+			"path": "pages/css-theme/color",
+			"style": {
+				"navigationBarTitleText": "颜色令牌"
+			}
 		}
 	],
 	"subPackages": [
