@@ -1,6 +1,6 @@
 <template>
   <view id="gallery" class="gallery" :class="yellow ? 'yellow' : ''">
-    <view class="row heading">
+    <view class="row heading button-row">
       <view class="sample"></view>
       <view class="grow">
         <text class="title">{{ yellow ? '美团黄 · 大圆角' : '默认蓝 · 默认圆角' }}</text>
@@ -10,12 +10,12 @@
     </view>
 
     <text class="section">内置 · 按钮</text>
-    <view class="row">
+    <view class="row button-row">
       <button type="primary" class="grow">主要</button>
       <button type="primary" plain class="grow">描边</button>
       <button type="primary" disabled class="grow">禁用</button>
     </view>
-    <view class="row">
+    <view class="row button-row">
       <button size="mini">默认</button>
       <button size="mini" disabled>禁用</button>
       <button size="mini" type="warn">警告</button>
@@ -72,13 +72,13 @@
     <picker-view class="wheel" :value="[1]">
       <picker-view-column><text class="option" v-for="name in cities" :key="name">{{ name }}</text></picker-view-column>
     </picker-view>
-    <view class="row">
+    <view class="row button-row">
       <picker :range="cities" :value="1"><text>picker</text></picker>
       <button size="mini" @click="showModal">对话框</button>
       <button size="mini" @click="showActions">操作表</button>
       <button size="mini" @click="showToast">提示</button>
     </view>
-    <view class="row">
+    <view class="row button-row">
       <button size="mini" @click="showLoading">加载中</button>
       <button size="mini" @click="sheet = true">page-container</button>
     </view>
@@ -235,6 +235,9 @@
   .gallery { padding: 12px 16px 32px; }
   .row, .choices { flex-direction: row; align-items: center; justify-content: space-between; }
   .row { margin-bottom: 10px; }
+  /* #ifdef WEB */
+  .button-row { overflow: visible; }
+  /* #endif */
   .choices { flex: 1; justify-content: space-around; }
   .grow { flex: 1; margin: 0 3px; }
   .heading { padding: 6px 0; }
