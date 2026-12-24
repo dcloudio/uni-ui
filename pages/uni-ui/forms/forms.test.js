@@ -1,5 +1,5 @@
 const PAGE_PATH = '/pages/uni-ui/forms/forms'
-const ALLFORM_PAGE_PATH = '/pages/uni-ui/forms/allform'
+const ALLFORM_PAGE_PATH = '/pages/index/allform'
 const platformInfo = (process.env.uniTestPlatformInfo || '').toLowerCase()
 const isWeixin = platformInfo.includes('mp-weixin')
 
