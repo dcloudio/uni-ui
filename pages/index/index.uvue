@@ -7,20 +7,27 @@
 	<!-- <input value="value123" style="font-size: 30px;" /> -->
 	<!-- <text style="font-size: 30px;">文字</text> -->
 	<!-- <button size="mini">123</button> -->
-	<text class="uni-info">选择组件查看用法示例，可在不同页面体验默认样式和自定义效果。</text>
-	<navigator class="nav-item" url="/pages/uni-ui/forms/allform"><text class="nav-text">allform</text></navigator>
+	<text class="uni-info">测试页面</text>
+	<navigator class="nav-item" url="/pages/uni-ui/forms/allform"><text class="nav-text">所有表单组件</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/card-group/card-group"><text class="nav-text">card-group</text></navigator>
-	<navigator class="nav-item" url="/pages/uni-ui/calendar-view/calendar-view"><text class="nav-text">calendar-view</text></navigator>
-	<navigator class="nav-item" url="/pages/uni-ui/calendar-picker/calendar-picker"><text class="nav-text">calendar-picker</text></navigator>
+	<navigator class="nav-item" url="/pages/css-theme/css-theme"><text class="nav-text">主题定制</text></navigator>
+	<navigator class="nav-item" url="/pages/css-theme/color"><text class="nav-text">颜色令牌</text></navigator>
+	<!-- #ifndef MP-ALIPAY -->
+	<navigator class="nav-item" url="/pages/theme-change/theme-change"><text class="nav-text">theme-change</text></navigator>
+	<!-- #endif -->
+
+	<text class="uni-info" style="margin-top: 32px;">组件示例</text>
 	<navigator class="nav-item" url="/pages/uni-ui/backarrow-circle/backarrow-circle"><text class="nav-text">backarrow-circle</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/badge-view/badge-view"><text class="nav-text">badge-view</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/calendar-view/calendar-view"><text class="nav-text">calendar-view</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/calendar-picker/calendar-picker"><text class="nav-text">calendar-picker</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/collapse/collapse"><text class="nav-text">collapse</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/combobox/combobox"><text class="nav-text">combobox</text></navigator>
+	<navigator class="nav-item" url="/pages/uni-ui/drag-cell/drag-cell"><text class="nav-text">drag-cell</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/data-checkbox/data-checkbox"><text class="nav-text">data-checkbox</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/data-picker/data-picker"><text class="nav-text">data-picker</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/data-picker/data-picker-view"><text class="nav-text">data-picker-view</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/data-vertical-marquee/data-vertical-marquee"><text class="nav-text">data-vertical-marquee</text></navigator>
-	<navigator class="nav-item" url="/pages/uni-ui/drag-cell/drag-cell"><text class="nav-text">drag-cell</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/easyinput/easyinput"><text class="nav-text">easyinput</text></navigator>
 	<!-- #ifdef VUE3-VAPOR || MP -->
 	<navigator class="nav-item" url="/pages/uni-ui/expandable-text/expandable-text"><text class="nav-text">expandable-text</text></navigator>
@@ -51,9 +58,7 @@
 <!-- 	<navigator class="nav-item" url="/pages/uni-ui/movable-view/movable-view"><text class="nav-text">movable-view</text></navigator> -->
 <!-- 	<navigator class="nav-item" url="/pages/uni-ui/pop-view/pop-view"><text class="nav-text">pop-view</text></navigator> -->
 	<navigator class="nav-item" url="/pages/uni-ui/time-format/time-format"><text class="nav-text">time-format</text></navigator>
-	<!-- #ifndef MP-ALIPAY -->
-	<navigator class="nav-item" url="/pages/theme-change/theme-change"><text class="nav-text">theme-change</text></navigator>
-	<!-- #endif -->
+
 	<!-- <text>--测试navigator和button嵌套text组件的表现--</text>
 	<navigator class="nav-item" url="/pages/uni-ui/refresh-box/refresh-box" hover-class="navigator-hover"><text style="color: green;">子text绿色</text></navigator>
 	<navigator class="nav-item" url="/pages/uni-ui/refresh-box/refresh-box" style="color: aqua;">navigator青色</navigator>
@@ -70,8 +75,7 @@
 </script>
 <style>
 	page {
-		padding: 12px 16px 24px;
-		box-sizing: border-box;
+		padding: 12px;
 		background-color: var(--uni-page-bg, #ffffff);
 	}
 
@@ -119,7 +123,7 @@
 		}
 
 		.nav-text {
-			color: var(--uni-text, #d1d1d1);
+			color: var(--uni-text, #e5e5e5);
 		}
 
 		/* #ifdef WEB */
