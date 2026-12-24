@@ -107,6 +107,9 @@ defineExpose({
 .button-row {
   flex-direction: row;
   flex-wrap: wrap;
+  /* #ifdef WEB */
+  overflow: visible;
+  /* #endif */
 }
 
 .demo-button {

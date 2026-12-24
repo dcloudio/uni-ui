@@ -498,11 +498,6 @@ page {
   outline: none;
 }
 
-/* 示例页的按钮横排不裁剪键盘外框，不改按钮尺寸和 Tab 顺序。 */
-:deep(.button-row:has(> [uni-button]:focus-visible)) {
-  overflow: visible;
-}
-
 /* 原生选择控件的外框允许越过非滚动的组和关联标签。 */
 :deep([uni-checkbox-group]:has(:focus-visible)),
 :deep([uni-radio-group]:has(:focus-visible)),

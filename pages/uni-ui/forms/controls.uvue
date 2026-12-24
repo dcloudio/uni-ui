@@ -187,6 +187,9 @@ function resetForm() {
 	flex-direction: row;
 	flex-wrap: wrap;
 	margin-top: 10px;
+	/* #ifdef WEB */
+	overflow: visible;
+	/* #endif */
 }
 
 .action-button {

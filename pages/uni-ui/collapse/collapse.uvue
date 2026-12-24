@@ -450,6 +450,9 @@
     flex-wrap: wrap;
     margin-bottom: 8px;
 		gap: 8px;
+    /* #ifdef WEB */
+    overflow: visible;
+    /* #endif */
   }
 
   .dark-collapse-item {
