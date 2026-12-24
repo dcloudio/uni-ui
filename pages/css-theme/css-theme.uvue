@@ -228,6 +228,10 @@
   }
   .yellow {
     --uni-primary-color: #ffcc00;
+    --uni-primary-pressed: #cca300;
+    --uni-primary-focus: #ffcc00;
+    --uni-primary-disabled-bg: rgba(255, 204, 0, 0.6);
+    --uni-text-on-primary: #000000;
     --uni-field-border-radius: 16px;
     --uni-dropdown-border-radius: 18px;
     --uni-sheet-border-radius: 32px;
