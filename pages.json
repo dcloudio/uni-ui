@@ -23,6 +23,12 @@
 			}
 		},
 		{
+			"path": "pages/css-theme/color",
+			"style": {
+				"navigationBarTitleText": "颜色令牌"
+			}
+		},
+		{
 			"path": "pages/index/allform",
 			"style": {
 				"navigationBarTitleText": "所有表单组件"
