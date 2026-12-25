@@ -96,7 +96,7 @@
 	// #endif
 
 	onPageScroll((e: OnPageScrollOptions) => {
-		scrolled.value = e.scrollTop > 10
+		scrolled.value = e.scrollTop > 100
 	})
 
 	function onBackClick() {
@@ -185,8 +185,10 @@ page {
 		flex-direction: row;
 		align-items: center;
 		background-color: transparent;
+		border-bottom: 1px solid transparent;
 		z-index: 10;
 		height: calc(var(--status-bar-height, 0px) + 48px);
+		transition: background-color 180ms ease, border-color 180ms ease;
 		/* #ifdef MP */
 		padding-top: var(--status-bar-height, 0px);
 		/* #endif */
@@ -202,6 +204,7 @@ page {
 		margin-top: 0;
 		/* #endif */
 		flex-shrink: 0;
+		transition: background-color 180ms ease;
 	}
 
 	.navigation-arrow-scrolled {
@@ -221,6 +224,7 @@ page {
 		font-weight: bold;
 		color: var(--uni-text, #000000);
 		opacity: 0;
+		transition: opacity 180ms ease;
 	}
 
 	.navigation-title--show {
