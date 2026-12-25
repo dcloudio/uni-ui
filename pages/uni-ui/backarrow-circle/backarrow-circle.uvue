@@ -4,6 +4,7 @@
 			<!-- 支付宝小程序导航栏左上角返回按钮始终存在，无法隐藏，会导致重叠，保留原生返回按钮，仅由页面绘制标题。 -->
 			<!-- #ifndef MP-ALIPAY -->
 			<uni-backarrow-circle id="default-back" class="navigation-back"
+				:class="{ 'navigation-back-scrolled': scrolled }"
 				:ios-glass="isDuo ? undefined : true"
 				:arrow-class="scrolled ? 'navigation-arrow-scrolled' : ''" auto-back @click="onBackClick" />
 			<!-- #endif -->
@@ -204,6 +205,9 @@ page {
 
 	.navigation-arrow-scrolled {
 		color: var(--uni-text, #000000);
+	}
+
+	.navigation-back-scrolled {
 		background-color: #ffffff!important;
 	}
 
@@ -249,7 +253,7 @@ page {
 		.navigation-title {
 			color: var(--uni-text, #d1d1d1);
 		}
-		.navigation-arrow-scrolled {
+		.navigation-back-scrolled {
 			background-color: #191919!important;
 		}
 
