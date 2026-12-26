@@ -371,7 +371,10 @@
 @media (prefers-color-scheme: dark) {
   .error-text { color: var(--uni-system-red, #ff5b5f); }
   .uni-data-tree-mask { background-color: var(--uni-sheet-overlay, rgba(0, 0, 0, 0.55)); }
-  .uni-data-tree-dialog { background-color: var(--uni-sheet-bg, #2c2c2c); }
+  .uni-data-tree-dialog {
+    color: var(--uni-text, #e5e5e5);
+    background-color: var(--uni-sheet-bg, #2c2c2c);
+  }
   .dialog-caption { border-bottom-color: var(--uni-separator, #38383b); }
   .uni-close { color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6)); }
   /* #ifdef uniVersion <5.36 */

@@ -1589,6 +1589,7 @@ watch(() => popupRef.value, () => { if (opened.value) updatePosition() }, { flus
 	/* #endif */
 
 	.uni-dropdown {
+		color: var(--uni-text, #e5e5e5);
 		background-color: var(--uni-dropdown-bg, #252525);
 		border-color: var(--uni-border, #383838);
 		box-shadow: 0 4px 12px var(--uni-popover-shadow, rgba(0, 0, 0, 0.28));
