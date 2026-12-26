@@ -43,30 +43,45 @@ export function mountNativeSetup(script, bindings, exports) {
 
 export function picker(options = {}, platform = 'app', uts = 'app-android', withGeometry = true) {
   let clock = 0, nextId = 0, reads = 0, windowReads = 0, stopped = false
-  let windowWidth = 375, windowHeight = 900
+  let windowWidth = 375, windowHeight = 900, bottom = 0
+  let webResize, contentResize
+  const web = platform === 'h5'
+  const browser = web ? {
+    window: {
+      matchMedia: () => ({ matches: true }),
+      addEventListener(name, listener) { if (name === 'resize') webResize = listener },
+      removeEventListener(name) { if (name === 'resize') webResize = undefined }
+    },
+    document: { addEventListener() {}, removeEventListener() {} },
+    ResizeObserver: class {
+      constructor(callback) { this.callback = callback }
+      observe() { contentResize = this.callback }
+      disconnect() { contentResize = undefined }
+    }
+  } : {}
   const timers = new Map(), events = []
   const props = vue.reactive({ modelValue: '2027-01-18', ...options })
   const file = process.env.CALENDAR_PICKER_REVIEW_SOURCE || new URL('../../../uni_modules/uni-calendar-picker/components/uni-calendar-picker/uni-calendar-picker.uvue', import.meta.url)
   const mounted = mountNativeSetup(nativeScript(file, platform, uts), {
-    canFitCalendarPair, getCalendarPopupPlacement,
+    ...browser, canFitCalendarPair, getCalendarPopupPlacement,
     defineProps: () => props,
     withDefaults: (value, defaults) => Object.assign(value, { ...defaults, ...value }),
     defineOptions() {}, defineSlots() {}, defineExpose() {}, useSlots: () => ({}),
     defineEmits: () => (...args) => events.push(args),
     // Intentionally no uni.onWindowResize/offWindowResize: App does not have them.
-    uni: { getWindowInfo: () => { windowReads++; return { windowWidth, windowHeight } }, getLocale: () => 'zh-Hans' },
+    uni: { getWindowInfo: () => { windowReads++; return { windowWidth, windowHeight, safeAreaInsets: { bottom } } }, getLocale: () => 'zh-Hans' },
     setTimeout: (fn, delay) => { const id = ++nextId; timers.set(id, { fn, at: clock + delay }); return id },
     clearTimeout: id => timers.delete(id)
   }, `({open,close,onConfirmClick,onViewModelValueUpdate,onViewRangeStartUpdate,onViewRangeEndUpdate,onRangeChange,
-    measurePopupContent,onNativeWindowResize,contentRef,popupRef,bodyRef,
-    read:()=>({opened:isOpened.value,active:active.value,selected:selectedDate.value,start:rangeStart.value,end:rangeEnd.value,
-      height:measuredContentHeight,chrome:measuredChromeHeight,compact:compactMode.value,wide:isWideLayout.value,popup:popupStyle.value})})`)
+    contentRef,popupRef,bodyRef,
+    read:()=>({opened:isOpened.value,active:active.value,animating,selected:selectedDate.value,start:rangeStart.value,end:rangeEnd.value,
+      scroll:scrollStyle.value,height:measuredContentHeight,chrome:measuredChromeHeight,compact:compactMode.value,wide:isWideLayout.value,popup:popupStyle.value})})`)
   const state = mounted.state
   const rectangle = { width: 359, height: 600 }
   if (withGeometry) {
     state.contentRef.value = vue.markRaw({ getBoundingClientRectAsync() { reads++; return Promise.resolve({ ...rectangle }) } })
-    state.popupRef.value = vue.markRaw({ getBoundingClientRectAsync: () => Promise.resolve({ height: 765 }) })
-    state.bodyRef.value = vue.markRaw({ getBoundingClientRectAsync: () => Promise.resolve({ height: 700 }) })
+    state.popupRef.value = vue.markRaw({ getBoundingClientRectAsync() { reads++; return Promise.resolve({ height: 765 }) }, contains: () => false })
+    state.bodyRef.value = vue.markRaw({ getBoundingClientRectAsync() { reads++; return Promise.resolve({ height: 700 }) } })
   }
   const flush = async () => { for (let i = 0; i < 4; i++) await vue.nextTick() }
   return { ...state, props, events, errors: mounted.errors, warnings: mounted.warnings, hookCount: mounted.hookCount,
@@ -83,8 +98,11 @@ export function picker(options = {}, platform = 'app', uts = 'app-android', with
       }
       clock = end; await flush()
     },
-    resize(width, height) {
-      windowWidth = width; windowHeight = height
+    get observing() { return !!contentResize },
+    notifyContentResize() { contentResize?.() },
+    resize(width, height, safeBottom = 0) {
+      windowWidth = width; windowHeight = height; bottom = safeBottom
+      webResize?.()
       mounted.resize({ size: { windowWidth: width, windowHeight: height } })
     },
     unmount() { if (!stopped) { stopped = true; mounted.unmount() } },
