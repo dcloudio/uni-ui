@@ -2,20 +2,6 @@
 	<text class="uni-info margin-top-bottom-4">集中查看原生表单控件与 Uni UI 组件，切换状态，对比亮色和暗色主题下的默认外观。</text>
 
 	<text class="uni-h4">全局禁用</text>
-	<!-- <radio-group class="option-row" @change="onStateChange">
-		<label class="option-item">
-			<radio value="value" :checked="stateMode == 'value'" />
-			<text class="option-text">有值</text>
-		</label>
-		<label class="option-item">
-			<radio value="placeholder" :checked="stateMode == 'placeholder'" />
-			<text class="option-text">无值（Placeholder）</text>
-		</label>
-		<label class="option-item">
-			<radio value="disabled" :checked="stateMode == 'disabled'" />
-			<text class="option-text">禁用（Disabled）</text>
-		</label>
-	</radio-group> -->
 	<checkbox-group @change="onDisabledChange">
 		<label class="option-item">
 			<checkbox value="disabled" :checked="stateMode == 'disabled'" ></checkbox>
@@ -341,7 +327,7 @@
 		remember: filled.remember,
 		switchUnchecked: filled.switchUnchecked,
 		timeZoneIndex: filled.timeZoneIndex,
-		timeZoneList: ['中国', '美国', '巴西', '日本'],
+		timeZoneList: ['中国', '美国', '巴西', '日本','韩国','泰国','法国','英国'],
 		multiArray: [
 			['亚洲', '欧洲'],
 			['中国', '日本'],
@@ -536,6 +522,10 @@
 
 <style>
   @import '@/common/uni-ui-common.css';
+	/* page{
+		background-color: var(--uni-page-bg);
+	} */
+
 	/* #ifdef WEB */
 	.native-form-item:has(:focus-visible),
 	.option-row:has(:focus-visible),
@@ -561,6 +551,11 @@
 		height: 80px;
 	}
 
+	.native-picker {
+		min-height: 32px;
+		justify-content: center;
+		color: aqua;
+	}
 	.native-picker-view {
 		height: 250px;
 	}
