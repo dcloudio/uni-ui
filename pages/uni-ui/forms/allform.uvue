@@ -28,7 +28,11 @@
 		</view>
 		<view class="native-form-item">
 			<text class="native-label">性别（radio）</text>
-			<radio-group name="gender" class="option-row">
+			<radio-group name="gender" class="option-row"
+				<!-- #ifdef MP -->
+				@change="onGenderChange"
+				<!-- #endif -->
+			>
 				<label class="option-item">
 					<radio value="0" :checked="data.gender == '0'" :disabled="isDisabled" /><text class="option-text">男</text>
 				</label>
@@ -39,7 +43,11 @@
 		</view>
 		<view class="native-form-item">
 			<text class="native-label">爱好（checkbox）</text>
-			<checkbox-group name="loves" class="option-row">
+			<checkbox-group name="loves" class="option-row"
+				<!-- #ifdef MP -->
+				@change="onLovesChange"
+				<!-- #endif -->
+			>
 				<label class="option-item">
 					<checkbox value="0" :checked="data.loves.indexOf('0') > -1" :disabled="isDisabled" /><text class="option-text">读书</text>
 				</label>
@@ -408,6 +416,16 @@
 	const onStateChange = (e: UniRadioGroupChangeEvent) => {
 		applyState(e.detail.value)
 	}
+
+	// #ifdef MP
+	const onGenderChange = (e: UniRadioGroupChangeEvent) => {
+		data.gender = e.detail.value
+	}
+
+	const onLovesChange = (e: UniCheckboxGroupChangeEvent) => {
+		data.loves = e.detail.value
+	}
+	// #endif
 
 	const onTimeZoneChange = (e: UniPickerChangeEvent) => {
 		data.timeZoneIndex = e.detail.value as number
