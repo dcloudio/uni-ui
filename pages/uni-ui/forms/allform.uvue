@@ -290,7 +290,7 @@
 		age: filled.age,
 		remember: filled.remember,
 		timeZoneIndex: filled.timeZoneIndex,
-		timeZoneList: ['中国', '美国', '巴西', '日本'],
+		timeZoneList: ['中国', '美国', '巴西', '日本','韩国','泰国','法国','英国'],
 		multiArray: [
 			['亚洲', '欧洲'],
 			['中国', '日本'],
@@ -486,6 +486,10 @@
 
 <style>
   @import '../../../common/uni-ui-common.css';
+	/* page{
+		background-color: var(--uni-page-bg);
+	} */
+
 	/* #ifdef WEB */
 	.native-form-item:has(:focus-visible),
 	.option-row:has(:focus-visible),
@@ -540,6 +544,11 @@
 		height: 80px;
 	}
 
+	.native-picker {
+		min-height: 32px;
+		justify-content: center;
+		color: aqua;
+	}
 	.native-picker-view {
 		height: 250px;
 	}

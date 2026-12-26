@@ -95,6 +95,8 @@
   --uni-card-group-secondary-bg: #f2f2f7;
   /* 鼠标 hover 时的背景色 */
   --uni-hover-bg: rgba(0, 0, 0, 0.04);
+  /* 按下hover-class的背景色 */
+  --uni-pressed-bg: rgba(0, 0, 0, 0.08);
 
   /* ==============================
      弹层与遮罩 (Modals & Overlays)
@@ -217,6 +219,8 @@
     --uni-card-group-secondary-bg: #2b2b2b;
     /* 鼠标 hover 时的背景色 */
     --uni-hover-bg: rgba(255, 255, 255, 0.06);
+    /* 按下hover-class的背景色 */
+    --uni-pressed-bg: rgba(255, 255, 255, 0.1);
 
     /* ==========================================
 			弹层与遮罩 (Modals & Overlays)

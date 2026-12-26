@@ -14,9 +14,7 @@ uni_modules目录下有所有组件。pages目录下则为组件的示例页面�
 
 ## 样式规范
 
-- 未经用户明确许可，不得批量修改组件；批量页面排版不代表获得组件批量修改许可。
-- Web 置焦颜色仅由 `:focus-visible` 触发，使用 `--uni-primary-focus`。默认外框为 `box-shadow: 0 0 0 1px var(--uni-primary-focus, #007aff)`，不用主色、2px 或 inset；须验证实际轮廓完整可见。输入子节点可用 `:has(:focus-visible)` 在承载层呈现，避免同一焦点重复绘制。
-- 焦点样式调整不得顺带改变 Tab 停靠、键盘选择或自动置焦规则；交互变更仅限用户明确指出的具体问题。
+- 未经用户明确许可，不得批量修改组件；
 - 组件的子元素，样式自定义均通过externalClass实现。不通过组件属性来控制css。默认不对外暴露css变量来控制组件样式。
 - 不允许组件外部使用者通过class或externalClass覆盖的样式，比如某子元素的position，这样的样式，写在组件的内联style中。
 
@@ -83,7 +81,22 @@ uni_modules目录下有所有组件。pages目录下则为组件的示例页面�
 
 - 鼠标适配：所有可点击区域（不含拖动），都需要配置css `cursor: pointer`，必要时可增加:hover伪类。表单组件在禁用时不能设置`cursor: pointer`。
 - 键盘适配：可置焦元素需要tab-index；弹出内容需要支持esc按键关闭；在需要响应space、enter、上下左右等按键时，可正确响应。
+- Web 置焦颜色仅由 `:focus-visible` 触发，使用 `--uni-primary-focus`。默认外框为 `box-shadow: 0 0 0 1px var(--uni-primary-focus, #007aff)`，不用主色、2px 或 inset；须验证实际轮廓完整可见。输入子节点可用 `:has(:focus-visible)` 在承载层呈现，避免同一焦点重复绘制。
+- 焦点样式调整不得顺带改变 Tab 停靠、键盘选择或自动置焦规则；交互变更仅限用户明确指出的具体问题。
 上述这些适配代码写在web平台的条件编译中。
+
+### hover-class要求
+
+对于主要交互按钮、菜单选择项，需要设置 hover-class。已经自带hover-class的组件无需重复设置，比如button组件。
+
+hover-class的属性设置要求如下：hover-class="uni-press-bg" hover-stay-time="70" hover-start-time="20"。
+
+其中 uni-press-bg 的样式实现如下：
+```css
+.uni-press-bg{
+	background-color: var(--uni-pressed-bg);
+}
+```
 
 ## 国际化
 

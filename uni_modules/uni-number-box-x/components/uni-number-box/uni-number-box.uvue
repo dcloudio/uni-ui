@@ -3,6 +3,9 @@
 		<view
 			class="uni-numbox__btn uni-numbox__minus"
 			:class="[btnClass, minusDisabled ? 'uni-numbox__btn--disabled' : '']"
+			hover-class="uni-press-bg"
+			hover-stay-time="70"
+			hover-start-time="20"
 		<!-- #ifdef WEB -->
 			:tabindex="minusDisabled ? '-1' : '0'"
 			@pointerdown="onMinus"
@@ -41,6 +44,9 @@
 		<view
 			class="uni-numbox__btn uni-numbox__plus"
 			:class="[btnClass, plusDisabled ? 'uni-numbox__btn--disabled' : '']"
+			hover-class="uni-press-bg"
+			hover-stay-time="70"
+			hover-start-time="20"
 			<!-- #ifdef WEB -->
 				:tabindex="plusDisabled ? '-1' : '0'"
 				@pointerdown="onPlus"
@@ -540,6 +546,10 @@ initValue()
 	background-color: var(--uni-disabled-text, rgba(60, 60, 67, 0.3));
 }
 
+.uni-press-bg{
+	background-color: var(--uni-pressed-bg);
+}
+
 .uni-numbox__input {
 	margin: 0 2px;
 	background-color: var(--uni-noborder-click-fill, #e9e9e9);
@@ -601,7 +611,7 @@ initValue()
 /* #endif */
 
 @media (prefers-color-scheme: dark) {
-	.uni-numbox__btn,
+	/* .uni-numbox__btn, */
 	.uni-numbox__input {
 		background-color: var(--uni-noborder-click-fill, #343434);
 	}
@@ -628,7 +638,7 @@ initValue()
 	}
 
 	.uni-numbox__input.uni-numbox__input--disabled {
-	    color: var(--uni-disabled-text, rgba(255, 255, 255, 0.4));
+		color: var(--uni-disabled-text, rgba(255, 255, 255, 0.4));
 	}
 
 	.uni-numbox__btn:not(.uni-numbox__btn--disabled):focus-visible {
