@@ -69,7 +69,7 @@
 
 .list-item {
   width: 100%;
-  min-height: 32px;
+  min-height: var(--uni-field-min-height, 32px);
   max-width: 100%;
   box-sizing: border-box;
   flex-direction: row;
