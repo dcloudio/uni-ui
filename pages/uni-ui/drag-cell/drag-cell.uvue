@@ -586,7 +586,7 @@
 
 		.icon-label,
 		.handle-demo-text {
-			color: var(--uni-text, #d1d1d1);
+			color: var(--uni-text, #e5e5e5);
 		}
 
 		.image-grid-plus,

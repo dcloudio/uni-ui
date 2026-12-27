@@ -179,7 +179,7 @@ page {
 }
 @media (prefers-color-scheme: dark) {
 	.slot-input {
-		color: var(--uni-text, #d1d1d1);
+		color: var(--uni-text, #e5e5e5);
 		background-color: var(--uni-field-fill, #232323);
 		border-color: var(--uni-border, #383838);
 	}

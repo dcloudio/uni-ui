@@ -561,7 +561,7 @@
 			background-color: rgba(64, 156, 255, 0.36);
 		}
 
-		.quick-item { color: var(--uni-text, #d1d1d1); }
+		.quick-item { color: var(--uni-text, #e5e5e5); }
 		.quick-item { background-color: var(--uni-button-fill, #343434); }
 		.custom-trigger, .custom-field, .custom-pop { border-color: var(--uni-primary-color, #409cff); }
 		.custom-trigger, .custom-week { background-color: var(--uni-secondary-bg, #222222); }

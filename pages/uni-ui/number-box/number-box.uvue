@@ -156,10 +156,10 @@ defineExpose({
 
 	.custom-input {
 		/* #ifdef uniVersion <5.41 */
-		color: #d1d1d1;
+		color: #e5e5e5;
 		/* #endif */
 		/* #ifdef uniVersion >=5.41 */
-		color: var(--uni-text, #d1d1d1);
+		color: var(--uni-text, #e5e5e5);
 		/* #endif */
 	}
 

@@ -1557,7 +1557,7 @@ watch(() => popupRef.value, () => { if (opened.value) updatePosition() }, { flus
 
 	/* #ifdef uniVersion <5.41 */
 	.uni-value-default {
-		color: var(--uni-text, #d1d1d1);
+		color: var(--uni-text, #e5e5e5);
 	}
 	/* #endif */
 
@@ -1608,7 +1608,7 @@ watch(() => popupRef.value, () => { if (opened.value) updatePosition() }, { flus
 /* #ifdef uniVersion <5.41 */
 @media (prefers-color-scheme: dark) {
 	.uni-combobox-pop__item-text {
-		color: var(--uni-text, #d1d1d1);
+		color: var(--uni-text, #e5e5e5);
 	}
 
 	.uni-combobox-pop__check,
