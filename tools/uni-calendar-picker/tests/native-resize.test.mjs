@@ -13,65 +13,115 @@ for (const [platform, uts] of [['app', 'app-android'], ['app', 'app-ios'], ['app
   })
 }
 
-test('native page resize resets open measurements and remeasures through the real scheduler', async () => {
-  const p = picker({ range: true })
-  try {
-    assert.deepEqual(p.errors, [])
-    p.open(); await p.tick(300)
-    assert.equal(p.read().height, 600)
-    assert.doesNotMatch(p.read().popup, /(?:^|;)\s*height\s*:/)
-    const reads = p.reads
-    p.rectangle.width = 744; p.rectangle.height = 480
-    p.resize(760, 600)
-    assert.equal(p.read().height, 0)
-    assert.doesNotMatch(p.read().popup, /(?:^|;)\s*height\s*:/)
-    await p.tick(40)
-    assert.equal(p.read().height, 480)
-    assert.equal(p.read().wide, true)
-    assert.ok(p.reads > reads)
-    assert.deepEqual(p.events, [['popupopened']])
-  } finally { p.unmount() }
-})
-
-test('Android range labels switch to scrollable normal rows when six weeks exceed the sheet', async () => {
+test('Android chooses range density before opening and never measures during or after entry', async () => {
   const p = picker({ range: true, rangeStartLabel: '入住', rangeEndLabel: '离店' })
   try {
-    p.rectangle.height = 800
     p.open()
-    assert.equal(p.read().compact, 2)
-    await p.tick(100)
     assert.equal(p.read().compact, 0)
-    // Six rows per month grow by 4px each when leaving compact mode.
-    p.rectangle.height = 848
+    assert.match(p.read().popup, /height: 85%/)
+    await p.tick(0)
+    assert.equal(p.read().active, true)
+    assert.equal(p.read().animating, true)
+    await p.tick(249)
+    assert.equal(p.read().animating, true)
+    await p.tick(1)
+    assert.equal(p.read().animating, false)
+    assert.equal(p.read().compact, 0)
+    assert.equal(p.reads, 0)
     await p.tick(300)
-    assert.equal(p.read().height, 848)
+    assert.equal(p.reads, 0)
+    assert.equal(p.pending(), 0)
+
+    // 800px for two stacked months with labels, plus 44px header.
+    p.resize(375, 1000)
+    assert.equal(p.read().compact, 2)
+    p.resize(375, 1000, 20)
     assert.equal(p.read().compact, 0)
-    assert.doesNotMatch(p.read().popup, /(?:^|;)\s*height\s*:/)
+    p.resize(760, 600)
+    assert.equal(p.read().wide, true)
+    assert.equal(p.read().compact, 2)
+    await p.tick(300)
+    assert.equal(p.reads, 0)
+    assert.deepEqual(p.events, [['popupopened']])
+    assert.deepEqual(p.errors, [])
   } finally { p.unmount() }
 })
 
-test('closed/closing/unmounted resize cannot restart work or commit stale geometry', async () => {
+test('sheet recalculates available space on range, footer and day layout changes', async () => {
   const p = picker()
-  assert.deepEqual(p.errors, [])
+  try {
+    p.open(); await p.tick(300)
+    assert.equal(p.reads, 0)
+    assert.doesNotMatch(p.read().popup, /(?:^|;)\s*height\s*:/)
+    p.resize(375, 840)
+    p.props.range = true; await p.tick()
+    assert.match(p.read().popup, /height: 85%/)
+    assert.equal(p.read().compact, 1)
+    p.props.confirm = true; await p.tick()
+    assert.equal(p.read().compact, 0)
+    p.props.confirm = false
+    p.props.dayExtras = [{ date: '2027-01-01', top: '假' }]; await p.tick()
+    assert.equal(p.read().compact, 0)
+    p.resize(592, 600)
+    assert.equal(p.read().wide, true)
+    assert.equal(p.read().compact, 2)
+    p.resize(591, 600)
+    assert.equal(p.read().wide, false)
+    p.props.range = false; await p.tick(300)
+    assert.doesNotMatch(p.read().popup, /(?:^|;)\s*height\s*:/)
+    assert.equal(p.reads, 0)
+    assert.deepEqual(p.errors, [])
+  } finally { p.unmount() }
+})
+
+test('closed/closing/unmounted resize cannot restart work', async () => {
+  const p = picker({ range: true })
   p.resize(800, 600); await p.tick(40)
-  assert.equal(p.reads, 0)
+  assert.equal(p.windowReads, 0)
   p.open(); await p.tick(300)
-  let finish
-  p.contentRef.value = { getBoundingClientRectAsync: () => new Promise(resolve => { finish = resolve }) }
-  p.measurePopupContent()
   p.close()
   const reads = p.windowReads
   p.resize(320, 500)
   assert.equal(p.windowReads, reads)
-  finish({ width: 800, height: 999 }); await p.tick(300)
-  assert.notEqual(p.read().height, 999)
+  await p.tick(300)
   assert.equal(p.pending(), 0)
   p.open(); await p.tick(40)
   p.unmount()
+  const beforeResize = p.windowReads
   p.resize(1000, 900)
-  // Also exercise the existing handler guard if a platform delivers an already queued callback.
-  p.onNativeWindowResize()
   await p.tick(1000)
+  assert.equal(p.windowReads, beforeResize)
   assert.equal(p.pending(), 0)
   assert.deepEqual(p.errors, [])
+})
+
+test('Web measures only the dropdown and ignores pending results after returning to a sheet', async () => {
+  const p = picker({ range: true }, 'h5', 'h5')
+  try {
+    p.open(); await p.tick(300)
+    assert.equal(p.observing, false)
+    assert.equal(p.reads, 0)
+    p.rectangle.width = 558
+    p.resize(900, 900); await p.tick(100)
+    assert.equal(p.observing, true)
+    assert.equal(p.read().height, 600)
+    assert.equal(p.read().chrome, 65)
+    assert.match(p.read().scroll, /height: 455.00px/)
+    p.rectangle.height = 300
+    p.notifyContentResize(); await p.tick(100)
+    assert.match(p.read().scroll, /height: 300.00px/)
+
+    let finish
+    p.contentRef.value = { getBoundingClientRectAsync: () => new Promise(resolve => { finish = resolve }) }
+    await p.tick(50)
+    p.resize(700, 900); await p.tick()
+    assert.equal(p.observing, false)
+    const reads = p.reads
+    finish({ width: 350, height: 999 }); await p.tick(300)
+    assert.equal(p.read().height, 0)
+    assert.equal(p.read().scroll, '')
+    assert.equal(p.reads, reads)
+    assert.equal(p.pending(), 0)
+    assert.deepEqual(p.errors, [])
+  } finally { p.unmount() }
 })

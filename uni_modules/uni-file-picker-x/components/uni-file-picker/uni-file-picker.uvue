@@ -1263,7 +1263,7 @@
     }
 
     .icon-del-list {
-      background-color: var(--uni-text, #d1d1d1);
+      background-color: var(--uni-text, #e5e5e5);
     }
 
     /* #ifdef WEB */

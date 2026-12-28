@@ -1716,7 +1716,7 @@ const swiperStyle = computed<string>(() : string => {
 	return ''
 })
 
-/* #ifndef APP */
+/* #ifdef MP */
 const componentInstance = getCurrentInstance()
 
 function syncSwiperSize() : void {
@@ -1810,6 +1810,9 @@ defineExpose({
 	box-sizing: border-box;
 }
 .year-month-picker {
+	/* #ifdef WEB */
+	display: flex;
+	/* #endif */
 	flex: 1;
 	min-width: 0;
 	align-items: center;
@@ -1910,7 +1913,7 @@ defineExpose({
 .day-extra-disabled { color: var(--uni-disabled-text, rgba(60, 60, 67, 0.3)); }
 .day-selected {
 	background-color: var(--uni-primary-color, #007aff);
-	color: #ffffff;
+	color: var(--uni-text-on-primary, #ffffff);
 }
 .day-range { background-color: rgba(0, 122, 255, 0.12); }
 .day-range-wrap {
@@ -1942,7 +1945,7 @@ defineExpose({
 	justify-content: center;
 	overflow: hidden;
 }
-.day-selected-text { color: #ffffff; }
+.day-selected-text { color: var(--uni-text-on-primary, #ffffff); }
 /* #ifdef WEB */
 /* Vapor仍可能生成空指示器宿主；只由自有日期内容接收命中，swiper继续接收冒泡手势。 */
 .calendar-swiper { pointer-events: none; }
@@ -1974,7 +1977,8 @@ defineExpose({
 	.year-month-arrow { transition-duration: 0ms; }
 }
 
-@media (hover: hover) and (pointer: fine) {
+/* 窄屏底部弹层固定触屏行高，避免 Chrome 元素审查切换指针状态时重排弹层。 */
+@media (hover: hover) and (pointer: fine) and (min-width: 701px) {
 	.year-month-row { height: 32px; }
 	.year-month-arrow { width: 28px; height: 28px; line-height: 28px; }
 	.week-row { height: 24px; }
@@ -2020,8 +2024,8 @@ defineExpose({
 	.day-holiday { color: var(--uni-system-orange, #ff9f45); }
 	.day-disabled,
 	.day-extra-disabled { color: var(--uni-disabled-text, rgba(255, 255, 255, 0.4)); }
-	.day-selected { background-color: var(--uni-primary-color, #409cff); color: #ffffff; }
-	.day-selected-text { color: #ffffff; }
+	.day-selected { background-color: var(--uni-primary-color, #409cff); color: var(--uni-text-on-primary, #ffffff); }
+	.day-selected-text { color: var(--uni-text-on-primary, #ffffff); }
 	.day-range { background-color: rgba(64, 156, 255, 0.3); }
 	/* #ifdef WEB */
 	.day-clickable:focus-visible,

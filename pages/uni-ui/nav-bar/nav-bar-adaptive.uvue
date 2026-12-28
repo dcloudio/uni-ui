@@ -155,6 +155,7 @@
 </script>
 
 <style>
+  @import '../../../common/uni-ui-common.css';
   page { height: 100%; padding: 0; }
   .opaque-navbar { background-color: var(--uni-page-bg); }
   .adaptive-actions { width: auto; }

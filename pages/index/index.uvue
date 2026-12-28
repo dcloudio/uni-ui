@@ -8,8 +8,8 @@
 	<!-- <text style="font-size: 30px;">文字</text> -->
 	<!-- <button size="mini">123</button> -->
 	<text class="uni-info">测试页面</text>
-	<navigator class="nav-item" url="/pages/uni-ui/forms/allform"><text class="nav-text">所有表单组件</text></navigator>
-	<navigator class="nav-item" url="/pages/uni-ui/card-group/card-group"><text class="nav-text">card-group</text></navigator>
+	<navigator class="nav-item" url="/pages/index/allform"><text class="nav-text">所有表单组件</text></navigator>
+	<navigator class="nav-item" url="/pages/index/card-group"><text class="nav-text">card-group</text></navigator>
 	<navigator class="nav-item" url="/pages/css-theme/css-theme"><text class="nav-text">主题定制</text></navigator>
 	<navigator class="nav-item" url="/pages/css-theme/color"><text class="nav-text">颜色令牌</text></navigator>
 	<!-- #ifndef MP-ALIPAY -->
@@ -74,6 +74,7 @@
 	})
 </script>
 <style>
+  @import '../../common/uni-ui-common.css';
 	page {
 		padding: 12px;
 		background-color: var(--uni-page-bg, #ffffff);
@@ -93,7 +94,6 @@
 
 	.nav-text {
 		font-size: 14px;
-		color: var(--uni-text, #000000);
 		white-space: normal;
 	}
 

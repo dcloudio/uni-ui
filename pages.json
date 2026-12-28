@@ -19,13 +19,25 @@
 		{
 			"path": "pages/css-theme/css-theme",
 			"style": {
-				"navigationBarTitleText": "css-theme"
+				"navigationBarTitleText": "定制主题"
 			}
 		},
 		{
 			"path": "pages/css-theme/color",
 			"style": {
 				"navigationBarTitleText": "颜色令牌"
+			}
+		},
+		{
+			"path": "pages/index/allform",
+			"style": {
+				"navigationBarTitleText": "所有表单组件"
+			}
+		},
+		{
+			"path": "pages/index/card-group",
+			"style": {
+				"navigationBarTitleText": "card-group"
 			}
 		}
 	],
@@ -345,26 +357,7 @@
 					"style": {
 						"navigationBarTitleText": "uni-file-picker"
 					}
-				},
-				{
-					"path": "forms/allform",
-					"style": {
-						"navigationBarTitleText": "allform"
-					}
-				},
-				{
-					"path": "card-group/card-group",
-					"style": {
-						"navigationBarTitleText": "card-group",
-						"navigationBarBackgroundColor": "#f2f2f7"
-					}
 				}
-				// ,{
-				// 	"path": "card-group/card-group-no-radius",
-				// 	"style": {
-				// 		"navigationBarTitleText": "card-group-no-radius"
-				// 	}
-				// }
 			]
 		}
 	],

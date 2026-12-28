@@ -51,17 +51,24 @@
     <text class="section">内置 · 图标与文本</text>
     <view class="row">
       <icon v-for="kind in icons" :key="kind" :type="kind" :size="24" />
-      <loading paused />
     </view>
+		<view style="margin: 10px 0px;">
+			<text>loading</text>
+			<loading paused style="width: 32px;height: 32px;"/>
+		</view>
     <view class="row">
       <text>普通文本</text>
       <rich-text nodes="<a href='#'>富文本链接</a>" />
-      <navigator open-type="reLaunch" url="/pages/index/index">重置页面</navigator>
+      <navigator open-type="reLaunch" url="/pages/index/index">navigator组件</navigator>
     </view>
     <view class="row">
-      <input class="grow" placeholder="input 占位" />
-      <input class="grow" value="input 禁用" disabled />
+      <input class="grow" placeholder="placeholder" />
+      <input class="grow" placeholder="placeholder 禁用" disabled />
     </view>
+		<view class="row">
+		  <input class="grow" value="input值" />
+		  <input class="grow" value="input值 禁用" disabled />
+		</view>
     <textarea class="short" placeholder="textarea 多行文本" />
     <editor id="editor" class="short" placeholder="editor 富文本编辑器" @ready="fillEditor" />
 
@@ -97,9 +104,6 @@
       </uni-forms-item>
       <uni-forms-item label="combobox">
         <uni-combobox :options="cities" v-model="city" placeholder="请选择城市" />
-      </uni-forms-item>
-      <uni-forms-item label="combox 旧版">
-        <uni-combox :options="cities" placeholder="请选择城市" />
       </uni-forms-item>
       <uni-forms-item label="data-picker">
         <uni-data-picker :localdata="options" placeholder="请选择区域" popup-title="选择区域" />
@@ -245,13 +249,19 @@
   .choices { flex: 1; justify-content: space-around; }
   .grow { flex: 1; margin: 0 3px; }
   .heading { padding: 6px 0; }
-  .sample { width: 44px; height: 44px; margin-right: 8px; background-color: var(--uni-primary-color); border-radius: var(--uni-field-border-radius); }
+  .sample { width: 44px; height: 44px; margin-right: 8px; background-color: var(--uni-primary-color, #007aff); border-radius: var(--uni-field-border-radius, 5px); }
   .title { font-size: 18px; font-weight: bold; }
-  .hint { font-size: 12px; color: var(--uni-secondary-text); margin-top: 4px; }
-  .section { font-size: 16px; font-weight: bold; padding: 12px 0; margin-top: 8px; border-top: 1px solid var(--uni-separator); }
-  .label { width: 92px; font-size: 14px; color: var(--uni-secondary-text); }
+  .hint { font-size: 12px; color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8)); margin-top: 4px; }
+  .section { font-size: 16px; font-weight: bold; padding: 12px 0; margin-top: 8px; border-top: 1px solid var(--uni-separator, #e7e7e8); }
+  .label { width: 92px; font-size: 14px; color: var(--uni-secondary-text, rgba(60, 60, 67, 0.8)); }
   .space { margin-bottom: 12px; }
   .short { width: 100%; height: 54px; margin-bottom: 6px; }
   .wheel { height: 132px; margin-bottom: 10px; }
   .option { line-height: 42px; text-align: center; }
+  @media (prefers-color-scheme: dark) {
+    .gallery { --uni-primary-color: #409cff; }
+    .yellow { --uni-primary-color: #ffcc00; }
+    .hint, .label { color: var(--uni-secondary-text, rgba(255, 255, 255, 0.6)); }
+    .section { border-top-color: var(--uni-separator, #38383b); }
+  }
 </style>

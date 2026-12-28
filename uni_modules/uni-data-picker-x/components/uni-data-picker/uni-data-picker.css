@@ -16,7 +16,7 @@
 	font-weight: normal;
 	font-size: 16px;
 	flex-shrink: 0;
-	margin-left: 8px;
+	margin-left: auto;
 	color: var(--uni-secondary-text, rgba(60, 60, 67, 0.6));
 }
 
@@ -206,7 +206,7 @@
   padding-left: 44px;
   padding-right: 44px;
   text-align: center;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 500;
   /* color: #333333; */
   line-height: 44px;
@@ -316,6 +316,10 @@
 }
 
 .uni-data-tree-dialog--dropdown.uni-data-tree-dialog-active { opacity: 1; }
+
+.uni-data-tree-dialog--dropdown .dialog-caption {
+  display: none;
+}
 
 .uni-data-tree-dialog--dropdown .dialog-body {
   flex: 0 1 auto;
