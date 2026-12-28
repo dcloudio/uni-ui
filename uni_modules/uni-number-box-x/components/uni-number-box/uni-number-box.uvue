@@ -583,7 +583,8 @@ const onBlur = (event : UniInputBlurEvent) : void => {
 	// #endif
 	emit('blur', event)
 
-	let value = parseFloat(event.detail.value)
+	// 迟到的 blur 事件可能仍带着步进前的文本。
+	let value = parseFloat(inputValue.value)
 	if (isNaN(value)) {
 		inputValue.value = formatValue(props.value)
 		return
