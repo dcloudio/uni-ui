@@ -1497,7 +1497,11 @@ watch(() => popupRef.value, () => { if (opened.value) updatePosition() }, { flus
 }
 
 /* #ifdef WEB */
-.uni-combobox-pop__item:hover,
+@media (hover: hover) and (pointer: fine) {
+	.uni-combobox-pop__item:hover {
+		background-color: var(--uni-hover-bg, rgba(0, 0, 0, 0.04));
+	}
+}
 /* #endif */
 .uni-combobox-pop__item--highlight {
 	background-color: var(--uni-hover-bg, rgba(0, 0, 0, 0.04));
@@ -1640,7 +1644,11 @@ watch(() => popupRef.value, () => { if (opened.value) updatePosition() }, { flus
 
 @media (prefers-color-scheme: dark) {
 	/* #ifdef WEB */
-	.uni-combobox-pop__item:hover,
+	@media (hover: hover) and (pointer: fine) {
+		.uni-combobox-pop__item:hover {
+			background-color: var(--uni-hover-bg, rgba(255, 255, 255, 0.06));
+		}
+	}
 	/* #endif */
 	.uni-combobox-pop__item--highlight {
 		background-color: var(--uni-hover-bg, rgba(255, 255, 255, 0.06));

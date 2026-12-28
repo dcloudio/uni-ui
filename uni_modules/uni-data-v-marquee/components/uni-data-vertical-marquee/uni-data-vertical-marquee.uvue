@@ -484,8 +484,10 @@ defineExpose({
   outline: none;
 }
 
-.uni-data-vertical-marquee__text:hover {
-  opacity: 0.82;
+@media (hover: hover) and (pointer: fine) {
+  .uni-data-vertical-marquee__text:hover {
+    opacity: 0.82;
+  }
 }
 
 .uni-data-vertical-marquee__text:focus-visible {
