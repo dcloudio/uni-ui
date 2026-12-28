@@ -595,8 +595,10 @@ initValue()
 	cursor: default;
 }
 
-.uni-numbox__btn:not(.uni-numbox__btn--disabled):hover {
-	box-shadow: inset 0 0 0 100vmax var(--uni-hover-bg, rgba(0, 0, 0, 0.04));
+@media (hover: hover) and (pointer: fine) {
+	.uni-numbox__btn:not(.uni-numbox__btn--disabled):hover {
+		box-shadow: inset 0 0 0 100vmax var(--uni-hover-bg, rgba(0, 0, 0, 0.04));
+	}
 }
 
 /* Web承载层保留禁用前景优先级，避免调用页文字色覆盖禁用语义。 */
@@ -633,8 +635,10 @@ initValue()
 	}
 
 	/* #ifdef WEB */
-	.uni-numbox__btn:not(.uni-numbox__btn--disabled):hover {
-		box-shadow: inset 0 0 0 100vmax var(--uni-hover-bg, rgba(255, 255, 255, 0.06));
+	@media (hover: hover) and (pointer: fine) {
+		.uni-numbox__btn:not(.uni-numbox__btn--disabled):hover {
+			box-shadow: inset 0 0 0 100vmax var(--uni-hover-bg, rgba(255, 255, 255, 0.06));
+		}
 	}
 
 	.uni-numbox__input.uni-numbox__input--disabled {
