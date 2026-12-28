@@ -1,5 +1,5 @@
 <template>
-  <!-- 圆形背景承载点击区域，箭头使用内置字体图标。 -->
+  <!-- 箭头使用内置字体图标。 -->
   <!-- #ifdef APP-IOS -->
   <glass-effect-view v-if="usesDuoStyle" class="back-circle back-circle-duo" :style="duoPositionStyle" glass-style="regular"
     :interactive="true" @click="handleClick">
@@ -15,7 +15,7 @@
     v-else
     :style="duoPositionStyle"
     <!-- #endif -->
-    class="back-circle"
+    class="back-circle back-circle-touch"
     <!-- #ifdef WEB || MP -->
     :class="props.arrowClass"
     <!-- #endif -->
@@ -24,6 +24,7 @@
     <!-- #endif -->
     hover-class="back-circle-hover" @click="handleClick">
     <!-- #ifdef APP -->
+    <view class="back-circle-hit" style="position: absolute;" @click.stop="handleClick"></view>
     <text class="back-arrow" :class="props.arrowClass" flatten>{{ '\uE601' }}</text>
     <!-- #endif -->
   </view>
@@ -206,6 +207,32 @@
     opacity: 0.8;
   }
 
+  /* 点击区域默认向四周各扩展 8px，圆形背景仍为 28px。 */
+  .back-circle-touch {
+    position: relative;
+    overflow: visible;
+  }
+
+  /* #ifdef WEB || MP */
+  .back-circle-touch::before {
+    content: '';
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    bottom: -8px;
+    left: -8px;
+  }
+  /* #endif */
+
+  /* #ifdef APP */
+  .back-circle-hit {
+    top: -8px;
+    right: -8px;
+    bottom: -8px;
+    left: -8px;
+  }
+  /* #endif */
+
   /* #ifdef APP-IOS */
   .back-circle-glass {
     background-color: transparent;
@@ -220,6 +247,10 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
+    .back-circle-touch::before {
+      display: none;
+    }
+
     .back-circle:hover {
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
     }
