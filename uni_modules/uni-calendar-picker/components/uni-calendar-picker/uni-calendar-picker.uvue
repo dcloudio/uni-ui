@@ -1561,7 +1561,7 @@ function estimateCompactContentHeight() : number {
 }
 
 function hasHeader() : boolean {
-	return !anchoredMode.value || props.confirm || props.title.length > 0 || hasTitleSlot.value
+	return !anchoredMode.value || props.confirm || hasTitleSlot.value
 }
 
 function fallbackChromeHeight() : number {

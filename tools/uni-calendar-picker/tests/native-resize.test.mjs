@@ -125,17 +125,3 @@ test('Web measures only the dropdown and ignores pending results after returning
     assert.deepEqual(p.errors, [])
   } finally { p.unmount() }
 })
-
-test('Web dropdown shows a text title without requiring confirm or a slot', async () => {
-  const p = picker({ title: '选择日期' }, 'h5', 'h5')
-  try {
-    p.open(); await p.tick(300)
-    p.resize(900, 900); await p.tick(100)
-    assert.equal(p.read().header, true)
-    p.props.title = ''; await p.tick()
-    assert.equal(p.read().header, false)
-    p.props.confirm = true; await p.tick()
-    assert.equal(p.read().header, true)
-    assert.deepEqual(p.errors, [])
-  } finally { p.unmount() }
-})

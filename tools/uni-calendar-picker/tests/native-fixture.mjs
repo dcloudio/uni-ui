@@ -74,7 +74,7 @@ export function picker(options = {}, platform = 'app', uts = 'app-android', with
     clearTimeout: id => timers.delete(id)
   }, `({open,close,onConfirmClick,onViewModelValueUpdate,onViewRangeStartUpdate,onViewRangeEndUpdate,onRangeChange,
     contentRef,popupRef,bodyRef,
-    read:()=>({header:hasHeader(),opened:isOpened.value,active:active.value,animating,selected:selectedDate.value,start:rangeStart.value,end:rangeEnd.value,
+    read:()=>({opened:isOpened.value,active:active.value,animating,selected:selectedDate.value,start:rangeStart.value,end:rangeEnd.value,
       scroll:scrollStyle.value,height:measuredContentHeight,chrome:measuredChromeHeight,compact:compactMode.value,wide:isWideLayout.value,popup:popupStyle.value})})`)
   const state = mounted.state
   const rectangle = { width: 359, height: 600 }
