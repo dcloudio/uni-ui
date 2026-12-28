@@ -552,8 +552,10 @@
 	}
 
 	/* #ifdef WEB */
-	.quick-item:hover {
-		background-color: var(--uni-hover-bg, rgba(0, 0, 0, 0.04));
+	@media (hover: hover) and (pointer: fine) {
+		.quick-item:hover {
+			background-color: var(--uni-hover-bg, rgba(0, 0, 0, 0.04));
+		}
 	}
 	/* #endif */
 	@media (prefers-color-scheme: dark) {
@@ -572,7 +574,9 @@
 		.custom-preview { border-top-color: var(--uni-separator, #38383b); }
 		.custom-placeholder { color: var(--uni-placeholder-text, rgba(255, 255, 255, 0.35)); }
 		/* #ifdef WEB */
-		.quick-item:hover { background-color: var(--uni-hover-bg, rgba(255, 255, 255, 0.06)); }
+		@media (hover: hover) and (pointer: fine) {
+			.quick-item:hover { background-color: var(--uni-hover-bg, rgba(255, 255, 255, 0.06)); }
+		}
 		/* #endif */
 	}
 
