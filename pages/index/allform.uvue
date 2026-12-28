@@ -293,11 +293,11 @@
 
 	const dataPickerOptions = buildDataPickerOptions()
 
-	// 有值状态的快照，切换到有值或禁用时恢复
+	// 重置表单时恢复示例初始值
 	const filled: FilledType = {
 		nickname: '张三',
 		gender: '0',
-		loves: ['0', '0'],
+		loves: ['0', '1'],
 		age: 30,
 		remember: true,
 		switchUnchecked: false,
@@ -316,7 +316,7 @@
 		calendarPicker: getDate()
 	}
 
-	// 状态：value 有值 / placeholder 无值 / disabled 禁用
+	// 状态：value 有值 / disabled 禁用
 	const stateMode = ref('value')
 
 	const data = reactive({
@@ -355,16 +355,6 @@
 	} as DataType)
 
 	const isDisabled = computed((): boolean => stateMode.value == 'disabled')
-
-	const stateDescription = computed((): string => {
-		if (stateMode.value == 'placeholder') {
-			return '所有带占位符的表单项已清空并显示 Placeholder；不支持占位符的表单项保持原值。'
-		}
-		if (stateMode.value == 'disabled') {
-			return '所有表单项均处于禁用状态，无法编辑或选择。'
-		}
-		return '所有表单项展示已填写的值。'
-	})
 
 	const submittedText = ref('')
 
@@ -427,10 +417,6 @@
 
 	function applyState(mode: string): void {
 		stateMode.value = mode
-	}
-
-	const onStateChange = (e: UniRadioGroupChangeEvent) => {
-		applyState(e.detail.value)
 	}
 
 	const onDisabledChange = (e: UniCheckboxGroupChangeEvent) => {
@@ -513,6 +499,7 @@
 
 	const onFormReset = (e: UniFormResetEvent) => {
 		applyState('value')
+		restoreFilled()
 		submittedText.value = ''
 
 		// 仅测试
