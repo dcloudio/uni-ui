@@ -362,6 +362,7 @@ const emit = defineEmits<{
 
 // 内部输入值
 const inputValue = ref<string>('')
+let committedValue : number = props.value
 const minusHitPressed = ref(false)
 const plusHitPressed = ref(false)
 // #ifdef WEB
@@ -404,6 +405,7 @@ const formatValue = (value : number) : string => {
 
 // 发射变更事件
 const emitChange = (value : number) : void => {
+	committedValue = value
 	emit('update:modelValue', value)
 	emit('change', value)
 }
@@ -414,6 +416,7 @@ const initValue = () : void => {
 	if (props.modelValue != 1) {
 		val = props.modelValue
 	}
+	committedValue = val
 	inputValue.value = formatValue(val)
 }
 
@@ -505,10 +508,8 @@ const onMinus = () : void => {
 	if (props.disabled) return
 
 	const scale = getDecimalScale()
-	let currentVal = parseFloat(inputValue.value)
-	if (isNaN(currentVal)) {
-		currentVal = props.min
-	}
+	const currentVal = parseFloat(inputValue.value)
+	if (isNaN(currentVal)) return
 
 	let value = currentVal * scale
 	const stepScaled = props.step * scale
@@ -530,10 +531,8 @@ const onPlus = () : void => {
 	if (props.disabled) return
 
 	const scale = getDecimalScale()
-	let currentVal = parseFloat(inputValue.value)
-	if (isNaN(currentVal)) {
-		currentVal = props.min
-	}
+	const currentVal = parseFloat(inputValue.value)
+	if (isNaN(currentVal)) return
 
 	let value = currentVal * scale
 	const stepScaled = props.step * scale
@@ -585,10 +584,9 @@ const onBlur = (event : UniInputBlurEvent) : void => {
 
 	// 迟到的 blur 事件可能仍带着步进前的文本。
 	let value = parseFloat(inputValue.value)
-	if (isNaN(value)) {
-		inputValue.value = formatValue(props.value)
-		return
-	}
+	// 清空后恢复最近的值，并按当前上下限校正。
+	const restoring = isNaN(value)
+	if (restoring) value = committedValue
 
 	if (value > props.max) {
 		value = props.max
@@ -597,7 +595,7 @@ const onBlur = (event : UniInputBlurEvent) : void => {
 	}
 
 	inputValue.value = formatValue(value)
-	emitChange(value)
+	if (!restoring || value != committedValue) emitChange(value)
 }
 
 // 聚焦事件
@@ -613,6 +611,7 @@ watch(() : number | null => {
 	return props.modelValue ?? props.value ?? null
 }, (newValue : number | null) => {
 	if (newValue != null) {
+		committedValue = newValue
 		inputValue.value = formatValue(newValue)
 	}
 })
