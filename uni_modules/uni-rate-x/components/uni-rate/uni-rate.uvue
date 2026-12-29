@@ -1,5 +1,5 @@
 <template>
-  <text flatten v-if="props.full != true" class="active-color" :class="props.starActiveClass ?? ''">{{ stars }}</text> <!-- 高性能，单层，只读，不显示灰星，不支持小数。必须给value-->
+  <text flatten v-if="props.full != true" class="active-color" :class="props.starActiveClass ?? ''">{{ stars }}</text> <!-- 高性能，单层，只读，不显示灰星，不支持小数 -->
   <view v-else
     <!-- #ifdef MP -->
     :id="containerId"
@@ -242,7 +242,7 @@ const containerId = `uni_rate_${instance?.uid || 'default'}`
 
 const stars = computed(() => {
   if (props.full != true) {
-    const value = Math.max(0, Math.min(5, props.value ?? 0))
+    const value = Math.max(0, Math.min(5, props.modelValue ?? props.value ?? 0))
     return '★'.repeat(Math.round(value))
   }
   return props.plain == true ? '☆☆☆☆☆' : '★★★★★'
