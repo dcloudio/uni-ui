@@ -323,6 +323,7 @@ function onKeydown(event : KeyboardEvent) : void {
     return
   }
 
+  if (value === currentValue.value) return
   currentValue.value = value
   emit('change', value)
   emit('update:modelValue', value)
