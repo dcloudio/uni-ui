@@ -91,7 +91,7 @@
 			},
 			type: {
 				type: String,
-				default: 'error'
+				default: ''
 			},
 			mode: {
 				type: String,
@@ -132,11 +132,13 @@
 		},
 		data() {
 			return {
-				dialogType: 'error',
 				val: ""
 			}
 		},
 		computed: {
+			dialogType() {
+				return this.type || (this.mode === 'input' ? 'info' : 'error')
+			},
 			okText() {
 				return this.confirmText || t("uni-popup.ok")
 			},
@@ -151,14 +153,6 @@
 			}
 		},
 		watch: {
-			type(val) {
-				this.dialogType = val
-			},
-			mode(val) {
-				if (val === 'input') {
-					this.dialogType = 'info'
-				}
-			},
 			value(val) {
 				this.setVal(val)
 			},
@@ -183,13 +177,10 @@
 			this.popup.disableMask()
 			// this.popup.closeMask()
 			if (this.mode === 'input') {
-				this.dialogType = 'info'
 				this.val = this.value;
 				// #ifdef VUE3
 				this.val = this.modelValue;
 				// #endif
-			} else {
-				this.dialogType = this.type
 			}
 		},
 		methods: {
@@ -316,6 +307,7 @@
 		color: #4cd964;
 	}
 
+	.uni-popup__warning,
 	.uni-popup__warn {
 		color: #f0ad4e;
 	}
