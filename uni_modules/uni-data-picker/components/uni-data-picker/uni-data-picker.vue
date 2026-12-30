@@ -132,6 +132,7 @@
       })
     },
     watch: {
+      readonly: 'load',
 			localdata: {
 				handler() {
 					this.load()
@@ -209,50 +210,41 @@
         this._dispatchEvent(e)
       },
       _processReadonly(dataList, value) {
-        var isTree = dataList.findIndex((item) => {
-          return item.children
-        })
-        if (isTree > -1) {
-          let inputValue
-          if (Array.isArray(value)) {
-            inputValue = value[value.length - 1]
-            if (typeof inputValue === 'object' && inputValue.value) {
-              inputValue = inputValue.value
-            }
-          } else {
-            inputValue = value
-          }
-          this.inputSelected = this._findNodePath(inputValue, this.localdata)
-          return
-        }
-
         if (!this.hasValue) {
           this.inputSelected = []
           return
         }
 
-        let result = []
-				if (Array.isArray(value)) {
-					for (let i = 0; i < value.length; i++) {
-						var val = value[i]
-						var item = dataList.find((v) => {
-							return v.value == val
-						})
-						if (item) {
-							result.push(item)
-						}
-					}
-				} else {
-					let item = dataList.find((v) => {
-						return v.value == value;
-					});
-					if (item) {
-						result.push(item);
-					}
-				}
-        if (result.length) {
-          this.inputSelected = result
+        const { text, value: valueField } = this.map
+        const getValue = (item) => {
+          if (item && typeof item === 'object') {
+            return item[valueField] !== undefined ? item[valueField] : item.value
+          }
+          return item
         }
+        const values = Array.isArray(value) ? value : [value]
+        var isTree = dataList.findIndex((item) => {
+          return item.children
+        })
+        if (isTree > -1) {
+          const inputValue = getValue(values[values.length - 1])
+          this.inputSelected = this._findNodePath(inputValue, dataList)
+          return
+        }
+
+        const result = []
+        for (let i = 0; i < values.length; i++) {
+          const val = getValue(values[i])
+          const item = dataList.find((v) => v[valueField] == val)
+          if (item) {
+            result.push(text === 'text' && valueField === 'value' ? item : {
+              ...item,
+              text: item[text],
+              value: item[valueField]
+            })
+          }
+        }
+        this.inputSelected = result
       },
       _filterForArray(data, valueArray) {
         var result = []
